@@ -1,0 +1,146 @@
+@use "@coreui/coreui-pro/scss/coreui" as * with (
+  $enable-deprecation-messages: false
+);
+@use "@coreui/chartjs/scss/coreui-chartjs";
+@use "vendors/simplebar";
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+body {
+  background-color: var(--cui-tertiary-bg);
+}
+
+.wrapper {
+  width: 100%;
+  padding-inline: var(--cui-sidebar-occupy-start, 0) var(--cui-sidebar-occupy-end, 0);
+  will-change: auto;
+  @include transition(padding .15s);
+}
+
+.header > .container-fluid,
+.sidebar-header {
+  min-height: calc(4rem + 1px); // stylelint-disable-line function-disallowed-list
+}
+
+.sidebar-brand-full {
+  margin-left: 3px;
+}
+
+.sidebar-header {
+  .nav-underline-border {
+    --cui-nav-underline-border-link-padding-x: 1rem;
+    --cui-nav-underline-border-gap: 0;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: calc(4rem + 1px); // stylelint-disable-line function-disallowed-list
+  }
+}
+
+.sidebar-toggler {
+  margin-inline-start: auto;
+}
+
+.sidebar-narrow,
+.sidebar-narrow-unfoldable:not(:hover) {
+  .sidebar-toggler {
+    margin-inline-end: auto;
+  }
+}
+
+.header > .container-fluid + .container-fluid {
+  min-height: 3rem;
+}
+
+.footer {
+  min-height: calc(3rem + 1px); // stylelint-disable-line function-disallowed-list
+}
+
+@include color-mode(dark) {
+  body {
+    background-color: var(--cui-dark-bg-subtle);
+  }
+
+  .footer {
+    --cui-footer-bg: var(--cui-body-bg);
+  }
+}
+
+// กำหนดค่า SCSS Variables
+$font-family-sans-serif: "Roboto", "Helvetica Neue", "Noto Sans", Arial, sans-serif, 
+  "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" !default;
+
+$font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", 
+  "Courier New", monospace !default;
+
+  // ใช้ฟอนต์ที่กำหนดเป็นค่าหลักของโปรเจกต์
+$font-family-base: $font-family-sans-serif !default;
+$font-family-code: $font-family-monospace !default;
+
+// บังคับใช้ฟอนต์กับ body
+body, *{
+  font-family: 'Roboto', sans-serif !important;
+}
+
+div.Container {
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+  width: 100%; 
+}
+.HeaderNavMenu {
+  display: flex;
+  justify-content: flex-start;
+  margin-left: 1rem;
+}
+.Logo {
+  margin-left: auto;
+  margin-right: auto;
+}
+.NavTheme {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.HeaderNavMenu {
+  display: none;
+}
+@media (min-width: 1420px) {
+  .NavLink::after {
+    content: "Real-Time";  
+    display: inline;
+  }
+  .NavLink {
+    display: inline-block;
+    position: relative;
+  }
+  .NavLink::before {
+    content: "Real-Time Monitor"; 
+    display: none;
+    position: absolute;
+  }
+}
+[data-coreui-theme="light"] .FuelNozzle-icon {
+  width : 24px;
+  height: 24px;
+  filter: invert(12%) sepia(20%) saturate(150%) hue-rotate(210deg) brightness(85%) contrast(80%);
+  opacity: 0.60; 
+  fill: none; 
+}
+
+[data-coreui-theme="dark"] .FuelNozzle-icon {
+  width: 24px;
+  height: 24px;
+  filter: invert(100%) brightness(100%) contrast(100%);
+  opacity: 0.54;
+}
+
+[data-coreui-theme="auto"] .FuelNozzle-icon {
+  width : 24px;
+  height: 24px;
+  filter: invert(12%) sepia(20%) saturate(150%) hue-rotate(210deg) brightness(85%) contrast(80%);
+  opacity: 0.60; 
+  fill: none; 
+}
