@@ -67,6 +67,8 @@ const GoogleMaps = React.lazy(() => import('./views/plugins/google-maps/GoogleMa
 const Widgets = React.lazy(() => import('./views/widgets/Widgets'))
 
 const Invoice = React.lazy(() => import('./views/apps/invoicing/Invoice'))
+// Custom const
+const CUS_Department = React.lazy(() => import('./views/custom-department/SmartTable'))
 
 const routes = [
   { path: '/', exact: true, name: <Translation>{(t) => t('home')}</Translation> },
@@ -190,6 +192,9 @@ const routes = [
   { path: '/apps/email/inbox', name: 'Inbox', exact: true },
   { path: '/apps/email/compose', name: 'Compose', exact: true },
   { path: '/apps/email/message', name: 'Message', exact: true },
+
+  // Custom path
+  { path: '/custom-department', name: 'Department Smart Table', element: CUS_Department },
 ]
 
 export default routes

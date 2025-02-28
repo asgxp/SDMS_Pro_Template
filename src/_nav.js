@@ -93,7 +93,8 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Department')}</Translation>,
-        to: '/forms/form-control',
+        //to: '/forms/form-control',
+        to: '/custom-department',
         icon: <CIcon icon={cilViewQuilt} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },

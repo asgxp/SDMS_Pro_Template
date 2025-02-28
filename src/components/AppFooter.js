@@ -5,9 +5,6 @@ const AppFooter = () => {
   return (
     <CFooter className="px-4">
       <div>
-        <a href="https://coreui.io" target="_blank" rel="noopener noreferrer">
-          CoreUI
-        </a>
         <span className="ms-1">Smart Dispenser Management System &copy; 2025 </span>
       </div>
       <div className="ms-auto">
