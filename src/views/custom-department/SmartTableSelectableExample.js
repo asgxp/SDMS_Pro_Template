@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm} from '@coreui/react-pro';
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil } from '@coreui/icons';
 
@@ -149,19 +149,19 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
         onClose={closeModal}
         
       >
-          <CModalHeader style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px' }}>
+          <CModalHeader style={{ backgroundColor: userToEdit ? '#225ec4': '#dc3545' , color: 'white', padding: '10px 10px' }}>
           <CModalTitle style={{ fontSize: '17px' }}>{userToEdit ? 'EDIT DEPARTMENT' : 'DELETE DEPARTMENT'}</CModalTitle>
         </CModalHeader>
         <CModalBody>
           {userToEdit ? (
-            <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px', padding: '20px' }}>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <CFormLabel>DEPT CODE</CFormLabel>
-                <input type="text" value={deptCode} onChange={(e) => setDeptCode(e.target.value)} placeholder="Enter DEPT CODE" />
+            <CForm style={{ display: 'flex', flexDirection: 'column',alignItems: 'center', gap: '15px'}}>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px'}}>
+                <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DEPT CODE</CFormLabel>
+                <CFormInput type="text" value={deptCode} onChange={(e) => setDeptCode(e.target.value)} style={{ width: '200px'}} placeholder="Enter DEPT CODE" />
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <CFormLabel>DEPT NAME</CFormLabel>
-                <input type="text" value={deptName} onChange={(e) => setDeptName(e.target.value)} placeholder="Enter DEPT NAME" />
+              <div style={{ display: 'flex', alignItems: 'center'}}>
+                <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DEPT NAME</CFormLabel>
+                <CFormInput type="text" value={deptName} onChange={(e) => setDeptName(e.target.value)} style={{ width: '200px'}} placeholder="Enter DEPT NAME" />
               </div>
             </CForm>
           ) : (
@@ -171,7 +171,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
         <CModalFooter>
           <CButton onClick={closeModal} style={{ backgroundColor: '#dddddd'}}>❌</CButton>
           <CButton color="danger" onClick={userToEdit ? handleEdit : handleDelete} style={{ color: 'white' }}>
-            {userToEdit ? 'Save Changes' : 'Confirm'}
+            {userToEdit ? 'บันทึก' : 'ยืนยัน'}
           </CButton>
         </CModalFooter>
       </CModal>
