@@ -1,75 +1,140 @@
-import React, { useState } from 'react'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable } from '@coreui/react-pro'
+import React, { useState } from 'react';
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm} from '@coreui/react-pro';
+import CIcon from '@coreui/icons-react';
+import { cilTrash, cilPencil } from '@coreui/icons';
 
-import data from './_data.js'
-
-const SmartTableSelectableExample = () => {
-  const [selected, setSelected] = useState([2, 3])
-  const usersData = data.map((item, id) => {
-    const _selected = selected.includes(id)
-    return {
-      ...item,
-      id,
-      _selected,
-      _classes: [item._classes, _selected && 'table-selected'],
-    }
-  })
+const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const [selected, setSelected] = useState([]); // เก็บ id ของแถวที่ถูกเลือก
+  const [modalOpen, setModalOpen] = useState(false); // State สำหรับเปิด/ปิด Modal
+  const [userToDelete, setUserToDelete] = useState(null); // State สำหรับเก็บข้อมูลผู้ใช้ที่ต้องการลบ
+  const [userToEdit, setUserToEdit] = useState(null); // เก็บข้อมูลของผู้ที่ต้องการแก้ไข
+  const [deptCode, setDeptCode] = useState(''); // ค่า DEPT CODE ที่จะแก้ไข
+  const [deptName, setDeptName] = useState(''); // ค่า DEPT NAME ที่จะแก้ไข
 
   const check = (e, id) => {
-    if (e.target.checked) {
-      setSelected([...selected, id])
-    } else {
-      setSelected(selected.filter((itemId) => itemId !== id))
+    setSelected(prevSelected => {
+      const newSelected = e.target.checked
+        ? [...prevSelected, id] // ถ้าเลือกเพิ่ม id เข้าไป
+        : prevSelected.filter(itemId => itemId !== id); // ถ้ายกเลิกการเลือกเอา id ออก
+      return newSelected;
+    });
+  };
+
+  const handleDelete = () => {
+    if (userToDelete !== null) {
+      setUsersData(usersData.filter(user => user.id !== userToDelete)); // ลบผู้ใช้ที่มี id ตรงกัน
+      setModalOpen(false); // ปิด modal หลังจากลบ
+      setUserToDelete(null); // รีเซ็ตผู้ใช้ที่ต้องการลบ
     }
-  }
+  };
+
+  const handleEdit = () => {
+    if (userToEdit !== null) {
+      const updatedUsers = usersData.map(user => 
+        user.id === userToEdit.id 
+        ? { ...user, DEPTNAME: deptName, CODE: deptCode } // แก้ไขข้อมูล
+        : user
+      );
+      setUsersData(updatedUsers); // อัปเดตข้อมูลในตาราง
+      closeModal(); // ปิด modal
+    }
+  };
+
+  const openEditModal = (user) => {
+    setUserToEdit(user); // เก็บข้อมูลที่ต้องการแก้ไข
+    setDeptCode(user.CODE); // กำหนดค่า DEPT CODE
+    setDeptName(user.DEPTNAME); // กำหนดค่า DEPT NAME
+    setModalOpen(true); // เปิด modal
+  };
+
+  const openDeleteModal = (id) => {
+    setUserToDelete(id); // เก็บ id ของผู้ใช้ที่ต้องการลบ
+    setModalOpen(true); // เปิด modal
+  };
+
+  const closeModal = () => {
+    setModalOpen(false); // ปิด modal
+    setUserToDelete(null); // รีเซ็ตผู้ใช้ที่ต้องการลบ
+    setUserToEdit(null); //รีเซ็ตข้อมูลที่ต้องการแก้ไข
+  };
 
   const getBadge = (status) => {
     switch (status) {
       case 'Active':
-        return 'success'
+        return 'success';
       case 'Inactive':
-        return 'secondary'
+        return 'secondary';
       case 'Pending':
-        return 'warning'
+        return 'warning';
       case 'Banned':
-        return 'danger'
+        return 'danger';
       default:
-        return 'primary'
+        return 'primary';
     }
-  }
+  };
+
+
+
+  const usersDataWithSelection = usersData.map((item, index) => {
+    const _selected = selected.includes(item.id);
+    return {
+      ...item,
+      _selected,
+      _classes: [item._classes, _selected && 'table-selected'],
+    };
+  });
 
   return (
     <CCardBody>
-      Selected: {JSON.stringify(selected)}
+      <div>Selected IDs: {JSON.stringify(selected)}</div> {/* แสดงผล ID ของแถวที่เลือก */}
+
       <CSmartTable
-        items={usersData}
+        items={usersDataWithSelection}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false },
-          'name',
-          'registered',
-          'role',
-          'status',
+          'CODE',
+          'DEPTNAME',
+          'DATE',
+          'EDIT_BY',
+          { key: 'EDIT', label: 'EDIT', _style: { width: '130px', textAlign: 'center'} },
         ]}
-        itemsPerPage={5}
+        itemsPerPage={10}
         columnFilter
         columnSorter
         pagination
         scopedColumns={{
-          select: (item) => {
-            return (
-              <td>
-                <CFormCheck
-                  id={`checkbox${item.id}`}
-                  checked={item._selected}
-                  onChange={(e) => check(e, item.id)}
-                />
-                <CFormLabel variant="custom-checkbox" htmlFor={`checkbox${item.id}`} />
-              </td>
-            )
-          },
+          select: (item) => (
+            <td>
+              <CFormCheck
+                id={`checkbox${item.id}`}
+                checked={item._selected}
+                onChange={(e) => check(e, item.id)} // เปลี่ยนแปลงสถานะการเลือก
+              />
+              <CFormLabel variant="custom-checkbox" htmlFor={`checkbox${item.id}`} />
+            </td>
+          ),
+          EDIT: (item) => (
+            <td>
+              <CButton
+                color="gradient"
+                size="sm"
+                onClick={() => openEditModal(item)}
+              >
+                <CIcon icon={cilPencil} size="lg" />
+              </CButton>
+              <CButton 
+                color="gradient" 
+                size="sm" 
+                className="ml-2"
+                onClick={() => openDeleteModal(item.id)}
+              >
+                <CIcon icon={cilTrash} size="lg" />
+              </CButton>
+            </td>
+          ),
           status: (item) => (
             <td>
-              <CBadge color={getBadge(item.status)}>{item.status}</CBadge>
+              <CBadge color={getBadge(item.EDIT)}>{item.EDIT}</CBadge>
             </td>
           ),
         }}
@@ -77,8 +142,41 @@ const SmartTableSelectableExample = () => {
           hover: true,
         }}
       />
-    </CCardBody>
-  )
-}
 
-export default SmartTableSelectableExample
+      {/* Modal สำหรับยืนยันการลบ */}
+      <CModal 
+        visible={modalOpen} 
+        onClose={closeModal}
+        
+      >
+          <CModalHeader style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px' }}>
+          <CModalTitle style={{ fontSize: '17px' }}>{userToEdit ? 'EDIT DEPARTMENT' : 'DELETE DEPARTMENT'}</CModalTitle>
+        </CModalHeader>
+        <CModalBody>
+          {userToEdit ? (
+            <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px', padding: '20px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <CFormLabel>DEPT CODE</CFormLabel>
+                <input type="text" value={deptCode} onChange={(e) => setDeptCode(e.target.value)} placeholder="Enter DEPT CODE" />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <CFormLabel>DEPT NAME</CFormLabel>
+                <input type="text" value={deptName} onChange={(e) => setDeptName(e.target.value)} placeholder="Enter DEPT NAME" />
+              </div>
+            </CForm>
+          ) : (
+            <div>Are you sure you want to remove this record?</div>  
+          )}
+        </CModalBody>
+        <CModalFooter>
+          <CButton onClick={closeModal} style={{ backgroundColor: '#dddddd'}}>❌</CButton>
+          <CButton color="danger" onClick={userToEdit ? handleEdit : handleDelete} style={{ color: 'white' }}>
+            {userToEdit ? 'Save Changes' : 'Confirm'}
+          </CButton>
+        </CModalFooter>
+      </CModal>
+    </CCardBody>
+  );
+};
+
+export default SmartTableSelectableExample;
