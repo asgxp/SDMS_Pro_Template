@@ -14,6 +14,11 @@ const SmartTable = () => {
   const [isEditing, setIsEditing] = useState(false); // Flag สำหรับตรวจสอบว่าเป็นการแก้ไขหรือไม่
   const [editingUser, setEditingUser] = useState(null); // เก็บข้อมูลผู้ใช้ที่กำลังจะแก้ไข
 
+  const deleteUser = (userId) => {
+    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId)); // แก้ไขให้ใช้ userId และ prevUsers
+};
+
+
   useEffect(() => {
     // สามารถเพิ่ม logic สำหรับการโหลดข้อมูลจาก API หรือไฟล์ที่มีข้อมูลเก่ามาได้ที่นี่
   }, []);
@@ -70,7 +75,7 @@ const SmartTable = () => {
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
               <CButton color="light" onClick={() => setVisible(true)}>➕ เพิ่มข้อมูล</CButton>
             </div>
-            <SmartTableSelectableExample usersData={users} openEditModal={openEditModal} />
+            <SmartTableSelectableExample usersData={users} setUsersData={setUsers} openEditModal={openEditModal} onDelete={deleteUser}   />
           </CCardBody>
         </CCard>
       </CCol>
