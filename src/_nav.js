@@ -245,7 +245,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Dispenser')}</Translation>,
-        to: '/login',
+        to: '/custom-dispenser',
         icon: <FontAwesomeIcon icon={faGasPump} className="nav-icon"/>,
         style: { marginLeft: '10px' }
       },
