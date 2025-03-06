@@ -1,95 +1,71 @@
 import React, { useState } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
-import { cilTrash, cilPencil } from '@coreui/icons';
+import { cilTrash, cilPencil, cilX } from '@coreui/icons';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
-  const [selected, setSelected] = useState([]); // เก็บ id ของแถวที่ถูกเลือก
-  const [modalOpen, setModalOpen] = useState(false); // State สำหรับเปิด/ปิด Modal
-  const [userToDelete, setUserToDelete] = useState(null); // State สำหรับเก็บข้อมูลผู้ใช้ที่ต้องการลบ
-  const [userToEdit, setUserToEdit] = useState(null); // เก็บข้อมูลของผู้ที่ต้องการแก้ไข
-  const [deptCode, setDeptCode] = useState(''); // ค่า DEPT CODE ที่จะแก้ไข
-  const [deptName, setDeptName] = useState(''); // ค่า DEPT NAME ที่จะแก้ไข
+  const [selected, setSelected] = useState([]);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [userToEdit, setUserToEdit] = useState(null);
+  const [deptCode, setDeptCode] = useState('');
+  const [deptName, setDeptName] = useState('');
 
-  const check = (e, id) => {
-    setSelected(prevSelected => {
-      const newSelected = e.target.checked
-        ? [...prevSelected, id] // ถ้าเลือกเพิ่ม id เข้าไป
-        : prevSelected.filter(itemId => itemId !== id); // ถ้ายกเลิกการเลือกเอา id ออก
-      return newSelected;
-    });
+  const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
+    setSelected(prevSelected => e.target.checked
+      ? [...prevSelected, code]
+      : prevSelected.filter(itemCode => itemCode !== code)
+    );
   };
 
   const handleDelete = () => {
     if (userToDelete !== null) {
-      setUsersData(usersData.filter(user => user.id !== userToDelete)); // ลบผู้ใช้ที่มี id ตรงกัน
-      setModalOpen(false); // ปิด modal หลังจากลบ
-      setUserToDelete(null); // รีเซ็ตผู้ใช้ที่ต้องการลบ
+      setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
+      closeDeleteModal();
     }
   };
 
-  const handleEdit = () => {
-    if (userToEdit !== null) {
-      const updatedUsers = usersData.map(user => 
-        user.id === userToEdit.id 
-        ? { ...user, DEPTNAME: deptName, CODE: deptCode } // แก้ไขข้อมูล
-        : user
+const handleEdit = () => {
+  if (userToEdit !== null) {
+      const updatedUsers = usersData.map(user =>
+          user.CODE === userToEdit.CODE ? { ...user, DEPTNAME: deptName, CODE: deptCode } : user
       );
-      setUsersData(updatedUsers); // อัปเดตข้อมูลในตาราง
-      closeModal(); // ปิด modal
-    }
-  };
+      setUsersData(updatedUsers);
+      closeEditModal();
+  }
+};
 
   const openEditModal = (user) => {
-    setUserToEdit(user); // เก็บข้อมูลที่ต้องการแก้ไข
-    setDeptCode(user.CODE); // กำหนดค่า DEPT CODE
-    setDeptName(user.DEPTNAME); // กำหนดค่า DEPT NAME
-    setModalOpen(true); // เปิด modal
+    setUserToEdit(user);
+    setDeptCode(user.CODE);
+    setDeptName(user.DEPTNAME);
+    setEditModalOpen(true);
   };
 
   const openDeleteModal = (id) => {
-    setUserToDelete(id); // เก็บ id ของผู้ใช้ที่ต้องการลบ
-    setModalOpen(true); // เปิด modal
+    setUserToDelete(id);
+    setDeleteModalOpen(true);
   };
 
-  const closeModal = () => {
-    setModalOpen(false); // ปิด modal
-    setUserToDelete(null); // รีเซ็ตผู้ใช้ที่ต้องการลบ
-    setUserToEdit(null); //รีเซ็ตข้อมูลที่ต้องการแก้ไข
+  const closeEditModal = () => {
+    setEditModalOpen(false);
+    setUserToEdit(null);
   };
 
-  const getBadge = (status) => {
-    switch (status) {
-      case 'Active':
-        return 'success';
-      case 'Inactive':
-        return 'secondary';
-      case 'Pending':
-        return 'warning';
-      case 'Banned':
-        return 'danger';
-      default:
-        return 'primary';
-    }
+  const closeDeleteModal = () => {
+    setDeleteModalOpen(false);
+    setUserToDelete(null);
   };
-
-
-
-  const usersDataWithSelection = usersData.map((item, index) => {
-    const _selected = selected.includes(item.id);
-    return {
-      ...item,
-      _selected,
-      _classes: [item._classes, _selected && 'table-selected'],
-    };
-  });
 
   return (
     <CCardBody>
-      <div>Selected IDs: {JSON.stringify(selected)}</div> {/* แสดงผล ID ของแถวที่เลือก */}
-
+       {/* แสดง CODE ที่ถูกเลือก */}
+       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
+        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
+      </div>
       <CSmartTable
-        items={usersDataWithSelection}
+        items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false },
           'CODE',
@@ -107,72 +83,64 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
             <td>
               <CFormCheck
                 id={`checkbox${item.id}`}
-                checked={item._selected}
-                onChange={(e) => check(e, item.id)} // เปลี่ยนแปลงสถานะการเลือก
+                checked={selected.includes(item.CODE)}
+                onChange={(e) => check(e, item.CODE)}
               />
-              <CFormLabel variant="custom-checkbox" htmlFor={`checkbox${item.id}`} />
             </td>
           ),
           EDIT: (item) => (
             <td>
-              <CButton
-                color="gradient"
-                size="sm"
-                onClick={() => openEditModal(item)}
-              >
+              <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
               </CButton>
-              <CButton 
-                color="gradient" 
-                size="sm" 
-                className="ml-2"
-                onClick={() => openDeleteModal(item.id)}
-              >
+              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.id)}>
                 <CIcon icon={cilTrash} size="lg" />
               </CButton>
             </td>
           ),
-          status: (item) => (
-            <td>
-              <CBadge color={getBadge(item.EDIT)}>{item.EDIT}</CBadge>
-            </td>
-          ),
         }}
-        tableProps={{
-          hover: true,
-        }}
+        tableProps={{ hover: true }}
       />
 
-      {/* Modal สำหรับยืนยันการลบ */}
-      <CModal 
-        visible={modalOpen} 
-        onClose={closeModal}
-        
-      >
-          <CModalHeader style={{ backgroundColor: userToEdit ? '#225ec4': '#dc3545' , color: 'white', padding: '10px 10px' }}>
-          <CModalTitle style={{ fontSize: '17px' }}>{userToEdit ? 'EDIT DEPARTMENT' : 'DELETE DEPARTMENT'}</CModalTitle>
+
+      <CModal visible={editModalOpen} onClose={closeEditModal}>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>EDIT DEPARTMENT</CModalTitle>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeEditModal}>
+                      <CIcon icon={cilX} style={{ fontSize: '17px' }} />
+                    </CButton>
         </CModalHeader>
         <CModalBody>
-          {userToEdit ? (
-            <CForm style={{ display: 'flex', flexDirection: 'column',alignItems: 'center', gap: '15px'}}>
-              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px'}}>
-                <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DEPT CODE</CFormLabel>
-                <CFormInput type="text" value={deptCode} onChange={(e) => setDeptCode(e.target.value)} style={{ width: '200px'}} placeholder="Enter DEPT CODE" />
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center'}}>
-                <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DEPT NAME</CFormLabel>
-                <CFormInput type="text" value={deptName} onChange={(e) => setDeptName(e.target.value)} style={{ width: '200px'}} placeholder="Enter DEPT NAME" />
-              </div>
-            </CForm>
-          ) : (
-            <div>Are you sure you want to remove this record?</div>  
-          )}
+          <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DEPT CODE</CFormLabel>
+            <CFormInput type="text" value={deptCode} onChange={(e) => setDeptCode(e.target.value)} style={{ width: '200px' }}/>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DEPT NAME</CFormLabel>
+            <CFormInput type="text" value={deptName} onChange={(e) => setDeptName(e.target.value)} style={{ width: '200px' }}/>
+          </div>
+          </CForm>
         </CModalBody>
         <CModalFooter>
-          <CButton onClick={closeModal} style={{ backgroundColor: '#dddddd'}}>❌</CButton>
-          <CButton color="danger" onClick={userToEdit ? handleEdit : handleDelete} style={{ color: 'white' }}>
-            {userToEdit ? 'บันทึก' : 'ยืนยัน'}
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeEditModal}>
+            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
           </CButton>
+          <CButton onClick={handleEdit} style={{ backgroundColor: '#007bff', color: 'white'}}>บันทึก</CButton>
+        </CModalFooter>
+      </CModal>
+
+      <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
+          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE DEPARTMENT</CModalTitle>
+          <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
+                      <CIcon icon={cilX} size = "lg" />
+                    </CButton>
+        </CModalHeader>
+        <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
+        <CModalFooter>
+          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9'}}>❌</CButton>
+          <CButton color="danger" onClick={handleDelete} style={{color: 'white'}}>ยืนยัน</CButton>
         </CModalFooter>
       </CModal>
     </CCardBody>
