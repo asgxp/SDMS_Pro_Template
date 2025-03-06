@@ -5,7 +5,7 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX } from '@coreui/icons';
+import { cilX, cilViewQuilt } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 
 const SmartTable = () => {
@@ -79,14 +79,15 @@ const addOrUpdateData = () => {
     <CRow>
       <CCol xs={12}>
         <CCard className="mb-4" style={{ width: '90%', maxWidth: '1500px', margin: 'auto' }}>
-          <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <CIcon icon={cilViewQuilt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>DEPARTMENT</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton color="light" onClick={() => setVisible(true)}>➕ เพิ่มข้อมูล</CButton>
+              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#8A2BE2'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}

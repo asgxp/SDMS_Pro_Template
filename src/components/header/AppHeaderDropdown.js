@@ -14,14 +14,14 @@ import {
 } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 
-import avatar8 from './../../assets/images/avatars/8.jpg'
+import BlueProfile from './../../assets/images/avatars/BlueProfile.png'
 
 const AppHeaderDropdown = () => {
   const { t } = useTranslation()
   return (
     <CDropdown variant="nav-item" alignment="end">
       <CDropdownToggle className="py-0" caret={false}>
-        <CAvatar src={avatar8} size="md" />
+        <CAvatar src={BlueProfile} size="md" />
       </CDropdownToggle>
       <CDropdownMenu className="pt-0">
         <CDropdownHeader className="bg-body-secondary text-body-secondary fw-semibold rounded-top mb-2">

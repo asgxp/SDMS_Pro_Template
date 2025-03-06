@@ -70,12 +70,12 @@ const AppHeader = () => {
             </CNavLink>
           </CNavItem>
           <CNavItem>
-            <CNavLink className="NavLink" href ='/#/forms/form-control'>{t('Monitor')} </CNavLink>
+            <CNavLink className="NavLink" href ='/#/forms/form-control'>{t('Realtime')} </CNavLink>
           </CNavItem>  
-        </CHeaderNav>
+        </CHeaderNav >
 
         <CHeaderNav className="NavTheme d-flex justify-content-end">
-          
+        <AppHeaderDropdownNotif />
           <CDropdown variant="nav-item" placement="bottom-end">
             <CDropdownToggle caret={false}>
               <CIcon icon={cilLanguage} size="lg" />

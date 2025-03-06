@@ -8,13 +8,13 @@ const AppFooter = () => {
         <span className="ms-1">Smart Dispenser Management System &copy; 2025 </span>
       </div>
       <div className="ms-auto">
-        <span className="me-1">Powered by</span>
+
         <a
-          href="https://coreui.io/product/react-dashboard-template/"
+          href="https://asgexperience.co.th/"
           target="_blank"
           rel="noopener noreferrer"
         >
-          ASG Experience Company Limited CO ., LTD.(THAILAND)
+          ASG Experience Company Limited(THAILAND)
         </a>
       </div>
     </CFooter>

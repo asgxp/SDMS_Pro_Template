@@ -109,7 +109,7 @@ div.Container {
 }
 @media (min-width: 1420px) {
   .NavLink::after {
-    content: "Real-Time";  
+    content: "Monitor";  
     display: inline;
   }
   .NavLink {
@@ -143,4 +143,8 @@ div.Container {
   filter: invert(12%) sepia(20%) saturate(150%) hue-rotate(210deg) brightness(85%) contrast(80%);
   opacity: 0.60; 
   fill: none; 
+}
+
+.always-white-text {
+  color: white !important;
 }
