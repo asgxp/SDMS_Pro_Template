@@ -4,123 +4,163 @@ import {
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
+import CIcon from '@coreui/icons-react';
+import { cilX } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faGasPump } from '@fortawesome/free-solid-svg-icons';
 
 const SmartTable = () => {
   const [visible, setVisible] = useState(false);
   const [dispCode, setDispCode] = useState('');
   const [dispName, setDispName] = useState('');
   const [dispPTS, setDispPTS] = useState('');
-  const [users, setUsers] = useState(usersData); // เริ่มต้นด้วยข้อมูลจาก _data.js
-  const [isEditing, setIsEditing] = useState(false); // Flag สำหรับตรวจสอบว่าเป็นการแก้ไขหรือไม่
-  const [editingUser, setEditingUser] = useState(null); // เก็บข้อมูลผู้ใช้ที่กำลังจะแก้ไข
+  const [users, setUsers] = useState(usersData);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
 
+  // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId)); // แก้ไขให้ใช้ userId และ prevUsers
-};
-
+    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+  };
 
   useEffect(() => {
     // สามารถเพิ่ม logic สำหรับการโหลดข้อมูลจาก API หรือไฟล์ที่มีข้อมูลเก่ามาได้ที่นี่
   }, []);
 
-  // ฟังก์ชันเพิ่มข้อมูลใหม่หรือแก้ไขข้อมูลเดิม
-  const addOrUpdateData = () => {
-    if (!dispName.trim()) return; // ป้องกันการเพิ่มข้อมูลว่าง
+  const getNextCode = () => {
+    // หาค่า CODE ล่าสุดที่เป็นตัวเลข
+    const lastCode = users
+      .map(user => parseInt(user.CODE, 10))
+      .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
+      .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
 
-    const newCode = dispCode.trim() ? dispCode : (users.length + 1).toString().padStart(3, '0'); // ใช้ค่าที่กรอก ถ้าไม่มีใช้ index+1
-    const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-
-    const newUser = {
-      CODE: newCode,
-      DISP_NAME: dispName,
-      DATE: newDate,
-      EDIT_BY: 'Admin', // ผู้บันทึก
-      EDIT: '', // ช่องว่าง
-    };
-
-    if (isEditing) {
-      // ถ้าเป็นการแก้ไข, update ข้อมูล
-      setUsers(users.map(user => (user.CODE === editingUser.CODE ? newUser : user)));
-    } else {
-      // ถ้าเป็นการเพิ่มข้อมูล, เพิ่มลงไป
-      setUsers([...users, newUser]);
-    }
-
-    setVisible(false); // ปิด modal
-    setDispCode(''); // เคลียร์ค่า DISP CODE
-    setDispPTS(''); // เคลียร์ค่า DISP PTS
-    setDispName(''); // เคลียร์ค่า DISP NAME
-    setIsEditing(false); // รีเซ็ตสถานะการแก้ไข
-    setEditingUser(null); // รีเซ็ตข้อมูลการแก้ไข
+    return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
   };
 
-  // ฟังก์ชันเปิด modal สำหรับแก้ไข
+  const addOrUpdateData = () => {
+    if (!dispCode.trim()) {
+      alert("กรุณากรอก CODE");
+      return;
+    }
+    if (!dispName.trim()) {
+      alert("กรุณากรอกชื่อหัวจ่าย");
+      return;
+    }
+
+    const newCode = dispCode.trim();
+    const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+  
+    const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+
+    const newUser = {
+      id: newId,
+      CODE: newCode,
+      DISPENSER: dispName,
+      DATE: newDate,
+      EDIT_BY: 'Admin',
+      EDIT: '',
+    };
+
+    setUsers(prevUsers => {
+      if (isEditing) {
+        return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+      }
+      return [...prevUsers, newUser];
+    });
+
+    closeModal();
+  };
+
+  // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setDispCode(user.CODE);
-    setDispPTS(user.PTS_CODE || ''); 
-    setDispName(user.DISP_NAME);
+    setDispPTS(user.PTS_CODE || '');
+    setDispName(user.DISPENSER);
     setIsEditing(true);
-    setEditingUser(user); // เก็บข้อมูลของ user ที่จะทำการแก้ไข
-    setVisible(true); // เปิด modal
+    setEditingUser(user);
+    setVisible(true);
+  };
+
+  // ปิด modal
+  const closeModal = () => {
+    setVisible(false);
+    setDispPTS('');
+    setDispCode('');
+    setDispName('');
+    setIsEditing(false);
+    setEditingUser(null);
   };
 
   const handlePTSChange = (e) => {
-    setDispPTS(e.target.value);
+    setDispPTS(e.target.value)
   }
 
   return (
     <CRow>
       <CCol xs={12}>
         <CCard className="mb-4" style={{ width: '90%', maxWidth: '1500px', margin: 'auto' }}>
-          <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <FontAwesomeIcon icon={faGasPump} className="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }}/>
             <strong>DISPENSER</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton color="light" onClick={() => setVisible(true)}>➕ เพิ่มข้อมูล</CButton>
+              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#8A2BE2'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
             </div>
-            <SmartTableSelectableExample usersData={users} setUsersData={setUsers} openEditModal={openEditModal} onDelete={deleteUser}   />
+            <SmartTableSelectableExample
+              usersData={users}
+              setUsersData={setUsers}
+              openEditModal={openEditModal}
+              onDelete={deleteUser}
+            />
           </CCardBody>
         </CCard>
       </CCol>
 
-      {/* MODAL - DISPENSER SETTING */}
-      <CModal visible={visible} onClose={() => setVisible(false)}>
-        <CModalHeader style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px' }}>
-          <CModalTitle style={{ fontSize: '17px' }}>{isEditing ? 'EDIT DISPENSER' : 'DISPENSER SETTING'}</CModalTitle>
+      {/* MODAL - DEPARTMENT SETTING */}
+      <CModal visible={visible} onClose={closeModal}>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT DISPENSER' : 'DISPENSER SETTING'}</CModalTitle>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
+            <CIcon icon={cilX} style={{ fontSize: '17px' }} />
+          </CButton>
         </CModalHeader>
 
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DISP CODE :</CFormLabel>
-              <CFormInput type="text" value={dispCode} onChange={(e) => setDispCode(e.target.value)} style={{ width: '200px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={dispCode} onChange={(e) => setDispCode(e.target.value)} style={{ width: '200px' }} placeholder="กรุณากรอก CODE" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' }}>PTS CODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PTS CODE :</CFormLabel>
               <CFormSelect value={dispPTS} onChange={(e) => setDispPTS(e.target.value)} style={{ width: '200px' }}>
               <option value="">เลือก PTS</option>
-                <option value="electronics">PT001</option>
-                <option value="clothing">PT002</option>
-                <option value="books">PT003</option>
+                <option value="PTS01">PT001</option>
+                <option value="PTS02">PT002</option>
+                <option value="PTS03">PT003</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DISP NAME :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DISPENSER :</CFormLabel>
               <CFormInput type="text" value={dispName} onChange={(e) => setDispName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อหัวจ่าย" />
             </div>
           </CForm>
         </CModalBody>
 
         <CModalFooter>
-          <CButton style={{ backgroundColor: '#dddddd'}} onClick={() => setVisible(false)}>❌</CButton>
-          <CButton style={{ backgroundColor: '#007bff', borderColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>บันทึก</CButton>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeModal}>
+            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
+          </CButton>
+          <CButton style={{ backgroundColor: '#007bff', borderColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>
+            บันทึก
+          </CButton>
         </CModalFooter>
       </CModal>
     </CRow>
@@ -128,3 +168,6 @@ const SmartTable = () => {
 };
 
 export default SmartTable;
+
+
+

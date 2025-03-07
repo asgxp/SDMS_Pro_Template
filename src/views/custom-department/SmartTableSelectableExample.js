@@ -29,7 +29,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
 const handleEdit = () => {
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, DEPTNAME: deptName, CODE: deptCode } : user
+          user.CODE === userToEdit.CODE ? { ...user, DEPARTMENT: deptName, CODE: deptCode } : user
       );
       setUsersData(updatedUsers);
       closeEditModal();
@@ -39,7 +39,7 @@ const handleEdit = () => {
   const openEditModal = (user) => {
     setUserToEdit(user);
     setDeptCode(user.CODE);
-    setDeptName(user.DEPTNAME);
+    setDeptName(user.DEPARTMENT);
     setEditModalOpen(true);
   };
 
@@ -69,7 +69,7 @@ const handleEdit = () => {
         columns={[
           { key: 'select', label: '', filter: false, sorter: false },
           'CODE',
-          'DEPTNAME',
+          'DEPARTMENT',
           'DATE',
           'EDIT_BY',
           { key: 'EDIT', label: 'EDIT', _style: { width: '130px', textAlign: 'center'} },
@@ -113,11 +113,11 @@ const handleEdit = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DEPT CODE</CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' }}>CODE : </CFormLabel>
             <CFormInput type="text" value={deptCode} onChange={(e) => setDeptCode(e.target.value)} style={{ width: '200px' }}/>
           </div>
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DEPT NAME</CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px'}}>DEPARTMENT : </CFormLabel>
             <CFormInput type="text" value={deptName} onChange={(e) => setDeptName(e.target.value)} style={{ width: '200px' }}/>
           </div>
           </CForm>

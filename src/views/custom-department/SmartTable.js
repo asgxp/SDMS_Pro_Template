@@ -31,7 +31,11 @@ const getNextCode = () => {
 };
 
 const addOrUpdateData = () => {
-  if (!deptName.trim()) return;
+  //if (!deptName.trim()) return;
+  if (!deptName.trim()) {
+    alert("กรุณากรอกชื่อแผนก");
+    return;
+  }
 
   const newCode = deptCode.trim() ? deptCode : getNextCode();
   const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
@@ -41,7 +45,7 @@ const addOrUpdateData = () => {
   const newUser = {
     id: newId,
     CODE: newCode,
-    DEPTNAME: deptName,
+    DEPARTMENT: deptName,
     DATE: newDate,
     EDIT_BY: 'Admin',
     EDIT: '',
@@ -60,7 +64,7 @@ const addOrUpdateData = () => {
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setDeptCode(user.CODE);
-    setDeptName(user.DEPTNAME);
+    setDeptName(user.DEPARTMENT);
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -111,12 +115,12 @@ const addOrUpdateData = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DEPT CODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
               <CFormInput type="text" value={deptCode} onChange={(e) => setDeptCode(e.target.value)} style={{ width: '200px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' }}>DEPT NAME :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DEPARTMENT :</CFormLabel>
               <CFormInput type="text" value={deptName} onChange={(e) => setDeptName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อแผนก" />
             </div>
           </CForm>
