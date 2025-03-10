@@ -108,7 +108,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Route')}</Translation>,
-        to: '/forms/range', //name: 'Range'
+        to: '/custom-route',
         icon: <CIcon icon={cilFork} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },
