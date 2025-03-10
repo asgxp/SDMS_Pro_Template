@@ -43,6 +43,10 @@ const SmartTable = () => {
       alert("กรุณากรอก CODE");
       return;
     }
+    if (!dispPTS.trim()) {
+      alert("กรุณาเลือก PTS");
+      return;
+    }
     if (!dispName.trim()) {
       alert("กรุณากรอกชื่อหัวจ่าย");
       return;
@@ -99,7 +103,7 @@ const SmartTable = () => {
   return (
     <CRow>
       <CCol xs={12}>
-        <CCard className="mb-4" style={{ width: '90%', maxWidth: '1500px', margin: 'auto' }}>
+        <CCard className="mb-4" style={{ width: '90%', maxWidth: '850px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <FontAwesomeIcon icon={faGasPump} className="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }}/>
             <strong>DISPENSER</strong>

@@ -27,6 +27,14 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   };
 
 const handleEdit = () => {
+  if (!deptCode.trim()) {
+    alert("กรุณากรอกเลขที่ต้องการแก้ไข");
+    return;
+  }
+  if (!deptName.trim()) {
+    alert("กรุณากรอกชื่อแผนก");
+    return;
+  }
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
           user.CODE === userToEdit.CODE ? { ...user, DEPARTMENT: deptName, CODE: deptCode } : user
@@ -68,11 +76,11 @@ const handleEdit = () => {
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false },
-          'CODE',
+          { key: 'CODE', label: 'CODE', _style: { width: '80px' } },
           'DEPARTMENT',
-          'DATE',
-          'EDIT_BY',
-          { key: 'EDIT', label: 'EDIT', _style: { width: '130px', textAlign: 'center'} },
+          { key: 'DATE', label: 'DATE', _style: { width: '150px' } },
+          { key: 'EDIT_BY', label: 'EDIT_BY', _style: { width: '130px' } },
+          { key: 'EDIT', label: 'EDIT', _style: { width: '130px' } },
         ]}
         itemsPerPage={10}
         columnFilter

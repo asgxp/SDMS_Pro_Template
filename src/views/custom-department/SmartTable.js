@@ -82,7 +82,7 @@ const addOrUpdateData = () => {
   return (
     <CRow>
       <CCol xs={12}>
-        <CCard className="mb-4" style={{ width: '90%', maxWidth: '1500px', margin: 'auto' }}>
+        <CCard className="mb-4" style={{ width: '90%', maxWidth: '800px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilViewQuilt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>DEPARTMENT</strong>

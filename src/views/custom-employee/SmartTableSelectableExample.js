@@ -31,6 +31,26 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   };
 
 const handleEdit = () => {
+  if (!empCode.trim()) {
+    alert("กรุณากรอกรหัสที่ต้องการแก้ไข");
+    return;
+  }
+  if (!empName.trim()) {
+    alert("กรุณากรอกชื่อ");
+    return;
+  }
+  if (!empDept.trim()) {
+    alert("กรุณาเลือกแผนก");
+    return;
+  }
+  if (!truckNum.trim()) {
+    alert("กรุณากรอกเลขรถ");
+    return;
+  }
+  if (!ID_Card.trim()) {
+    alert("กรุณากรอกID-CARD");
+    return;
+  }
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
           user.CODE === userToEdit.CODE ? { ...user, NAME: empName, CODE: empCode ,DEPARTMENT: empDept,  TRUCK_NUM: truckNum,  ID_CARD: ID_Card} : user
@@ -75,12 +95,12 @@ const handleEdit = () => {
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false },
-          'CODE',
+          { key: 'CODE', label: 'CODE', _style: { width: '85px' } },
           'NAME',
           'DEPARTMENT',
-          'TRUCK_NUM',
-          'ID_CARD',
-          { key: 'EDIT', label: 'EDIT', _style: { width: '130px', textAlign: 'center'} },
+          { key: 'TRUCK_NUM', label: 'TRUCK_NUM', _style: { width: '150px' } },
+          { key: 'ID_CARD', label: 'ID_CARD', _style: { width: '150px' } },
+          { key: 'EDIT', label: 'EDIT', _style: { width: '130px' } },
         ]}
         itemsPerPage={10}
         columnFilter
@@ -162,7 +182,7 @@ const handleEdit = () => {
 
       <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
-          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE DEPARTMENT</CModalTitle>
+          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE NAME</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
                       <CIcon icon={cilX} size = "lg" />
                     </CButton>

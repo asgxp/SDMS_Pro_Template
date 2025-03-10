@@ -29,6 +29,19 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   };
 
 const handleEdit = () => {
+  if (!routeCode.trim()) {
+    alert("กรุณาระบุรหัสที่ต้องการแก้ไข");
+    return;
+  }
+  if (!routeName.trim()) {
+    alert("กรุณาระบุเส้นทาง");
+    return;
+  }
+  if (!distance.trim()) {
+    alert("กรุณากรอกระยะทาง");
+    return;
+  }
+  
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
           user.CODE === userToEdit.CODE ? { ...user, ROUTE: routeName, CODE: routeCode ,  DISTANCE: distance} : user
@@ -71,10 +84,10 @@ const handleEdit = () => {
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false },
-          'CODE',
+          { key: 'CODE', label: 'CODE', _style: { width: '130px'}},
           'ROUTE',
-          { key: 'DISTANCE', label: 'DISTANCE (KM)'},
-          { key: 'EDIT', label: 'EDIT', _style: { width: '130px', textAlign: 'center'} },
+          { key: 'DISTANCE', label: 'DISTANCE (KM)', _style: { width: '170px'}},
+          { key: 'EDIT', label: 'EDIT', _style: { width: '130px' } },
         ]}
         itemsPerPage={10}
         columnFilter

@@ -39,6 +39,18 @@ const addOrUpdateData = () => {
     alert("กรุณากรอกชื่อ");
     return;
   }
+  if (!empDept.trim()) {
+    alert("กรุณาเลือกแผนก");
+    return;
+  }
+  if (!truckNum.trim()) {
+    alert("กรุณากรอกเลขรถ");
+    return;
+  }
+  if (!ID_Card.trim()) {
+    alert("กรุณากรอกID-CARD");
+    return;
+  }
   
 
   const newCode = empCode.trim() ? empCode : getNextCode();
@@ -95,7 +107,7 @@ const addOrUpdateData = () => {
   return (
     <CRow>
       <CCol xs={12}>
-        <CCard className="mb-4" style={{ width: '90%', maxWidth: '1500px', margin: 'auto' }}>
+        <CCard className="mb-4" style={{ width: '90%', maxWidth: '1200px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilWc} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>EMPLOYEE</strong>

@@ -115,7 +115,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Supplier')}</Translation>,
-        to: '/forms/input-group',
+        to: '/custom-supplier',
         icon: <CIcon icon={cilIndustry} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },
