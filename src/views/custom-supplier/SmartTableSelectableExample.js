@@ -101,8 +101,8 @@ const handleEdit = () => {
         columns={[
           { key: 'select', label: '', filter: false, sorter: false },
           { key: 'CODE', label: 'CODE', _style: { width: '80px' } },
-          'COMPANY',
-          'ADDRESS',
+          { key: 'COMPANY', label: 'COMPANY', _style: { width: '250px' }},
+          { key: 'ADDRESS', label: 'ADDRESS', _style: { width: '250px' }},
           { key: 'PHONE', label: 'PHONE', _style: { width: '150px' }},
           { key: 'TAX_ID', label: 'TAX_ID', _style: { width: '160px' } },
           'BRANCH',

@@ -133,7 +133,7 @@ const addOrUpdateData = () => {
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DISTANCE :</CFormLabel>
-              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเลขรถ" />
+              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px' }} placeholder="กรอกระยะทาง" />
             </div>
           </CForm>
         </CModalBody>
