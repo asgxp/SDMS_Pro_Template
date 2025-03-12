@@ -129,7 +129,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Truck')}</Translation>,
-        to: '/forms/floating-labels',
+        to: '/custom-truck',
         icon: <CIcon icon={cilTruck} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },

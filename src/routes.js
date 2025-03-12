@@ -74,6 +74,8 @@ const CUS_Employee = React.lazy(() => import('./views/custom-employee/SmartTable
 const CUS_Route = React.lazy(() => import('./views/custom-route/SmartTable'))
 const CUS_Supplier = React.lazy(() => import('./views/custom-supplier/SmartTable'))
 const CUS_TruckType = React.lazy(() => import('./views/custom-trucktype/SmartTable'))
+const CUS_Truck = React.lazy(() => import('./views/custom-truck/SmartTable'))
+
 
 const routes = [
   { path: '/', exact: true, name: <Translation>{(t) => t('home')}</Translation> },
@@ -205,6 +207,7 @@ const routes = [
   { path: '/custom-route', name: 'Route Smart Table', element: CUS_Route },
   { path: '/custom-supplier', name: 'Supllier Smart Table', element: CUS_Supplier },
   { path: '/custom-trucktype', name: 'TruckType Smart Table', element: CUS_TruckType },
+  { path: '/custom-truck', name: 'Truck Smart Table', element: CUS_Truck },
 ]
 
 export default routes

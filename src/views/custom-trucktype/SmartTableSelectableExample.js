@@ -11,7 +11,6 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [userToEdit, setUserToEdit] = useState(null);
   const [trucktypeCode, setTruckTypeCode] = useState('');
   const [trucktypeName, setTruckTypeName] = useState('');
-  const [distance, setDistance] = useState('');
   
 
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
@@ -37,14 +36,11 @@ const handleEdit = () => {
     alert("กรุณาระบุชนิดรถ");
     return;
   }
-  if (!distance.trim()) {
-    alert("กรุณากรอกอัตราการกินน้ำมัน");
-    return;
-  }
+
   
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, TYPE: trucktypeName , CODE: trucktypeCode ,  DISTANCE: distance} : user
+          user.CODE === userToEdit.CODE ? { ...user, TYPE: trucktypeName , CODE: trucktypeCode } : user
       );
       setUsersData(updatedUsers);
       closeEditModal();
@@ -55,7 +51,6 @@ const handleEdit = () => {
     setUserToEdit(user);
     setTruckTypeCode(user.CODE);
     setTruckTypeName(user.TYPE);
-    setDistance(user.DISTANCE);
     setEditModalOpen(true);
   };
 
@@ -84,10 +79,9 @@ const handleEdit = () => {
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false },
-          { key: 'CODE', label: 'CODE', _style: { width: '130px'}},
+          { key: 'CODE', label: 'CODE', _style: { width: '100px'}},
           { key: 'TYPE', label: 'TYPE', _style: { width: '300px'}},
-          { key: 'DISTANCE', label: 'DISTANCE (KM)/LITER', _style: { width: '140px'}},
-          { key: 'EDIT', label: 'EDIT', _style: { width: '130px' } },
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px'},sorter: false, }
         ]}
         itemsPerPage={10}
         columnFilter
@@ -131,14 +125,10 @@ const handleEdit = () => {
             <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' }}>CODE : </CFormLabel>
             <CFormInput type="text" value={trucktypeCode} onChange={(e) => setTruckTypeCode(e.target.value)} style={{ width: '200px' }}/>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px'}}>TYPE : </CFormLabel>
             <CFormInput type="text" value={trucktypeName} onChange={(e) => setTruckTypeName(e.target.value)} style={{ width: '200px' }}/>
           </div>     
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>KM/LITER :</CFormLabel>
-            <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px' }}/>
-          </div>
           </CForm>
         </CModalBody>
         <CModalFooter>

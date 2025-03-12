@@ -1,0 +1,299 @@
+import React, { useState } from 'react';
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
+import CIcon from '@coreui/icons-react';
+import MultiSelect from './MultiSelect';
+import { cilTrash, cilPencil, cilX } from '@coreui/icons';
+
+const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const [selected, setSelected] = useState([]);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [userToEdit, setUserToEdit] = useState(null);
+  const [truckCode, setTruckCode] = useState('');
+  const [truckName, setTruckName] = useState('');
+  const [type, setType] = useState('');
+  const [limit, setLimit] = useState('');
+  const [unit, setUnit] = useState('');
+  const [fuel, setFuel] = useState('');
+  const [miles, setMiles] = useState('');
+  const [distance, setDistance] = useState('');
+  const [IDCard, setIDCard] = useState('');
+  const [pin, setPin] = useState('');
+  const [branch, setBranch] = useState('');
+  const [fuelbranch, setFuelBranch] = useState([]);
+
+  const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
+    setSelected(prevSelected => e.target.checked
+      ? [...prevSelected, code]
+      : prevSelected.filter(itemCode => itemCode !== code)
+    );
+  };
+
+  const handleDelete = () => {
+    if (userToDelete !== null) {
+      setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
+      closeDeleteModal();
+    }
+  };
+
+const handleEdit = () => {
+  if (!truckCode.trim()) {
+    alert("กรุณากรอกรหัสที่ต้องการแก้ไข");
+    return;
+  }
+  if (!truckName.trim()) {
+    alert("กรุณากรอกเลขรถ");
+    return;
+  }
+  if (!type.trim()) {
+    alert("กรุณาเลือกประเภทรถ");
+    return;
+  }
+  if (!limit.trim()) {
+    alert("กรุณากำหนดขอบเขตการเติม");
+    return;
+  }
+  if (!fuel.trim()) {
+    alert("กรุณาเลือกประเภทน้ำมัน");
+    return;
+  }
+  if (!miles.trim()) {
+    alert("กรุณากรอกเลขไมล์");
+    return;
+  }
+  if (!distance.trim()) {
+    alert("กรุณากรอกอัตรากินน้ำมัน");
+    return;
+  }
+  if (!IDCard.trim()) {
+    alert("กรุณากรอกไอดีการ์ด");
+    return;
+  }
+  if (!pin.trim()) {
+    alert("กรุณากรอกรหัส Pin");
+    return;
+  }
+  if (!branch.trim()) {
+    alert("กรุณาเลือกสาขา");
+    return;
+  }
+  /*if (!fuelbranch || fuelbranch.length === 0) {
+    alert("กรุณากำหนดสาขาที่สามารถเติมน้ำมันได้");
+    return;
+  }*/
+  if (userToEdit !== null) {
+      const updatedUsers = usersData.map(user =>
+          user.CODE === userToEdit.CODE ? { ...user, NAME: truckName, CODE: truckCode ,  TYPE: type, LIMIT: limit, UNIT: unit ,  FUEL: fuel,  MILES: miles,  DISTANCE: distance ,ID_CARD: IDCard , PIN: pin , BRANCH: branch , FUEL_BRANCH: fuelbranch} : user
+      );
+      setUsersData(updatedUsers);
+      closeEditModal();
+  }
+};
+
+  const openEditModal = (user) => {
+    setUserToEdit(user);
+    setTruckCode(user.CODE);
+    setTruckName(user.NAME);
+    setType(user.TYPE || '');
+    setLimit(user.LIMIT);
+    setUnit(user.UNIT || '');
+    setFuel(user.FUEL || '');
+    setMiles(user.MILES);
+    setDistance(user.DISTANCE);
+    setIDCard(user.ID_CARD);
+    setPin(user.PIN);
+    setBranch(user.BRANCH || '');
+    setFuelBranch(user.FUEL_BRANCH || ['']);
+    setEditModalOpen(true);
+  };
+
+  const openDeleteModal = (id) => {
+    setUserToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const closeEditModal = () => {
+    setEditModalOpen(false);
+    setUserToEdit(null);
+  };
+
+  const closeDeleteModal = () => {
+    setDeleteModalOpen(false);
+    setUserToDelete(null);
+  };
+
+  return (
+    <CCardBody>
+       {/* แสดง CODE ที่ถูกเลือก */}
+       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
+        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
+      </div>
+      <CSmartTable
+        items={usersData}
+        columns={[
+          { key: 'select', label: '', filter: false, sorter: false },
+          { key: 'CODE', label: 'CODE', _style: { width: '100px' } },
+          { key: 'NAME', label: 'NAME', _style: { width: '130px' }},
+          { key: 'TYPE', label: 'TYPE', _style: { width: '180px' }},
+          { key: 'LIMIT', label: 'LIMIT', _style: { width: '80px' }},
+          { key: 'UNIT', label: 'UNIT', _style: { width: '130px' }},
+          { key: 'FUEL', label: 'FUEL', _style: { width: '130px' } },
+          'BRANCH',
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px'},sorter: false, }
+        ]}
+        itemsPerPage={10}
+        columnFilter
+        columnSorter
+        pagination
+        scopedColumns={{
+          select: (item) => (
+            <td style={{ textAlign: 'right' }}>
+              <CFormCheck
+                id={`checkbox${item.id}`}
+                checked={selected.includes(item.CODE)}
+                onChange={(e) => check(e, item.CODE)}
+              />
+            </td>
+          ),
+          EDIT: (item) => (
+            <td>
+              <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
+                <CIcon icon={cilPencil} size="lg" />
+              </CButton>
+              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.id)}>
+                <CIcon icon={cilTrash} size="lg" />
+              </CButton>
+            </td>
+          ),
+          LIMIT: (item) => (
+            <td style={{ textAlign: 'right' }}>
+                {item.LIMIT} 
+            </td>
+        ),
+        }}
+        tableProps={{ hover: true }}
+      />
+
+
+      <CModal visible={editModalOpen} onClose={closeEditModal}>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>EDIT TRUCK</CModalTitle>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeEditModal}>
+                      <CIcon icon={cilX} style={{ fontSize: '17px' }} />
+                    </CButton>
+        </CModalHeader>
+        <CModalBody>
+          <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' }}>CODE : </CFormLabel>
+            <CFormInput type="text" value={truckCode} onChange={(e) => setTruckCode(e.target.value)} style={{ width: '200px' }}/>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px'}}>NAME : </CFormLabel>
+            <CFormInput type="text" value={truckName} onChange={(e) => setTruckName(e.target.value)} style={{ width: '200px' }}/>
+          </div>
+          
+          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>TYPE :</CFormLabel>
+            <CFormSelect value={type} onChange={(e) => setType(e.target.value)} style={{ width: '200px' }}>
+              <option value="">เลือกประเภทรถ</option>
+                <option value="รถบรรทุก10ล้อ">รถบรรทุก10ล้อ</option>
+                <option value="รถปิคอัพ">รถปิคอัพ</option>
+                <option value="รถบรรทุก8ล้อ">รถบรรทุก8ล้อ</option>
+                <option value="รถกระบะ">รถกระบะ</option>
+                <option value="รถบรรทุก6ล้อ">รถบรรทุก6ล้อ</option>
+                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+            </CFormSelect>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '60px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>LIMIT :</CFormLabel>
+            <CFormInput type="text" value={limit} onChange={(e) => setLimit(e.target.value)} style={{ width: '80px' }} placeholder="ปริมาณ" />
+            <CFormLabel style={{ width: '60px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>UNIT :</CFormLabel>
+            <CFormSelect value={unit} onChange={(e) => setUnit(e.target.value)} style={{ width: '140px' }}>
+              <option value="">เลือกหน่วย</option>
+                <option value="LTR/DAY">LTR/DAY</option>
+                <option value="LTR/MONTH">LTR/MONTH</option>
+                <option value="LTR/YEAR">LTR/YEAR</option>
+                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+            </CFormSelect>
+          </div>
+          
+          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>FUEL :</CFormLabel>
+            <CFormSelect value={fuel} onChange={(e) => setFuel(e.target.value)} style={{ width: '200px' }}>
+              <option value="">เลือกชนิดน้ำมัน</option>
+                <option value="ดีเซล">ดีเซล</option>
+                <option value="เบนซิน">เบนซิน</option>
+                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+            </CFormSelect>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' }}>MILES : </CFormLabel>
+            <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '200px' }}/>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DISTANCE :</CFormLabel>
+            <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '100px' }}/>
+            <CFormLabel style={{ width: '70px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>KM/LTR</CFormLabel>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' }}>ID_CARD : </CFormLabel>
+            <CFormInput type="text" value={IDCard} onChange={(e) => setIDCard(e.target.value)} style={{ width: '200px' }}/>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' }}>PIN : </CFormLabel>
+            <CFormInput type="text" value={pin} onChange={(e) => setPin(e.target.value)} style={{ width: '200px' }}/>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center'  , marginBottom: '10px'}}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>BRANCH :</CFormLabel>
+            <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
+              <option value="">เลือกสาขา</option>
+                <option value="สาขาปตท.สุขุมวิท">สาขาปตท.สุขุมวิท</option>
+                <option value="สาขาบางจาก เพลินจิต">สาขาบางจาก เพลินจิต</option>
+                <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>
+                <option value="สาขาเอสโซ่ พระราม9">สาขาเอสโซ่ พระราม9</option>
+                <option value="สาขาคาลเท็กซ์ เจริญกรุง">สาขาคาลเท็กซ์ เจริญกรุง</option>
+                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+            </CFormSelect>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center' , marginLeft: '10px'  }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>FUEL BRANCH :</CFormLabel>
+            <MultiSelect value={fuelbranch} onChange={(e) => setFuelBranch(e.target.value)} selectedValues={fuelbranch} style={{ width: '200px' }}
+                options = {[
+                  { value: "สาขาปตท.สุขุมวิท", label: "สาขาปตท.สุขุมวิท" },
+                  { value: "สาขาบางจาก เพลินจิต", label: "สาขาบางจาก เพลินจิต" },
+                  { value: "สาขาเชลล์ สีลม", label: "สาขาเชลล์ สีลม" },
+                  { value: "สาขาเอสโซ่ พระราม9", label: "สาขาเอสโซ่ พระราม9" },
+                  { value: "สาขาคาลเท็กซ์ เจริญกรุง", label: "สาขาคาลเท็กซ์ เจริญกรุง" }
+                ]}
+            />
+          </div>
+          </CForm>
+        </CModalBody>
+        <CModalFooter>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeEditModal}>
+            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
+          </CButton>
+          <CButton onClick={handleEdit} style={{ backgroundColor: '#007bff', color: 'white'}}>บันทึก</CButton>
+        </CModalFooter>
+      </CModal>
+
+      <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
+          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE SUPPLIER</CModalTitle>
+          <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
+                      <CIcon icon={cilX} size = "lg" />
+                    </CButton>
+        </CModalHeader>
+        <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
+        <CModalFooter>
+          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9'}}>❌</CButton>
+          <CButton color="danger" onClick={handleDelete} style={{color: 'white'}}>ยืนยัน</CButton>
+        </CModalFooter>
+      </CModal>
+    </CCardBody>
+  );
+};
+
+export default SmartTableSelectableExample;

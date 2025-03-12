@@ -12,7 +12,6 @@ const SmartTable = () => {
   const [visible, setVisible] = useState(false);
   const [trucktypeCode, setTruckTypeCode] = useState('');
   const [trucktypeName, setTruckTypeName] = useState('');
-  const [distance, setDistance] = useState('');
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
@@ -37,11 +36,6 @@ const addOrUpdateData = () => {
     alert("กรุณากำหนดชนิดรถ");
     return;
   }
-  if (!distance.trim()) {
-    alert("กรุณากรอกอัตรากินน้ำมัน");
-    return;
-  }
-  
 
   const newCode = trucktypeCode.trim() ? trucktypeCode : getNextCode();
   //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
@@ -52,7 +46,6 @@ const addOrUpdateData = () => {
     id: newId,
     CODE: newCode,
     TYPE: trucktypeName,
-    DISTANCE: distance,
     EDIT: '',
   };
 
@@ -70,7 +63,6 @@ const addOrUpdateData = () => {
   const openEditModal = (user) => {
     setTruckTypeCode(user.CODE);
     setTruckTypeName(user.TYPE);
-    setDistance(user.DISTANCE);
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -81,7 +73,6 @@ const addOrUpdateData = () => {
     setVisible(false);
     setTruckTypeCode('');
     setTruckTypeName('');
-    setDistance('');
     setIsEditing(false);
     setEditingUser(null);
   };
@@ -89,7 +80,7 @@ const addOrUpdateData = () => {
   return (
     <CRow>
       <CCol xs={12}>
-        <CCard className="mb-4" style={{ width: '90%', maxWidth: '850px', margin: 'auto' }}>
+        <CCard className="mb-4" style={{ width: '90%', maxWidth: '550px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilGarage} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>TRUCK TYPE</strong>
@@ -126,15 +117,11 @@ const addOrUpdateData = () => {
               <CFormInput type="text" value={trucktypeCode} onChange={(e) => setTruckTypeCode(e.target.value)} style={{ width: '200px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>TYPE :</CFormLabel>
               <CFormInput type="text" value={trucktypeName} onChange={(e) => setTruckTypeName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อประเภทรถ" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>KM/LITER :</CFormLabel>
-              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px' }} placeholder="กรอกอัตราการกินน้ำมัน" />
-            </div>
           </CForm>
         </CModalBody>
 

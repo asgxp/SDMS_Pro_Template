@@ -100,7 +100,7 @@ const handleEdit = () => {
           'DEPARTMENT',
           { key: 'TRUCK_NUM', label: 'TRUCK_NUM', _style: { width: '150px' } },
           { key: 'ID_CARD', label: 'ID_CARD', _style: { width: '150px' } },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '130px' } },
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px'},sorter: false, }
         ]}
         itemsPerPage={10}
         columnFilter

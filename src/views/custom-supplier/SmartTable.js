@@ -175,7 +175,7 @@ const addOrUpdateData = () => {
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>BRANCH :</CFormLabel>
               <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
                 <option value="">เลือกสาขา</option>
-                  <option value="สาขาปตท.สุขุวิท">สาขาปตท.สุขุวิท</option>
+                  <option value="สาขาปตท.สุขุมวิท">สาขาปตท.สุขุมวิท</option>
                   <option value="สาขาบางจาก เพลินจิต">สาขาบางจาก เพลินจิต</option>
                   <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>
                   <option value="สาขาเอสโซ่ พระราม9">สาขาเอสโซ่ พระราม9</option>

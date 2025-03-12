@@ -89,7 +89,7 @@ const addOrUpdateData = () => {
   return (
     <CRow>
       <CCol xs={12}>
-        <CCard className="mb-4" style={{ width: '90%', maxWidth: '850px', margin: 'auto' }}>
+        <CCard className="mb-4" style={{ width: '90%', maxWidth: '750px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilFork} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>ROUTE</strong>

@@ -80,7 +80,7 @@ const handleEdit = () => {
           'DEPARTMENT',
           { key: 'DATE', label: 'DATE', _style: { width: '150px' } },
           { key: 'EDIT_BY', label: 'EDIT_BY', _style: { width: '130px' } },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '130px' } },
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px'},sorter: false, }
         ]}
         itemsPerPage={10}
         columnFilter

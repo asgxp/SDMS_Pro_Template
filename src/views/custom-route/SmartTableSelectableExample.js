@@ -84,10 +84,10 @@ const handleEdit = () => {
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false },
-          { key: 'CODE', label: 'CODE', _style: { width: '130px'}},
+          { key: 'CODE', label: 'CODE', _style: { width: '100px'}},
           'ROUTE',
           { key: 'DISTANCE', label: 'DISTANCE (KM)', _style: { width: '170px'}},
-          { key: 'EDIT', label: 'EDIT', _style: { width: '130px' } },
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px'},sorter: false, }
         ]}
         itemsPerPage={10}
         columnFilter
