@@ -1,0 +1,190 @@
+import React, { useState } from 'react';
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
+import CIcon from '@coreui/icons-react';
+import { cilTrash, cilPencil, cilX } from '@coreui/icons';
+
+const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const [selected, setSelected] = useState([]);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [userToEdit, setUserToEdit] = useState(null);
+  const [tailCode, setTailCode] = useState('');
+  const [tailName, setTailName] = useState('');
+  const [distance, setDistance] = useState('');
+  const [branch, setBranch] = useState('');
+
+  const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
+    setSelected(prevSelected => e.target.checked
+      ? [...prevSelected, code]
+      : prevSelected.filter(itemCode => itemCode !== code)
+    );
+  };
+
+  const handleDelete = () => {
+    if (userToDelete !== null) {
+      setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
+      closeDeleteModal();
+    }
+  };
+
+const handleEdit = () => {
+  if (!tailCode.trim()) {
+    alert("กรุณากรอกรหัสที่ต้องการแก้ไข");
+    return;
+  }
+  if (!tailName.trim()) {
+    alert("กรุณากรอกเลขรถ");
+    return;
+  }
+  if (!distance.trim()) {
+    alert("กรุณากรอกอัตรากินน้ำมัน");
+    return;
+  }
+  if (!branch.trim()) {
+    alert("กรุณาเลือกสาขา");
+    return;
+  }
+  if (userToEdit !== null) {
+      const updatedUsers = usersData.map(user =>
+          user.CODE === userToEdit.CODE ? { ...user, NAME: tailName, CODE: tailCode ,  DISTANCE: distance , BRANCH: branch} : user
+      );
+      setUsersData(updatedUsers);
+      closeEditModal();
+  }
+};
+
+  const openEditModal = (user) => {
+    setUserToEdit(user);
+    setTailCode(user.CODE);
+    setTailName(user.NAME);
+    setDistance(user.DISTANCE);
+    setBranch(user.BRANCH || '');
+    setEditModalOpen(true);
+  };
+
+  const openDeleteModal = (id) => {
+    setUserToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const closeEditModal = () => {
+    setEditModalOpen(false);
+    setUserToEdit(null);
+  };
+
+  const closeDeleteModal = () => {
+    setDeleteModalOpen(false);
+    setUserToDelete(null);
+  };
+
+  return (
+    <CCardBody>
+       {/* แสดง CODE ที่ถูกเลือก */}
+       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
+        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
+      </div>
+      <CSmartTable
+        items={usersData}
+        columns={[
+          { key: 'select', label: '', filter: false, sorter: false },
+          { key: 'CODE', label: 'CODE', _style: { width: '100px' } },
+          { key: 'NAME', label: 'NAME', _style: { width: '130px' }},
+          'BRANCH',
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px'},sorter: false, }
+        ]}
+        itemsPerPage={10}
+        columnFilter
+        columnSorter
+        pagination
+        scopedColumns={{
+          select: (item) => (
+            <td>
+              <CFormCheck
+                id={`checkbox${item.id}`}
+                checked={selected.includes(item.CODE)}
+                onChange={(e) => check(e, item.CODE)}
+              />
+            </td>
+          ),
+          EDIT: (item) => (
+            <td>
+              <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
+                <CIcon icon={cilPencil} size="lg" />
+              </CButton>
+              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.id)}>
+                <CIcon icon={cilTrash} size="lg" />
+              </CButton>
+            </td>
+          ),
+        }}
+        tableProps={{ hover: true }}
+      />
+
+
+      <CModal visible={editModalOpen} onClose={closeEditModal}>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>EDIT TAIL</CModalTitle>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeEditModal}>
+                      <CIcon icon={cilX} style={{ fontSize: '17px' }} />
+                    </CButton>
+        </CModalHeader>
+        <CModalBody>
+          <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' }}>CODE : </CFormLabel>
+            <CFormInput type="text" value={tailCode} onChange={(e) => setTailCode(e.target.value)} style={{ width: '200px' }}/>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px'}}>NAME : </CFormLabel>
+            <CFormInput type="text" value={tailName} onChange={(e) => setTailName(e.target.value)} style={{ width: '200px' }}/>
+          </div>
+                
+          <div style={{ display: 'flex', alignItems: 'center'  , marginBottom: '10px'}}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>BRANCH :</CFormLabel>
+            <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
+              <option value="">เลือกสาขา</option>
+                <option value="สาขาปตท.สุขุมวิท">สาขาปตท.สุขุมวิท</option>
+                <option value="สาขาบางจาก เพลินจิต">สาขาบางจาก เพลินจิต</option>
+                <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>
+                <option value="สาขาเอสโซ่ พระราม9">สาขาเอสโซ่ พระราม9</option>
+                <option value="สาขาคาลเท็กซ์ เจริญกรุง">สาขาคาลเท็กซ์ เจริญกรุง</option>
+                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+            </CFormSelect>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DISTANCE :</CFormLabel>
+            <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '100px' }}/>
+            <CFormLabel style={{ width: '70px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>KM/LTR</CFormLabel>
+          </div>
+
+          </CForm>
+        </CModalBody>
+        <CModalFooter>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeEditModal}>
+            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
+          </CButton>
+          <CButton onClick={handleEdit} style={{ backgroundColor: '#007bff', color: 'white'}}>บันทึก</CButton>
+        </CModalFooter>
+      </CModal>
+
+      <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
+          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE SUPPLIER</CModalTitle>
+          <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
+                      <CIcon icon={cilX} size = "lg" />
+                    </CButton>
+        </CModalHeader>
+        <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
+        <CModalFooter>
+          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9'}}>❌</CButton>
+          <CButton color="danger" onClick={handleDelete} style={{color: 'white'}}>ยืนยัน</CButton>
+        </CModalFooter>
+      </CModal>
+    </CCardBody>
+  );
+};
+
+export default SmartTableSelectableExample;
