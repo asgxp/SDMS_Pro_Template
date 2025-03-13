@@ -210,7 +210,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('ASG CTL')}</Translation>,
-        to: '/register',
+        to: '/custom-asgctl',
         icon: <CIcon icon={cilControl} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },

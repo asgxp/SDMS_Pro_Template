@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
-import { cilTrash, cilPencil, cilX } from '@coreui/icons';
+import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [selected, setSelected] = useState([]);
@@ -83,11 +83,11 @@ const handleEdit = () => {
       <CSmartTable
         items={usersData}
         columns={[
-          { key: 'select', label: '', filter: false, sorter: false },
+          { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
           { key: 'CODE', label: 'CODE', _style: { width: '100px'}},
           'ROUTE',
-          { key: 'DISTANCE', label: 'DISTANCE (KM)', _style: { width: '170px'}},
-          { key: 'EDIT', label: 'EDIT', _style: { width: '100px'},sorter: false, }
+          { key: 'DISTANCE', label: 'DISTANCE (KM)', _style: { width: '100px'}},
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
         ]}
         itemsPerPage={10}
         columnFilter
@@ -122,8 +122,8 @@ const handleEdit = () => {
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>EDIT ROUTE</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeEditModal}>
-                      <CIcon icon={cilX} style={{ fontSize: '17px' }} />
-                    </CButton>
+            <CIcon icon={cilX} style={{ fontSize: '17px' }} />
+          </CButton>
         </CModalHeader>
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
@@ -145,7 +145,9 @@ const handleEdit = () => {
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeEditModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
           </CButton>
-          <CButton onClick={handleEdit} style={{ backgroundColor: '#007bff', color: 'white'}}>บันทึก</CButton>
+          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={handleEdit}>
+            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+          </CButton>
         </CModalFooter>
       </CModal>
 
@@ -153,13 +155,17 @@ const handleEdit = () => {
         <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
           <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE ROUTE</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
-                      <CIcon icon={cilX} size = "lg" />
-                    </CButton>
+            <CIcon icon={cilX} size = "lg" />
+          </CButton>
         </CModalHeader>
         <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
         <CModalFooter>
-          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9'}}>❌</CButton>
-          <CButton color="danger" onClick={handleDelete} style={{color: 'white'}}>ยืนยัน</CButton>
+          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9' , color: '#dc3545'}}>
+            <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+          </CButton>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={handleDelete}>
+            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+          </CButton>
         </CModalFooter>
       </CModal>
     </CCardBody>

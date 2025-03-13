@@ -5,7 +5,7 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilWc } from '@coreui/icons';
+import { cilX, cilWc, cilCheckAlt } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 
 const SmartTable = () => {
@@ -107,7 +107,7 @@ const addOrUpdateData = () => {
   return (
     <CRow>
       <CCol xs={12}>
-        <CCard className="mb-4" style={{ width: '90%', maxWidth: '1200px', margin: 'auto' }}>
+        <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilWc} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>EMPLOYEE</strong>
@@ -179,8 +179,8 @@ const addOrUpdateData = () => {
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
           </CButton>
-          <CButton style={{ backgroundColor: '#007bff', borderColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>
-            บันทึก
+          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>
+            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
         </CModalFooter>
       </CModal>

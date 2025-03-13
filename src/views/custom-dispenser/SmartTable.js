@@ -5,7 +5,7 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX } from '@coreui/icons';
+import { cilCheckAlt, cilX } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGasPump } from '@fortawesome/free-solid-svg-icons';
@@ -103,7 +103,7 @@ const SmartTable = () => {
   return (
     <CRow>
       <CCol xs={12}>
-        <CCard className="mb-4" style={{ width: '90%', maxWidth: '850px', margin: 'auto' }}>
+        <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <FontAwesomeIcon icon={faGasPump} className="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }}/>
             <strong>DISPENSER</strong>
@@ -162,8 +162,8 @@ const SmartTable = () => {
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
           </CButton>
-          <CButton style={{ backgroundColor: '#007bff', borderColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>
-            บันทึก
+          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>
+            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
         </CModalFooter>
       </CModal>
