@@ -217,7 +217,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Fuel Type')}</Translation>,
-        to: '/register',
+        to: '/custom-fueltype',
         icon: <CIcon icon={cilFilterSquare} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },

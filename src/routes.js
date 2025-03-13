@@ -77,6 +77,7 @@ const CUS_TruckType = React.lazy(() => import('./views/custom-trucktype/SmartTab
 const CUS_Truck = React.lazy(() => import('./views/custom-truck/SmartTable'))
 const CUS_TruckTail = React.lazy(() => import('./views/custom-trucktail/SmartTable'))
 const CUS_ASGCTL = React.lazy(() => import('./views/custom-asgctl/SmartTable'))
+const CUS_FuelType = React.lazy(() => import('./views/custom-fueltype/SmartTable'))
 
 
 const routes = [
@@ -212,6 +213,7 @@ const routes = [
   { path: '/custom-truck', name: 'Truck Smart Table', element: CUS_Truck },
   { path: '/custom-trucktail', name: 'TruckTail Smart Table', element: CUS_TruckTail },
   { path: '/custom-asgctl', name: 'ASGCTL Smart Table', element: CUS_ASGCTL },
+  { path: '/custom-fueltype', name: 'FuelType Smart Table', element: CUS_FuelType },
 ]
 
 export default routes

@@ -45,8 +45,10 @@ const SmartTable = () => {
     let newPtsID = ptsID.trim()
     let newComport = comport
     if (ptsmod === 'Websocket') {
-      newPtsID = 'NULL'
       newComport = 'NULL'
+    }
+    if (ptsmod === 'Comport') {
+      newPtsID = 'NULL'
     }
     //ส่วน handle error
     if (!ctlCode.trim()) {
@@ -199,7 +201,7 @@ const SmartTable = () => {
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PTS_ID :</CFormLabel>
-              <CFormInput type="text" value={ptsID} onChange={(e) => setPtsID(e.target.value)} style={{ width: '200px' }} placeholder="กรอก PTS-ID" disabled={ptsmod === 'Websocket'}/>
+              <CFormInput type="text" value={ptsID} onChange={(e) => setPtsID(e.target.value)} style={{ width: '200px' }} placeholder="กรอก PTS-ID" disabled={ptsmod === 'Comport'}/>
             </div>
           
 
