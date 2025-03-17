@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
-import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { cilTrash, cilPencil, cilX, cilCheckAlt, cilQrCode } from '@coreui/icons';
 
-const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+const SmartTableSelectableExample = ({ usersData, setUsersData, openQrCodeModal }) => {
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -14,6 +14,9 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [empDept, setEmpDept] = useState('');
   const [truckNum, setTruckNum] = useState('');
   const [ID_Card, setID_Card] = useState('');
+  const [pin, setPin] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   
 
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
@@ -51,9 +54,21 @@ const handleEdit = () => {
     alert("กรุณากรอกID-CARD");
     return;
   }
+  if (!pin.trim()) {
+    alert("กรุณากรอก Pin");
+    return;
+  }
+  if (!username.trim()) {
+    alert("กรุณากรอก Username");
+    return;
+  }
+  if (!password.trim()) {
+    alert("กรุณากรอก Password");
+    return;
+  }
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, NAME: empName, CODE: empCode ,DEPARTMENT: empDept,  TRUCK_NUM: truckNum,  ID_CARD: ID_Card} : user
+          user.CODE === userToEdit.CODE ? { ...user, NAME: empName, CODE: empCode ,DEPARTMENT: empDept,  TRUCK_NUM: truckNum,  ID_CARD: ID_Card, PIN: pin , USERNAME: username, PASSWORD: password } : user
       );
       setUsersData(updatedUsers);
       closeEditModal();
@@ -67,6 +82,9 @@ const handleEdit = () => {
     setEmpDept(user.DEPARTMENT || '');
     setTruckNum(user.TRUCK_NUM);
     setID_Card(user.ID_CARD);
+    setPin(user.PIN);
+    setUsername(user.USERNAME);
+    setPassword(user.PASSWORD);
     setEditModalOpen(true);
   };
 
@@ -100,7 +118,7 @@ const handleEdit = () => {
           'DEPARTMENT',
           { key: 'TRUCK_NUM', label: 'TRUCK_NUM', _style: { width: '150px' } },
           { key: 'ID_CARD', label: 'ID_CARD', _style: { width: '150px' } },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
+          { key: 'EDIT', label: 'EDIT', _style: { width: '130px' , flexShrink: 0},sorter: false, }
         ]}
         itemsPerPage={10}
         columnFilter
@@ -118,7 +136,10 @@ const handleEdit = () => {
           ),
           EDIT: (item) => (
             <td>
-              <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
+              <CButton color="gradient" size="sm" onClick={() => openQrCodeModal(item.CODE)}>
+                <CIcon icon={cilQrCode} size="lg" />
+              </CButton>
+              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
               </CButton>
               <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.id)}>
@@ -170,6 +191,21 @@ const handleEdit = () => {
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>ID CARD :</CFormLabel>
             <CFormInput type="text" value={ID_Card} onChange={(e) => setID_Card(e.target.value)} style={{ width: '200px' }}/>
           </div>
+
+          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PIN :</CFormLabel>
+            <CFormInput type="text" value={pin} onChange={(e) => setPin(e.target.value)} style={{ width: '200px' }} />
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>USERNAME :</CFormLabel>
+            <CFormInput type="text" value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: '200px' }} />
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PASSWORD :</CFormLabel>
+            <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} />
+          </div>
           </CForm>
         </CModalBody>
         <CModalFooter>
@@ -199,6 +235,7 @@ const handleEdit = () => {
           </CButton>
         </CModalFooter>
       </CModal>
+
     </CCardBody>
   );
 };

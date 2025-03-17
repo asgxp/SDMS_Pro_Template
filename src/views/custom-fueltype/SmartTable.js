@@ -5,10 +5,8 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilCheckAlt, cilX } from '@coreui/icons';
+import { cilCheckAlt, cilFilterSquare, cilX } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faGasPump } from '@fortawesome/free-solid-svg-icons';
 
 const SmartTable = () => {
   const [visible, setVisible] = useState(false);
@@ -108,8 +106,8 @@ const SmartTable = () => {
       <CCol xs={12}>
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <FontAwesomeIcon icon={faGasPump} className="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }}/>
-            <strong>FUEL_GROUP</strong>
+            <CIcon icon={cilFilterSquare} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }}/>
+            <strong>FUEL GROUP</strong>
           </CCardHeader>
 
           <CCardBody>
@@ -143,17 +141,17 @@ const SmartTable = () => {
               <CFormInput type="text" value={fuelTypeCode} onChange={(e) => setFuelTypeCode(e.target.value)} style={{ width: '200px' }} placeholder="กรุณากรอก CODE" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>TYPE :</CFormLabel>
               <CFormInput type="text" value={fuelTypeName} onChange={(e) => setFuelTypeName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกประเภทน้ำมัน" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>NAME :</CFormLabel>
               <CFormInput type="text" value={fuelName} onChange={(e) => setFuelName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อน้ำมัน" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>FLAMABILITY :</CFormLabel>
               <CFormSelect value={flamability} onChange={(e) => setFlamability(e.target.value)} style={{ width: '200px' }}>
               <option value="">ระดับความไวไฟ</option>

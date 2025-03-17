@@ -148,3 +148,10 @@ div.Container {
 .always-white-text {
   color: white !important;
 }
+
+@media (max-width: 600px) { 
+  .QRCode {
+    width: 40vh !important;
+    height: 40vh !important;
+  }
+}

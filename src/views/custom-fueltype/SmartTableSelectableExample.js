@@ -144,7 +144,7 @@ const handleEdit = () => {
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>FUELTYPE :</CFormLabel>
             <CFormInput type="text" value={fuelName} onChange={(e) => setFuelName(e.target.value)} style={{ width: '200px' }}/>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>FLAMABILITY :</CFormLabel>
             <CFormSelect value={flamability} onChange={(e) => setFlamability(e.target.value)} style={{ width: '200px' }}>
               <option value="">ระดับความไวไฟ</option>
