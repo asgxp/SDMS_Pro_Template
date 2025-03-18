@@ -189,7 +189,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('User')}</Translation>,
-        to: '/login',
+        to: '/custom-user',
         icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },

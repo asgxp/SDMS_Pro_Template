@@ -1,0 +1,251 @@
+import React, { useState, useEffect } from 'react';
+import {
+  CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
+  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
+  CFormTextarea
+} from '@coreui/react-pro';
+import SmartTableSelectableExample from './SmartTableSelectableExample';
+import CIcon from '@coreui/icons-react';
+import { cilX, cilIndustry, cilCheckAlt, cilUser } from '@coreui/icons';
+import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+
+const SmartTable = () => {
+  const [visible, setVisible] = useState(false);
+  const [userCode, setUserCode] = useState('');
+  const [userName, setUserName] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [branch, setBranch] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [dept, setDept] = useState('');
+  const [level, setLevel] = useState('');
+  const [users, setUsers] = useState(usersData);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+
+  // ฟังก์ชันลบข้อมูล
+  const deleteUser = (userId) => {
+    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+  };
+const getNextCode = () => {
+  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
+  const lastCode = users
+    .map(user => parseInt(user.CODE, 10))
+    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
+    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
+
+  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
+};
+
+const addOrUpdateData = () => {
+  //if (!deptName.trim()) return;
+  if (!userName.trim()) {
+    alert("กรุณากรอก Username");
+    return;
+  }
+  if (!password.trim()) {
+    alert("กรุณากรอก Password");
+    return;
+  }
+  if (!name.trim()) {
+    alert("กรุณากรอกชื่อ");
+    return;
+  }
+  if (!email.trim()) {
+    alert("กรุณากรอก Email");
+    return;
+  }
+  if (!phone.trim()) {
+    alert("กรุณากรอกเบอร์โทรศัพท์");
+    return;
+  }
+  if (!dept.trim()) {
+    alert("กรุณาเลือกแผนก");
+    return;
+  }
+  if (!branch.trim()) {
+    alert("กรุณาเลือกสาขา");
+    return;
+  }
+  if (!level.trim()) {
+    alert("กรุณาเลือกระดับการเข้าถึง");
+    return;
+  }
+
+  const newCode = userCode.trim() ? userCode : getNextCode();
+  //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+  
+  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+
+  const newUser = {
+    id: newId,
+    CODE: newCode,
+    USERNAME: userName,
+    PASSWORD: password,
+    NAME: name,
+    BRANCH: branch,
+    EMAIL: email,
+    PHONE: phone,
+    DEPARTMENT: dept,
+    LEVEL: level,
+    EDIT: '',
+  };
+
+  setUsers(prevUsers => {
+    if (isEditing) {
+      return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+    }
+    return [...prevUsers, newUser];
+  });
+
+  closeModal();
+};
+
+  // เปิด modal แก้ไข
+  const openEditModal = (user) => {
+    setUserName(user.USERNAME);
+    setPassword(user.PASSWORD);
+    setName(user.NAME)
+    setBranch(user.BRANCH || '');
+    setEmail(user.EMAIL);
+    setPhone(user.PHONE);
+    setDept(user.DEPARTMENT || '');
+    setLevel(user.LEVEL || '');
+    setIsEditing(true);
+    setEditingUser(user);
+    setVisible(true);
+  };
+
+  // ปิด modal
+  const closeModal = () => {
+    setVisible(false);
+    setUserName('');
+    setPassword('');
+    setName('')
+    setBranch('');
+    setEmail('');
+    setPhone('');
+    setDept('');
+    setLevel('');
+    setIsEditing(false);
+    setEditingUser(null);
+  };
+
+  return (
+    <CRow>
+      <CCol xs={12}>
+        <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
+          <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <CIcon icon={cilUser} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+            <strong>User</strong>
+          </CCardHeader>
+
+          <CCardBody>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
+              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#8A2BE2'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+            </div>
+            <SmartTableSelectableExample
+              usersData={users}
+              setUsersData={setUsers}
+              openEditModal={openEditModal}
+              onDelete={deleteUser}
+            />
+          </CCardBody>
+        </CCard>
+      </CCol>
+
+      {/* MODAL - DEPARTMENT SETTING */}
+      <CModal visible={visible} onClose={closeModal}>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT USER' : 'USER SETTING'}</CModalTitle>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
+            <CIcon icon={cilX} style={{ fontSize: '17px' }} />
+          </CButton>
+        </CModalHeader>
+
+        <CModalBody>
+          <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>USERNAME :</CFormLabel>
+              <CFormInput type="text" value={userName} onChange={(e) => setUserName(e.target.value)} style={{ width: '200px' }} placeholder="กรอก Username" />
+            </div> 
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PASSWORD :</CFormLabel>
+              <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} placeholder="กรอก Password" />
+            </div> 
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>NAME :</CFormLabel>
+              <CFormInput type="text" value={name} onChange={(e) => setName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อ" />
+            </div> 
+     
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>BRANCH :</CFormLabel>
+              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
+                <option value="">เลือกสาขา</option>
+                  <option value="สาขาปตท.สุขุมวิท">สาขาปตท.สุขุมวิท</option>
+                  <option value="สาขาบางจาก เพลินจิต">สาขาบางจาก เพลินจิต</option>
+                  <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>
+                  <option value="สาขาเอสโซ่ พระราม9">สาขาเอสโซ่ พระราม9</option>
+                  <option value="สาขาคาลเท็กซ์ เจริญกรุง">สาขาคาลเท็กซ์ เจริญกรุง</option>
+                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              </CFormSelect>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>EMAIL :</CFormLabel>
+              <CFormInput type="text" value={email} onChange={(e) => setEmail(e.target.value)} style={{ width: '200px' }} placeholder="กรอก Email" />
+            </div> 
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PHONE :</CFormLabel>
+              <CFormInput type="text" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเบอร์โทรศัพท์" />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DEPARTMENT :</CFormLabel>
+              <CFormSelect value={dept} onChange={(e) => setDept(e.target.value)} style={{ width: '200px' }}>
+                <option value="">เลือกแผนก</option>
+                  <option value="คลังสินค้า">คลังสินค้า</option>
+                  <option value="ขนส่ง">ขนส่ง</option>
+                  <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
+                  <option value="ลานตู้">ลานตู้</option>
+                  <option value="ความปลอดภัย">ความปลอดภัย</option>
+                  <option value="โลจิสติกส์">โลจิสติกส์</option>
+                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              </CFormSelect>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>LEVEL :</CFormLabel>
+              <CFormSelect value={level} onChange={(e) => setLevel(e.target.value)} style={{ width: '200px' }}>
+                <option value="">ระดับการเข้าถึง</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              </CFormSelect>
+            </div>
+
+          </CForm>
+        </CModalBody>
+
+        <CModalFooter>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeModal}>
+            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
+          </CButton>
+          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>
+            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+          </CButton>
+        </CModalFooter>
+      </CModal>
+    </CRow>
+  );
+};
+
+export default SmartTable;
