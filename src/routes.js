@@ -80,6 +80,7 @@ const CUS_ASGCTL = React.lazy(() => import('./views/custom-asgctl/SmartTable'))
 const CUS_FuelType = React.lazy(() => import('./views/custom-fueltype/SmartTable'))
 const CUS_FuelName = React.lazy(() => import('./views/custom-fuelname/SmartTable'))
 const CUS_Tank = React.lazy(() => import('./views/custom-tank/SmartTable'))
+const CUS_Nozzle = React.lazy(() => import('./views/custom-nozzle/SmartTable'))
 
 
 const routes = [
@@ -218,6 +219,7 @@ const routes = [
   { path: '/custom-fueltype', name: 'FuelType Smart Table', element: CUS_FuelType },
   { path: '/custom-fuelname', name: 'FuelName Smart Table', element: CUS_FuelName },
   { path: '/custom-tank', name: 'Tank Smart Table', element: CUS_Tank },
+  { path: '/custom-nozzle', name: 'Nozzle Smart Table', element: CUS_Nozzle },
 ]
 
 export default routes

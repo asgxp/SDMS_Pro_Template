@@ -238,7 +238,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Nozzle')}</Translation>,
-        to: '/register',
+        to: '/custom-nozzle',
         icon: <img src={FuelNozzle} alt="Nozzle Icon" className="nav-icon FuelNozzle-icon" />,
         style: { marginLeft: '10px' }
       },

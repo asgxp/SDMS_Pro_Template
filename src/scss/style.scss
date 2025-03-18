@@ -145,6 +145,9 @@ div.Container {
   fill: none; 
 }
 
+img.FuelNozzle-icon-title {
+  filter: invert(100%) brightness(120%) !important
+}
 .always-white-text {
   color: white !important;
 }
