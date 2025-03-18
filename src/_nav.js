@@ -258,7 +258,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Location')}</Translation>,
-        to: '/forms/form-control',
+        to: '/custom-branch',
         icon: <CIcon icon={cilLocationPin} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       }

@@ -104,6 +104,7 @@ const addOrUpdateData = () => {
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
+    setUserCode(user.CODE);
     setUserName(user.USERNAME);
     setPassword(user.PASSWORD);
     setName(user.NAME)
@@ -120,6 +121,7 @@ const addOrUpdateData = () => {
   // ปิด modal
   const closeModal = () => {
     setVisible(false);
+    setUserCode('');
     setUserName('');
     setPassword('');
     setName('')
@@ -138,7 +140,7 @@ const addOrUpdateData = () => {
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilUser} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>User</strong>
+            <strong>USER</strong>
           </CCardHeader>
 
           <CCardBody>

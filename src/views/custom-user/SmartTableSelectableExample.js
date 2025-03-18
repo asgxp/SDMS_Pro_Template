@@ -84,6 +84,7 @@ const handleEdit = () => {
 
   const openEditModal = (user) => {
     setUserToEdit(user);
+    setUserCode(user.CODE);
     setUserName(user.USERNAME);
     setPassword(user.PASSWORD);
     setName(user.NAME)
