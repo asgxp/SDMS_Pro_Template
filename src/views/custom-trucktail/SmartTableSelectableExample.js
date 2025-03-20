@@ -174,7 +174,7 @@ const handleEdit = () => {
 
       <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
-          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE SUPPLIER</CModalTitle>
+          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE TAIL</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
             <CIcon icon={cilX} size = "lg" />
           </CButton>

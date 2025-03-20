@@ -27,6 +27,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   };
 
 const handleEdit = () => {
+  const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
   if (!deptCode.trim()) {
     alert("กรุณากรอกเลขที่ต้องการแก้ไข");
     return;
@@ -37,7 +38,7 @@ const handleEdit = () => {
   }
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, DEPARTMENT: deptName, CODE: deptCode } : user
+          user.CODE === userToEdit.CODE ? { ...user, DEPARTMENT: deptName, CODE: deptCode , DATE: newDate} : user
       );
       setUsersData(updatedUsers);
       closeEditModal();

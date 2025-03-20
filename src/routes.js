@@ -83,7 +83,7 @@ const CUS_Tank = React.lazy(() => import('./views/custom-tank/SmartTable'))
 const CUS_Nozzle = React.lazy(() => import('./views/custom-nozzle/SmartTable'))
 const CUS_User = React.lazy(() => import('./views/custom-user/SmartTable'))
 const CUS_Branch = React.lazy(() => import('./views/custom-branch/SmartTable'))
-
+const CUS_Price = React.lazy(() => import('./views/custom-price/SmartTable'))
 
 const routes = [
   { path: '/', exact: true, name: <Translation>{(t) => t('home')}</Translation> },
@@ -224,6 +224,7 @@ const routes = [
   { path: '/custom-nozzle', name: 'Nozzle Smart Table', element: CUS_Nozzle },
   { path: '/custom-user', name: 'User Smart Table', element: CUS_User },
   { path: '/custom-branch', name: 'Branch Smart Table', element: CUS_Branch },
+  { path: '/custom-price', name: 'Price Smart Table', element: CUS_Price },
 ]
 
 export default routes

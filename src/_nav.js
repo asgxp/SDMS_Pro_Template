@@ -58,7 +58,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Price')}</Translation>,
-        to: '/buttons/buttons',
+        to: '/custom-price',
         icon: <CIcon icon={cilDollar} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },
