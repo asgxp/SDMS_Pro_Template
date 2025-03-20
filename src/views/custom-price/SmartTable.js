@@ -105,7 +105,7 @@ const addOrUpdateData = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              {/*<CButton onClick={() => setVisible(false) }style={{ backgroundColor: '#8A2BE2'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>*/}
+              {/*<CButton onClick={() => setVisible(false) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>*/}
             </div>
             <SmartTableSelectableExample
               usersData={users}
