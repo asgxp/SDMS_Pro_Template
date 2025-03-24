@@ -41,18 +41,6 @@ const addOrUpdateData = () => {
     alert("กรุณากรอกชื่อบริษัท");
     return;
   }
-  if (!address.trim()) {
-    alert("กรุณากรอกที่อยู่");
-    return;
-  }
-  if (!phone.trim()) {
-    alert("กรุณากรอกเบอร์โทรศัพท์");
-    return;
-  }
-  if (!taxid.trim()) {
-    alert("กรุณากรอกเลข Tax");
-    return;
-  }
   if (!branch.trim()) {
     alert("กรุณาเลือกสาขา");
     return;

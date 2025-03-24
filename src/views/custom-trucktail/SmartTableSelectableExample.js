@@ -37,12 +37,16 @@ const handleEdit = () => {
     alert("กรุณากรอกเลขรถ");
     return;
   }
+  if (!branch.trim()) {
+    alert("กรุณาเลือกสาขา");
+    return;
+  }
   if (!distance.trim()) {
     alert("กรุณากรอกอัตรากินน้ำมัน");
     return;
   }
-  if (!branch.trim()) {
-    alert("กรุณาเลือกสาขา");
+  if (isNaN(distance)) {
+    alert("กรุณากรอกอัตรากินน้ำมันเป็นตัวเลข");
     return;
   }
   if (userToEdit !== null) {

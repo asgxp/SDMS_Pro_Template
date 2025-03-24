@@ -59,40 +59,40 @@ const addOrUpdateData = () => {
     alert("กรุณากรอกขนาดแทงค์");
     return;
   }
-  if (!vertical.trim()) {
-    alert("กรอกเส้นผ่านศูนย์กลางแนวตั้ง");
-    return;
-  }
-  if (!horizontal.trim()) {
-    alert("กรอกเส้นผ่านศูนย์กลางแนวนอน");
-    return;
-  }
-  if (!length.trim()) {
-    alert("กรุณากรอกความยาวแทงค์");
-    return;
-  }
-  if (!compOil.trim()) {
-    alert("กรอกระดับความสูงน้ำมัน");
-    return;
-  }
-  if (!compWater.trim()) {
-    alert("กรอกระดับความสูงน้ำ");
+  if (isNaN(capacity)) {
+    alert("กรุณากรอกขนาดแทงค์เป็นตัวเลข");
     return;
   }
   if (!heightAlarm.trim()) {
     alert("กรอกเลขน้ำมันที่เตือนว่าเกิน");
     return;
   }
+  if (isNaN(heightAlarm)) {
+    alert("กรอกเลขน้ำมันที่เตือนว่าเกินเป็นตัวเลขเท่านั้น");
+    return;
+  }
   if (!heightAlert.trim()) {
     alert("กรอกเลขน้ำมันที่เตือนน้ำมันสูง");
+    return;
+  }
+  if (isNaN(heightAlert)) {
+    alert("กรอกเลขน้ำมันที่เตือนน้ำมันสูงเป็นตัวเลขเท่านั้น");
     return;
   }
   if (!lowAlarm.trim()) {
     alert("กรอกเลขน้ำมันที่เตือนว่าน้อยเกิน");
     return;
   }
+  if (isNaN(lowAlarm)) {
+    alert("กรอกเลขน้ำมันที่เตือนว่าน้อยเกินเป็นตัวเลขเท่านั้น");
+    return;
+  }
   if (!lowAlert.trim()) {
     alert("กรอกเลขน้ำมันที่เตือนว่าเริ่มน้อย");
+    return;
+  }
+  if (isNaN(lowAlert)) {
+    alert("กรอกเลขน้ำมันที่เตือนว่าเริ่มน้อยเป็นตัวเลขเท่านั้น");
     return;
   }
 

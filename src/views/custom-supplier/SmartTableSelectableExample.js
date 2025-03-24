@@ -39,22 +39,11 @@ const handleEdit = () => {
     alert("กรุณากรอกชื่อบริษัท");
     return;
   }
-  if (!address.trim()) {
-    alert("กรุณากรอกที่อยู่");
-    return;
-  }
-  if (!phone.trim()) {
-    alert("กรุณากรอกเบอร์โทรศัพท์");
-    return;
-  }
-  if (!taxid.trim()) {
-    alert("กรุณากรอกเลข Tax");
-    return;
-  }
   if (!branch.trim()) {
     alert("กรุณาเลือกสาขา");
     return;
   }
+
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
           user.CODE === userToEdit.CODE ? { ...user, COMPANY: compName, CODE: compCode ,  ADDRESS: address, PHONE: phone,  TAX_ID: taxid ,BRANCH: branch} : user

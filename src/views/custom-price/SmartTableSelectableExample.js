@@ -33,7 +33,11 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
 const handleEdit = () => {
   if (!price.trim()) {
     alert("กรุณาใส่เลขที่ต้องการเปลี่ยน");
-     return;
+    return;
+  }
+  if (isNaN(price)) {
+    alert("กรุณาใส่เลขที่ต้องการเปลี่ยนเป็นตัวเลขเท่านั้น");
+    return;
   }
   const currentDate = new Date();// รับวันที่ปัจจุบัน
   const year = currentDate.getFullYear();

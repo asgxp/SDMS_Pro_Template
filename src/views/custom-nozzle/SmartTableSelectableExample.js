@@ -56,6 +56,22 @@ const handleEdit = () => {
     alert("กรุณาเลือกตู้จ่าย");
     return;
   }
+  if (!fillmode.trim()) {
+    alert("กรุณาเลือก fill mode");
+    return;
+  }
+  if (!authmode.trim()) {
+    alert("กรุณาเลือก authorize mode");
+    return;
+  }
+  if (!pump.trim()) {
+    alert("กรุณาเลือกมือจ่าย");
+    return;
+  }
+  if (!nozzat.trim()) {
+    alert("กรุณาเลือกราคาที่ใช้");
+    return;
+  }
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
           user.CODE === userToEdit.CODE ? { ...user, NAME: nozzleName, CODE: nozzleCode , TANK: tank , DISPENSER: dispenser , CTL_CODE: ctlCode , FILL_MODE: fillmode, AUTHORIZE_MODE: authmode , PUMP: pump , NOZZLE_AT: nozzat, } : user

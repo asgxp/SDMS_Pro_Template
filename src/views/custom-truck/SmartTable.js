@@ -53,7 +53,15 @@ const addOrUpdateData = () => {
     return;
   }
   if (!limit.trim()) {
-    alert("กรุณากำหนดขอบเขตการเติม");
+    alert("กรุณากรอกปริมาณน้ำมันที่เติมได้");
+    return;
+  }
+  if (!unit.trim()) {
+    alert("กรุณาเลือกหน่วย");
+    return;
+  }
+  if (isNaN(limit)) {
+    alert("กรุณากรอกปริมาณน้ำมันที่เติมได้เป็นตัวเลข");
     return;
   }
   if (!fuel.trim()) {
@@ -64,18 +72,24 @@ const addOrUpdateData = () => {
     alert("กรุณากรอกเลขไมล์");
     return;
   }
+  if (isNaN(miles)) {
+    alert("กรุณากรอกเลขไมล์เป็นตัวเลข");
+    return;
+  }
+
   if (!distance.trim()) {
-    alert("กรุณากรอกอัตราการใช้น้ำมัน");
+    alert("กรุณากรอกอัตรากินน้ำมัน");
     return;
   }
-  if (!IDCard.trim()) {
-    alert("กรุณากรอกไอดีการ์ด");
+  if (isNaN(distance)) {
+    alert("กรุณากรอกอัตรากินน้ำมันเป็นตัวเลข");
     return;
   }
-  if (!pin.trim()) {
-    alert("กรุณากรอกรหัส Pin");
+  if (!branch.trim()) {
+    alert("กรุณาเลือกสาขา");
     return;
   }
+
   
   /*if (!fuelbranch || fuelbranch.length === 0) {
     alert("กรุณาเลือกสาขาที่เติมได้");
@@ -116,7 +130,10 @@ const addOrUpdateData = () => {
 
   const openAddModal = () => {
     setUnit('L/DAY');
-    setVisible(true)
+    setLimit('0');
+    setMiles('0');
+    setDistance('0');
+    setVisible(true);
   }
   // เปิด modal แก้ไข
   const openEditModal = (user) => {

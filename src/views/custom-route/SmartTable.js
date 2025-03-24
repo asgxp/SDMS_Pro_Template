@@ -38,9 +38,8 @@ const addOrUpdateData = () => {
     alert("กรุณาระบุเส้นทาง");
     return;
   }
-  if (!distance.trim()) {
-    alert("กรุณากรอกระยะทาง");
-    return;
+  if (!distance.trim()){
+    alert("กรุณากรอกระยะทาง")
   }
   if (isNaN(distance)) {
     alert("กรุณากรอกหมายเลขตรงช่องระยะทาง")
@@ -71,6 +70,10 @@ const addOrUpdateData = () => {
   closeModal();
 };
 
+  const openAddModal = () => {
+    setDistance('0');
+    setVisible(true);
+  }
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setRouteCode(user.CODE);
@@ -103,7 +106,7 @@ const addOrUpdateData = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+              <CButton onClick={openAddModal}style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}

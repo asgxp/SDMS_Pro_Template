@@ -52,20 +52,12 @@ const addOrUpdateData = () => {
     alert("กรุณากรอกชื่อ");
     return;
   }
-  if (!email.trim()) {
-    alert("กรุณากรอก Email");
-    return;
-  }
-  if (!phone.trim()) {
-    alert("กรุณากรอกเบอร์โทรศัพท์");
+  if (!branch.trim()) {
+    alert("กรุณาเลือกสาขา");
     return;
   }
   if (!dept.trim()) {
     alert("กรุณาเลือกแผนก");
-    return;
-  }
-  if (!branch.trim()) {
-    alert("กรุณาเลือกสาขา");
     return;
   }
   if (!level.trim()) {

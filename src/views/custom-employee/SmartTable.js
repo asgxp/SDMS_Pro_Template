@@ -72,6 +72,10 @@ const addOrUpdateData = () => {
     alert("กรุณากรอก Pin");
     return;
   }
+  if (isNaN(pin)) {
+    alert("กรุณากรอก Pin เป็นตัวเลขเท่านั้น");
+    return;
+  }
   if (!username.trim()) {
     alert("กรุณากรอก Username");
     return;

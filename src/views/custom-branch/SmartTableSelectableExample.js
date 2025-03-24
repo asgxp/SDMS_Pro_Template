@@ -43,6 +43,22 @@ const handleEdit = () => {
     alert("กรุณากรอกชื่อสาขา");
     return;
   }
+  if (!system.trim()) {
+    alert("กรุณาเลือก System")
+    return;
+  }
+  if (!miles.trim()) {
+    alert("กรุณาเลือกว่าบันทึกเลขไมล์โดยใคร")
+    return;
+  }
+  if (!expire.trim()) {
+    alert("กรุณากำหนดระยะเวลาหมดอายุ")
+    return;
+  }
+  if (isNaN(expire)) {
+    alert("กรุณากำหนดระยะเวลาหมดอายุเป็นตัวเลข")
+    return;
+  }
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
           user.CODE === userToEdit.CODE ? { ...user, NAME: branchName, CODE: branchCode , DESCRIPTION: description,
@@ -182,9 +198,10 @@ const handleEdit = () => {
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>CHANGE NOZZLE :</CFormLabel>
               <CFormSelect value={nozzle} onChange={(e) => setNozzle(e.target.value)} style={{ width: '210px' }}>
-                <option value="" disabled>รูปแบบแก้ Nozzle</option>
-                  <option value="อนุญาตแก้ไข">อนุญาตแก้ไข</option>
-                  <option value="ไม่อนุญาต">ไม่อนุญาต</option>
+              <option value="" disabled>เลือกมือจ่าย</option>
+                  <option value="Admin">Admin</option>
+                  <option value="คนขับ">คนขับ</option>
+                  <option value="ทั้งคู่">ทั้งคู่</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '-7px', fontWeight: '500' }}>JOB RESET :</CFormLabel>

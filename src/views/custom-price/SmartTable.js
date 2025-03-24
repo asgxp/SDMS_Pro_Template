@@ -40,8 +40,12 @@ const getNextCode = () => {
 const addOrUpdateData = () => {
   if (!price.trim()) {
     alert("กรุณาใส่เลขที่ต้องการเปลี่ยน");
-     return;
-}
+    return;
+  }
+  if (isNaN(price)) {
+    alert("กรุณาใส่เลขที่ต้องการเปลี่ยนเป็นตัวเลขเท่านั้น");
+    return;
+  }
 
   const newCode = priceCode.trim() ? priceCode : getNextCode();
   const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');

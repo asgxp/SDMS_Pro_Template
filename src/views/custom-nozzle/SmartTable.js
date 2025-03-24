@@ -65,6 +65,22 @@ const SmartTable = () => {
       alert("กรุณาเลือกตู้จ่าย");
       return;
     }
+    if (!fillmode.trim()) {
+      alert("กรุณาเลือก fill mode");
+      return;
+    }
+    if (!authmode.trim()) {
+      alert("กรุณาเลือก authorize mode");
+      return;
+    }
+    if (!pump.trim()) {
+      alert("กรุณาเลือกมือจ่าย");
+      return;
+    }
+    if (!nozzat.trim()) {
+      alert("กรุณาเลือกราคาที่ใช้");
+      return;
+    }
     
     const newCode = nozzleCode.trim();
     //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
@@ -99,7 +115,8 @@ const SmartTable = () => {
     setFillMode('SYSTEM');
     setAuthMode('AUTO');
     setNozzAt('1');
-    setVisible(true)
+    setPump('1');
+    setVisible(true);
   }
   // เปิด modal แก้ไข
   const openEditModal = (user) => {

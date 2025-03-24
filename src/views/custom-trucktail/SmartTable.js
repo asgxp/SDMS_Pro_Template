@@ -39,12 +39,16 @@ const addOrUpdateData = () => {
     alert("กรุณากรอกเลขรถ");
     return;
   }
+  if (!branch.trim()) {
+    alert("กรุณาเลือกสาขา");
+    return;
+  }
   if (!distance.trim()) {
     alert("กรุณากรอกอัตรากินน้ำมัน");
     return;
   }
-  if (!branch.trim()) {
-    alert("กรุณาเลือกสาขา");
+  if (isNaN(distance)) {
+    alert("กรุณากรอกอัตรากินน้ำมันเป็นตัวเลข");
     return;
   }
   
@@ -72,6 +76,10 @@ const addOrUpdateData = () => {
   closeModal();
 };
 
+  const openAddModal = () => {
+    setDistance('0');
+    setVisible(true);
+  }
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setTailCode(user.CODE);
@@ -106,7 +114,7 @@ const addOrUpdateData = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+              <CButton onClick={openAddModal}style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}
