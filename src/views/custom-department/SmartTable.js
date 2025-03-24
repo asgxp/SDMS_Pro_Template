@@ -115,12 +115,12 @@ const addOrUpdateData = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
               <CFormInput type="text" value={deptCode} onChange={(e) => setDeptCode(e.target.value)} style={{ width: '200px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DEPARTMENT :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
               <CFormInput type="text" value={deptName} onChange={(e) => setDeptName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อแผนก" />
             </div>
           </CForm>

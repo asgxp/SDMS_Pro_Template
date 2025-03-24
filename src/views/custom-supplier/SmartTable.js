@@ -148,33 +148,33 @@ const addOrUpdateData = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
               <CFormInput type="text" value={compCode} onChange={(e) => setCompCode(e.target.value)} style={{ width: '200px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>COMPANY :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMPANY :</CFormLabel>
               <CFormInput type="text" value={compName} onChange={(e) => setCompName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อบริษัท" />
             </div> 
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>ADDRESS :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ADDRESS :</CFormLabel>
               <CFormTextarea type="text" value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '200px' }} placeholder="กรอกที่อยู่" />
             </div>
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PHONE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PHONE :</CFormLabel>
               <CFormInput type="text" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเบอร์โทรศัพท์" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>TAX_ID :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TAX_ID :</CFormLabel>
               <CFormInput type="text" value={taxid} onChange={(e) => setTaxID(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเลข Tax" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>BRANCH :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
               <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="">เลือกสาขา</option>
+                <option value="" disabled>เลือกสาขา</option>
                   <option value="สาขาปตท.สุขุมวิท">สาขาปตท.สุขุมวิท</option>
                   <option value="สาขาบางจาก เพลินจิต">สาขาบางจาก เพลินจิต</option>
                   <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>

@@ -13,12 +13,13 @@ const SmartTable = () => {
   const [visible, setVisible] = useState(false);
   const [nozzleCode, setNozzleCode] = useState('');
   const [nozzleName, setNozzleName] = useState('');
-  const [ptsCode, setPtsCode] = useState('');
+  const [ctlCode, setCtlCode] = useState('');
   const [fillmode, setFillMode] = useState('');
   const [pump, setPump] = useState('');
   const [nozzat, setNozzAt] = useState('');
   const [authmode, setAuthMode] = useState('');
-  const [tank, setTank] = useState('');   
+  const [tank, setTank] = useState(''); 
+  const [dispenser, setDispenser] = useState('');     
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
@@ -32,23 +33,17 @@ const SmartTable = () => {
     // สามารถเพิ่ม logic สำหรับการโหลดข้อมูลจาก API หรือไฟล์ที่มีข้อมูลเก่ามาได้ที่นี่
   }, []);
 
-  const getNextCode = () => {
-    // หาค่า CODE ล่าสุดที่เป็นตัวเลข
+  /*const getNextCode = () => {
     const lastCode = users
       .map(user => parseInt(user.CODE, 10))
       .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
       .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
 
     return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-  };
+  }; 
+*/
 
   const addOrUpdateData = () => {
-    let newPump = pump.trim()
-    let newNozzAt = nozzat.trim()
-    if (authmode === 'IDLE') {
-      newPump = 'NULL'
-      newNozzAt = 'NULL'
-    }
     //ส่วน handle error
     if (!nozzleCode.trim()) {
       alert("กรุณากรอก CODE");
@@ -58,20 +53,16 @@ const SmartTable = () => {
       alert("กรุณากรอกชื่อหัวจ่าย");
       return;
     }
+    if (!ctlCode.trim()) {
+      alert("กรุณาเลือก CTL");
+      return;
+    }
     if (!tank.trim()) {
-      alert("กรุณาเลือกถัง");
+      alert("กรุณาเลือกแทงค์");
       return;
     }
-    if (!ptsCode.trim()) {
-      alert("กรุณาเลือก PTS");
-      return;
-    }
-    if (!fillmode.trim()) {
-      alert("กรุณาเลือก Fill Mode");
-      return;
-    }
-    if (!authmode.trim()) {
-      alert("กรุณาเลือก Authorize Mode");
+    if (!dispenser.trim()) {
+      alert("กรุณาเลือกตู้จ่าย");
       return;
     }
     
@@ -84,12 +75,13 @@ const SmartTable = () => {
       id: newId,
       CODE: newCode,
       NAME: nozzleName,
+      CTL_CODE: ctlCode,
       TANK: tank,
-      PTS_CODE: ptsCode,
+      DISPENSER: dispenser,
       FILL_MODE: fillmode,
       AUTHORIZE_MODE: authmode,
-      PUMP: newPump,
-      NOZZLE_AT: newNozzAt,
+      PUMP: pump,
+      NOZZLE_AT: nozzat,
       EDIT: '',
     };
 
@@ -103,12 +95,19 @@ const SmartTable = () => {
     closeModal();
   };
 
+  const openAddModal = () =>{
+    setFillMode('SYSTEM');
+    setAuthMode('AUTO');
+    setNozzAt('1');
+    setVisible(true)
+  }
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setNozzleCode(user.CODE);
     setNozzleName(user.NAME);
+    setCtlCode(user.CTL_CODE || '');
     setTank(user.TANK);
-    setPtsCode(user.PTS_CODE || '');
+    setDispenser(user.DISPENSER || '');
     setFillMode(user.FILL_MODE || '');
     setAuthMode(user.AUTHORIZE_MODE || '');
     setPump(user.PUMP === 'NULL' ? '':user.PUMP);
@@ -123,8 +122,9 @@ const SmartTable = () => {
     setVisible(false);
     setNozzleCode('');
     setNozzleName('');
-    setPtsCode('');
-    setAuthMode('');
+    setCtlCode('');
+    setTank('');
+    setDispenser('');
     setAuthMode('');
     setPump('');
     setNozzAt('')
@@ -149,7 +149,7 @@ const SmartTable = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+              <CButton onClick={openAddModal}style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}
@@ -173,57 +173,64 @@ const SmartTable = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
               <CFormInput type="text" value={nozzleCode} onChange={(e) => setNozzleCode(e.target.value)} style={{ width: '200px' }} placeholder="กรุณากรอก CODE" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>NAME :</CFormLabel>
-              <CFormInput type="text" value={nozzleName} onChange={(e) => setNozzleName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อหัวจ่าย" />
+              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>NAME :</CFormLabel>
+              <CFormInput type="text" value={nozzleName} onChange={(e) => setNozzleName(e.target.value)} style={{ width: '240px' }} placeholder="กรอกชื่อหัวจ่าย" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>TANK :</CFormLabel>
-              <CFormSelect value={tank} onChange={(e) => setTank(e.target.value)} style={{ width: '200px' }}>
-              <option value="">เลือกถัง</option>
-                <option value='ถังน้ำมันเบนซิน 95'>ถังน้ำมันเบนซิน 95</option>
-                <option value='ถังน้ำมันดีเซล'>ถังน้ำมันดีเซล</option>
-                <option value='ถังน้ำมันแก๊สโซฮอล์ 91'>ถังน้ำมันแก๊สโซฮอล์ 91</option>
-                <option value='ถังน้ำมันเบนซิน 91'>ถังน้ำมันเบนซิน 91</option>
-                <option value='ถังน้ำมัน E85'>ถังน้ำมัน E85</option>
-                <option value='ถังน้ำมันแก๊สโซฮอล์ E20'>ถังน้ำมันแก๊สโซฮอล์ E20</option>
-                <option value='ถังน้ำมันเบนซิน 95 สำรอง'>ถังน้ำมันเบนซิน 95 สำรอง</option>
-                <option value='ถังน้ำมันเบนซิน 95 สำรอง'>ถังน้ำมันแก๊สโซฮอล์ 95</option>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL Code :</CFormLabel>
+              <CFormSelect value={ctlCode} onChange={(e) => setCtlCode(e.target.value)} style={{ width: '200px' }}>
+              <option value="" disabled>เลือก CTL</option>
+                <option value='CTL01'>CTL01</option>
+                <option value='CTL02'>CTL02</option>
+                <option value='CTL03'>CTL03</option>
+                <option value='CTL04'>CTL04</option>
+                <option value='CTL05'>CTL05</option>
+                <option value='CTL06'>CTL06</option>
+                <option value='CTL07'>CTL07</option>
+                <option value='CTL08'>CTL08</option>
+
+              </CFormSelect>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK :</CFormLabel>
+              <CFormSelect value={tank} onChange={(e) => setTank(e.target.value)} style={{ width: '240px' }}>
+              <option value="" disabled>เลือกแทงค์</option>
+                <option value='แทงค์น้ำมันเบนซิน 95'>แทงค์น้ำมันเบนซิน 95</option>
+                <option value='แทงค์น้ำมันดีเซล'>แทงค์น้ำมันดีเซล</option>
+                <option value='แทงค์น้ำมันแก๊สโซฮอล์ 91'>แทงค์น้ำมันแก๊สโซฮอล์ 91</option>
+                <option value='แทงค์น้ำมันเบนซิน 91'>แทงค์น้ำมันเบนซิน 91</option>
+                <option value='แทงค์น้ำมัน E85'>แทงค์น้ำมัน E85</option>
+                <option value='แทงค์น้ำมันแก๊สโซฮอล์ E20'>แทงค์น้ำมันแก๊สโซฮอล์ E20</option>
+                <option value='แทงค์น้ำมันเบนซิน 95 สำรอง'>แทงค์น้ำมันเบนซิน 95 สำรอง</option>
+                <option value='แทงค์น้ำมันแก๊สโซฮอล์ 95'>แทงค์น้ำมันแก๊สโซฮอล์ 95</option>
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PTS Code :</CFormLabel>
-              <CFormSelect value={ptsCode} onChange={(e) => setPtsCode(e.target.value)} style={{ width: '200px' }}>
-              <option value="">เลือก PTS</option>
-                <option value='PT001'>PT001</option>
-                <option value='PT002'>PT002</option>
-                <option value='PT003'>PT003</option>
-                <option value='PT004'>PT004</option>
-                <option value='PT005'>PT005</option>
-                <option value='PT006'>PT006</option>
-                <option value='PT007'>PT007</option>
-                <option value='PT008'>PT008</option>
-                <option value='PT009'>PT009</option>
-                <option value='PT010'>PT010</option>
-                <option value='PT011'>PT011</option>
-                <option value='PT012'>PT012</option>
-                <option value='PT013'>PT013</option>
-                <option value='PT014'>PT014</option>
-                <option value='PT015'>PT015</option>
-                <option value='PT016'>PT016</option>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DISPENSER :</CFormLabel>
+              <CFormSelect value={dispenser} onChange={(e) => setDispenser(e.target.value)} style={{ width: '200px' }}>
+              <option value="" disabled>เลือกตู้จ่าย</option>
+                <option value='DISPENSER#1'>DISPENSER#1</option>
+                <option value='DISPENSER#2'>DISPENSER#2</option>
+                <option value='DISPENSER#3'>DISPENSER#3</option>
+                <option value='DISPENSER#4'>DISPENSER#4</option>
+                <option value='DISPENSER#5'>DISPENSER#5</option>
+                <option value='DISPENSER#6'>DISPENSER#6</option>
+                <option value='DISPENSER#7'>DISPENSER#7</option>
+                <option value='DISPENSER#8'>DISPENSER#8</option>
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>FILL_MODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FILL_MODE :</CFormLabel>
               <CFormSelect value={fillmode} onChange={(e) => setFillMode(e.target.value)} style={{ width: '200px' }}>
-              <option value="">เลือก FILL_MODE</option>
+              <option value="" disabled>เลือก FILL_MODE</option>
                 <option value="VOLUME">VOLUME</option>
                 <option value="AMOUNT">AMOUNT</option>
                 <option value="SYSTEM">SYSTEM</option>
@@ -232,9 +239,9 @@ const SmartTable = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>AUTH_MODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>AUTH_MODE :</CFormLabel>
               <CFormSelect value={authmode} onChange={(e) => setAuthMode(e.target.value)} style={{ width: '200px' }}>
-              <option value="">เลือก AUTH_MODE</option>
+              <option value="" disabled>เลือก AUTH_MODE</option>
                 <option value="IDLE">IDLE</option>
                 <option value="AUTO">AUTO</option>
                 <option value="NOZZLE">NOZZLE</option>
@@ -243,9 +250,9 @@ const SmartTable = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PUMP :</CFormLabel>
-              <CFormSelect value={pump} onChange={(e) => setPump(e.target.value)} style={{ width: '200px' }} disabled={authmode === 'IDLE'}>
-              <option value="">เลือก Pump</option>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PUMP_ID :</CFormLabel>
+              <CFormSelect value={pump} onChange={(e) => setPump(e.target.value)} style={{ width: '200px' }} >
+              <option value="" disabled>เลือก PumpID</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="3">3</option>
@@ -267,9 +274,9 @@ const SmartTable = () => {
           
 
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>NOZZLE_AT :</CFormLabel>
-              <CFormSelect value={nozzat} onChange={(e) => setNozzAt(e.target.value)} style={{ width: '200px' }} disabled={authmode === 'IDLE'}>
-              <option value="">Nozzle-At</option>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>NOZZLE_AT :</CFormLabel>
+              <CFormSelect value={nozzat} onChange={(e) => setNozzAt(e.target.value)} style={{ width: '200px' }} >
+              <option value="" disabled>Nozzle-At</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="3">3</option>

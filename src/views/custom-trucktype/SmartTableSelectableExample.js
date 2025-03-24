@@ -122,11 +122,11 @@ const handleEdit = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' }}>CODE : </CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE : </CFormLabel>
             <CFormInput type="text" value={trucktypeCode} onChange={(e) => setTruckTypeCode(e.target.value)} style={{ width: '200px' }}/>
           </div>
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px'}}>TYPE : </CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TYPE : </CFormLabel>
             <CFormInput type="text" value={trucktypeName} onChange={(e) => setTruckTypeName(e.target.value)} style={{ width: '200px' }}/>
           </div>     
           </CForm>

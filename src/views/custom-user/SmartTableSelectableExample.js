@@ -17,7 +17,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [dept, setDept] = useState('');
-  const [level, setLevel] = useState('');
+  const [level, setLevel] = useState('1');
 
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
@@ -171,24 +171,24 @@ const handleEdit = () => {
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>USERNAME :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>USERNAME :</CFormLabel>
               <CFormInput type="text" value={userName} onChange={(e) => setUserName(e.target.value)} style={{ width: '200px' }} />
             </div> 
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PASSWORD :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PASSWORD :</CFormLabel>
               <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} />
             </div> 
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>NAME :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>NAME :</CFormLabel>
               <CFormInput type="text" value={name} onChange={(e) => setName(e.target.value)} style={{ width: '200px' }} />
             </div> 
      
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>BRANCH :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
               <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="">เลือกสาขา</option>
+                <option value="" disabled>เลือกสาขา</option>
                   <option value="สาขาปตท.สุขุมวิท">สาขาปตท.สุขุมวิท</option>
                   <option value="สาขาบางจาก เพลินจิต">สาขาบางจาก เพลินจิต</option>
                   <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>
@@ -199,19 +199,19 @@ const handleEdit = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>EMAIL :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>EMAIL :</CFormLabel>
               <CFormInput type="text" value={email} onChange={(e) => setEmail(e.target.value)} style={{ width: '200px' }} />
             </div> 
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PHONE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PHONE :</CFormLabel>
               <CFormInput type="text" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '200px' }} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DEPARTMENT :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
               <CFormSelect value={dept} onChange={(e) => setDept(e.target.value)} style={{ width: '200px' }}>
-                <option value="">เลือกแผนก</option>
+                <option value="" disabled>เลือกแผนก</option>
                   <option value="คลังสินค้า">คลังสินค้า</option>
                   <option value="ขนส่ง">ขนส่ง</option>
                   <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
@@ -223,9 +223,9 @@ const handleEdit = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>LEVEL :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>LEVEL :</CFormLabel>
               <CFormSelect value={level} onChange={(e) => setLevel(e.target.value)} style={{ width: '200px' }}>
-                <option value="">ระดับการเข้าถึง</option>
+                <option value="" disabled>ระดับการเข้าถึง</option>
                   <option value="1">1</option>
                   <option value="2">2</option>
                   <option value="3">3</option>

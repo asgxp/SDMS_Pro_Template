@@ -18,6 +18,7 @@ const SmartTable = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
 
+
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
     setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
@@ -27,16 +28,10 @@ const SmartTable = () => {
     // สามารถเพิ่ม logic สำหรับการโหลดข้อมูลจาก API หรือไฟล์ที่มีข้อมูลเก่ามาได้ที่นี่
   }, []);
 
-  const getNextCode = () => {
-    // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-    const lastCode = users
-      .map(user => parseInt(user.CODE, 10))
-      .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-      .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
-
-    return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-  };
-
+  const addOpenModal = () => {
+    setFlamability('-');
+    setVisible(true)
+  }
   const addOrUpdateData = () => {
     if (!fuelTypeCode.trim()) {
       alert("กรุณากรอก CODE");
@@ -113,7 +108,7 @@ const SmartTable = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+              <CButton onClick={addOpenModal}style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}
@@ -137,28 +132,28 @@ const SmartTable = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
               <CFormInput type="text" value={fuelTypeCode} onChange={(e) => setFuelTypeCode(e.target.value)} style={{ width: '200px' }} placeholder="กรุณากรอก CODE" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>TYPE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TYPE :</CFormLabel>
               <CFormInput type="text" value={fuelTypeName} onChange={(e) => setFuelTypeName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกประเภทน้ำมัน" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>NAME :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>NAME :</CFormLabel>
               <CFormInput type="text" value={fuelName} onChange={(e) => setFuelName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อน้ำมัน" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>FLAMABILITY :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FLAMABILITY :</CFormLabel>
               <CFormSelect value={flamability} onChange={(e) => setFlamability(e.target.value)} style={{ width: '200px' }}>
-              <option value="">ระดับความไวไฟ</option>
+              <option value="" disabled>ระดับความไวไฟ</option>
                 <option value="-">-</option>
                 <option value="ไวไฟน้อย">ไวไฟน้อย</option>
                 <option value="ไวไฟปานกลาง">ไวไฟปานกลาง</option>
-                <option value="สูง(ติดไฟเมื่อรั่วไหล)">สูง-ติดไฟเมื่อรั่วไหล</option>
+                <option value="ไวไฟสูง">ไวไฟสูง</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>

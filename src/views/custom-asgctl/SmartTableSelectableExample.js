@@ -9,13 +9,13 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
   const [userToEdit, setUserToEdit] = useState(null);
-  const [ctlCode, setCTLCode] = useState('');
-  const [ctlName, setCTLName] = useState('');
+  const [ctlCode, setCtlCode] = useState('');
+  const [ctlName, setCtlName] = useState('');
   const [branch, setBranch] = useState('');
-  const [ptsmod, setPtsMod] = useState('');
-  const [ptsID, setPtsID] = useState('');
+  const [ctlMode, setCtlMode] = useState('');
+  const [ctlID, setCtlID] = useState('');
   const [comport, setComport] = useState('');
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState(''); 
   
 
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
@@ -33,14 +33,14 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   };
 
 const handleEdit = () => {
-  //ส่วนทำค่า NULL ใหเ PTSID และ Comport
-  let newPtsID = ptsID.trim();
+  //ส่วนทำค่า NULL ให้ CTLID และ Comport
+  let newCtlID = ctlID.trim();
   let newComport = comport;
-  if (ptsmod === 'Websocket') {
+  if (ctlMode === 'Websocket') {
     newComport = 'NULL';
   }
-  if (ptsmod === 'Comport') {
-    newPtsID = 'NULL';
+  if (ctlMode === 'Comport') {
+    newCtlID = 'NULL';
   }
   //ส่วน handle error
   if (!ctlCode.trim()) {
@@ -48,15 +48,15 @@ const handleEdit = () => {
     return;
   }
   if (!ctlName.trim()) {
-    alert("กรุณากรอกชื่อหัวจ่าย");
+    alert("กรุณากรอกชื่อ Controller");
     return;
   }
   if (!branch.trim()) {
     alert("กรุณาเลือกสาขา");
     return;
   }
-  if (!ptsmod.trim()) {
-    alert("กรุณาเลือก PTS MOD");
+  if (!ctlMode.trim()) {
+    alert("กรุณาเลือก CTL Mode");
     return;
   }
   if (!address.trim()) {
@@ -65,7 +65,11 @@ const handleEdit = () => {
   }
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, DISPENSER: ctlName, CODE: ctlCode , BRANCH: branch , PTS_MOD: ptsmod , PTS_ID: newPtsID , COMPORT: newComport , ADDRESS: address } : user
+          user.CODE === userToEdit.CODE ? { ...user, CONTROLLER: ctlName, CODE: ctlCode ,BRANCH: branch,
+            CTL_MODE: ctlMode,
+            CTL_ID: newCtlID,
+            COMPORT: newComport,
+            ADDRESS: address } : user
       );
       setUsersData(updatedUsers);
       closeEditModal();
@@ -74,12 +78,12 @@ const handleEdit = () => {
 
   const openEditModal = (user) => {
     setUserToEdit(user);
-    setCTLCode(user.CODE);
-    setCTLName(user.DISPENSER);
+    setCtlCode(user.CODE);
+    setCtlName(user.CONTROLLER);
     setBranch(user.BRANCH || '');
-    setPtsMod(user.PTS_MOD || '');
-    setPtsID(user.PTS_ID === 'NULL' ? '': user.PTS_ID);
-    setComport(user.COMPORT === 'NULL' ? '': user.COMPORT);
+    setCtlMode(user.CTL_MODE || '');
+    setCtlID(user.CTL_ID === 'NULL' ? '':user.CTL_ID);
+    setComport(user.COMPORT === 'NULL' ? '':user.COMPORT);
     setAddress(user.ADDRESS);
     setEditModalOpen(true);
   };
@@ -110,10 +114,10 @@ const handleEdit = () => {
         columns={[
           { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
           { key: 'CODE', label: 'CODE', _style: { width: '80px'} },
-          { key: 'DISPENSER', label: 'DISPENSER', _style: { width: 'auto'} },
+          { key: 'CONTROLLER', label: 'CONTROLLER', _style: { width: 'auto'} },
           { key: 'BRANCH', label: 'BRANCH', _style: { width: 'auto'} },
-          { key: 'PTS_MOD', label: 'PTS_MOD', _style: { width: '150px'} },
-          { key: 'PTS_ID', label: 'PTS_ID', _style: { width: '130px'} },
+          { key: 'CTL_MODE', label: 'CTL_MODE', _style: { width: '150px'} },
+          { key: 'CTL_ID', label: 'CTL_ID', _style: { width: '130px'} },
           { key: 'COMPORT', label: 'COMPORT', _style: { width: '130px'} },
           { key: 'ADDRESS', label: 'ADDRESS', _style: { width: '230px'} },
           { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
@@ -156,58 +160,62 @@ const handleEdit = () => {
         </CModalHeader>
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
-            <CFormInput type="text" value={ctlCode} onChange={(e) => setCTLCode(e.target.value)} style={{ width: '200px' }}/>
-          </div>
-         
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DISPENSER :</CFormLabel>
-            <CFormInput type="text" value={ctlName} onChange={(e) => setCTLName(e.target.value)} style={{ width: '200px' }}/>
-          </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={ctlCode} onChange={(e) => setCtlCode(e.target.value)} style={{ width: '200px' }} />
+            </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>BRANCH :</CFormLabel>
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CONTROLLER :</CFormLabel>
+              <CFormInput type="text" value={ctlName} onChange={(e) => setCtlName(e.target.value)} style={{ width: '200px' }} />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
               <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="">เลือกสาขา</option>
-                  <option value='สาขาปตท.สุขุมวิท'>สาขาปตท.สุขุมวิท</option>
-                  <option value='สาขาบางจาก เพลินจิต'>สาขาบางจาก เพลินจิต</option>
-                  <option value='สาขาเชลล์ สีลม'>สาขาเชลล์ สีลม</option>
-                  <option value='สาขาเอสโซ่ พระราม9'>สาขาเอสโซ่ พระราม9</option>
-                  <option value='สาขาคาลเท็กซ์ เจริญกรุง'>สาขาคาลเท็กซ์ เจริญกรุง</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-            </CFormSelect>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PTS_MOD :</CFormLabel>
-            <CFormSelect value={ptsmod} onChange={(e) => setPtsMod(e.target.value)} style={{ width: '200px'}} >
-              <option value="">เลือก PTS_Mod</option>
+              <option value="" disabled>เลือกสาขา</option>
+                <option value='สาขาปตท.สุขุมวิท'>สาขาปตท.สุขุมวิท</option>
+                <option value='สาขาบางจาก เพลินจิต'>สาขาบางจาก เพลินจิต</option>
+                <option value='สาขาเชลล์ สีลม'>สาขาเชลล์ สีลม</option>
+                <option value='สาขาเอสโซ่ พระราม9'>สาขาเอสโซ่ พระราม9</option>
+                <option value='สาขาคาลเท็กซ์ เจริญกรุง'>สาขาคาลเท็กซ์ เจริญกรุง</option>
+                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              </CFormSelect>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL_MODE :</CFormLabel>
+              <CFormSelect value={ctlMode} onChange={(e) => setCtlMode(e.target.value)} style={{ width: '200px' }}>
+              <option value="" disabled>เลือก CTL_Mode</option>
                 <option value="Comport">Comport</option>
                 <option value="Websocket">Websocket</option>
-            </CFormSelect>
-          </div>
+                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              </CFormSelect>
+            </div>
 
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PTS_ID :</CFormLabel>
-            <CFormInput type="text" value={ptsID} onChange={(e) => setPtsID(e.target.value)} style={{ width: '200px' }} disabled={ptsmod === 'Comport'}/>
-          </div>
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL_ID :</CFormLabel>
+              <CFormInput type="text" value={ctlID} onChange={(e) => setCtlID(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Comport'}/>
+            </div>
+          
 
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>COMPORT :</CFormLabel>
-            <CFormSelect value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px'}} disabled={ptsmod === 'Websocket'}>
-              <option value="">เลือก Port</option>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMPORT :</CFormLabel>
+              <CFormSelect value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Websocket'}>
+              <option value="" disabled>เลือก Port</option>
                 <option value="Com1">Com1</option>
                 <option value="Com2">Com2</option>
                 <option value="Com3">Com3</option>
                 <option value="Com4">Com4</option>
                 <option value="Com5">Com5</option>
                 <option value="Com6">Com6</option>
-            </CFormSelect>
-          </div>
+                
+              </CFormSelect>
+            </div>
 
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>ADDRESS :</CFormLabel>
-            <CFormTextarea value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '200px' }}/>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ADDRESS :</CFormLabel>
+            <CFormTextarea value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '200px' }} />
           </div>
           </CForm>
         </CModalBody>

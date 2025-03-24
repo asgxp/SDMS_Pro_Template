@@ -132,9 +132,9 @@ const handleEdit = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px'  }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>BRANCH :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
               <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }} disabled={true}>
-                <option value="">เลือกสาขา</option>
+                <option value="" disabled>เลือกสาขา</option>
                   <option value="สาขาปตท.สุขุมวิท">สาขาปตท.สุขุมวิท</option>
                   <option value="สาขาบางจาก เพลินจิต">สาขาบางจาก เพลินจิต</option>
                   <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>
@@ -145,9 +145,9 @@ const handleEdit = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px'  }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>FUEL :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL :</CFormLabel>
               <CFormSelect value={fuel} onChange={(e) => setFuel(e.target.value)} style={{ width: '200px' }} disabled={true}>
-                <option value="">เลือกน้ำมัน</option>
+                <option value="" disabled>เลือกน้ำมัน</option>
                   <option value="เบนซิน 91">เบนซิน 91</option>
                   <option value="เบนซิน 95">เบนซิน 95</option>
                   <option value="ดีเซล B7">ดีเซล B7</option>
@@ -159,7 +159,7 @@ const handleEdit = () => {
             </div>
            
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PRICE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PRICE :</CFormLabel>
               <CFormInput type="text" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '100px' }} placeholder="กรอกจำนวนที่เปลี่ยน" />
             </div>
 

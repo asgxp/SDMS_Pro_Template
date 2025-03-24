@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
-  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect
+  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
+  CFormTextarea
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
@@ -39,6 +40,10 @@ const addOrUpdateData = () => {
   }
   if (!distance.trim()) {
     alert("กรุณากรอกระยะทาง");
+    return;
+  }
+  if (isNaN(distance)) {
+    alert("กรุณากรอกหมายเลขตรงช่องระยะทาง")
     return;
   }
   
@@ -122,17 +127,17 @@ const addOrUpdateData = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
               <CFormInput type="text" value={routeCode} onChange={(e) => setRouteCode(e.target.value)} style={{ width: '200px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>ROUTE :</CFormLabel>
-              <CFormInput type="text" value={routeName} onChange={(e) => setRouteName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเส้นทาง" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ROUTE :</CFormLabel>
+              <CFormTextarea value={routeName} onChange={(e) => setRouteName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเส้นทาง" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DISTANCE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DISTANCE :</CFormLabel>
               <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px' }} placeholder="กรอกระยะทาง" />
             </div>
           </CForm>

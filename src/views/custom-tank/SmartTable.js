@@ -15,9 +15,13 @@ const SmartTable = () => {
   const [visible, setVisible] = useState(false);
   const [tankCode, setTankCode] = useState('');
   const [tankName, setTankName] = useState('');
-  const [ptsCode, setPtsCode] = useState('');
+  const [ctlCode, setCtlCode] = useState('');
   const [probe, setProbe] = useState('');
   const [capacity, setCapacity] = useState('');
+  const [tankType, setTankType] = useState('');
+  const [vertical, setVertical] = useState('')
+  const [horizontal, setHorizontal] = useState('')
+  const [length, setLength] = useState('')
   const [compOil, setCompOil] = useState('');
   const [compWater, setCompWater] = useState('');
   const [heightAlarm, setHeightAlarm] = useState('');
@@ -32,15 +36,6 @@ const SmartTable = () => {
   const deleteUser = (userId) => {
     setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
   };
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
-
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-};
 
 const addOrUpdateData = () => {
   //if (!deptName.trim()) return;
@@ -48,12 +43,12 @@ const addOrUpdateData = () => {
     alert("กรุณากรอก CODE");
     return;
   }
-  if (!ptsCode.trim()) {
-    alert("กรุณาเลือก PTS");
+  if (!ctlCode.trim()) {
+    alert("กรุณาเลือก CTL");
     return;
   }
   if (!tankName.trim()) {
-    alert("กรุณากรอกชื่อถัง");
+    alert("กรุณากรอกชื่อแทงค์");
     return;
   }
   if (!probe.trim()) {
@@ -61,7 +56,19 @@ const addOrUpdateData = () => {
     return;
   }
   if (!capacity.trim()) {
-    alert("กรุณากรอกขนาดถัง");
+    alert("กรุณากรอกขนาดแทงค์");
+    return;
+  }
+  if (!vertical.trim()) {
+    alert("กรอกเส้นผ่านศูนย์กลางแนวตั้ง");
+    return;
+  }
+  if (!horizontal.trim()) {
+    alert("กรอกเส้นผ่านศูนย์กลางแนวนอน");
+    return;
+  }
+  if (!length.trim()) {
+    alert("กรุณากรอกความยาวแทงค์");
     return;
   }
   if (!compOil.trim()) {
@@ -73,19 +80,19 @@ const addOrUpdateData = () => {
     return;
   }
   if (!heightAlarm.trim()) {
-    alert("กรอกเลขน้ำมันที่แสดงการล้น");
+    alert("กรอกเลขน้ำมันที่เตือนว่าเกิน");
     return;
   }
   if (!heightAlert.trim()) {
-    alert("กรอกเลขน้ำมันที่แสดงการเตือน");
+    alert("กรอกเลขน้ำมันที่เตือนน้ำมันสูง");
     return;
   }
   if (!lowAlarm.trim()) {
-    alert("กรอกเลขน้ำมันที่แสดงว่าน้อยเกิน");
+    alert("กรอกเลขน้ำมันที่เตือนว่าน้อยเกิน");
     return;
   }
   if (!lowAlert.trim()) {
-    alert("กรอกเลขน้ำมันที่เตือนว่าน้อยเกิน");
+    alert("กรอกเลขน้ำมันที่เตือนว่าเริ่มน้อย");
     return;
   }
 
@@ -98,11 +105,15 @@ const addOrUpdateData = () => {
   const newUser = {
     id: newId,
     CODE: newCode,
-    PTS_CODE: ptsCode,
+    CTL_CODE: ctlCode,
     NAME: tankName,
     PROBE_ID: probe,
     CAPACITY: capacity,
     VOLUME: newVolume.toString(),
+    TYPE: tankType,
+    VERTICAL: vertical,
+    HORIZONTAL: horizontal,
+    LENGTH: length,
     COMP_OIL: compOil,
     COMP_WATER: compWater,
     HEIGHTALARM: heightAlarm,
@@ -125,10 +136,14 @@ const addOrUpdateData = () => {
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setTankCode(user.CODE);
-    setPtsCode(user.PTS_CODE || '')
+    setCtlCode(user.CTL_CODE || '')
     setTankName(user.NAME);
     setProbe(user.PROBE_ID);
     setCapacity(user.CAPACITY);
+    setTankType(user.TYPE || '');
+    setVertical(user.VERTICAL)
+    setHorizontal(user.HORIZONTAL)
+    setLength(user.LENGTH)
     setCompOil(user.COMP_OIL);
     setCompWater(user.COMP_WATER);
     setHeightAlarm(user.HEIGHTALARM);
@@ -144,10 +159,14 @@ const addOrUpdateData = () => {
   const closeModal = () => {
     setVisible(false);
     setTankCode('');
-    setPtsCode('')
+    setCtlCode('')
     setTankName('');
     setProbe('');
     setCapacity('');
+    setTankType('');
+    setVertical('')
+    setHorizontal('')
+    setLength('')
     setCompOil('');
     setCompWater('');
     setHeightAlarm('');
@@ -183,7 +202,7 @@ const addOrUpdateData = () => {
       </CCol>
 
       {/* MODAL - DEPARTMENT SETTING */}
-      <CModal visible={visible} onClose={closeModal}>
+      <CModal visible={visible} onClose={closeModal} size='lg'>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT TANK' : 'TANK SETTING'}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
@@ -192,70 +211,80 @@ const addOrUpdateData = () => {
         </CModalHeader>
 
         <CModalBody>
-          <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+          <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={tankCode} onChange={(e) => setTankCode(e.target.value)} style={{ width: '120px' }} placeholder="กรอก CODE" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={tankCode} onChange={(e) => setTankCode(e.target.value)} style={{ width: '200px' , marginRight: '-30px' }} placeholder="กรอก CODE" />
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK_NAME :</CFormLabel>
+              <CFormInput type="text" value={tankName} onChange={(e) => setTankName(e.target.value)} style={{ width: '245px' }} placeholder="กรอกชื่อแทงค์"/>
             </div>
+
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PTS_CODE :</CFormLabel>
-              <CFormSelect value={ptsCode} onChange={(e) => setPtsCode(e.target.value)} style={{ width: '120px' }}>
-                <option value="">เลือก PTS</option>
-                  <option value="PT001">PT001</option>
-                  <option value="PT002">PT002</option>
-                  <option value="PT003">PT003</option>
-                  <option value="PT004">PT004</option>
-                  <option value="PT005">PT005</option>
-                  <option value="PT006">PT006</option>
-                  <option value="PT007">PT007</option>
-                  <option value="PT008">PT008</option>
-                  <option value="PT009">PT009</option>
-                  <option value="PT010">PT010</option>
-                  <option value="PT011">PT011</option>
-                  <option value="PT012">PT012</option>
-                  <option value="PT013">PT013</option>
-                  <option value="PT014">PT014</option>
-                  <option value="PT015">PT015</option>
-                  <option value="PT016">PT016</option>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>CTL_CODE :</CFormLabel>
+              <CFormSelect value={ctlCode} onChange={(e) => setCtlCode(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }}>
+                <option value="" disabled>เลือก CTL</option>
+                  <option value="CTL01">CTL01</option>
+                  <option value="CTL02">CTL02</option>
+                  <option value="CTL03">CTL03</option>
+                  <option value="CTL04">CTL04</option>
+                  <option value="CTL05">CTL05</option>
+                  <option value="CTL06">CTL06</option>
+                  <option value="CTL07">CTL07</option>
+                  <option value="CTL08">CTL08</option>
+                  <option value="CTL09">CTL09</option>
+                  <option value="CTL10">CTL10</option>
+                  <option value="CTL11">CTL11</option>
+                  <option value="CTL12">CTL12</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PROBE_ID :</CFormLabel>
+              <CFormInput type="text" value={probe} onChange={(e) => setProbe(e.target.value)} style={{ width: '265px' }} placeholder="ใส่ Probe-ID"/>
             </div> 
+
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>TANK_NAME :</CFormLabel>
-              <CFormInput type="text" value={tankName} onChange={(e) => setTankName(e.target.value)} style={{ width: '150px' }} placeholder="กรอกชื่อถัง"/>
-            </div> 
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>CAPACITY (L) :</CFormLabel>
+              <CFormInput type="text" value={capacity} onChange={(e) => setCapacity(e.target.value)} style={{ width: '200px', marginRight: '-40px' }} placeholder="กรอกความจุ"/>
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK TYPE :</CFormLabel>
+              <CFormSelect value={tankType} onChange={(e) => setTankType(e.target.value)} style={{ width: '255px' }} >
+                  <option value="แทงค์แนวนอน">แทงค์แนวนอน</option>
+                  <option value="แทงค์แนวตั้ง">แทงค์แนวตั้ง</option>
+                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              </CFormSelect>
+            </div>
+
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PROBE_ID :</CFormLabel>
-              <CFormInput type="text" value={probe} onChange={(e) => setProbe(e.target.value)} style={{ width: '120px' }} placeholder="ใส่ Probe-ID"/>
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>VERTICAL (MM) :</CFormLabel>
+              <CFormInput type="text" value={vertical} onChange={(e) => setVertical(e.target.value)} style={{ width: '200px', marginRight: '15px' }} placeholder="เส้นผ่านศูนย์กลางแนวตั้ง"/>
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>HORIZONTAL (MM) :</CFormLabel>
+              <CFormInput type="text" value={horizontal} onChange={(e) => setHorizontal(e.target.value)} style={{ width: '200px' }} placeholder="เส้นผ่านศูนย์กลางแนวนอน"/>
             </div>
+
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CAPACITY :</CFormLabel>
-              <CFormInput type="text" value={capacity} onChange={(e) => setCapacity(e.target.value)} style={{ width: '120px' }} placeholder="กรอกความจุ"/>
-            </div>
+              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK LENGTH (MM) :</CFormLabel>
+              <CFormInput type="text" value={length} onChange={(e) => setLength(e.target.value)} style={{ width: '200px' }} placeholder="ความยาวแทงค์"/>
+
+              </div>
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>COMP_OIL :</CFormLabel>
-              <CFormInput type="text" value={compOil} onChange={(e) => setCompOil(e.target.value)} style={{ width: '120px' }} placeholder="ความสูงน้ำมัน"/>
+              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMP_OIL (MM) :</CFormLabel>
+              <CFormInput type="text" value={compOil} onChange={(e) => setCompOil(e.target.value)} style={{ width: '200px' , marginRight: '15px'}} placeholder="ความสูงน้ำมัน"/>
+              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMP_WATER (MM) :</CFormLabel>
+              <CFormInput type="text" value={compWater} onChange={(e) => setCompWater(e.target.value)} style={{ width: '185px' }} placeholder="ความสูงน้ำ"/>
             </div>
+
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>COMP_WATER :</CFormLabel>
-              <CFormInput type="text" value={compWater} onChange={(e) => setCompWater(e.target.value)} style={{ width: '120px' }} placeholder="ความสูงน้ำ"/>
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>HEIGHT_ALARM (L) :</CFormLabel>
+              <CFormInput type="text" value={heightAlarm} onChange={(e) => setHeightAlarm(e.target.value)} style={{ width: '200px', marginRight: '10px'  }} placeholder="เตือนน้ำมันเกิน"/>
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>HEIGHT_ALERT (L) :</CFormLabel>
+              <CFormInput type="text" value={heightAlert} onChange={(e) => setHeightAlert(e.target.value)} style={{ width: '200px' }} placeholder="เตือนน้ำมันสูง"/>
             </div>
+
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>HEIGHT_ALARM :</CFormLabel>
-              <CFormInput type="text" value={heightAlarm} onChange={(e) => setHeightAlarm(e.target.value)} style={{ width: '150px' }} placeholder="เขตน้ำมันล้น"/>
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>LOW_ALARM (L) :</CFormLabel>
+              <CFormInput type="text" value={lowAlarm} onChange={(e) => setLowAlarm(e.target.value)} style={{ width: '200px' , marginRight: '-12px'  }} placeholder="เตือนน้ำมันน้อยเกิน"/>
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>LOW_ALERT (L) :</CFormLabel>
+              <CFormInput type="text" value={lowAlert} onChange={(e) => setLowAlert(e.target.value)} style={{ width: '220px' }} placeholder="เตือนน้ำมันเริ่มน้อย"/>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>HEIGHT_ALERT :</CFormLabel>
-              <CFormInput type="text" value={heightAlert} onChange={(e) => setHeightAlert(e.target.value)} style={{ width: '150px' }} placeholder="เตือนน้ำมันล้น"/>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '130px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>LOW_ALARM :</CFormLabel>
-              <CFormInput type="text" value={lowAlarm} onChange={(e) => setLowAlarm(e.target.value)} style={{ width: '130px' }} placeholder="เขตน้ำมันน้อย"/>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '130px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>LOW_ALERT :</CFormLabel>
-              <CFormInput type="text" value={lowAlert} onChange={(e) => setLowAlert(e.target.value)} style={{ width: '130px' }} placeholder="เตือนน้ำมันน้อย"/>
-            </div>
+
 
           </CForm>
         </CModalBody>

@@ -237,16 +237,16 @@ const _nav = [
       },
       {
         component: CNavItem,
-        name: <Translation>{(t) => t('Nozzle')}</Translation>,
-        to: '/custom-nozzle',
-        icon: <img src={FuelNozzle} alt="Nozzle Icon" className="nav-icon FuelNozzle-icon" />,
+        name: <Translation>{(t) => t('Dispenser')}</Translation>,
+        to: '/custom-dispenser',
+        icon: <FontAwesomeIcon icon={faGasPump} className="nav-icon"/>,
         style: { marginLeft: '10px' }
       },
       {
         component: CNavItem,
-        name: <Translation>{(t) => t('Dispenser')}</Translation>,
-        to: '/custom-dispenser',
-        icon: <FontAwesomeIcon icon={faGasPump} className="nav-icon"/>,
+        name: <Translation>{(t) => t('Nozzle')}</Translation>,
+        to: '/custom-nozzle',
+        icon: <img src={FuelNozzle} alt="Nozzle Icon" className="nav-icon FuelNozzle-icon" />,
         style: { marginLeft: '10px' }
       },
     ],

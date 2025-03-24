@@ -47,7 +47,7 @@ const handleEdit = () => {
     return;
   }
   if (!truckNum.trim()) {
-    alert("กรุณากรอกเลขรถ");
+    alert("กรุณาเลือกรถ");
     return;
   }
   if (!ID_Card.trim()) {
@@ -80,7 +80,7 @@ const handleEdit = () => {
     setEmpCode(user.CODE);
     setEmpName(user.NAME);
     setEmpDept(user.DEPARTMENT || '');
-    setTruckNum(user.TRUCK_NUM);
+    setTruckNum(user.TRUCK_NUM || '');
     setID_Card(user.ID_CARD);
     setPin(user.PIN);
     setUsername(user.USERNAME);
@@ -162,17 +162,17 @@ const handleEdit = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' }}>CODE : </CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE : </CFormLabel>
             <CFormInput type="text" value={empCode} onChange={(e) => setEmpCode(e.target.value)} style={{ width: '200px' }}/>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px'}}>NAME : </CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>NAME : </CFormLabel>
             <CFormInput type="text" value={empName} onChange={(e) => setEmpName(e.target.value)} style={{ width: '200px' }}/>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DEPARTMENT :</CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
             <CFormSelect value={empDept} onChange={(e) => setEmpDept(e.target.value)} style={{ width: '200px' }}>
-              <option value="">เลือกแผนก</option>
+              <option value="" disabled>เลือกแผนก</option>
                 <option value="คลังสินค้า">คลังสินค้า</option>
                   <option value="ขนส่ง">ขนส่ง</option>
                   <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
@@ -183,27 +183,43 @@ const handleEdit = () => {
             </CFormSelect>
           </div>
           <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>TRUCK_NUM :</CFormLabel>
-            <CFormInput type="text" value={truckNum} onChange={(e) => setTruckNum(e.target.value)} style={{ width: '200px' }}/>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TRUCK_NUM :</CFormLabel>
+              <CFormSelect value={truckNum} onChange={(e) => setTruckNum(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled>เลือกรถ</option>
+                  <option value="หก5461">หก5461</option>
+                  <option value="ฟห6546">ฟห6546</option>
+                  <option value="32ปป4687">32ปป4687</option>
+                  <option value="44ปด9874">44ปด9874</option>
+                  <option value="หท4621">หท4621</option>
+                  <option value="สท1354">สท1354</option>
+                  <option value="ทส4873">ทส4873</option>
+                  <option value="8อป3487">8อป3487</option>
+                  <option value="หก4798">หก4798</option>
+                  <option value="ผป4687">ผป4687</option>
+                  <option value="98ผป9845">98ผป9845</option>
+                  <option value="21ปท3246">21ปท3246</option>
+                  <option value="97กห3215">97กห3215</option>
+                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              </CFormSelect>
           </div>
           
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>ID CARD :</CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ID CARD :</CFormLabel>
             <CFormInput type="text" value={ID_Card} onChange={(e) => setID_Card(e.target.value)} style={{ width: '200px' }}/>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PIN :</CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PIN :</CFormLabel>
             <CFormInput type="text" value={pin} onChange={(e) => setPin(e.target.value)} style={{ width: '200px' }} />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>USERNAME :</CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>USERNAME :</CFormLabel>
             <CFormInput type="text" value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: '200px' }} />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PASSWORD :</CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PASSWORD :</CFormLabel>
             <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} />
           </div>
           </CForm>

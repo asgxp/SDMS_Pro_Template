@@ -65,7 +65,7 @@ const addOrUpdateData = () => {
     return;
   }
   if (!distance.trim()) {
-    alert("กรุณากรอกอัตรากินน้ำมัน");
+    alert("กรุณากรอกอัตราการใช้น้ำมัน");
     return;
   }
   if (!IDCard.trim()) {
@@ -74,10 +74,6 @@ const addOrUpdateData = () => {
   }
   if (!pin.trim()) {
     alert("กรุณากรอกรหัส Pin");
-    return;
-  }
-  if (!branch.trim()) {
-    alert("กรุณาเลือกสาขา");
     return;
   }
   
@@ -118,6 +114,10 @@ const addOrUpdateData = () => {
   closeModal();
 };
 
+  const openAddModal = () => {
+    setUnit('L/DAY');
+    setVisible(true)
+  }
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setTruckCode(user.CODE);
@@ -131,9 +131,8 @@ const addOrUpdateData = () => {
     setIDCard(user.ID_CARD);
     setPin(user.PIN);
     setBranch(user.BRANCH || '');
-    setFuelBranch(user.FUEL_BRANCH || []);
-    setIsEditing(true);
-    setEditingUser(user);
+    setFuelBranch(user.FUEL_BRANCH || [])
+    setEditingUser();
     setVisible(true);
   };
 
@@ -168,7 +167,7 @@ const addOrUpdateData = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+              <CButton onClick={openAddModal}style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}
@@ -192,19 +191,19 @@ const addOrUpdateData = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
               <CFormInput type="text" value={truckCode} onChange={(e) => setTruckCode(e.target.value)} style={{ width: '200px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>NAME :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>NAME :</CFormLabel>
               <CFormInput type="text" value={truckName} onChange={(e) => setTruckName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเลขรถ" />
             </div> 
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>TYPE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TYPE :</CFormLabel>
               <CFormSelect value={type} onChange={(e) => setType(e.target.value)} style={{ width: '200px' }}>
-              <option value="">เลือกประเภทรถ</option>
+              <option value="" disabled>เลือกประเภทรถ</option>
                   <option value="รถบรรทุก10ล้อ">รถบรรทุก10ล้อ</option>
                   <option value="รถปิคอัพ">รถปิคอัพ</option>
                   <option value="รถบรรทุก8ล้อ">รถบรรทุก8ล้อ</option>
@@ -214,22 +213,22 @@ const addOrUpdateData = () => {
               </CFormSelect>
             </div>
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '60px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>LIMIT :</CFormLabel>
+              <CFormLabel style={{ width: '60px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>LIMIT :</CFormLabel>
               <CFormInput type="text" value={limit} onChange={(e) => setLimit(e.target.value)} style={{ width: '80px' }} placeholder="ปริมาณ" />
-              <CFormLabel style={{ width: '60px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>UNIT :</CFormLabel>
+              <CFormLabel style={{ width: '60px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>UNIT :</CFormLabel>
               <CFormSelect value={unit} onChange={(e) => setUnit(e.target.value)} style={{ width: '140px' }}>
-                <option value="">เลือกหน่วย</option>
-                  <option value="LTR/DAY">LTR/DAY</option>
-                  <option value="LTR/MONTH">LTR/MONTH</option>
-                  <option value="LTR/YEAR">LTR/YEAR</option>
+                <option value="" disabled>เลือกหน่วย</option>
+                  <option value="L/DAY">L/DAY</option>
+                  <option value="L/MONTH">L/MONTH</option>
+                  <option value="L/YEAR">L/YEAR</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>FUEL :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL :</CFormLabel>
               <CFormSelect value={fuel} onChange={(e) => setFuel(e.target.value)} style={{ width: '200px' }}>
-              <option value="">เลือกชนิดน้ำมัน</option>
+              <option value="" disabled>เลือกชนิดน้ำมัน</option>
                   <option value="ดีเซล">ดีเซล</option>
                   <option value="เบนซิน">เบนซิน</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
@@ -237,30 +236,30 @@ const addOrUpdateData = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>MILES :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>MILES :</CFormLabel>
               <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเลขไมล์" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DISTANCE :</CFormLabel>
-              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '100px' }} placeholder="กินน้ำมัน" />
-              <CFormLabel style={{ width: '70px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>KM/LTR</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CONS. RATE :</CFormLabel>
+              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '140px' }} placeholder="อัตราการใช้น้ำมัน" />
+              <CFormLabel style={{ width: '50px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>KM/L</CFormLabel>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>ID_CARD :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ID_CARD :</CFormLabel>
               <CFormInput type="text" value={IDCard} onChange={(e) => setIDCard(e.target.value)} style={{ width: '200px' }} placeholder="กรอกหมายเลขบัตร" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PIN :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PIN :</CFormLabel>
               <CFormInput type="text" value={pin} onChange={(e) => setPin(e.target.value)} style={{ width: '200px' }} placeholder="กรอกรหัส Pin" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px'  }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>BRANCH :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
               <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="">เลือกสาขา</option>
+                <option value="" disabled>เลือกสาขา</option>
                   <option value="สาขาปตท.สุขุมวิท">สาขาปตท.สุขุมวิท</option>
                   <option value="สาขาบางจาก เพลินจิต">สาขาบางจาก เพลินจิต</option>
                   <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>
@@ -271,8 +270,8 @@ const addOrUpdateData = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginLeft: '10px'  }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>FUEL BRANCH :</CFormLabel>
-              <MultiSelect value={fuelbranch} onChange={(e) => setFuelBranch(e.target.value)} selectedValues={fuelbranch} style={{ width: '200px' }}
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL STATION :</CFormLabel>
+              <MultiSelect value={fuelbranch}  onChange={(selectedValues) => setFuelBranch(selectedValues)} selectedValues={fuelbranch} style={{ width: '200px' }}
                 options = {[
                   { value: "สาขาปตท.สุขุมวิท", label: "สาขาปตท.สุขุมวิท" },
                   { value: "สาขาบางจาก เพลินจิต", label: "สาขาบางจาก เพลินจิต" },

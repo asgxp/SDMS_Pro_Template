@@ -10,11 +10,11 @@ import usersData from './_data';  // นำเข้า data จากไฟล�
 
 const SmartTable = () => {
   const [visible, setVisible] = useState(false);
-  const [ctlCode, setCTLCode] = useState('');
-  const [ctlName, setCTLName] = useState('');
+  const [ctlCode, setCtlCode] = useState('');
+  const [ctlName, setCtlName] = useState('');
   const [branch, setBranch] = useState('');
-  const [ptsmod, setPtsMod] = useState('');
-  const [ptsID, setPtsID] = useState('');
+  const [ctlMode, setCtlMode] = useState('');
+  const [ctlID, setCtlID] = useState('');
   const [comport, setComport] = useState('');
   const [address, setAddress] = useState('');   
   const [users, setUsers] = useState(usersData);
@@ -30,25 +30,15 @@ const SmartTable = () => {
     // สามารถเพิ่ม logic สำหรับการโหลดข้อมูลจาก API หรือไฟล์ที่มีข้อมูลเก่ามาได้ที่นี่
   }, []);
 
-  const getNextCode = () => {
-    // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-    const lastCode = users
-      .map(user => parseInt(user.CODE, 10))
-      .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-      .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
-
-    return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-  };
-
   const addOrUpdateData = () => {
     //ส่วนทำค่า NULL ใหเ PTSID และ Comport
-    let newPtsID = ptsID.trim()
+    let newCtlID = ctlID.trim()
     let newComport = comport
-    if (ptsmod === 'Websocket') {
+    if (ctlMode === 'Websocket') {
       newComport = 'NULL'
     }
-    if (ptsmod === 'Comport') {
-      newPtsID = 'NULL'
+    if (ctlMode === 'Comport') {
+      newCtlID = 'NULL'
     }
     //ส่วน handle error
     if (!ctlCode.trim()) {
@@ -56,15 +46,15 @@ const SmartTable = () => {
       return;
     }
     if (!ctlName.trim()) {
-      alert("กรุณากรอกชื่อหัวจ่าย");
+      alert("กรุณากรอกชื่อ Controller");
       return;
     }
     if (!branch.trim()) {
       alert("กรุณาเลือกสาขา");
       return;
     }
-    if (!ptsmod.trim()) {
-      alert("กรุณาเลือก PTS mod");
+    if (!ctlMode.trim()) {
+      alert("กรุณาเลือก CTL Mode");
       return;
     }
     if (!address.trim()) {
@@ -80,10 +70,10 @@ const SmartTable = () => {
     const newUser = {
       id: newId,
       CODE: newCode,
-      DISPENSER: ctlName,
+      CONTROLLER: ctlName,
       BRANCH: branch,
-      PTS_MOD: ptsmod,
-      PTS_ID: newPtsID,
+      CTL_MODE: ctlMode,
+      CTL_ID: newCtlID,
       COMPORT: newComport,
       ADDRESS: address,
       EDIT: '',
@@ -99,13 +89,17 @@ const SmartTable = () => {
     closeModal();
   };
 
+  const openAddModal = () => {
+    setCtlMode('Websocket');
+    setVisible(true)
+  }
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setCTLCode(user.CODE);
-    setCTLName(user.DISPENSER);
-    setBranch(user.PTS_CODE || '');
-    setPtsMod(user.PTS_MOD || '');
-    setPtsID(user.PTS_ID === 'NULL' ? '':user.PTS_ID);
+    setCtlCode(user.CODE);
+    setCtlName(user.CONTROLLER);
+    setBranch(user.BRANCH || '');
+    setCtlMode(user.CTL_MODE || '');
+    setCtlID(user.CTL_ID === 'NULL' ? '':user.CTL_ID);
     setComport(user.COMPORT === 'NULL' ? '':user.COMPORT);
     setAddress(user.ADDRESS);
     setIsEditing(true);
@@ -116,11 +110,11 @@ const SmartTable = () => {
   // ปิด modal
   const closeModal = () => {
     setVisible(false);
-    setCTLCode('');
-    setCTLName('');
+    setCtlCode('');
+    setCtlName('');
     setBranch('');
-    setPtsMod('');
-    setPtsID('');
+    setCtlMode('');
+    setCtlID('');
     setComport('');
     setAddress('');
     setIsEditing(false);
@@ -143,7 +137,7 @@ const SmartTable = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+              <CButton onClick={openAddModal}style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}
@@ -167,19 +161,19 @@ const SmartTable = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={ctlCode} onChange={(e) => setCTLCode(e.target.value)} style={{ width: '200px' }} placeholder="กรุณากรอก CODE" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={ctlCode} onChange={(e) => setCtlCode(e.target.value)} style={{ width: '200px' }} placeholder="กรุณากรอก CODE" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DISPENSER :</CFormLabel>
-              <CFormInput type="text" value={ctlName} onChange={(e) => setCTLName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อหัวจ่าย" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CONTROLLER :</CFormLabel>
+              <CFormInput type="text" value={ctlName} onChange={(e) => setCtlName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อ Controller" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>BRANCH :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
               <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-              <option value="">เลือกสาขา</option>
+              <option value="" disabled>เลือกสาขา</option>
                 <option value='สาขาปตท.สุขุมวิท'>สาขาปตท.สุขุมวิท</option>
                 <option value='สาขาบางจาก เพลินจิต'>สาขาบางจาก เพลินจิต</option>
                 <option value='สาขาเชลล์ สีลม'>สาขาเชลล์ สีลม</option>
@@ -190,9 +184,9 @@ const SmartTable = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PTS_MOD :</CFormLabel>
-              <CFormSelect value={ptsmod} onChange={(e) => setPtsMod(e.target.value)} style={{ width: '200px' }}>
-              <option value="">เลือก PTS_Mod</option>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL_MODE :</CFormLabel>
+              <CFormSelect value={ctlMode} onChange={(e) => setCtlMode(e.target.value)} style={{ width: '200px' }}>
+              <option value="" disabled>เลือก CTL_Mode</option>
                 <option value="Comport">Comport</option>
                 <option value="Websocket">Websocket</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
@@ -200,15 +194,15 @@ const SmartTable = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PTS_ID :</CFormLabel>
-              <CFormInput type="text" value={ptsID} onChange={(e) => setPtsID(e.target.value)} style={{ width: '200px' }} placeholder="กรอก PTS-ID" disabled={ptsmod === 'Comport'}/>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL_ID :</CFormLabel>
+              <CFormInput type="text" value={ctlID} onChange={(e) => setCtlID(e.target.value)} style={{ width: '200px' }} placeholder="กรอก CTL-ID" disabled={ctlMode === 'Comport'}/>
             </div>
           
 
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>COMPORT :</CFormLabel>
-              <CFormSelect value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} disabled={ptsmod === 'Websocket'}>
-              <option value="">เลือก Port</option>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMPORT :</CFormLabel>
+              <CFormSelect value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Websocket'}>
+              <option value="" disabled>เลือก Port</option>
                 <option value="Com1">Com1</option>
                 <option value="Com2">Com2</option>
                 <option value="Com3">Com3</option>
@@ -220,7 +214,7 @@ const SmartTable = () => {
             </div>
 
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>ADDRESS :</CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ADDRESS :</CFormLabel>
             <CFormTextarea value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '200px' }}  placeholder="กรอกที่อยู่"/>
           </div>
           </CForm>

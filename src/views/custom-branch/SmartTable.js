@@ -20,11 +20,11 @@ const SmartTable = () => {
   const [system, setSystem] = useState('');
   const [nozzle, setNozzle] = useState('');
   const [reset, setReset] = useState('');
-  const [continues, setContinues] = useState('');
   const [newJob, setNewJob] = useState('');
   const [confirm, setConfirm] = useState('');
   const [cancel, setCancel] = useState('');
   const [miles, setMiles] = useState('');
+  const [expire, setExpire] = useState('');
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
@@ -49,42 +49,6 @@ const addOrUpdateData = () => {
     alert("กรุณากรอกชื่อสาขา");
     return;
   }
-  if (!address.trim()) {
-    alert("กรุณากรอกที่อยู๋");
-    return;
-  }
-  if (!system.trim()) {
-    alert("กรุณาเลือกระบบ");
-    return;
-  }
-  if (!nozzle.trim()) {
-    alert("อนุญาตแก้ไข nozzle หรือไม่");
-    return;
-  }
-  if (!reset.trim()) {
-    alert("สามารถแตะบัตรใหม่ได้หรือไม่");
-    return;
-  }
-  if (!continues.trim()) {
-    alert("สามารถเติมต่อได้หรือไม่");
-    return;
-  }
-  if (!newJob.trim()) {
-    alert("เลือกโหมดสร้าง Job");
-    return;
-  }
-  if (!confirm.trim()) {
-    alert("เลือกรูปแบบการแตะบัตร");
-    return;
-  }
-  if (!cancel.trim()) {
-    alert("อนุญาตให้ cancel การเติมได้หรือไม่");
-    return;
-  }
-  if (!miles.trim()) {
-    alert("เลือกรูปแบบการบันทึกเลขไมล์");
-    return;
-  }
 
   const newCode = branchCode.trim() ? branchCode : getNextCode();
   //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
@@ -102,11 +66,11 @@ const addOrUpdateData = () => {
     SYSTEM: system,
     NOZZLE: nozzle,
     RESET: reset,
-    CONTINUE: continues,
     NEWJOB: newJob,
     CONFIRM: confirm,
     CANCEL: cancel,
     MILES: miles,
+    EXPIRE: expire,
     EDIT: '',
   };
 
@@ -120,6 +84,17 @@ const addOrUpdateData = () => {
   closeModal();
 };
 
+  const openAddModal = () => {
+    setSystem('SDMS');
+    setNozzle('อนุญาตแก้ไข');
+    setReset('อนุญาตแตะบัตรเติมต่อ');
+    setNewJob('Admin');
+    setConfirm('รถ');
+    setCancel('อนุญาตให้ยกเลิกการเติม');
+    setMiles('ไม่จำเป็น');
+    setExpire('300');
+    setVisible(true);
+  }
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setBranchCode(user.CODE);
@@ -131,11 +106,11 @@ const addOrUpdateData = () => {
     setSystem(user.SYSTEM || '');
     setNozzle(user.NOZZLE || '');
     setReset(user.RESET || '');
-    setContinues(user.CONTINUE || '');
     setNewJob(user.NEWJOB || '');
     setConfirm(user.CONFIRM || '');
     setCancel(user.CANCEL || '');
     setMiles(user.MILES || '');
+    setExpire(user.EXPIRE);
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -153,11 +128,11 @@ const addOrUpdateData = () => {
     setSystem('');
     setNozzle('');
     setReset('');
-    setContinues('');
     setNewJob('');
     setConfirm('');
     setCancel('');
     setMiles('');
+    setExpire('');
     setIsEditing(false);
     setEditingUser(null);
   };
@@ -174,7 +149,7 @@ const addOrUpdateData = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+              <CButton onClick={openAddModal}style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}
@@ -187,7 +162,7 @@ const addOrUpdateData = () => {
       </CCol>
 
       {/* MODAL - DEPARTMENT SETTING */}
-      <CModal visible={visible} onClose={closeModal}>
+      <CModal visible={visible} onClose={closeModal} size='lg'>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT BRANCH' : 'BRANCH SETTING'}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
@@ -196,37 +171,28 @@ const addOrUpdateData = () => {
         </CModalHeader>
 
         <CModalBody>
-          <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+          <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>BRANCH :</CFormLabel>
-              <CFormInput type="text" value={branchName} onChange={(e) => setBranchName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อสาขา" />
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormInput type="text" value={branchName} onChange={(e) => setBranchName(e.target.value)} style={{ width: '210px' }} placeholder="กรอกชื่อสาขา" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '23px', fontWeight: '500' }}>RECEIPT_HEAD :</CFormLabel>
+              <CFormInput type="text" value={receiptHead} onChange={(e) => setReceiptHead(e.target.value)} style={{ width: '170px' }} placeholder="กรอกหัวใบเสร็จ" />
             </div> 
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DESCRIPTION :</CFormLabel>
-              <CFormTextarea type="text" value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder="ราบละเอียดสาขา" />
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>DESCRIPTION :</CFormLabel>
+              <CFormTextarea type="text" value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '210px' }} placeholder="รายละเอียดสาขา" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '14px', fontWeight: '500' }}>RECEIPT_END :</CFormLabel>
+              <CFormTextarea type="text" value={receiptEnd} onChange={(e) => setReceiptEnd(e.target.value)} style={{ width: '180px' }} placeholder="กรอกท้ายใบเสร็จ" />
             </div> 
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>ADDRESS :</CFormLabel>
-              <CFormTextarea type="text" value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '200px' }} placeholder="กรอกที่อยู่สาขา" />
-            </div> 
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>RECEIPT_HEAD :</CFormLabel>
-              <CFormInput type="text" value={receiptHead} onChange={(e) => setReceiptHead(e.target.value)} style={{ width: '200px' }} placeholder="กรอกหัวใบเสร็จ" />
-            </div> 
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>RECEIPT_END :</CFormLabel>
-              <CFormTextarea type="text" value={receiptEnd} onChange={(e) => setReceiptEnd(e.target.value)} style={{ width: '200px' }} placeholder="กรอกท้ายใบเสร็จ" />
-            </div>
-     
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>SYSTEM :</CFormLabel>
-              <CFormSelect value={system} onChange={(e) => setSystem(e.target.value)} style={{ width: '200px' }}>
-                <option value="">เลือกระบบที่ใช้</option>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>ADDRESS :</CFormLabel>
+              <CFormTextarea type="text" value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '210px' }} placeholder="กรอกที่อยู่สาขา" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', marginLeft: '-25px' , fontWeight: '500' }}>SYSTEM :</CFormLabel>
+              <CFormSelect value={system} onChange={(e) => setSystem(e.target.value)} style={{ width: '217px' }}>
+                <option value="" disabled>เลือกระบบที่ใช้</option>
                   <option value="SDMS">SDMS</option>
                   <option value="POS">POS</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
@@ -234,49 +200,34 @@ const addOrUpdateData = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>NOZZLE :</CFormLabel>
-              <CFormSelect value={nozzle} onChange={(e) => setNozzle(e.target.value)} style={{ width: '200px' }}>
-                <option value="">รูปแบบแก้ Nozzle</option>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>CHANGE NOZZLE :</CFormLabel>
+              <CFormSelect value={nozzle} onChange={(e) => setNozzle(e.target.value)} style={{ width: '210px' }}>
+                <option value="" disabled>รูปแบบแก้ Nozzle</option>
                   <option value="อนุญาตแก้ไข">อนุญาตแก้ไข</option>
                   <option value="ไม่อนุญาต">ไม่อนุญาต</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>RESET :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '-7px', fontWeight: '500' }}>JOB RESET :</CFormLabel>
               <CFormSelect value={reset} onChange={(e) => setReset(e.target.value)} style={{ width: '200px' }}>
-                <option value="">อนุญาตแตะบัตรใหม่</option>
-                  <option value="แตะบัตรเติมใหม่ได้">แตะบัตรเติมใหม่ได้</option>
+                <option value="" disabled>การแตะบัตรใหม่</option>
+                  <option value="อนุญาตแตะบัตรเติมต่อ">อนุญาตแตะบัตรเติมต่อ</option>
                   <option value="ไม่อนุญาต">ไม่อนุญาต</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>JOB CONTINUE :</CFormLabel>
-              <CFormSelect value={continues} onChange={(e) => setContinues(e.target.value)} style={{ width: '200px' }}>
-                <option value="">การอนุญาตเติมต่อ</option>
-                  <option value="อนุญาตเติมต่อ">อนุญาตเติมต่อ</option>
-                  <option value="ไม่อนุญาต">ไม่อนุญาต</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-            </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>NEWJOB :</CFormLabel>
-              <CFormSelect value={newJob} onChange={(e) => setNewJob(e.target.value)} style={{ width: '200px' }}>
-                <option value="">การสร้างงานใหม่</option>
-                  <option value="สั่งผ่าน KIOSK ได้">สั่งผ่าน KIOSK ได้</option>
-                  <option value="Admin เท่านั้น">Admin เท่านั้น</option>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>CREATE NEWJOB :</CFormLabel>
+              <CFormSelect value={newJob} onChange={(e) => setNewJob(e.target.value)} style={{ width: '210px' }}>
+                <option value="" disabled>การสร้างงานใหม่</option>
+                  <option value="Kiosk">Kiosk</option>
+                  <option value="Admin">Admin</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CONFIRM :</CFormLabel>
-              <CFormSelect value={confirm} onChange={(e) => setConfirm(e.target.value)} style={{ width: '200px' }}>
-                <option value="">รูปแบบการแตะบัตร</option>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', marginLeft: '10px', fontWeight: '500' }}>CONFIRM MODE :</CFormLabel>
+              <CFormSelect value={confirm} onChange={(e) => setConfirm(e.target.value)} style={{ width: '165px' }}>
+                <option value="" disabled>รูปแบบการแตะบัตร</option>
                   <option value="รถ">รถ</option>
                   <option value="คนขับ">คนขับ</option>
                   <option value="รถ-คนขับ">รถ-คนขับ</option>
@@ -285,26 +236,33 @@ const addOrUpdateData = () => {
               </CFormSelect>
             </div>
 
+
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CANCEL :</CFormLabel>
-              <CFormSelect value={cancel} onChange={(e) => setCancel(e.target.value)} style={{ width: '200px' }}>
-                <option value="">การยกเลิกการเติม</option>
-                  <option value="อนุญาตให้ยกเลิก">อนุญาตให้ยกเลิก</option>
-                  <option value="ห้ามยกเลิกการเติม">ห้ามยกเลิกการเติม</option>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>FUELING CANCEL :</CFormLabel>
+              <CFormSelect value={cancel} onChange={(e) => setCancel(e.target.value)} style={{ width: '210px' }}>
+                <option value="" disabled>การยกเลิกการเติม</option>
+                  <option value="อนุญาตให้ยกเลิกการเติม">อนุญาตให้ยกเลิกการเติม</option>
+                  <option value="ไม่อนุญาต">ไม่อนุญาต</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CHECK MILES :</CFormLabel>
-              <CFormSelect value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '200px' }}>
-                <option value="">การบันทึกไมล์</option>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '13px', fontWeight: '500' }}>CHECK MILES :</CFormLabel>
+              <CFormSelect value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '185px' }}>
+                <option value="" disabled>การบันทึกไมล์</option>
                   <option value="ไม่จำเป็น">ไม่จำเป็น</option>
                   <option value="Admin">Admin</option>
                   <option value="คนขับ">คนขับ</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
+
+
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px', fontWeight: '500' }}>JOB EXPIRE :</CFormLabel>
+              <CFormInput type="text" value={expire} onChange={(e) => setExpire(e.target.value)} style={{ width: '70px' }} placeholder="กำหนดเวลาหมดอายุ" />
+              <CFormLabel style={{ width: '40px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '0px', fontWeight: '500' }}>SEC</CFormLabel>
+            </div> 
+
            
           </CForm>
         </CModalBody>

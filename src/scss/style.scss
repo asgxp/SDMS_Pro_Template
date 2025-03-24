@@ -83,6 +83,13 @@ body, *{
   font-family: 'Roboto', sans-serif !important;
 }
 
+input::placeholder,textarea::placeholder {
+  color: #a9a9a9 !important
+}
+select option[value=""] {
+  color: #a9a9a9;
+}
+
 div.Container {
   display: flex; 
   align-items: center; 

@@ -10,7 +10,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [userToDelete, setUserToDelete] = useState(null);
   const [userToEdit, setUserToEdit] = useState(null);
   const [dispCode, setDispCode] = useState('');
-  const [dispPTS, setDispPTS] = useState('');
+  const [dispCtl, setDispCtl] = useState('');
   const [dispName, setDispName] = useState('');
 
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
@@ -33,17 +33,17 @@ const handleEdit = () => {
     alert("กรุณากรอก CODE");
     return;
   }
-  if (!dispPTS.trim()) {
-    alert("กรุณาเลือก PTS");
+  if (!dispCtl.trim()) {
+    alert("กรุณาเลือก CTL");
     return;
   }
   if (!dispName.trim()) {
-    alert("กรุณากรอกชื่อหัวจ่าย");
+    alert("กรุณากรอกชื่อตู้จ่าย");
     return;
   }
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, DISPENSER: dispName, CODE: dispCode , DATE: newDate} : user
+          user.CODE === userToEdit.CODE ? { ...user, DISPENSER: dispName, CODE: dispCode , DATE: newDate , CTL_CODE: dispCtl } : user
       );
       setUsersData(updatedUsers);
       closeEditModal();
@@ -54,7 +54,7 @@ const handleEdit = () => {
     setUserToEdit(user);
     setDispCode(user.CODE);
     setDispName(user.DISPENSER);
-    setDispPTS(user.PTS_CODE || '');
+    setDispCtl(user.CTL_CODE || '');
     setEditModalOpen(true);
   };
 
@@ -128,20 +128,20 @@ const handleEdit = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>CODE :</CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
             <CFormInput type="text" value={dispCode} onChange={(e) => setDispCode(e.target.value)} style={{ width: '200px' }}/>
           </div>
           <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>PTS :</CFormLabel>
-            <CFormSelect value={dispPTS} onChange={(e) => setDispPTS(e.target.value)} style={{ width: '200px'}} >
-            <option value="">เลือก PTS</option>
-            <option value="PTS01">PT001</option>
-            <option value="PTS02">PT002</option>
-            <option value="PTS03">PT003</option>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL CODE :</CFormLabel>
+            <CFormSelect value={dispCtl} onChange={(e) => setDispCtl(e.target.value)} style={{ width: '200px'}} >
+            <option value="" disabled>เลือก CTL</option>
+              <option value="CTL01">CTL01</option>
+              <option value="CTL02">CTL02</option>
+              <option value="CTL03">CTL03</option>
             </CFormSelect>
           </div>
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' }}>DISPENSER :</CFormLabel>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DISPENSER :</CFormLabel>
             <CFormInput type="text" value={dispName} onChange={(e) => setDispName(e.target.value)} style={{ width: '200px' }}/>
           </div>
           </CForm>
