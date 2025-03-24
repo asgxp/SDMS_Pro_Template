@@ -32,7 +32,13 @@ const AppSidebar = () => {
     >
       <CSidebarHeader style={{ marginLeft: '1rem' ,paddingBottom:'0'}}>
         <CSidebarBrand to="/">
+        <a
+          href="https://asgexperience.co.th/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           <img className="sidebar-brand-full " src={RedLogo} alt="Logo"  height={70} />
+        </a>
         </CSidebarBrand>
         <CCloseButton
           className="d-lg-none"
