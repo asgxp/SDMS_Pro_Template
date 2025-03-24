@@ -1,6 +1,6 @@
 import React from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import NewBlueLogo from '../assets/images/NewBlue.png'
+import RedLogo from '../assets/images/RedSDMS.png'
 
 import {
   CCloseButton,
@@ -32,7 +32,7 @@ const AppSidebar = () => {
     >
       <CSidebarHeader style={{ marginLeft: '1rem' ,paddingBottom:'0'}}>
         <CSidebarBrand to="/">
-          <img className="sidebar-brand-full " src={NewBlueLogo} alt="Logo"  height={70} />
+          <img className="sidebar-brand-full " src={RedLogo} alt="Logo"  height={70} />
         </CSidebarBrand>
         <CCloseButton
           className="d-lg-none"
