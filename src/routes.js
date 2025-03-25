@@ -84,6 +84,8 @@ const CUS_Nozzle = React.lazy(() => import('./views/custom-nozzle/SmartTable'))
 const CUS_User = React.lazy(() => import('./views/custom-user/SmartTable'))
 const CUS_Branch = React.lazy(() => import('./views/custom-branch/SmartTable'))
 const CUS_Price = React.lazy(() => import('./views/custom-price/SmartTable'))
+const CUS_StockAdjustment = React.lazy(() => import('./views/custom-stockadjustment/SmartTable'))
+const CUS_StockReport = React.lazy(() => import('./views/custom-stockreport/SmartTable'))
 
 const routes = [
   { path: '/', exact: true, name: <Translation>{(t) => t('home')}</Translation> },
@@ -225,6 +227,9 @@ const routes = [
   { path: '/custom-user', name: 'User Smart Table', element: CUS_User },
   { path: '/custom-branch', name: 'Branch Smart Table', element: CUS_Branch },
   { path: '/custom-price', name: 'Price Smart Table', element: CUS_Price },
+  { path: '/custom-stockadjustment', name: 'StockAdjustment Smart Table', element: CUS_StockAdjustment },
+  { path: '/custom-stockreport', name: 'StockReport Smart Table', element: CUS_StockReport },
+  
 ]
 
 export default routes

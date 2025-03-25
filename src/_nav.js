@@ -65,7 +65,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Stock Adjustment')}</Translation>,
-        to: '/buttons/button-groups',
+        to: '/custom-stockadjustment',
         icon: <CIcon icon={cilBeaker} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },
@@ -150,7 +150,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Stock Adjustment')}</Translation>,
-        to: '/forms/form-control',
+        to: '/custom-stockreport',
         icon: <CIcon icon={cilBeaker} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },

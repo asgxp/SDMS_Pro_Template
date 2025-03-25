@@ -133,6 +133,13 @@ const addOrUpdateData = () => {
     setLimit('0');
     setMiles('0');
     setDistance('0');
+    setFuelBranch([
+      "สาขาปตท.สุขุมวิท",
+      "สาขาบางจาก เพลินจิต",
+      "สาขาเชลล์ สีลม",
+      "สาขาเอสโซ่ พระราม9",
+      "สาขาคาลเท็กซ์ เจริญกรุง",
+    ]);
     setVisible(true);
   }
   // เปิด modal แก้ไข
@@ -149,7 +156,8 @@ const addOrUpdateData = () => {
     setPin(user.PIN);
     setBranch(user.BRANCH || '');
     setFuelBranch(user.FUEL_BRANCH || [])
-    setEditingUser();
+    setIsEditing(true);
+    setEditingUser(user);
     setVisible(true);
   };
 
@@ -167,7 +175,7 @@ const addOrUpdateData = () => {
     setIDCard('');
     setPin('');
     setBranch('');
-    setFuelBranch('');
+    setFuelBranch([]);
     setIsEditing(false);
     setEditingUser(null);
   };
