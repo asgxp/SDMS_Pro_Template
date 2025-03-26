@@ -64,16 +64,16 @@ const _nav = [
       },
       {
         component: CNavItem,
-        name: <Translation>{(t) => t('Stock Adjustment')}</Translation>,
-        to: '/custom-stockadjustment',
-        icon: <CIcon icon={cilBeaker} customClassName="nav-icon" />,
+        name: <Translation>{(t) => t('Fuel Loading')}</Translation>,
+        to: '/buttons/dropdowns',
+        icon: <CIcon icon={cilPaintBucket} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },
       {
         component: CNavItem,
-        name: <Translation>{(t) => t('Fuel Loading')}</Translation>,
-        to: '/buttons/dropdowns',
-        icon: <CIcon icon={cilPaintBucket} customClassName="nav-icon" />,
+        name: <Translation>{(t) => t('Stock Adjustment')}</Translation>,
+        to: '/custom-stockadjustment',
+        icon: <CIcon icon={cilBeaker} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },
       {
@@ -157,7 +157,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Fuel Consumption')}</Translation>,
-        to: '/forms/select',
+        to: '/custom-consumption',
         icon: <CIcon icon={cilFilter} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },

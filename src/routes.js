@@ -86,6 +86,7 @@ const CUS_Branch = React.lazy(() => import('./views/custom-branch/SmartTable'))
 const CUS_Price = React.lazy(() => import('./views/custom-price/SmartTable'))
 const CUS_StockAdjustment = React.lazy(() => import('./views/custom-stockadjustment/SmartTable'))
 const CUS_StockReport = React.lazy(() => import('./views/custom-stockreport/SmartTable'))
+const CUS_Consumption = React.lazy(() => import('./views/custom-consumption/SmartTable'))
 
 const routes = [
   { path: '/', exact: true, name: <Translation>{(t) => t('home')}</Translation> },
@@ -229,6 +230,7 @@ const routes = [
   { path: '/custom-price', name: 'Price Smart Table', element: CUS_Price },
   { path: '/custom-stockadjustment', name: 'StockAdjustment Smart Table', element: CUS_StockAdjustment },
   { path: '/custom-stockreport', name: 'StockReport Smart Table', element: CUS_StockReport },
+  { path: '/custom-consumption', name: 'Consumption Smart Table', element: CUS_Consumption },
   
 ]
 

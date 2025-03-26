@@ -111,10 +111,20 @@ const handleEdit = () => {
         columnSorter
         pagination
         scopedColumns={{
+          FUEL_IN: (item) => (
+            <td style={{ color: parseFloat(item.FUEL_IN || '0') !== 0 ? 'green' : 'inherit' }}>
+              {item.FUEL_IN}
+            </td>
+          ),
+          FUEL_OUT: (item) => (
+            <td style={{ color: parseFloat(item.FUEL_OUT || '0') !== 0 ? 'red' : 'inherit' }}>
+              {item.FUEL_OUT}
+            </td>
+          ),
           select: (item) => (
             <td>
               <CFormCheck
-                id={`checkbox${item.id}`}
+                id={`checkbox${item.id}`} 
                 checked={selected.includes(item.CODE)}
                 onChange={(e) => check(e, item.CODE)}
               />
