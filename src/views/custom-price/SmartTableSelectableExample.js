@@ -84,10 +84,10 @@ const handleEdit = () => {
 
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}
+       {/* แสดง CODE ที่ถูกเลือก */}{/*
        <div style={{ marginBottom: '20px', textAlign: 'left' }}>
         <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>
+      </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
@@ -96,7 +96,7 @@ const handleEdit = () => {
           { key: 'BRANCH', label: 'BRANCH', _style: { width: 'auto' }},
           { key: 'FUEL', label: 'FUEL', _style: { width: 'auto' }},
           { key: 'TYPE', label: 'TYPE', _style: { width: 'auto' }},
-          { key: 'PRICE', label: 'PRICE', _style: { width: '130px' }},
+          { key: 'PRICE', label: 'PRICE (BAHT/L)', _style: { width: '130px' }},
           { key: 'PRICE_AT', label: 'PRICE AT', _style: { width: '200px' }},
           { key: 'EDIT', label: 'EDIT', _style: { width: '80px' , flexShrink: 0},sorter: false, }
         ]}
@@ -115,10 +115,10 @@ const handleEdit = () => {
             </td>
           ),
           EDIT: (item) => (
-            <td>
+            <td>{/*
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
-              </CButton>
+              </CButton>*/}
             </td>
           ),
         }}
@@ -163,8 +163,9 @@ const handleEdit = () => {
             </div>
            
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PRICE :</CFormLabel>
+              <CFormLabel style={{ width: '100px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PRICE :</CFormLabel>
               <CFormInput type="text" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '100px' }} placeholder="กรอกจำนวนที่เปลี่ยน" />
+              <CFormLabel style={{ width: '65px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BAHT/L</CFormLabel>
             </div>
 
           </CForm>

@@ -261,8 +261,9 @@ const addOrUpdateData = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>MILES :</CFormLabel>
-              <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเลขไมล์" />
+              <CFormLabel style={{ width: '105px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>MILES :</CFormLabel>
+              <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '140px' }} placeholder="กรอกเลขไมล์" />
+              <CFormLabel style={{ width: '35px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>KM</CFormLabel>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>

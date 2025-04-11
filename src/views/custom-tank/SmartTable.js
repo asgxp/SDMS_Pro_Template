@@ -17,17 +17,20 @@ const SmartTable = () => {
   const [tankName, setTankName] = useState('');
   const [ctlCode, setCtlCode] = useState('');
   const [probe, setProbe] = useState('');
+  const [probeOil, setProbeOil] = useState('');
+  const [actualOil, setActualOil] = useState('');
   const [capacity, setCapacity] = useState('');
   const [tankType, setTankType] = useState('');
   const [vertical, setVertical] = useState('')
   const [horizontal, setHorizontal] = useState('')
   const [length, setLength] = useState('')
+  const [volume, setVolume] = useState('');
   const [compOil, setCompOil] = useState('');
   const [compWater, setCompWater] = useState('');
-  const [heightAlarm, setHeightAlarm] = useState('');
-  const [heightAlert, setHeightAlert] = useState('');
+  const [highAlarm, setHighAlarm] = useState('');
+  const [highAlert, setHighAlert] = useState('');
   const [lowAlarm, setLowAlarm] = useState('');
-  const [lowAlert, setLowAlert] = useState('');
+  const [waterHighAlarm, setWaterHighAlarm] = useState('');
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
@@ -37,7 +40,61 @@ const SmartTable = () => {
     setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
   };
 
+  useEffect(() => {
+    if (
+      compOil && probeOil &&
+      !isNaN(compOil) && !isNaN(probeOil)
+    ) {
+      const comp = parseFloat(compOil);
+      const probe = parseFloat(probeOil);
+      const calculatedActualOil = comp + probe;
+      setActualOil(calculatedActualOil.toFixed(2));
+  
+      if (
+        vertical && horizontal && length &&
+        !isNaN(vertical) && !isNaN(horizontal) && !isNaN(length) &&
+        tankType
+      ) {
+        const a = parseFloat(horizontal); // mm
+        const b = parseFloat(vertical);   // mm
+        const h = calculatedActualOil;    // mm
+        const l = parseFloat(length);     // mm
+  
+        const mm3ToLiters = (mm3) => mm3 / 1_000_000;
+        let volume = 0;
+  
+        if (tankType === 'Vertical') {
+          // ถังแนวตั้ง (วงรี)
+          volume = mm3ToLiters((Math.PI * a * b / 4) * h);
+        } else if (tankType === 'Horizontal') {
+          // ถังแนวนอน (วงรี)
+          if (h >= 0 && h <= b) {
+            const acosPart = Math.acos((b - h) / b);
+            const sqrtPart = Math.sqrt(b ** 2 - (b - h) ** 2);
+  
+            const A_segment = a * b * acosPart - (b - h) * sqrtPart;
+            volume = mm3ToLiters(A_segment * l);
+          } else {
+            setVolume('');
+            return;
+          }
+        } else {
+          setVolume('');
+          return;
+        }
+  
+        setVolume(volume.toFixed(2)); // ลิตร
+      } else {
+        setVolume('');
+      }
+    } else {
+      setActualOil('');
+      setVolume('');
+    }
+  }, [vertical, horizontal, length, compOil, probeOil, tankType]);
+  
 const addOrUpdateData = () => {
+
   //if (!deptName.trim()) return;
   if (!tankCode.trim()) {
     alert("กรุณากรอก CODE");
@@ -63,19 +120,19 @@ const addOrUpdateData = () => {
     alert("กรุณากรอกขนาดแทงค์เป็นตัวเลข");
     return;
   }
-  if (!heightAlarm.trim()) {
+  if (!highAlarm.trim()) {
     alert("กรอกเลขน้ำมันที่เตือนว่าเกิน");
     return;
   }
-  if (isNaN(heightAlarm)) {
+  if (isNaN(highAlarm)) {
     alert("กรอกเลขน้ำมันที่เตือนว่าเกินเป็นตัวเลขเท่านั้น");
     return;
   }
-  if (!heightAlert.trim()) {
+  if (!highAlert.trim()) {
     alert("กรอกเลขน้ำมันที่เตือนน้ำมันสูง");
     return;
   }
-  if (isNaN(heightAlert)) {
+  if (isNaN(highAlert)) {
     alert("กรอกเลขน้ำมันที่เตือนน้ำมันสูงเป็นตัวเลขเท่านั้น");
     return;
   }
@@ -87,12 +144,12 @@ const addOrUpdateData = () => {
     alert("กรอกเลขน้ำมันที่เตือนว่าน้อยเกินเป็นตัวเลขเท่านั้น");
     return;
   }
-  if (!lowAlert.trim()) {
-    alert("กรอกเลขน้ำมันที่เตือนว่าเริ่มน้อย");
+  if (!waterHighAlarm.trim()) {
+    alert("กรอกเลขเตือนน้ำมากเกินไป");
     return;
   }
-  if (isNaN(lowAlert)) {
-    alert("กรอกเลขน้ำมันที่เตือนว่าเริ่มน้อยเป็นตัวเลขเท่านั้น");
+  if (isNaN(waterHighAlarm)) {
+    alert("กรอกเลขเตือนน้ำมากเป็นตัวเลขเท่านั้น");
     return;
   }
 
@@ -109,17 +166,17 @@ const addOrUpdateData = () => {
     NAME: tankName,
     PROBE_ID: probe,
     CAPACITY: capacity,
-    VOLUME: newVolume.toString(),
+    VOLUME: volume,
     TYPE: tankType,
     VERTICAL: vertical,
     HORIZONTAL: horizontal,
     LENGTH: length,
     COMP_OIL: compOil,
     COMP_WATER: compWater,
-    HEIGHTALARM: heightAlarm,
-    HEIGHTALERT: heightAlert,
+    HIGHALARM: highAlarm,
+    HIGHALERT: highAlert,
     LOWALARM: lowAlarm,
-    LOWALERT: lowAlert,
+    WATERHIGH: waterHighAlarm,
     EDIT: '',
   };
 
@@ -132,24 +189,28 @@ const addOrUpdateData = () => {
 
   closeModal();
 };
-
+  const openAddModal = () => {  
+    setProbe('0');
+    setVisible(true);
+  }
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setTankCode(user.CODE);
     setCtlCode(user.CTL_CODE || '')
     setTankName(user.NAME);
-    setProbe(user.PROBE_ID);
+    setProbe(user.PROBE_ID || '');
     setCapacity(user.CAPACITY);
     setTankType(user.TYPE || '');
     setVertical(user.VERTICAL)
     setHorizontal(user.HORIZONTAL)
     setLength(user.LENGTH)
+    setVolume(user.VOLUME)
     setCompOil(user.COMP_OIL);
     setCompWater(user.COMP_WATER);
-    setHeightAlarm(user.HEIGHTALARM);
-    setHeightAlert(user.HEIGHTALERT);
+    setHighAlarm(user.HIGHALARM);
+    setHighAlert(user.HIGHALERT);
     setLowAlarm(user.LOWALARM);
-    setLowAlert(user.LOWALERT);
+    setWaterHighAlarm(user.WATERHIGH);
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -167,12 +228,13 @@ const addOrUpdateData = () => {
     setVertical('')
     setHorizontal('')
     setLength('')
+    setVolume('')
     setCompOil('');
     setCompWater('');
-    setHeightAlarm('');
-    setHeightAlert('');
+    setHighAlarm('');
+    setHighAlert('');
     setLowAlarm('');
-    setLowAlert('');
+    setWaterHighAlarm('');
     setIsEditing(false);
     setEditingUser(null);
   };
@@ -189,7 +251,7 @@ const addOrUpdateData = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+              <CButton onClick={openAddModal} style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}
@@ -238,7 +300,27 @@ const addOrUpdateData = () => {
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PROBE_ID :</CFormLabel>
-              <CFormInput type="text" value={probe} onChange={(e) => setProbe(e.target.value)} style={{ width: '265px' }} placeholder="ใส่ Probe-ID"/>
+              <CFormSelect value={probe} onChange={(e) => setProbe(e.target.value)} style={{ width: '260px', marginRight: '-20px'  }}>
+                <option value="" disabled>เลือก Probe</option>
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                  <option value="13">13</option>
+                  <option value="14">14</option>
+                  <option value="15">15</option>
+                  <option value="16">16</option>
+                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              </CFormSelect>
             </div> 
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
@@ -262,6 +344,8 @@ const addOrUpdateData = () => {
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK LENGTH (MM) :</CFormLabel>
               <CFormInput type="text" value={length} onChange={(e) => setLength(e.target.value)} style={{ width: '200px' }} placeholder="ความยาวแทงค์"/>
+              <CFormLabel style={{ width: '113px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>VOLUME (L) :</CFormLabel>
+              <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '245px' }} placeholder="ปริมาณน้ำมันจากระบบ" disabled={true}/>
 
               </div>
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
@@ -272,17 +356,17 @@ const addOrUpdateData = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>HEIGHT_ALARM (L) :</CFormLabel>
-              <CFormInput type="text" value={heightAlarm} onChange={(e) => setHeightAlarm(e.target.value)} style={{ width: '200px', marginRight: '10px'  }} placeholder="เตือนน้ำมันเกิน"/>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>HEIGHT_ALERT (L) :</CFormLabel>
-              <CFormInput type="text" value={heightAlert} onChange={(e) => setHeightAlert(e.target.value)} style={{ width: '200px' }} placeholder="เตือนน้ำมันสูง"/>
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>HIGH_ALARM (L) :</CFormLabel>
+              <CFormInput type="text" value={highAlarm} onChange={(e) => setHighAlarm(e.target.value)} style={{ width: '200px', marginRight: '10px'  }} placeholder="เตือนน้ำมันเกิน"/>
+              <CFormLabel style={{ width: '135px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>HIGH_ALERT (L) :</CFormLabel>
+              <CFormInput type="text" value={highAlert} onChange={(e) => setHighAlert(e.target.value)} style={{ width: '220px' }} placeholder="เตือนน้ำมันสูง"/>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>LOW_ALARM (L) :</CFormLabel>
               <CFormInput type="text" value={lowAlarm} onChange={(e) => setLowAlarm(e.target.value)} style={{ width: '200px' , marginRight: '-12px'  }} placeholder="เตือนน้ำมันน้อยเกิน"/>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>LOW_ALERT (L) :</CFormLabel>
-              <CFormInput type="text" value={lowAlert} onChange={(e) => setLowAlert(e.target.value)} style={{ width: '220px' }} placeholder="เตือนน้ำมันเริ่มน้อย"/>
+              <CFormLabel style={{ width: '220px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>WATER_HIGH_ALARM (L) :</CFormLabel>
+              <CFormInput type="text" value={waterHighAlarm} onChange={(e) => setWaterHighAlarm(e.target.value)} style={{ width: '150px' }} placeholder="เตือนน้ำเริ่มสูง"/>
             </div>
 
 

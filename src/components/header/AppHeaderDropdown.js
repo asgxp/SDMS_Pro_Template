@@ -1,5 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
 import {
   CAvatar,
   CDropdown,
@@ -18,6 +20,18 @@ import BlueProfile from './../../assets/images/avatars/BlueProfile.png'
 
 const AppHeaderDropdown = () => {
   const { t } = useTranslation()
+  const navigate = useNavigate() // ใช้ navigate เพื่อเปลี่ยนหน้า
+  const dispatch = useDispatch() // ใช้ dispatch เพื่อล้าง state authentication
+  
+
+  const handleLogout = () => {
+  // Clear the token from localStorage
+  localStorage.removeItem('token')  
+  dispatch({ type: 'LOGOUT' })  
+  navigate('/login')
+  }
+  
+
   return (
     <CDropdown variant="nav-item" alignment="end">
       <CDropdownToggle className="py-0" caret={false}>
@@ -31,7 +45,7 @@ const AppHeaderDropdown = () => {
           <CIcon icon={cilUser} className="me-2" />
           {t('profile')}
         </CDropdownItem>
-        <CDropdownItem href="#">
+        <CDropdownItem onClick={handleLogout}>
           <CIcon icon={cilAccountLogout} className="me-2" />
           {t('logout')}
         </CDropdownItem>

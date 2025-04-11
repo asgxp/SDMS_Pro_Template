@@ -2,6 +2,7 @@ import React from 'react'
 import { AppAside, AppContent, AppSidebar, AppFooter, AppHeader } from '../components/index'
 
 const DefaultLayout = () => {
+
   return (
     <>
       <AppSidebar />

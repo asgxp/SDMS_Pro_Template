@@ -15,11 +15,10 @@ const SmartTable = () => {
   const [branch, setBranch] = useState('');
   const [tank, setTank] = useState('');
   const [description, setDescription] = useState('');
-  const [fuel, setFuel] = useState('');
   const [fuelBefore, setFuelBefore] = useState('');
-  const [fuelIn, setFuelIn] = useState('');
-  const [fuelOut, setFuelOut] = useState('');
   const [fuelCurrent, setFuelCurrent] = useState('');
+  const [variant, setVariant] = useState('');
+  const [editBy, setEditBy] = useState('');
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
@@ -52,10 +51,9 @@ const addOrUpdateData = () => {
     TANK: tank,
     DESCRIPTION: description,
     FUEL_BEFORE: fuelBefore,
-    FUEL_IN: fuelIn,
-    FUEL_OUT: fuelOut,
     CURRENT_FUEL: fuelCurrent,
-
+    VARIANT: variant,
+    EDIT_BY: editBy,
   };
 
   setUsers(prevUsers => {
@@ -100,7 +98,7 @@ const addOrUpdateData = () => {
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilBeaker} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>STOCK ADJUSTMENT</strong>
+            <strong>STOCK ADJUSTMENT REPORT</strong>
           </CCardHeader>
 
           <CCardBody>

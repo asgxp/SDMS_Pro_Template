@@ -109,10 +109,10 @@ const handleEdit = () => {
 
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}
+       {/* แสดง CODE ที่ถูกเลือก */}{/*
        <div style={{ marginBottom: '20px', textAlign: 'left' }}>
         <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>
+      </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
@@ -122,7 +122,7 @@ const handleEdit = () => {
           'DEPARTMENT',
           { key: 'TRUCK_NUM', label: 'TRUCK_NUM', _style: { width: '150px' } },
           { key: 'ID_CARD', label: 'ID_CARD', _style: { width: '150px' } },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '130px' , flexShrink: 0},sorter: false, }
+          { key: 'EDIT', label: 'EDIT', _style: { width: '150px' , flexShrink: 0},sorter: false, }
         ]}
         itemsPerPage={10}
         columnFilter
@@ -130,17 +130,17 @@ const handleEdit = () => {
         pagination
         scopedColumns={{
           select: (item) => (
-            <td>
+            <td>{/*
               <CFormCheck
                 id={`checkbox${item.id}`}
                 checked={selected.includes(item.CODE)}
                 onChange={(e) => check(e, item.CODE)}
-              />
+              />*/}
             </td>
           ),
           EDIT: (item) => (
             <td>
-              <CButton color="gradient" size="sm" onClick={() => openQrCodeModal(item.CODE)}>
+              <CButton color="gradient" size="sm" onClick={() => openQrCodeModal(item)}>
                 <CIcon icon={cilQrCode} size="lg" />
               </CButton>
               <CButton color="gradient" size="sm" className="ml-2" onClick={() => openEditModal(item)}>

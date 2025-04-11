@@ -18,7 +18,7 @@ const SmartTable = () => {
   const [truck, setTruck] = useState('');
   const [type, setType] = useState('');
   const [miles, setMiles] = useState('');
-  const [cons, setCons] = useState('');
+  const [rate, setRate] = useState('');
   const [route, setRoute] = useState('');
   const [price, setPrice] = useState('');
   const [volume, setVolume] = useState('');
@@ -57,7 +57,7 @@ const addOrUpdateData = () => {
     TRUCK: truck,
     TYPE: type,
     MILES: miles,
-    CONS_RATE: cons,
+    RATE: rate,
     ROUTE: route,
     PRICE: price,
     VOLUME: volume,

@@ -8,6 +8,9 @@ import './scss/style.scss'
 // We use those styles to show code examples, you should remove them in your application.
 import './scss/examples.scss'
 
+import ProtectedRoute from './views/pages/protectedRoute/protectedRoute'
+import LogoutListener from './LogoutListener'
+
 // Containers
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
@@ -49,6 +52,8 @@ const App = () => {
           </div>
         }
       >
+        {/* Include LogoutListener here to listen for localStorage changes */}
+        <LogoutListener />
         <Routes>
         {/*Assign login as first page*/}
         <Route exact path="/" name="Login Page" element={<Login/>} />
@@ -57,8 +62,11 @@ const App = () => {
           <Route exact path="/register" name="Register Page" element={<Register />} />
           <Route exact path="/404" name="Page 404" element={<Page404 />} />
           <Route exact path="/500" name="Page 500" element={<Page500 />} />
-          <Route path="/apps/email/*" name="Email App" element={<EmailApp />} />
-          <Route path="*" name="Home" element={<DefaultLayout />} />
+
+          <Route element={<ProtectedRoute/>}>
+            <Route path="/apps/email/*" name="Email App" element={<EmailApp />} />
+            <Route path="*" name="Home" element={<DefaultLayout />} />
+          </Route>
         </Routes>
       </Suspense>
     </HashRouter>

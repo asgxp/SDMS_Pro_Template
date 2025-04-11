@@ -2,8 +2,8 @@ import React from 'react'
 import CIcon from '@coreui/icons-react'
 import FuelNozzle from './assets/images/FuelNozzle.svg'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faGasPump } from '@fortawesome/free-solid-svg-icons';
-import { faToiletsPortable } from '@fortawesome/free-solid-svg-icons';
+import { faGasPump , faToiletsPortable } from '@fortawesome/free-solid-svg-icons';
+import { faHand } from '@fortawesome/free-regular-svg-icons';
 import {
   cilCalculator,
   cilCalendar,
@@ -38,6 +38,7 @@ import {
   cilDrop,
   cilLocationPin,
   cilSitemap,
+  cilSettings,
 
 } from '@coreui/icons'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react-pro'
@@ -65,7 +66,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Fuel Loading')}</Translation>,
-        to: '/buttons/dropdowns',
+        to: '/custom-fuelloading',
         icon: <CIcon icon={cilPaintBucket} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },
@@ -79,8 +80,15 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Job Assignment')}</Translation>,
-        to: '/buttons/dropdowns',
+        to: '/custom-jobassignment',
         icon: <CIcon icon={cilBriefcase} customClassName="nav-icon" />,
+        style: { marginLeft: '10px' }
+      },
+      {
+        component: CNavItem,
+        name: <Translation>{(t) => t('Manual Feuling')}</Translation>,
+        to: '/custom-manual',
+        icon: <FontAwesomeIcon icon={faHand} className="nav-icon"/>,
         style: { marginLeft: '10px' }
       },
     ],
@@ -171,7 +179,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Fuel Loading')}</Translation>,
-        to: '/forms/range',
+        to: '/custom-fuelreport',
         icon: <CIcon icon={cilPaintBucket} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },
@@ -251,19 +259,20 @@ const _nav = [
       },
     ],
   },
-  { component: CNavGroup,
-    name: <Translation>{(t) => t('Branch')}</Translation>,
-    icon: <CIcon icon={cilSitemap} customClassName="nav-icon" />,
-    items: [
+
       {
         component: CNavItem,
-        name: <Translation>{(t) => t('Location')}</Translation>,
+        name: <Translation>{(t) => t('Branch')}</Translation>,
         to: '/custom-branch',
         icon: <CIcon icon={cilLocationPin} customClassName="nav-icon" />,
-        style: { marginLeft: '10px' }
+      },
+      {
+        component: CNavItem,
+        name: <Translation>{(t) => t('Setting')}</Translation>,
+        to: '/custom-setting',
+        icon: <CIcon icon={cilSettings} customClassName="nav-icon" />,
       }
-    ]
-  },
 ]
+
 
 export default _nav

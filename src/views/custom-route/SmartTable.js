@@ -48,6 +48,7 @@ const addOrUpdateData = () => {
   
 
   const newCode = routeCode.trim() ? routeCode : getNextCode();
+
   //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
   
   const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
@@ -130,18 +131,19 @@ const addOrUpdateData = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={routeCode} onChange={(e) => setRouteCode(e.target.value)} style={{ width: '200px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
+              <CFormLabel style={{ width: '75px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={routeCode} onChange={(e) => setRouteCode(e.target.value)} style={{ width: '160px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ROUTE :</CFormLabel>
-              <CFormTextarea value={routeName} onChange={(e) => setRouteName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเส้นทาง" />
+              <CFormLabel style={{ width: '75px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ROUTE :</CFormLabel>
+              <CFormTextarea value={routeName} onChange={(e) => setRouteName(e.target.value)} style={{ width: '160px' }} placeholder="กรอกเส้นทาง" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DISTANCE :</CFormLabel>
-              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px' }} placeholder="กรอกระยะทาง" />
+              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '160px' }} placeholder="กรอกระยะทาง" />
+              <CFormLabel style={{ width: '35px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>KM</CFormLabel>
             </div>
           </CForm>
         </CModalBody>

@@ -87,6 +87,11 @@ const CUS_Price = React.lazy(() => import('./views/custom-price/SmartTable'))
 const CUS_StockAdjustment = React.lazy(() => import('./views/custom-stockadjustment/SmartTable'))
 const CUS_StockReport = React.lazy(() => import('./views/custom-stockreport/SmartTable'))
 const CUS_Consumption = React.lazy(() => import('./views/custom-consumption/SmartTable'))
+const CUS_Fuelloading = React.lazy(() => import('./views/custom-fuelloading/SmartTable'))
+const CUS_Fuelreport = React.lazy(() => import('./views/custom-fuelreport/SmartTable'))
+const CUS_Manual = React.lazy(() => import('./views/custom-manual/SmartTable'))
+const CUS_Setting = React.lazy(() => import('./views/custom-setting/SmartTable'))
+const CUS_JobAssignment = React.lazy(() => import('./views/custom-jobassignment/SmartTable'))
 
 const routes = [
   { path: '/', exact: true, name: <Translation>{(t) => t('home')}</Translation> },
@@ -216,7 +221,7 @@ const routes = [
   { path: '/custom-dispenser', name: 'Dispenser Smart Table', element: CUS_Dispenser },
   { path: '/custom-employee', name: 'Employee Smart Table', element: CUS_Employee },
   { path: '/custom-route', name: 'Route Smart Table', element: CUS_Route },
-  { path: '/custom-supplier', name: 'Supllier Smart Table', element: CUS_Supplier },
+  { path: '/custom-supplier', name: 'Supplier Smart Table', element: CUS_Supplier },
   { path: '/custom-trucktype', name: 'TruckType Smart Table', element: CUS_TruckType },
   { path: '/custom-truck', name: 'Truck Smart Table', element: CUS_Truck },
   { path: '/custom-trucktail', name: 'TruckTail Smart Table', element: CUS_TruckTail },
@@ -225,12 +230,17 @@ const routes = [
   { path: '/custom-fuelname', name: 'FuelName Smart Table', element: CUS_FuelName },
   { path: '/custom-tank', name: 'Tank Smart Table', element: CUS_Tank },
   { path: '/custom-nozzle', name: 'Nozzle Smart Table', element: CUS_Nozzle },
-  { path: '/custom-user', name: 'User Smart Table', element: CUS_User },
+  { path: '/custom-user', name: 'User Smart Table', element: CUS_User , L: 'MA_USER'},
   { path: '/custom-branch', name: 'Branch Smart Table', element: CUS_Branch },
   { path: '/custom-price', name: 'Price Smart Table', element: CUS_Price },
   { path: '/custom-stockadjustment', name: 'StockAdjustment Smart Table', element: CUS_StockAdjustment },
   { path: '/custom-stockreport', name: 'StockReport Smart Table', element: CUS_StockReport },
   { path: '/custom-consumption', name: 'Consumption Smart Table', element: CUS_Consumption },
+  { path: '/custom-fuelloading', name: 'Fuelloading Smart Table', element: CUS_Fuelloading },
+  { path: '/custom-fuelreport', name: 'Fuelreport Smart Table', element: CUS_Fuelreport },
+  { path: '/custom-manual', name: 'Manual Smart Table', element: CUS_Manual },
+  { path: '/custom-setting', name: 'Setting Smart Table', element: CUS_Setting },
+  { path: '/custom-jobassignment', name: 'JobAssignment Smart Table', element: CUS_JobAssignment },
   
 ]
 

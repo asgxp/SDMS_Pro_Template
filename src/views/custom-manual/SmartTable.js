@@ -1,0 +1,370 @@
+import React, { useState, useEffect } from 'react';
+import {
+  CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
+  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
+  CFormTextarea, CDatePicker
+} from '@coreui/react-pro';
+import SmartTableSelectableExample from './SmartTableSelectableExample';
+import CIcon from '@coreui/icons-react';
+import { cilX, cilCheckAlt, } from '@coreui/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHand } from '@fortawesome/free-regular-svg-icons';
+import { format, parse } from 'date-fns'
+import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+
+
+
+const SmartTable = () => {
+  const [visible, setVisible] = useState(false);
+  const [manualCode, setManualCode] = useState('');
+  const [branch, setBranch] = useState('');
+  const [selectedDate, setSelectedDate] = useState('');
+  const [employee, setEmployee] = useState('');
+  const [department, setDepartment] = useState('');
+  const [truck, setTruck] = useState('');
+  const [type, setType] = useState('');
+  const [miles, setMiles] = useState('');
+  const [route, setRoute] = useState('');
+  const [description, setDescription] = useState(''); 
+  const [tank, setTank] = useState('');
+  const [price, setPrice] = useState('');
+  const [mode, setMode] = useState('');
+  const [volume, setVolume] = useState('');
+  const [amount, setAmount] = useState('');
+  const [users, setUsers] = useState(usersData);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+
+  // ฟังก์ชันลบข้อมูล
+  const deleteUser = (userId) => {
+    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+  };
+
+    useEffect(() => {
+      if (mode === 'Volume' && price && volume && !isNaN(price) && !isNaN(volume)) {
+        setAmount((parseFloat(price) * parseFloat(volume)).toFixed(2));
+      } else if (mode === 'Amount' && price && amount && !isNaN(price) && !isNaN(amount)) {
+        setVolume((parseFloat(amount) / parseFloat(price)).toFixed(2));
+      }
+    }, [price, volume, amount, mode]);    
+
+
+const getNextCode = () => {
+  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
+  const lastCode = users
+    .map(user => parseInt(user.CODE, 10))
+    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
+    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
+
+  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
+};
+
+
+const addOrUpdateData = () => {
+
+  if (!branch || !selectedDate || !employee || !department || !truck || !type || !price || !mode) {
+    alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+    return;
+  }
+  if (isNaN(miles) || isNaN(price) || isNaN(volume) || isNaN(amount)) {
+    alert('กรุณากรอกข้อมูลตัวเลขให้ถูกต้อง');
+    return;
+  }
+  if (branch === 'สาขาภายนอก โปรดระบุ' && !description) {
+    alert('กรุณากรอกข้อมูลสาขาภายนอก');
+    return;
+  } else if (branch !== 'สาขาภายนอก โปรดระบุ' && !tank) {
+    alert('กรุณาเลือก tank');
+    return;
+  }
+
+  const newCode = manualCode.trim() ? manualCode : getNextCode();
+  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+
+  const formatDateTime = (date) => {
+    if (!date) return ''; // ตรวจสอบว่า date เป็นค่าที่ถูกต้องหรือไม่
+    
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // เดือนเริ่มต้นที่ 0
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0'); 
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+
+    return`${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
+};
+
+
+  const newUser = {
+    id: newId,
+    CODE: newCode,
+    DATE: formatDateTime(selectedDate),
+    BRANCH: branch,
+    EMPLOYEE: employee,
+    DEPARTMENT: department,
+    TRUCK: truck,
+    TYPE: type,
+    MILES: miles,
+    ROUTE: route,
+    DESCRIPTION: description,
+    TANK: tank,
+    PRICE: price,
+    MODE: mode,
+    VOLUME: volume,
+    AMOUNT: amount,
+    EDIT: ''
+
+  };
+  setUsers(prevUsers => {
+    if (isEditing) {
+      return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+    }
+    return [...prevUsers, newUser];
+  });
+
+  closeModal();
+};
+
+  // เปิด modal แก้ไข
+  const openEditModal = (user) => {
+    setManualCode(user.CODE);
+    setBranch(user.BRANCH || '');
+    setSelectedDate(user.DATE ? new Date(user.DATE.replace(/,/g, 'T')) : '');
+    setEmployee(user.EMPLOYEE || '');
+    setDepartment(user.DEPARTMENT || '');
+    setTruck(user.TRUCK || '');
+    setType(user.TYPE || '');
+    setMiles(user.MILES);
+    setRoute(user.ROUTE || '');
+    setDescription(user.DESCRIPTION);
+    setTank(user.TANK || '');
+    setPrice(user.PRICE);
+    setMode(user.MODE || '');
+    setVolume(user.VOLUME);
+    setAmount(user.AMOUNT);
+    setIsEditing(true);
+    setEditingUser(user);
+    setVisible(true);
+  };
+
+  // ปิด modal
+  const closeModal = () => {
+    setVisible(false);
+    setManualCode('');
+    setBranch('');
+    setSelectedDate('');
+    setEmployee('');
+    setDepartment('');
+    setTruck('');
+    setType('');
+    setMiles('');
+    setRoute('');
+    setDescription('');
+    setTank('');
+    setPrice('');
+    setMode('');
+    setVolume('');
+    setAmount('');
+    setIsEditing(false);
+    setEditingUser(null);
+  }
+  return (
+    <CRow>
+      <CCol xs={12}>
+        <CCard className="mb-4" style={{ width: '1900px', margin: 'auto' }}>
+          <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <FontAwesomeIcon icon={faHand} className="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+            <strong>MANUAL FUELING</strong>
+          </CCardHeader>
+
+          <CCardBody>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
+              <CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+            </div>
+            <SmartTableSelectableExample
+              usersData={users}
+              setUsersData={setUsers}
+              openEditModal={openEditModal}
+              onDelete={deleteUser}
+            />
+          </CCardBody>
+        </CCard>
+      </CCol>
+
+      
+      <CModal visible={visible} onClose={closeModal} size="lg">
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT FUELING MANUAL' : 'MANUAL SETTING'}</CModalTitle>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
+            <CIcon icon={cilX} style={{ fontSize: '17px' }} />
+          </CButton>
+        </CModalHeader>
+
+        <CModalBody>
+          <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '220px' }}>
+                <option value="" disabled>เลือกสาขา</option>
+                  <option value="สาขาปตท.สุขุมวิท">สาขาปตท.สุขุมวิท</option>
+                  <option value="สาขาบางจาก เพลินจิต">สาขาบางจาก เพลินจิต</option>
+                  <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>
+                  <option value="สาขาเอสโซ่ พระราม9">สาขาเอสโซ่ พระราม9</option>
+                  <option value="สาขาคาลเท็กซ์ เจริญกรุง">สาขาคาลเท็กซ์ เจริญกรุง</option>
+                  <option value="สาขาภายนอก โปรดระบุ">สาขาภายนอก โปรดระบุ</option>
+              </CFormSelect>
+              {branch === 'สาขาภายนอก โปรดระบุ' && 
+            <span style={{ display: 'flex', alignItems: 'center' , marginBottom: '0' }}>
+              <CFormLabel style={{ width: '147px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DESCRIPTION :</CFormLabel>
+              <CFormTextarea value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder="กรอกสาขาที่ไปเติมน้ำมัน" />
+            </span>}
+            {branch !== 'สาขาภายนอก โปรดระบุ' && 
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '0' }}>
+              <CFormLabel style={{ width: '147px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK SELECT :</CFormLabel>
+              <CFormSelect value={tank} onChange={(e) => setTank(e.target.value)} style={{ width: '290px' }}>
+                <option value="" disabled>เลือกแทงค์</option>
+                  <option value="Tank01 - Dispenser01 - Nozzle#1">Tank01 - Dispenser01 - Nozzle#1</option>
+                  <option value="Tank01 - Dispenser01 - Nozzle#2">Tank01 - Dispenser01 - Nozzle#2</option>
+                  <option value="Tank01 - Dispenser02 - Nozzle#1">Tank01 - Dispenser02 - Nozzle#1</option>      
+              </CFormSelect>
+            </div>}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '100px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>FUEL DATE :</CFormLabel>
+              <CDatePicker
+                value={selectedDate}
+                onDateChange={(date) => setSelectedDate(date)}
+                locale="th-TH"
+                portal={false}
+                timepicker={true}
+                inputDateParse={(date) => parse(date, 'dd/MMMM/yyyy HH:mm:ss', new Date() )}
+                inputDateFormat={(date) => format(new Date(date), 'dd/MMMM/yyyy HH:mm:ss' )}
+              />
+            </div>
+            
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>EMPLOYEE :</CFormLabel>
+              <CFormSelect value={employee} onChange={(e) => setEmployee(e.target.value)} style={{ width: '235px' }}>
+                <option value="" disabled>เลือกพนักงาน</option>
+                  <option value="สมชาย ใจดี">สมชาย ใจดี</option>
+                  <option value="สุภาพร มั่นคง">สุภาพร มั่นคง</option>
+                  <option value="วิชัย ศรีสุข">วิชัย ศรีสุข</option>
+                  <option value="จันทิมา พรหมมา">จันทิมา พรหมมา</option>
+                  <option value="เดชา กล้าหาญ">เดชา กล้าหาญ</option>
+                  <option value="นารีรัตน์ รุ่งเรือง">นารีรัตน์ รุ่งเรือง</option>    
+                  <option value="เอกชัย ชัยชนะ">เอกชัย ชัยชนะ</option>
+                  <option value="บุษบา มาลี">บุษบา มาลี</option>
+                  <option value="ประวิทย์ สุขเกษม">ประวิทย์ สุขเกษม</option>
+                  <option value="อรัญญา จันทร์เพ็ญ">อรัญญา จันทร์เพ็ญ</option>
+                  <option value="สุรชัย พลอยงาม">สุรชัย พลอยงาม</option>   
+              </CFormSelect>
+              <CFormLabel style={{ width: '133px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
+              <CFormSelect value={department} onChange={(e) => setDepartment(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled>เลือกแผนก</option>
+                  <option value="คลังสินค้า">คลังสินค้า</option>
+                  <option value="ขนส่ง">ขนส่ง</option>
+                  <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
+                  <option value="ลานตู้">ลานตู้</option>
+                  <option value="ความปลอดภัย">ความปลอดภัย</option>
+                  <option value="โลจิสติกส์">โลจิสติกส์</option>
+                  
+              </CFormSelect>
+            </div> 
+
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TRUCK :</CFormLabel>
+              <CFormSelect value={truck} onChange={(e) => setTruck(e.target.value)} style={{ width: '235px', marginRight: '-20px'  }} >
+                <option value="" disabled>เลือกรถ</option>
+                  <option value="กด5498">กด5498</option>
+                  <option value="87ปห6548">87ปห6548</option>
+                  <option value="บป9451">บป9451</option>
+                  <option value="32หก3297">32หก3297</option>
+                  <option value="12กก1234">12กก1234</option>
+                  <option value="ขข5678">ขข5678</option>
+                  <option value="คค9012">คค9012</option>
+                  <option value="46งง3456">46งง3456</option>
+                  <option value="95จจ7890">95จจ7890</option>
+                  <option value="12ฉฉ1357">12ฉฉ1357</option>
+                  <option value="ชช2468">ชช2468</option>
+                  <option value="ซซ9135">ซซ9135</option>
+                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              </CFormSelect>
+              <CFormLabel style={{ width: '92px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TYPE :</CFormLabel>
+              <CFormSelect value={type} onChange={(e) => setType(e.target.value)} style={{ width: '262px' }} disabled={true}>
+                <option value="" disabled>เลือกประเภทรถ</option>
+                  <option value="รถบรรทุก10ล้อ">รถบรรทุก10ล้อ</option>
+                  <option value="รถปิคอัพ">รถปิคอัพ</option>
+                  <option value="รถบรรทุก8ล้อง">รถบรรทุก8ล้อ</option>
+                  <option value="รถกระบะ">รถกระบะ</option>
+                  <option value="รถบรรทุก6ล้อ">รถบรรทุก6ล้อ</option>
+                  
+              </CFormSelect>
+            </div>
+
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>MILES :</CFormLabel>
+              <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '190px' }} placeholder="กรอกเลขไมล์รถ" />
+              <CFormLabel style={{ width: '30px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>KM</CFormLabel>
+              <CFormLabel style={{ width: '90px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ROUTE :</CFormLabel>
+              <CFormSelect value={route} onChange={(e) => setRoute(e.target.value)} style={{ width: '250px' }}>
+                <option value="" disabled>เลือกเส้นทาง</option>
+                  <option value="ไม่กำหนดเส้นทาง">ไม่กำหนดเส้นทาง</option>
+                  <option value="กรุงเทพมหานคร-นครพนม">กรุงเทพมหานคร-นครพนม</option>
+                  <option value="กรุงเทพมหานคร-ศรีสะเกษ">กรุงเทพมหานคร-ศรีสะเกษ</option>
+                  <option value="สมุทรปราการ-แม่ฮ่องสอน">สมุทรปราการ-แม่ฮ่องสอน</option>
+                  <option value="นครปฐม-กระบี่">นครปฐม-กระบี่</option>
+
+                  
+              </CFormSelect>
+
+            </div>
+
+            
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PRICE :</CFormLabel>
+              <CFormInput type="text" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '150px' }} placeholder="ราคาน้ำมันต่อลิตร" disabled={branch!=='สาขาภายนอก โปรดระบุ'}/>
+              <CFormLabel style={{ width: '70px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BAHT/L </CFormLabel>
+              <CFormLabel style={{ width: '82px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>Mode :</CFormLabel>
+              <CFormSelect value={mode} onChange={(e) => setMode(e.target.value)} style={{ width: '260px' }}>
+                <option value="" disabled>เลือก Mode</option>
+                  <option value="Volume">Volume</option>
+                  <option value="Amount">Amount</option>         
+              </CFormSelect>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>VOLUME :</CFormLabel>
+              <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px' }} placeholder="กรอกปริมาณน้ำมันที่เติมไป" disabled={mode==='Amount'}/>
+              <CFormLabel style={{ width: '25px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>L</CFormLabel>
+              <CFormLabel style={{ width: '103px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>AMOUNT :</CFormLabel>
+              <CFormInput type="text" value={amount} onChange={(e) => setAmount(e.target.value)} style={{ width: '180px' }} placeholder="เงินที่ใช้เติมทั้งหมด" disabled={mode==='Volume'}/>
+              <CFormLabel style={{ width: '55px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BAHT</CFormLabel>
+            </div>
+             
+            
+              
+
+
+          </CForm>
+        </CModalBody>
+
+        <CModalFooter>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeModal}>
+            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
+          </CButton>
+          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>
+            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+          </CButton>
+        </CModalFooter>
+      </CModal>
+      
+    </CRow>
+  );
+}; 
+
+export default SmartTable;

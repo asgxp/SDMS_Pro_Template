@@ -16,7 +16,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [truck, setTruck] = useState('');
   const [type, setType] = useState('');
   const [miles, setMiles] = useState('');
-  const [cons, setCons] = useState('');
+  const [rate, setRate] = useState('');
   const [route, setRoute] = useState('');
   const [price, setPrice] = useState('');
   const [volume, setVolume] = useState('');
@@ -54,7 +54,7 @@ const handleEdit = () => {
             TRUCK: truck,
             TYPE: type,
             MILES: miles,
-            CONS_RATE: cons,
+            RATE: rate,
             ROUTE: route,
             PRICE: price,
             VOLUME: volume,
@@ -94,10 +94,10 @@ const handleEdit = () => {
 */
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}
+       {/* แสดง CODE ที่ถูกเลือก */}{/*
        <div style={{ marginBottom: '20px', textAlign: 'left' }}>
         <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>
+      </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
@@ -110,7 +110,7 @@ const handleEdit = () => {
           { key: 'TRUCK', label: 'TRUCK', _style: { width: '110px' }},
           { key: 'TYPE', label: 'TYPE', _style: { width: '130px' }},
           { key: 'MILES', label: 'MILES (KM)', _style: { width: '90px' }},
-          { key: 'CONS_RATE', label: 'CONS. RATE (KM/L)', _style: { width: '110px' }},
+          { key: 'RATE', label: 'RATE (KM/L)', _style: { width: '90px' }},
           { key: 'ROUTE', label: 'ROUTE', _style: { width: '160px' }},
           { key: 'PRICE', label: 'PRICE (BAHT/L)', _style: { width: '110px' } },
           { key: 'VOLUME', label: 'VOLUME (L)', _style: { width: '130px' } },
@@ -122,12 +122,12 @@ const handleEdit = () => {
         pagination
         scopedColumns={{
           select: (item) => (
-            <td>
+            <td>{/*
               <CFormCheck
                 id={`checkbox${item.id}`} 
                 checked={selected.includes(item.CODE)}
                 onChange={(e) => check(e, item.CODE)}
-              />
+              />*/}
             </td>
           ),
           EDIT: (item) => (

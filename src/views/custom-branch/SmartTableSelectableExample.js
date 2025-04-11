@@ -115,10 +115,10 @@ const handleEdit = () => {
 
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}
+       {/* แสดง CODE ที่ถูกเลือก */}{/*
        <div style={{ marginBottom: '20px', textAlign: 'left' }}>
         <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>
+      </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
@@ -136,12 +136,12 @@ const handleEdit = () => {
         pagination
         scopedColumns={{
           select: (item) => (
-            <td>
+            <td>{/*
               <CFormCheck
                 id={`checkbox${item.id}`}
                 checked={selected.includes(item.CODE)}
                 onChange={(e) => check(e, item.CODE)}
-              />
+              />*/}
             </td>
           ),
           EDIT: (item) => (
@@ -200,15 +200,15 @@ const handleEdit = () => {
               <CFormSelect value={nozzle} onChange={(e) => setNozzle(e.target.value)} style={{ width: '210px' }}>
               <option value="" disabled>เลือกมือจ่าย</option>
                   <option value="Admin">Admin</option>
-                  <option value="คนขับ">คนขับ</option>
-                  <option value="ทั้งคู่">ทั้งคู่</option>
+                  <option value="Kiosk">Kiosk</option>
+                  <option value="All">All</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '-7px', fontWeight: '500' }}>JOB RESET :</CFormLabel>
               <CFormSelect value={reset} onChange={(e) => setReset(e.target.value)} style={{ width: '200px' }}>
                 <option value="" disabled>การแตะบัตรใหม่</option>
-                  <option value="อนุญาตแตะบัตรเติมต่อ">อนุญาตแตะบัตรเติมต่อ</option>
-                  <option value="ไม่อนุญาต">ไม่อนุญาต</option>
+                  <option value="Allowed">Allowed</option>
+                  <option value="Not-Allowed">Not-Allowed</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
@@ -238,16 +238,17 @@ const handleEdit = () => {
               <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>FUELING CANCEL :</CFormLabel>
               <CFormSelect value={cancel} onChange={(e) => setCancel(e.target.value)} style={{ width: '210px' }}>
                 <option value="" disabled>การยกเลิกการเติม</option>
-                  <option value="อนุญาตให้ยกเลิกการเติม">อนุญาตให้ยกเลิกการเติม</option>
-                  <option value="ไม่อนุญาต">ไม่อนุญาต</option>
+                  <option value="Allowed">Allowed</option>
+                  <option value="Not-Allowed">Not-Allowed</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '13px', fontWeight: '500' }}>CHECK MILES :</CFormLabel>
               <CFormSelect value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '185px' }}>
                 <option value="" disabled>การบันทึกไมล์</option>
-                  <option value="ไม่จำเป็น">ไม่จำเป็น</option>
+                <option value="No-need">No-need</option>
                   <option value="Admin">Admin</option>
-                  <option value="คนขับ">คนขับ</option>
+                  <option value="Kiosk">Kiosk</option>
+                  <option value="All">All</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>

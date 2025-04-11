@@ -17,9 +17,9 @@ const SmartTable = () => {
   const [description, setDescription] = useState('');
   const [fuel, setFuel] = useState('');
   const [fuelBefore, setFuelBefore] = useState('');
-  const [fuelIn, setFuelIn] = useState('');
-  const [fuelOut, setFuelOut] = useState('');
   const [fuelCurrent, setFuelCurrent] = useState('');
+  const [variant, setVariant] = useState('');
+  const [editBy, setEditBy] = useState('')
   const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
@@ -28,6 +28,16 @@ const SmartTable = () => {
   const deleteUser = (userId) => {
     setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
   };
+
+    useEffect(() => {
+      if (fuelBefore && fuelCurrent && !isNaN(fuelBefore) && !isNaN(fuelCurrent)) {
+        const calculatedVariant = parseFloat(fuelCurrent) - parseFloat(fuelBefore);
+        setVariant(calculatedVariant.toFixed(2)); 
+      } else {
+        setVariant('');
+      }
+    }, [fuelBefore, fuelCurrent]); 
+
 const getNextCode = () => {
   // หาค่า CODE ล่าสุดที่เป็นตัวเลข
   const lastCode = users
@@ -60,6 +70,7 @@ const addOrUpdateData = () => {
   
   const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
 
+  
   const newUser = {
 
     id: newId,
@@ -69,9 +80,9 @@ const addOrUpdateData = () => {
     FUEL: fuel,
     DESCRIPTION: description,
     FUEL_BEFORE: fuelBefore,
-    FUEL_IN: fuelIn,
-    FUEL_OUT: fuelOut,
     CURRENT_FUEL: fuelCurrent,
+    VARIANT: variant,
+    EDIT_BY: editBy,
   };
 
   setUsers(prevUsers => [...prevUsers, newUser]); //เก็บข้อมูลลงใน users
@@ -84,9 +95,10 @@ const addOrUpdateData = () => {
     setFuel('');
     setDescription('');
     setFuelBefore('');
-    setFuelIn('');
-    setFuelOut('');
     setFuelCurrent('');
+    setVariant('');
+    setEditBy('');
+    
 };
 
   // เปิด modal แก้ไข
@@ -97,9 +109,9 @@ const addOrUpdateData = () => {
     setFuel(user.FUEL || '');
     setDescription(user.DESCRIPTION);
     setFuelBefore(user.FUEL_BEFORE);
-    setFuelIn(user.FUEL_IN);
-    setFuelOut(user.FUEL_OUT);
     setFuelCurrent(user.CURRENT_FUEL);
+    setVariant(user.VARIANT);
+    setEditBy(user.EDIT_BY);
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -114,9 +126,10 @@ const addOrUpdateData = () => {
     setFuel('');
     setDescription('');
     setFuelBefore('');
-    setFuelIn('');
-    setFuelOut('');
     setFuelCurrent('');
+    setVariant('');
+    setEditBy('');
+    
     setIsEditing(false);
     setEditingUser(null);
   };
@@ -180,25 +193,22 @@ const addOrUpdateData = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL_BEFORE :</CFormLabel>
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL_BEFORE :</CFormLabel>
               <CFormInput type="text" value={fuelBefore} onChange={(e) => setFuelBefore(e.target.value)} style={{ width: '200px' }} placeholder="น้ำมันก่อนเติม" disabled={true}/>
+              <CFormLabel style={{ width: '20px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>L</CFormLabel>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CURRENT FUEL :</CFormLabel>
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CURRENT FUEL :</CFormLabel>
               <CFormInput type="text" value={fuelCurrent} onChange={(e) => setFuelCurrent(e.target.value)} style={{ width: '200px' }} placeholder="น้ำมันปัจจุบัน" />
+              <CFormLabel style={{ width: '20px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>L</CFormLabel>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL_IN :</CFormLabel>
-              <CFormInput type="text" value={fuelIn} onChange={(e) => setFuelIn(e.target.value)} style={{ width: '200px' }} placeholder="น้ำมันเกินมา" disabled={true}/>
+              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>VARIANT :</CFormLabel>
+              <CFormInput type="text" value={variant} onChange={(e) => setVariant(e.target.value)} style={{ width: '200px' }} placeholder="ค่าแตกต่าง" disabled={true}/>
+              <CFormLabel style={{ width: '20px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>L</CFormLabel>
             </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL_OUT :</CFormLabel>
-              <CFormInput type="text" value={fuelOut} onChange={(e) => setFuelOut(e.target.value)} style={{ width: '200px' }} placeholder="น้ำมันหายไป" disabled={true}/>
-            </div>
-
 
           </CForm>
           <CModalFooter className="d-flex justify-content-end" style={{ marginTop: '20px'}}> 

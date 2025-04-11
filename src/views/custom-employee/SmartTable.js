@@ -6,7 +6,7 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilWc, cilCheckAlt, cilShareAlt, cilCloudDownload } from '@coreui/icons';
+import { cilX, cilWc, cilCheckAlt, cilCloudDownload } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { QRCodeSVG } from 'qrcode.react';
 
@@ -25,18 +25,21 @@ const SmartTable = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [qrCodeData, setQrCodeData] = useState('');
   const [qrCodeModalVisible, setQrCodeModalVisible] = useState(false)
+  const [selectedUserForQr, setSelectedUserForQr] = useState(null)
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
     setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
   };
 
-  const openQrCodeModal = (code) => {
-    setQrCodeData(code)
+  const openQrCodeModal = (user) => {
+    setSelectedUserForQr(user)
+    setQrCodeData(user.CODE)
     setQrCodeModalVisible(true)
   }
 
   const closeQrCodeModal = () => {
+    setSelectedUserForQr(null)
     setQrCodeModalVisible(false)
     setQrCodeData('')
   }
@@ -170,7 +173,7 @@ const addOrUpdateData = () => {
   
       // ดาวน์โหลดเป็น PNG
       const link = document.createElement("a");
-      link.download = "qrcode.png";
+      link.download = `${selectedUserForQr.NAME}.png`;
       link.href = canvas.toDataURL("image/png", 1.0); // ใช้คุณภาพสูงสุด (1.0)
       link.click();
     };
@@ -291,7 +294,7 @@ const addOrUpdateData = () => {
       {/* MODAL - QR code */}
       <CModal visible={qrCodeModalVisible} onClose={closeQrCodeModal} size="lg" >
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white' , padding: '10px 10px', display: 'flex', alignItems: 'center'}} className = "position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>QR Code</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{selectedUserForQr ? `QR Code  (${selectedUserForQr.NAME})` : 'QR Code'}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeQrCodeModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px'}} />
           </CButton>

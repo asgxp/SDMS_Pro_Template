@@ -14,9 +14,9 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [tank, setTank] = useState('');
   const [description, setDescription] = useState('');
   const [fuelBefore, setFuelBefore] = useState('');
-  const [fuelIn, setFuelIn] = useState('');
-  const [fuelOut, setFuelOut] = useState('');
   const [fuelCurrent, setFuelCurrent] = useState('');
+  const [variant, setVariant] = useState('');
+  const [editBy, setEditBy] = useState('');
 
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
@@ -45,13 +45,13 @@ const handleEdit = () => {
 
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, CODE: stockCode ,    BRANCH: branch,
+          user.CODE === userToEdit.CODE ? { ...user, CODE: stockCode , BRANCH: branch,
             TANK: tank,
             DESCRIPTION: description,
             FUEL_BEFORE: fuelBefore,
-            FUEL_IN: fuelIn,
-            FUEL_OUT: fuelOut,
-            CURRENT_FUEL: fuelCurrent
+            CURRENT_FUEL: fuelCurrent,
+            VARIANT: variant,
+            EDIT_BY: editBy
         } : user
       );
       setUsersData(updatedUsers);
@@ -87,10 +87,10 @@ const handleEdit = () => {
 */
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}
+       {/* แสดง CODE ที่ถูกเลือก */}{/*
        <div style={{ marginBottom: '20px', textAlign: 'left' }}>
         <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>
+      </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
@@ -100,10 +100,10 @@ const handleEdit = () => {
           { key: 'BRANCH', label: 'BRANCH', _style: { width: 'auto' }},
           { key: 'TANK', label: 'TANK', _style: { width: 'auto' }},
           { key: 'DESCRIPTION', label: 'DESCRIPTION', _style: { width: '180px' }},
-          { key: 'FUEL_BEFORE', label: 'FUEL BEFORE', _style: { width: '100px' } },
-          { key: 'FUEL_IN', label: 'FUEL IN', _style: { width: '70px' } },
-          { key: 'FUEL_OUT', label: 'FUEL OUT', _style: { width: '80px' } },
-          { key: 'CURRENT_FUEL', label: 'CURRENT FUEL', _style: { width: '100px' } },
+          { key: 'FUEL_BEFORE', label: 'FUEL BEFORE(L)', _style: { width: '120px' } },
+          { key: 'CURRENT_FUEL', label: 'CURRENT FUEL (L)', _style: { width: '100px' } },
+          { key: 'VARIANT', label: 'VARIANT (L)', _style: { width: '130px' } },
+          { key: 'EDIT_BY', label: 'EDIT_BY', _style: { width: '100px' } },
 
         ]}
         itemsPerPage={10}
@@ -111,23 +111,18 @@ const handleEdit = () => {
         columnSorter
         pagination
         scopedColumns={{
-          FUEL_IN: (item) => (
-            <td style={{ color: parseFloat(item.FUEL_IN || '0') !== 0 ? 'green' : 'inherit' }}>
-              {item.FUEL_IN}
-            </td>
-          ),
-          FUEL_OUT: (item) => (
-            <td style={{ color: parseFloat(item.FUEL_OUT || '0') !== 0 ? 'red' : 'inherit' }}>
-              {item.FUEL_OUT}
+          VARIANT: (item) => (
+            <td style={{ color: parseFloat(item.FUEL_BEFORE) < parseFloat(item.CURRENT_FUEL) ? 'green' : 'red' }}>
+              {item.VARIANT}
             </td>
           ),
           select: (item) => (
-            <td>
+            <td>{/*
               <CFormCheck
                 id={`checkbox${item.id}`} 
                 checked={selected.includes(item.CODE)}
                 onChange={(e) => check(e, item.CODE)}
-              />
+              />*/}
             </td>
           ),
           EDIT: (item) => (
