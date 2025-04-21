@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -81,23 +83,33 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setNozzleCode(user.CODE);
-    setNozzleName(user.NAME);
-    setCtlCode(user.CTL_CODE || '');
-    setTank(user.TANK);
-    setDispenser(user.DISPENSER || '');
-    setFillMode(user.FILL_MODE || '');
-    setAuthMode(user.AUTHORIZE_MODE || '');
-    setPump(user.PUMP === 'NULL' ? '':user.PUMP);
-    setNozzAt(user.NOZZLE_AT === 'NULL' ? '':user.NOZZLE_AT);
+const openEditModal = (targetUser) => {
+  const permission = user?.LEVEL?.VIPS_Nozzle || '----'; // จาก useAuth()
+
+  if (permission.includes('E')) {
+    setUserToEdit(targetUser);
+    setNozzleCode(targetUser.CODE);
+    setNozzleName(targetUser.NAME);
+    setCtlCode(targetUser.CTL_CODE || '');
+    setTank(targetUser.TANK);
+    setDispenser(targetUser.DISPENSER || '');
+    setFillMode(targetUser.FILL_MODE || '');
+    setAuthMode(targetUser.AUTHORIZE_MODE || '');
+    setPump(targetUser.PUMP === 'NULL' ? '':targetUser.PUMP);
+    setNozzAt(targetUser.NOZZLE_AT === 'NULL' ? '':targetUser.NOZZLE_AT);
     setEditModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+  }
   };
 
   const openDeleteModal = (id) => {
+    if (user?.LEVEL?.VIPS_Nozzle?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+    }
   };
 
   const closeEditModal = () => {

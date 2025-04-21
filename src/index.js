@@ -8,6 +8,7 @@ import store from './store'
 import './scss/style.scss'
 import './i18n'
 
+
 createRoot(document.getElementById('root')).render(
   <Provider store={store}>
     <App />

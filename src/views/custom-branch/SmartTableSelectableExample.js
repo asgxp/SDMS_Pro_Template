@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -79,28 +81,38 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setBranchCode(user.CODE);
-    setBranchName(user.NAME);
-    setDescription(user.DESCRIPTION);
-    setAddress(user.ADDRESS)
-    setReceiptHead(user.RECEIPT_HEAD);
-    setReceiptEnd(user.RECEIPT_END);
-    setSystem(user.SYSTEM || '');
-    setNozzle(user.NOZZLE || '');
-    setReset(user.RESET || '');
-    setNewJob(user.NEWJOB || '');
-    setConfirm(user.CONFIRM || '');
-    setCancel(user.CANCEL || '');
-    setMiles(user.MILES || '');
-    setExpire(user.EXPIRE);
+const openEditModal = (targetUser) => {
+  const permission = user?.LEVEL?.VIPM_Branch || '----'; // จาก useAuth()
+
+  if (permission.includes('E')) {
+    setUserToEdit(targetUser);
+    setBranchCode(targetUser.CODE);
+    setBranchName(targetUser.NAME);
+    setDescription(targetUser.DESCRIPTION);
+    setAddress(targetUser.ADDRESS)
+    setReceiptHead(targetUser.RECEIPT_HEAD);
+    setReceiptEnd(targetUser.RECEIPT_END);
+    setSystem(targetUser.SYSTEM || '');
+    setNozzle(targetUser.NOZZLE || '');
+    setReset(targetUser.RESET || '');
+    setNewJob(targetUser.NEWJOB || '');
+    setConfirm(targetUser.CONFIRM || '');
+    setCancel(targetUser.CANCEL || '');
+    setMiles(targetUser.MILES || '');
+    setExpire(targetUser.EXPIRE);
     setEditModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+  }
   };
 
   const openDeleteModal = (id) => {
+    if (user?.LEVEL?.VIPM_Branch?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+    }
   };
 
   const closeEditModal = () => {

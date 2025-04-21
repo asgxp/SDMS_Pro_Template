@@ -2,8 +2,10 @@ import React, { useState,useEffect } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea, CDateRangePicker, CTimePicker} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -95,28 +97,38 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setLoadCode(user.CODE);
-    setBranch(user.BRANCH || '')
-    setTank(user.TANK || '');
-    setFuel(user.FUEL);
-    setSupplier(user.SUPPLIER || '');
-    setDateStart(user.START ? new Date(user.START.replace(/,/g, 'T')) : '');
-    setDateEnd(user.END? new Date(user.END.replace(/,/g, 'T')) : '')
-    setVolume(user.VOLUME);
-    setPrice(user.PRICE)
-    setDescription(user.DESCRIPTION)
-    setVolStart(user.VOL_START)
-    setVolEnd(user.VOL_END)
-    setActualVol(user.ACTUAL_VOL);
-    setDiff(user.DIFF_VOL);
+const openEditModal = (targetUser) => {
+  const permission = user?.LEVEL?.VIPT_ReceivingOil || '----'; // จาก useAuth()
+
+  if (permission.includes('E')) {
+    setUserToEdit(targetUser);
+    setLoadCode(targetUser.CODE);
+    setBranch(targetUser.BRANCH || '')
+    setTank(targetUser.TANK || '');
+    setFuel(targetUser.FUEL);
+    setSupplier(targetUser.SUPPLIER || '');
+    setDateStart(targetUser.START ? new Date(targetUser.START.replace(/,/g, 'T')) : '');
+    setDateEnd(targetUser.END? new Date(targetUser.END.replace(/,/g, 'T')) : '')
+    setVolume(targetUser.VOLUME);
+    setPrice(targetUser.PRICE)
+    setDescription(targetUser.DESCRIPTION)
+    setVolStart(targetUser.VOL_START)
+    setVolEnd(targetUser.VOL_END)
+    setActualVol(targetUser.ACTUAL_VOL);
+    setDiff(targetUser.DIFF_VOL);
     setEditModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+  }
   };
 
   const openDeleteModal = (id) => {
+    if (user?.LEVEL?.VIPT_ReceivingOil?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+    }
   };
 
   const closeEditModal = () => {

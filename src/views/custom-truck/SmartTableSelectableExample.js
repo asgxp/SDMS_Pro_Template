@@ -3,8 +3,10 @@ import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal
 import CIcon from '@coreui/icons-react';
 import MultiSelect from './MultiSelect';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -101,26 +103,36 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setTruckCode(user.CODE);
-    setTruckName(user.NAME);
-    setType(user.TYPE || '');
-    setLimit(user.LIMIT);
-    setUnit(user.UNIT || '');
-    setFuel(user.FUEL || '');
-    setMiles(user.MILES);
-    setDistance(user.DISTANCE);
-    setIDCard(user.ID_CARD);
-    setPin(user.PIN);
-    setBranch(user.BRANCH || '');
-    setFuelBranch(user.FUEL_BRANCH || []);
+const openEditModal = (targetUser) => {
+  const permission = user?.LEVEL?.VIPM_Truck || '----'; // จาก useAuth()
+
+  if (permission.includes('E')) {
+    setUserToEdit(targetUser);
+    setTruckCode(targetUser.CODE);
+    setTruckName(targetUser.NAME);
+    setType(targetUser.TYPE || '');
+    setLimit(targetUser.LIMIT);
+    setUnit(targetUser.UNIT || '');
+    setFuel(targetUser.FUEL || '');
+    setMiles(targetUser.MILES);
+    setDistance(targetUser.DISTANCE);
+    setIDCard(targetUser.ID_CARD);
+    setPin(targetUser.PIN);
+    setBranch(targetUser.BRANCH || '');
+    setFuelBranch(targetUser.FUEL_BRANCH || []);
     setEditModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+  }
   };
 
   const openDeleteModal = (id) => {
+    if (user?.LEVEL?.VIPM_Truck?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+    }
   };
 
   const closeEditModal = () => {

@@ -6,10 +6,12 @@ import {
 } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilCheckAlt, cilBeaker, cilSettings } from '@coreui/icons';
+import { useAuth } from '../../hooks/useAuth';
 
 
 
 const SmartTable = () => {
+  const { user } = useAuth();
   const [visible, setVisible] = useState(true);
   const [systemCode, setSystemCode] = useState('');
   const [branchCode, setBranchCode] = useState('0');
@@ -130,10 +132,13 @@ const addOrUpdateData = () => {
      
           </CForm>
           <CModalFooter className="d-flex justify-content-end" style={{ marginTop: '20px'}}> 
-          <CButton style={{ backgroundColor: '#dc3545', color: 'white' ,marginRight: '10px'}} onClick={closeModal}>
-            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px'}} />
-          </CButton>
-          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>
+          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={() => {
+                if (user?.LEVEL?.Setting_System?.includes('E')) {
+                  addOrUpdateData();
+                } else {
+                  alert('คุณไม่มีสิทธิ์แก้ไขข้อมูล');
+                  }   
+              }}>
             <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
           </CModalFooter>

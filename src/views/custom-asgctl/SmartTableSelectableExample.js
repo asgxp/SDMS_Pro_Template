@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -76,21 +78,31 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setCtlCode(user.CODE);
-    setCtlName(user.CONTROLLER);
-    setBranch(user.BRANCH || '');
-    setCtlMode(user.CTL_MODE || '');
-    setCtlID(user.CTL_ID === 'NULL' ? '':user.CTL_ID);
-    setComport(user.COMPORT === 'NULL' ? '':user.COMPORT);
-    setAddress(user.ADDRESS);
+const openEditModal = (targetUser) => {
+  const permission = user?.LEVEL?.VIPS_PTS || '----'; // จาก useAuth()
+
+  if (permission.includes('E')) {
+    setUserToEdit(targetUser);
+    setCtlCode(targetUser.CODE);
+    setCtlName(targetUser.CONTROLLER);
+    setBranch(targetUser.BRANCH || '');
+    setCtlMode(targetUser.CTL_MODE || '');
+    setCtlID(targetUser.CTL_ID === 'NULL' ? '':targetUser.CTL_ID);
+    setComport(targetUser.COMPORT === 'NULL' ? '':targetUser.COMPORT);
+    setAddress(targetUser.ADDRESS);
     setEditModalOpen(true);
+    } else {
+      alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+    }
   };
 
   const openDeleteModal = (id) => {
+    if (user?.LEVEL?.VIPS_PTS?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+    }
   };
 
   const closeEditModal = () => {

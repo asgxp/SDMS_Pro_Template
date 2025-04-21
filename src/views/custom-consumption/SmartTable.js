@@ -8,8 +8,10 @@ import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilIndustry, cilCheckAlt, cilBeaker, cilFilter } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 
 const SmartTable = () => {
+  const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [consCode, setConsCode] = useState('');
   const [branch, setBranch] = useState('');

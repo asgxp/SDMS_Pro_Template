@@ -7,9 +7,11 @@ import {
 import CIcon from '@coreui/icons-react';
 import { cilX, cilCheckAlt, cilBeaker } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 
 
 const SmartTable = () => {
+  const { user } = useAuth();
   const [visible, setVisible] = useState(true);
   const [stockCode, setStockCode] = useState('');
   const [branch, setBranch] = useState('');
@@ -215,7 +217,13 @@ const addOrUpdateData = () => {
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' ,marginRight: '10px'}} onClick={closeModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px'}} />
           </CButton>
-          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>
+          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={() => {
+                if (user?.LEVEL?.VIPT_AdjustOil?.includes('W')) {
+                  addOrUpdateData();
+                } else {
+                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
+                  }   
+              }}>
             <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
           </CModalFooter>

@@ -4,8 +4,10 @@ import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { format, parse } from 'date-fns'
 import { th } from 'date-fns/locale'
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -19,6 +21,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [fuel, setFuel] = useState('');
   const [dateStart, setDateStart] = useState('');
   const [dateEnd, setDateEnd] = useState('');
+  const [notSpecific, setNotSpecific] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
   const [dose, setDose] = useState('');
   const [description, setDescription] = useState('')
@@ -76,7 +79,7 @@ const handleEdit = () => {
     alert('กรุณากรอกข้อมูลเป็นตัวเลข');
     return;
   }
-  
+
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
           user.CODE === userToEdit.CODE ? { ...user, CODE: jobCode , BRANCH: branch,
@@ -101,31 +104,41 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setJobCode(user.CODE);
-    setBranch(user.BRANCH || '')
-    setRoute(user.ROUTE || '')
-    setDistance(user.DISTANCE || '')
-    setTank(user.TANK || '');
-    setFuel(user.FUEL || '');
-    setSelectedDate(user.WORKDATE ? new Date(user.WORKDATE.replace(/,/g, 'T')) : '');
-    setDateStart(user.START ? new Date(user.START.replace(/,/g, 'T')) : '');
-    setDateEnd(user.END? new Date(user.END.replace(/,/g, 'T')) : '')
-    setDose(user.DOSE);
-    setDescription(user.DESCRIPTION)
-    setMode(user.MODE || '');
-    setTruckType(user.TRUCK_TYPE || '');
-    setTruckNum(user.TRUCK_NUM || '');
-    setEmployee(user.EMPLOYEE);
-    setDepartment(user.DEPARTMENT || '');
-    setMiles(user.MILES);
+const openEditModal = (targetUser) => {
+  const permission = user?.LEVEL?.VIPT_JobAssignment || '----'; // จาก useAuth()
+
+  if (permission.includes('E')) {
+    setUserToEdit(targetUser);
+    setJobCode(targetUser.CODE);
+    setBranch(targetUser.BRANCH || '')
+    setRoute(targetUser.ROUTE || '')
+    setDistance(targetUser.DISTANCE || '')
+    setTank(targetUser.TANK || '');
+    setFuel(targetUser.FUEL || '');
+    setSelectedDate(targetUser.WORKDATE ? new Date(targetUser.WORKDATE.replace(/,/g, 'T')) : '');
+    setDateStart(targetUser.START ? new Date(targetUser.START.replace(/,/g, 'T')) : '');
+    setDateEnd(targetUser.END? new Date(targetUser.END.replace(/,/g, 'T')) : '')
+    setDose(targetUser.DOSE);
+    setDescription(targetUser.DESCRIPTION)
+    setMode(targetUser.MODE || '');
+    setTruckType(targetUser.TRUCK_TYPE || '');
+    setTruckNum(targetUser.TRUCK_NUM || '');
+    setEmployee(targetUser.EMPLOYEE);
+    setDepartment(targetUser.DEPARTMENT || '');
+    setMiles(targetUser.MILES);
     setEditModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+  }
   };
 
   const openDeleteModal = (id) => {
+    if (user?.LEVEL?.VIPT_JobAssignment?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+    }
   };
 
   const closeEditModal = () => {
@@ -138,6 +151,32 @@ const handleEdit = () => {
     setUserToDelete(null);
   };
 
+    const handleNotSpecificChange = (e) => {
+    const checked = e.target.checked;
+    setNotSpecific(checked);
+
+    if (checked) {
+      const thisYear = new Date().getFullYear();
+      setDateStart(new Date(`${thisYear}-01-01T00:00:00`));
+      setDateEnd(new Date(`2999-01-01T00:00:00`));
+    }
+  };
+  // Use useEffect to avoid unnecessary re-renders and update the notSpecific flag
+  useEffect(() => {
+    const thisYear = new Date().getFullYear();
+    const parsedStart = dateStart ? new Date(dateStart) : null;
+    const parsedEnd = dateEnd ? new Date(dateEnd) : null;
+    const isNonSpecific =
+      parsedStart?.getFullYear?.() === thisYear &&
+      parsedStart?.getMonth?.() === 0 &&
+      parsedStart?.getDate?.() === 1 &&
+      parsedEnd?.getFullYear?.() === 2999 &&
+      parsedEnd?.getMonth?.() === 0 &&
+      parsedEnd?.getDate?.() === 1;
+
+    setNotSpecific(isNonSpecific);
+  }, [dateStart, dateEnd]); // This effect runs when dateStart or dateEnd changes
+  
   return (
     <CCardBody>
        {/* แสดง CODE ที่ถูกเลือก */}
@@ -315,7 +354,14 @@ const handleEdit = () => {
                 locale='th-TH'
                 inputDateParse={(date) => parse(date, 'dd/MMMM/yyyy HH:mm:ss', new Date())}
                 inputDateFormat={(date) => format(new Date(date), 'dd/MMMM/yyyy HH:mm:ss')}
+                disabled={notSpecific}
               />
+              <CFormCheck   id="notSpecific"
+                            checked={notSpecific}
+                            onChange={handleNotSpecificChange}
+                            style={{ marginLeft: '20px' , fontWeight: '500' }}>
+              </CFormCheck>
+              <CFormLabel style={{ width: '90px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '350px' }}>not specific</CFormLabel>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>

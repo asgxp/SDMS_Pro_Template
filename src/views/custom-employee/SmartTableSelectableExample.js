@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt, cilQrCode } from '@coreui/icons';
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData, openQrCodeModal }) => {
+  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -79,22 +81,32 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setEmpCode(user.CODE);
-    setEmpName(user.NAME);
-    setEmpDept(user.DEPARTMENT || '');
-    setTruckNum(user.TRUCK_NUM || '');
-    setID_Card(user.ID_CARD);
-    setPin(user.PIN);
-    setUsername(user.USERNAME);
-    setPassword(user.PASSWORD);
+const openEditModal = (targetUser) => {
+  const permission = user?.LEVEL?.VIPM_Employee || '----'; // จาก useAuth()
+
+  if (permission.includes('E')) {
+    setUserToEdit(targetUser);
+    setEmpCode(targetUser.CODE);
+    setEmpName(targetUser.NAME);
+    setEmpDept(targetUser.DEPARTMENT || '');
+    setTruckNum(targetUser.TRUCK_NUM || '');
+    setID_Card(targetUser.ID_CARD);
+    setPin(targetUser.PIN);
+    setUsername(targetUser.USERNAME);
+    setPassword(targetUser.PASSWORD);
     setEditModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+  }
   };
 
   const openDeleteModal = (id) => {
+    if (user?.LEVEL?.VIPM_Employee?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+    }
   };
 
   const closeEditModal = () => {

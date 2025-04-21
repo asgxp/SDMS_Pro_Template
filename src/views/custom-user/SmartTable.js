@@ -8,8 +8,10 @@ import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilIndustry, cilCheckAlt, cilUser } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 
 const SmartTable = () => {
+  const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [userCode, setUserCode] = useState('');
   const [userName, setUserName] = useState('');
@@ -143,7 +145,14 @@ const addOrUpdateData = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton onClick={openAddModal}style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+              <CButton onClick={() => {
+                if (user?.LEVEL?.MA_USER?.includes('W')) {
+                  setVisible(true);
+                } else {
+                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
+                  }   
+              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+              </CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}

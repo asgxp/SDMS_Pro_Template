@@ -2,8 +2,10 @@ import React, { useState,useEffect } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -175,30 +177,40 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setTankCode(user.CODE);
-    setCtlCode(user.CTL_CODE || '')
-    setTankName(user.NAME);
-    setProbe(user.PROBE_ID || '');
-    setCapacity(user.CAPACITY);
-    setTankType(user.TYPE || '');
-    setVertical(user.VERTICAL)
-    setHorizontal(user.HORIZONTAL)
-    setLength(user.LENGTH)
-    setVolume(user.VOLUME)
-    setCompOil(user.COMP_OIL);
-    setCompWater(user.COMP_WATER);
-    setHighAlarm(user.HIGHALARM);
-    setHighAlert(user.HIGHALERT);
-    setLowAlarm(user.LOWALARM);
-    setWaterHighAlarm(user.WATERHIGH);
+const openEditModal = (targetUser) => {
+  const permission = user?.LEVEL?.VIPS_Tank || '----'; // จาก useAuth()
+
+  if (permission.includes('E')) {
+    setUserToEdit(targetUser);
+    setTankCode(targetUser.CODE);
+    setCtlCode(targetUser.CTL_CODE || '')
+    setTankName(targetUser.NAME);
+    setProbe(targetUser.PROBE_ID || '');
+    setCapacity(targetUser.CAPACITY);
+    setTankType(targetUser.TYPE || '');
+    setVertical(targetUser.VERTICAL)
+    setHorizontal(targetUser.HORIZONTAL)
+    setLength(targetUser.LENGTH)
+    setVolume(targetUser.VOLUME)
+    setCompOil(targetUser.COMP_OIL);
+    setCompWater(targetUser.COMP_WATER);
+    setHighAlarm(targetUser.HIGHALARM);
+    setHighAlert(targetUser.HIGHALERT);
+    setLowAlarm(targetUser.LOWALARM);
+    setWaterHighAlarm(targetUser.WATERHIGH);
     setEditModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+  }
   };
 
   const openDeleteModal = (id) => {
+    if (user?.LEVEL?.VIPS_Tank?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+    }
   };
 
   const closeEditModal = () => {

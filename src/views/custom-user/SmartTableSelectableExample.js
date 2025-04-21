@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { user } = useAuth(); // ใช้ useAuth() เพื่อดึงข้อมูลผู้ใช้
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -74,23 +76,33 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setUserCode(user.CODE);
-    setUserName(user.USERNAME);
-    setPassword(user.PASSWORD);
-    setName(user.NAME)
-    setBranch(user.BRANCH || '');
-    setEmail(user.EMAIL);
-    setPhone(user.PHONE);
-    setDept(user.DEPARTMENT || '');
-    setLevel(user.LEVEL || '');
+const openEditModal = (targetUser) => {
+  const permission = user?.LEVEL?.MA_USER || '----'; // จาก useAuth()
+
+  if (permission.includes('E')) {
+    setUserToEdit(targetUser);
+    setUserCode(targetUser.CODE);
+    setUserName(targetUser.USERNAME);
+    setPassword(targetUser.PASSWORD);
+    setName(targetUser.NAME)
+    setBranch(targetUser.BRANCH || '');
+    setEmail(targetUser.EMAIL);
+    setPhone(targetUser.PHONE);
+    setDept(targetUser.DEPARTMENT || '');
+    setLevel(targetUser.LEVEL || '');
     setEditModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+  }
   };
 
   const openDeleteModal = (id) => {
+    if (user?.LEVEL?.MA_USER?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+    }
   };
 
   const closeEditModal = () => {

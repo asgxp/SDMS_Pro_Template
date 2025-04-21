@@ -204,7 +204,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Level')}</Translation>,
-        to: '/login',
+        to: '/custom-level',
         icon: <CIcon icon={cilLowVision} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },

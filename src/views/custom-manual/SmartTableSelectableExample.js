@@ -3,8 +3,10 @@ import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { format, parse } from 'date-fns'
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -101,29 +103,39 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setManualCode(user.CODE);
-    setBranch(user.BRANCH || '');
-    setSelectedDate(user.DATE ? new Date(user.DATE.replace(/,/g, 'T')) : '');
-    setEmployee(user.EMPLOYEE || '');
-    setDepartment(user.DEPARTMENT || '');
-    setTruck(user.TRUCK || '');
-    setType(user.TYPE || '');
-    setMiles(user.MILES);
-    setRoute(user.ROUTE || '');
-    setDescription(user.DESCRIPTION);
-    setTank(user.TANK || '');
-    setPrice(user.PRICE);
-    setMode(user.MODE || '');
-    setVolume(user.VOLUME);
-    setAmount(user.AMOUNT);
+const openEditModal = (targetUser) => {
+  const permission = user?.LEVEL?.VIPT_JobAssignment || '----'; // จาก useAuth()
+
+  if (permission.includes('E')) {
+    setUserToEdit(targetUser);
+    setManualCode(targetUser.CODE);
+    setBranch(targetUser.BRANCH || '');
+    setSelectedDate(targetUser.DATE ? new Date(targetUser.DATE.replace(/,/g, 'T')) : '');
+    setEmployee(targetUser.EMPLOYEE || '');
+    setDepartment(targetUser.DEPARTMENT || '');
+    setTruck(targetUser.TRUCK || '');
+    setType(targetUser.TYPE || '');
+    setMiles(targetUser.MILES);
+    setRoute(targetUser.ROUTE || '');
+    setDescription(targetUser.DESCRIPTION);
+    setTank(targetUser.TANK || '');
+    setPrice(targetUser.PRICE);
+    setMode(targetUser.MODE || '');
+    setVolume(targetUser.VOLUME);
+    setAmount(targetUser.AMOUNT);
     setEditModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+  }
   };
 
   const openDeleteModal = (id) => {
+    if (user?.LEVEL?.VIPT_JobAssignment?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+    }
   };
 
   const closeEditModal = () => {

@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -53,20 +55,30 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setCompCode(user.CODE);
-    setCompName(user.COMPANY);
-    setAddress(user.ADDRESS);
-    setPhone(user.PHONE);
-    setTaxID(user.TAX_ID);
-    setBranch(user.BRANCH || '');
-    setEditModalOpen(true);
-  };
+  const openEditModal = (targetUser) => {
+    const permission = user?.LEVEL?.VIPM_Supplier || '----'; // จาก useAuth()
+
+    if (permission.includes('E')) {
+      setUserToEdit(targetUser);
+      setCompCode(targetUser.CODE);
+      setCompName(targetUser.COMPANY);
+      setAddress(targetUser.ADDRESS);
+      setPhone(targetUser.PHONE);
+      setTaxID(targetUser.TAX_ID);
+      setBranch(targetUser.BRANCH || '');
+      setEditModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+  }
+}
 
   const openDeleteModal = (id) => {
+    if (user?.LEVEL?.VIPM_Supplier?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+    }
   };
 
   const closeEditModal = () => {

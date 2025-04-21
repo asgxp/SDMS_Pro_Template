@@ -17,6 +17,7 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilLockLocked, cilUser } from '@coreui/icons'
 import '../../../scss/style.scss'
+import usersData from '../../custom-level/_data.js'
 
 const Login = () => {
   const [username, setUsername] = useState('')
@@ -26,67 +27,103 @@ const Login = () => {
   const navigate = useNavigate()
 
   // Dummy credential for demonstration (replace with actual authentication logic)
-  const validUsername = '1'
-  const validPassword = '1'
-
-  const data = {
-    "Name": "Admin",
-    "Branch_Code": "ALL",
-    "Dep_Code": "ALL",
-    "LEVEL": {
-        "Name": "Admin",
-        "Setting_System": "R-E-",
-        "MA_LEVEL": "RWED",
-        "MA_USER": "RWED",
-        "VIPM_Branch": "RWED",
-        "VIPM_Department": "RWED",
-        "VIPM_Employee": "RWED",
-        "VIPM_TruckType": "RWED",
-        "VIPM_Truck": "RWED",
-        "VIPM_TruckTail": "RWED",
-        "VIPM_Route": "RWED",
-        "VIPM_Supplier": "RWED",
-        "VIPS_PTS": "RWED",
-        "VIPS_FuelGradeType": "RWED",
-        "VIPS_FuelGrade": "RWED",
-        "VIPS_Tank": "RWED",
-        "VIPS_Dispenser": "RWED",
-        "VIPS_Nozzle": "RWED",
-        "VIPT_UnitPrice": "RW--",
-        "VIPT_Probe": "R---",
-        "VIPT_AdjustOil": "RW--",
-        "VIPT_ReceivingOil": "RWED",
-        "VIPT_JobAssignment": "RWED",
-        "VIPT_JobFueling": "RWE-",
-        "VIPT_JobFueling_Miles": 1,
-        "VIPT_JobFueling_Cancel": 1,
-        "VIPT_LOG": "R---"
-    }
-}
-
-  /*useEffect(() => {
-    document.documentElement.setAttribute('data-coreui-theme', localStorage.getItem('theme') || 'light');
-  }, []);*/
-
-  // Handle login logic
   const handleLogin = () => {
-  
+      const validUsername = 'admin'
+      const validPassword = '112233'
+
+
     // Case login by admin
+
     if (username === validUsername && password === validPassword) {
       alert('Admin Login Successful')
 
-      // Generate token (you can replace this with a real token, like JWT)
-      
-      localStorage.setItem('token', JSON.stringify(data)) // Store token in localStorage
-      //console.log('Retrieved Token:', token);
+      const adminData = {
+        Name: 'Admin',
+        //Branch_Code: 'ALL',
+        //Dep_Code: 'ALL',
+        LEVEL: {
+          Name: 'Admin',
+          Setting_System: 'RWED',
+          MA_LEVEL: 'RWED',
+          MA_USER: 'RWED',
+          VIPM_Branch: 'RWED',
+          VIPM_Department: 'RWED',
+          VIPM_Employee: 'RWED',
+          VIPM_TruckType: 'RWED',
+          VIPM_Truck: 'RWED',
+          VIPM_TruckTail: 'RWED',
+          VIPM_Route: 'RWED',
+          VIPM_Supplier: 'RWED',
+          VIPS_PTS: 'RWED',
+          VIPS_FuelGradeType: 'RWED',
+          VIPS_FuelGrade: 'RWED',
+          VIPS_Tank: 'RWED',
+          VIPS_Dispenser: 'RWED',
+          VIPS_Nozzle: 'RWED',
+          VIPT_UnitPrice: 'RWED',
+          //VIPT_Probe: 'R',
+          VIPT_AdjustOil: 'RWED',
+          VIPT_ReceivingOil: 'RWED',
+          VIPT_JobAssignment: 'RWED',
+          VIPT_JobFueling: 'RWED',
+          //VIPT_JobFueling_Miles: 1,
+          //VIPT_JobFueling_Cancel: 1,
+          //VIPT_LOG: 'R',
+        },
+      }
 
+      localStorage.setItem('token', JSON.stringify(adminData)) // Store token in localStorage
+      //console.log('Retrieved Token:', token);
       navigate('/dashboard') // Navigate to the dashboard after login
+      return
+    }
+    const foundUser =usersData.find(
+      (user) => user.CODE === username && user.PASSWORD === password
+    )
+    if (foundUser) {
+      alert(`${foundUser.NAME} Login Successful`)
+
+      const userData = {
+        Name: foundUser.NAME,
+        //Branch_Code: 'ALL',
+        //Dep_Code: 'ALL',
+        LEVEL: {
+          Name: foundUser.NAME,
+          Setting_System: foundUser.SYSTEM,
+          MA_LEVEL: foundUser.LEVEL,
+          MA_USER: foundUser.USER,
+          VIPM_Branch: foundUser.BRANCH,
+          VIPM_Department: foundUser.DEPARTMENT,
+          VIPM_Employee: foundUser.EMPLOYEE,
+          VIPM_TruckType: foundUser.TRUCKTYPE,
+          VIPM_Truck: foundUser.TRUCK,
+          VIPM_TruckTail: foundUser.TRUCKTAIL,
+          VIPM_Route: foundUser.ROUTE,
+          VIPM_Supplier: foundUser.SUPPLIER,
+          VIPS_PTS: foundUser.ASGCTL,
+          VIPS_FuelGradeType: foundUser.FUELTYPE,
+          VIPS_FuelGrade: foundUser.FUEL,
+          VIPS_Tank: foundUser.TANK,
+          VIPS_Dispenser: foundUser.DISPENSER,
+          VIPS_Nozzle: foundUser.NOZZLE,
+          VIPT_UnitPrice: foundUser.PRICE,
+          //VIPT_Probe: foundUser.FUELLEVEL,
+          VIPT_AdjustOil: foundUser.STOCKADJUST,
+          VIPT_ReceivingOil: foundUser.FUELLOAD,
+          VIPT_JobAssignment: foundUser.JOBASSIGN,
+          VIPT_JobFueling: foundUser.CONSUMPTION,
+          //VIPT_JobFueling_Miles: 1,
+          //VIPT_JobFueling_Cancel: 1,
+          //VIPT_LOG: foundUser.FUELLOAD_REPORT,
+        },
+      }
+      localStorage.setItem('token', JSON.stringify(userData))
+      navigate('/dashboard')
       return
     } else {
       setError('Invalid username or password')
     }
   }
-
   // Handle the form submission
   const handleSubmit = (e) => {
     e.preventDefault()

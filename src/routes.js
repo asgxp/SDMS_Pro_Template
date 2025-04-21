@@ -1,5 +1,6 @@
 import React from 'react'
 import { Translation } from 'react-i18next'
+import ProtectedRoute from './components/ProtectedRoute'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const Colors = React.lazy(() => import('./views/theme/colors/Colors'))
@@ -92,30 +93,31 @@ const CUS_Fuelreport = React.lazy(() => import('./views/custom-fuelreport/SmartT
 const CUS_Manual = React.lazy(() => import('./views/custom-manual/SmartTable'))
 const CUS_Setting = React.lazy(() => import('./views/custom-setting/SmartTable'))
 const CUS_JobAssignment = React.lazy(() => import('./views/custom-jobassignment/SmartTable'))
+const CUS_Level = React.lazy(() => import('./views/custom-level/SmartTable'))
 
 const routes = [
   { path: '/', exact: true, name: <Translation>{(t) => t('home')}</Translation> },
   {
     path: '/dashboard',
     name: <Translation>{(t) => t('dashboard')}</Translation>,
-    element: Dashboard,
+    element: <Dashboard />,
   },
   {
     path: '/theme',
     name: <Translation>{(t) => t('theme')}</Translation>,
-    element: Colors,
+    element: <Colors />,
     exact: true,
   },
   { path: '/theme/colors', name: <Translation>{(t) => t('colors')}</Translation>, element: Colors },
   {
     path: '/theme/typography',
     name: <Translation>{(t) => t('typography')}</Translation>,
-    element: Typography,
+    element: <Typography />,
   },
   {
     path: '/base',
     name: <Translation>{(t) => t('base')}</Translation>,
-    element: Cards,
+    element: <Cards />,
     exact: true,
   },
   { path: '/base/accordion', name: 'Accordion', element: Accordion },
@@ -217,31 +219,31 @@ const routes = [
   { path: '/apps/email/message', name: 'Message', exact: true },
 
   // Custom path
-  { path: '/custom-department', name: 'Department Smart Table', element: CUS_Department },
-  { path: '/custom-dispenser', name: 'Dispenser Smart Table', element: CUS_Dispenser },
-  { path: '/custom-employee', name: 'Employee Smart Table', element: CUS_Employee },
-  { path: '/custom-route', name: 'Route Smart Table', element: CUS_Route },
-  { path: '/custom-supplier', name: 'Supplier Smart Table', element: CUS_Supplier },
-  { path: '/custom-trucktype', name: 'TruckType Smart Table', element: CUS_TruckType },
-  { path: '/custom-truck', name: 'Truck Smart Table', element: CUS_Truck },
-  { path: '/custom-trucktail', name: 'TruckTail Smart Table', element: CUS_TruckTail },
-  { path: '/custom-asgctl', name: 'ASGCTL Smart Table', element: CUS_ASGCTL },
-  { path: '/custom-fueltype', name: 'FuelType Smart Table', element: CUS_FuelType },
-  { path: '/custom-fuelname', name: 'FuelName Smart Table', element: CUS_FuelName },
-  { path: '/custom-tank', name: 'Tank Smart Table', element: CUS_Tank },
-  { path: '/custom-nozzle', name: 'Nozzle Smart Table', element: CUS_Nozzle },
-  { path: '/custom-user', name: 'User Smart Table', element: CUS_User , L: 'MA_USER'},
-  { path: '/custom-branch', name: 'Branch Smart Table', element: CUS_Branch },
-  { path: '/custom-price', name: 'Price Smart Table', element: CUS_Price },
-  { path: '/custom-stockadjustment', name: 'StockAdjustment Smart Table', element: CUS_StockAdjustment },
-  { path: '/custom-stockreport', name: 'StockReport Smart Table', element: CUS_StockReport },
-  { path: '/custom-consumption', name: 'Consumption Smart Table', element: CUS_Consumption },
-  { path: '/custom-fuelloading', name: 'Fuelloading Smart Table', element: CUS_Fuelloading },
-  { path: '/custom-fuelreport', name: 'Fuelreport Smart Table', element: CUS_Fuelreport },
-  { path: '/custom-manual', name: 'Manual Smart Table', element: CUS_Manual },
-  { path: '/custom-setting', name: 'Setting Smart Table', element: CUS_Setting },
-  { path: '/custom-jobassignment', name: 'JobAssignment Smart Table', element: CUS_JobAssignment },
-  
+  { path: '/custom-department', name: 'Department Smart Table', element: <ProtectedRoute element={CUS_Department} permissionCode="VIPM_Department" /> },
+  { path: '/custom-dispenser', name: 'Dispenser Smart Table', element: <ProtectedRoute element={CUS_Dispenser} permissionCode="VIPS_Dispenser" /> },
+  { path: '/custom-employee', name: 'Employee Smart Table', element: <ProtectedRoute element={CUS_Employee} permissionCode="VIPM_Employee" /> },
+  { path: '/custom-route', name: 'Route Smart Table', element: <ProtectedRoute element={CUS_Route} permissionCode="VIPM_Route" /> },
+  { path: '/custom-supplier', name: 'Supplier Smart Table', element: <ProtectedRoute element={CUS_Supplier} permissionCode="VIPM_Supplier" /> },
+  { path: '/custom-trucktype', name: 'TruckType Smart Table', element: <ProtectedRoute element={CUS_TruckType} permissionCode="VIPM_TruckType" /> },
+  { path: '/custom-truck', name: 'Truck Smart Table', element: <ProtectedRoute element={CUS_Truck} permissionCode="VIPM_Truck" /> },
+  { path: '/custom-trucktail', name: 'TruckTail Smart Table', element: <ProtectedRoute element={CUS_TruckTail} permissionCode="VIPM_TruckTail" /> },
+  { path: '/custom-asgctl', name: 'ASGCTL Smart Table', element: <ProtectedRoute element={CUS_ASGCTL} permissionCode="VIPS_PTS" /> },
+  { path: '/custom-fueltype', name: 'FuelType Smart Table', element: <ProtectedRoute element={CUS_FuelType} permissionCode="VIPS_FuelGradeType" /> },
+  { path: '/custom-fuelname', name: 'FuelName Smart Table', element: <ProtectedRoute element={CUS_FuelName} permissionCode="VIPS_FuelGrade" /> },
+  { path: '/custom-tank', name: 'Tank Smart Table', element: <ProtectedRoute element={CUS_Tank} permissionCode="VIPS_Tank" /> },
+  { path: '/custom-nozzle', name: 'Nozzle Smart Table', element: <ProtectedRoute element={CUS_Nozzle} permissionCode="VIPS_Nozzle" /> },
+  { path: '/custom-user', name: 'User Smart Table', element: <ProtectedRoute element={CUS_User} permissionCode="MA_USER" />},
+  { path: '/custom-branch', name: 'Branch Smart Table', element: <ProtectedRoute element={CUS_Branch} permissionCode="VIPM_Branch" /> },
+  { path: '/custom-price', name: 'Price Smart Table', element: <ProtectedRoute element={CUS_Price} permissionCode="VIPT_UnitPrice" /> },
+  { path: '/custom-stockadjustment', name: 'StockAdjustment Smart Table', element: <ProtectedRoute element={CUS_StockAdjustment} permissionCode="VIPT_AdjustOil" /> },
+  { path: '/custom-stockreport', name: 'StockReport Smart Table', element: <ProtectedRoute element={CUS_StockReport} permissionCode="VIPT_AdjustOil" /> },
+  { path: '/custom-consumption', name: 'Consumption Smart Table', element: <ProtectedRoute element={CUS_Consumption} permissionCode="VIPT_JobFueling" /> },
+  { path: '/custom-fuelloading', name: 'Fuelloading Smart Table', element: <ProtectedRoute element={CUS_Fuelloading} permissionCode="VIPT_ReceivingOil" /> },
+  { path: '/custom-fuelreport', name: 'Fuelreport Smart Table', element: <ProtectedRoute element={CUS_Fuelreport} permissionCode="VIPT_ReceivingOil" /> },
+  { path: '/custom-manual', name: 'Manual Smart Table', element: <ProtectedRoute element={CUS_Manual} permissionCode="VIPT_JobAssignment" /> },
+  { path: '/custom-setting', name: 'Setting Smart Table', element: <ProtectedRoute element={CUS_Setting} permissionCode="Setting_System" /> },
+  { path: '/custom-jobassignment', name: 'JobAssignment Smart Table', element: <ProtectedRoute element={CUS_JobAssignment} permissionCode="VIPT_JobAssignment" /> },
+  { path: '/custom-level', name: 'Level Smart Table', element: <ProtectedRoute element={CUS_Level} permissionCode="MA_LEVEL" /> },
 ]
 
 export default routes

@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea, CDateRangePicker, CDatePicker
+  CFormTextarea, CDateRangePicker, CDatePicker,
+  CFormCheck
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
@@ -10,9 +11,11 @@ import { cilX, cilCheckAlt , cilBriefcase } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { format, parse } from 'date-fns'
 import { th } from 'date-fns/locale'
+import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 
 
 const SmartTable = () => {
+  const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [jobCode, setJobCode] = useState('');
   const [route, setRoute] = useState('');
@@ -22,6 +25,7 @@ const SmartTable = () => {
   const [fuel, setFuel] = useState('');
   const [dateStart, setDateStart] = useState('');
   const [dateEnd, setDateEnd] = useState('');
+  const [notSpecific, setNotSpecific] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
   const [dose, setDose] = useState('');
   const [description, setDescription] = useState('')
@@ -179,6 +183,17 @@ const formatDate = (date) => {
     setEditingUser(null);
   };
 
+  const handleNotSpecificChange = (e) => {
+    const checked = e.target.checked;
+    setNotSpecific(checked);
+
+    if (checked) {
+      const thisYear = new Date().getFullYear();
+      setDateStart(new Date(`${thisYear}-01-01T00:00:00`));
+      setDateEnd(new Date(`2999-01-01T00:00:00`));
+    }
+  }
+
   return (
     <CRow>
       <CCol xs={12}>
@@ -191,7 +206,14 @@ const formatDate = (date) => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton onClick={openAddModal} style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+              <CButton onClick={() => {
+                if (user?.LEVEL?.VIPT_JobAssignment?.includes('W')) {
+                  setVisible(true);
+                } else {
+                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
+                  }   
+              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+              </CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}
@@ -331,7 +353,14 @@ const formatDate = (date) => {
                 locale='th-TH'
                 inputDateParse={(date) => parse(date, 'dd/MMMM/yyyy HH:mm:ss', new Date())}
                 inputDateFormat={(date) => format(new Date(date), 'dd/MMMM/yyyy HH:mm:ss')}
+                disabled={notSpecific}
               />
+              <CFormCheck   id="notSpecific"
+                            checked={notSpecific}
+                            onChange={handleNotSpecificChange}
+                            style={{ marginLeft: '20px' , fontWeight: '500' }}>
+              </CFormCheck>
+              <CFormLabel style={{ width: '90px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '350px' }}>not specific</CFormLabel>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>

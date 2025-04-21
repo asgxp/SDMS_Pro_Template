@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { useAuth } from '../../hooks/useAuth';
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -57,14 +59,20 @@ const handleEdit = () => {
   }
 };
 
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setPriceCode(user.CODE);
-    setPrice(user.PRICE);
-    setFuel(user.FUEL || '');
-    setBranch(user.BRANCH || '');
-    setType(user.TYPE);
+const openEditModal = (targetUser) => {
+  const permission = user?.LEVEL?.VIPT_UnitPrice || '----'; // จาก useAuth()
+
+  if (permission.includes('E')) {
+    setUserToEdit(targetUser);
+    setPriceCode(targetUser.CODE);
+    setPrice(targetUser.PRICE);
+    setFuel(targetUser.FUEL || '');
+    setBranch(targetUser.BRANCH || '');
+    setType(targetUser.TYPE);
     setEditModalOpen(true);
+  } else {
+    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
+  }
   };
 
   const openDeleteModal = (id) => {
@@ -106,19 +114,19 @@ const handleEdit = () => {
         pagination
         scopedColumns={{
           select: (item) => (
-            <td>
+            <td>{/*
               <CFormCheck
                 id={`checkbox${item.id}`}
                 checked={selected.includes(item.CODE)}
                 onChange={(e) => check(e, item.CODE)}
-              />
+              />*/}
             </td>
           ),
           EDIT: (item) => (
-            <td>{/*
+            <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
-              </CButton>*/}
+              </CButton>
             </td>
           ),
         }}

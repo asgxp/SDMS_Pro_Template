@@ -9,8 +9,10 @@ import CIcon from '@coreui/icons-react';
 import { cilX, cilCheckAlt, cilPaintBucket } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { faLessThanEqual } from '@fortawesome/free-solid-svg-icons';
+import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 
 const SmartTable = () => {
+  const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [loadCode, setLoadCode] = useState('');
   const [branch, setBranch] = useState('');
@@ -186,7 +188,14 @@ const addOrUpdateData = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
-              <CButton onClick={() => setVisible(true)} style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>
+              <CButton onClick={() => {
+                if (user?.LEVEL?.VIPT_ReceivingOil?.includes('W')) {
+                  setVisible(true);
+                } else {
+                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
+                  }   
+              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+              </CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}
@@ -271,7 +280,7 @@ const addOrUpdateData = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>DATE RANGE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeig7ht: '500' }}>DATE RANGE :</CFormLabel>
               <CDateRangePicker 
                 startDate={dateStart}
                 endDate={dateEnd}
