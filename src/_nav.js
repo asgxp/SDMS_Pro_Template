@@ -172,7 +172,7 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Fuel Level')}</Translation>,
-        to: '/forms/checks-radios', 
+        to: '/custom-fuellevel',
         icon: <CIcon icon={cilBarChart} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
       },

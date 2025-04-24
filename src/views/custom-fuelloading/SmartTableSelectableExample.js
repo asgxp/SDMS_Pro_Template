@@ -3,6 +3,8 @@ import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import { format, parse } from 'date-fns';
+
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const { user } = useAuth();
@@ -272,6 +274,8 @@ const openEditModal = (targetUser) => {
                 onEndDateChange={(date) => setDateEnd(date)}
                 timepicker={true}
                 portal={false}
+                inputDateParse={(date) => parse(date, 'yyyy/MM/dd HH:mm:ss', new Date())}
+                inputDateFormat={(date) => format(new Date(date), 'yyyy/MM/dd HH:mm:ss')}
                 locale="th-TH"
               />
             </div>

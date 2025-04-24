@@ -43,7 +43,7 @@ const handleEdit = () => {
   const minutes = currentDate.getMinutes().toString().padStart(2,'0')
   const seconds = currentDate.getSeconds().toString().padStart(2,'0')
 
-  const formatDate = `${year}/${month}/${day} , ${hours}:${minutes}:${seconds}`
+  const formatDate = `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`
 
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>

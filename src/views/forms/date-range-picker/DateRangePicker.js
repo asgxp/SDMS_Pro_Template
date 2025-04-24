@@ -59,6 +59,8 @@ const DateRangePicker = () => {
   }
 
   return (
+    <>
+    <style>{darkModeStyles}</style>
     <CRow>
       <CCol xs={12}>
         <DocsComponents href="forms/date-range-picker/" />
@@ -195,6 +197,7 @@ const DateRangePicker = () => {
         </CCard>
       </CCol>
     </CRow>
+    </>
   )
 }
 

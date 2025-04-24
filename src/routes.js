@@ -94,6 +94,7 @@ const CUS_Manual = React.lazy(() => import('./views/custom-manual/SmartTable'))
 const CUS_Setting = React.lazy(() => import('./views/custom-setting/SmartTable'))
 const CUS_JobAssignment = React.lazy(() => import('./views/custom-jobassignment/SmartTable'))
 const CUS_Level = React.lazy(() => import('./views/custom-level/SmartTable'))
+const CUS_FuelLevel = React.lazy(() => import('./views/custom-fuellevel/SmartTable'))
 
 const routes = [
   { path: '/', exact: true, name: <Translation>{(t) => t('home')}</Translation> },
@@ -244,6 +245,7 @@ const routes = [
   { path: '/custom-setting', name: 'Setting Smart Table', element: <ProtectedRoute element={CUS_Setting} permissionCode="Setting_System" /> },
   { path: '/custom-jobassignment', name: 'JobAssignment Smart Table', element: <ProtectedRoute element={CUS_JobAssignment} permissionCode="VIPT_JobAssignment" /> },
   { path: '/custom-level', name: 'Level Smart Table', element: <ProtectedRoute element={CUS_Level} permissionCode="MA_LEVEL" /> },
+  { path: '/custom-fuellevel', name: 'FuelLevel Smart Table', element: <ProtectedRoute element={CUS_FuelLevel} permissionCode="VIPT_Probe" /> },
 ]
 
 export default routes

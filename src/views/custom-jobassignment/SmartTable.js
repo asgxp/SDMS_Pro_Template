@@ -254,8 +254,8 @@ const formatDate = (date) => {
                 onDateChange={(date) => setSelectedDate(date)}
                 locale="th-TH"
                 portal={false}
-                inputDateParse={(date) => parse(date, 'dd MMMM yyyy', new Date() )}
-                inputDateFormat={(date) => format(new Date(date), 'dd MMMM yyyy' )}
+                inputDateParse={(date) => parse(date, 'yyyy/MM/dd', new Date() )}
+                inputDateFormat={(date) => format(new Date(date), 'yyyy/MM/dd' )}
               />
             </div>
 
@@ -351,8 +351,8 @@ const formatDate = (date) => {
                 timepicker={true}
                 portal={false}
                 locale='th-TH'
-                inputDateParse={(date) => parse(date, 'dd/MMMM/yyyy HH:mm:ss', new Date())}
-                inputDateFormat={(date) => format(new Date(date), 'dd/MMMM/yyyy HH:mm:ss')}
+                inputDateParse={(date) => parse(date, 'yyyy/MM/dd HH:mm:ss', new Date())}
+                inputDateFormat={(date) => format(new Date(date), 'yyyy/MM/dd HH:mm:ss')}
                 disabled={notSpecific}
               />
               <CFormCheck   id="notSpecific"

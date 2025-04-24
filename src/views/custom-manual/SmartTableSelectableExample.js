@@ -248,8 +248,8 @@ const openEditModal = (targetUser) => {
                 locale="th-TH"
                 portal={false}
                 timepicker={true}
-                inputDateParse={(date) => parse(date, 'dd/MMMM/yyyy HH:mm:ss', new Date() )}
-                inputDateFormat={(date) => format(new Date(date), 'dd/MMMM/yyyy HH:mm:ss' )}
+                inputDateParse={(date) => parse(date, 'yyyy/MM/dd HH:mm:ss', new Date() )}
+                inputDateFormat={(date) => format(new Date(date), 'yyyy/MM/dd HH:mm:ss' )}
                 date={formatDateTime(selectedDate)}
               />
             </div>

@@ -249,8 +249,8 @@ const addOrUpdateData = () => {
                 locale="th-TH"
                 portal={false}
                 timepicker={true}
-                inputDateParse={(date) => parse(date, 'dd/MMMM/yyyy HH:mm:ss', new Date() )}
-                inputDateFormat={(date) => format(new Date(date), 'dd/MMMM/yyyy HH:mm:ss' )}
+                inputDateParse={(date) => parse(date, 'yyyy/MM/dd HH:mm:ss', new Date() )}
+                inputDateFormat={(date) => format(new Date(date), 'yyyy/MM/dd HH:mm:ss' )}
               />
             </div>
             
@@ -279,6 +279,7 @@ const addOrUpdateData = () => {
                   <option value="ลานตู้">ลานตู้</option>
                   <option value="ความปลอดภัย">ความปลอดภัย</option>
                   <option value="โลจิสติกส์">โลจิสติกส์</option>
+                  
                   
               </CFormSelect>
             </div> 

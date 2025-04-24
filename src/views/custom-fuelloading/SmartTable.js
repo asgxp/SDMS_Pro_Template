@@ -10,6 +10,8 @@ import { cilX, cilCheckAlt, cilPaintBucket } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { faLessThanEqual } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import { format, parse } from 'date-fns';
+
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -280,7 +282,7 @@ const addOrUpdateData = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeig7ht: '500' }}>DATE RANGE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>DATE RANGE :</CFormLabel>
               <CDateRangePicker 
                 startDate={dateStart}
                 endDate={dateEnd}
@@ -288,6 +290,8 @@ const addOrUpdateData = () => {
                 onEndDateChange={(date) => setDateEnd(date)}
                 timepicker={true}
                 portal={false}
+                inputDateParse={(date) => parse(date, 'yyyy/MM/dd HH:mm:ss', new Date())}
+                inputDateFormat={(date) => format(new Date(date), 'yyyy/MM/dd HH:mm:ss')}
                 locale="th-TH"
               />
             </div>

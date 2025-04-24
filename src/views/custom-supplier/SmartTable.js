@@ -6,9 +6,11 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilIndustry, cilCheckAlt } from '@coreui/icons';
+import { cilX, cilIndustry, cilCheckAlt, cilPrint, cilInput } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -22,6 +24,57 @@ const SmartTable = () => {
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+
+  const handleImport = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".csv";
+  
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (file && file.type === "text/csv") {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const csvData = event.target.result;
+          const parsedData = csvData.split("\n").map(row => {
+            const [CODE, COMPANY, ADDRESS, PHONE, TAX_ID, BRANCH, EDIT] = row.split(",");
+            return { CODE, COMPANY, ADDRESS, PHONE, TAX_ID, BRANCH, EDIT };
+          });
+          setUsers(parsedData); 
+        };
+        reader.readAsText(file);
+      } else {
+        alert("โปรดเลือกไฟล์ CSV");
+      }
+    };
+  
+    input.click();
+  };
+  
+  const handleExportPDF = () => {
+    const doc = new jsPDF();
+  
+    const tableColumn = ['CODE', 'COMPANY', 'ADDRESS', 'PHONE', 'TAX_ID', 'BRANCH'];
+  
+    const tableRows = users.map(user => [
+      user.CODE,
+      user.COMPANY,
+      user.ADDRESS,
+      user.PHONE,
+      user.TAX_ID,
+      user.BRANCH,
+    ]);
+  
+    autoTable(doc, {
+      head: [tableColumn],
+      body: tableRows,
+      styles: { font: 'helvetica', fontSize: 10 },
+      theme: 'grid',
+      headStyles: { fillColor: [22, 160, 133] },
+    });
+  
+    doc.save('users_data.pdf');
+  };
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
@@ -113,7 +166,10 @@ const addOrUpdateData = () => {
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5> 
+              <div>
+                <CButton style={{ width: "110px" , backgroundColor: '#daa520' , color: 'white'  }} onClick={handleImport}><CIcon icon={cilInput}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px'}} />Import</CButton>{' '}
+                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExportPDF}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              </div>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPM_Supplier?.includes('W')) {
                   setVisible(true);

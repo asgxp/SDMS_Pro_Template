@@ -49,7 +49,7 @@ const handleEdit = () => {
   const minutes = currentDate.getMinutes().toString().padStart(2,'0')
   const seconds = currentDate.getSeconds().toString().padStart(2,'0')
 
-  const formatDate = `${year}/${month}/${day} , ${hours}:${minutes}:${seconds}`
+  const formatDate = `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`
   if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
           user.CODE === userToEdit.CODE ? { ...user, PRICE: price, CODE: priceCode , BRANCH: branch , FUEL: fuel , TYPE: type , PRICE_AT: formatDate} : user
@@ -62,7 +62,7 @@ const handleEdit = () => {
 const openEditModal = (targetUser) => {
   const permission = user?.LEVEL?.VIPT_UnitPrice || '----'; // จาก useAuth()
 
-  if (permission.includes('E')) {
+  if (permission.includes('W')) {
     setUserToEdit(targetUser);
     setPriceCode(targetUser.CODE);
     setPrice(targetUser.PRICE);

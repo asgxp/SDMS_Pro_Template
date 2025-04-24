@@ -196,10 +196,10 @@ const SmartTable = () => {
               <thead>
                 <tr>
                   <th style={{ width: '150px' }}>Module</th>
-                  <th>R</th>
-                  <th>W</th>
-                  <th>E</th>
-                  <th>D</th>
+                  <th>Read</th>
+                  <th>Write</th>
+                  <th>Edit</th>
+                  <th>Delete</th>
                 </tr>
               </thead>
             <tbody>
