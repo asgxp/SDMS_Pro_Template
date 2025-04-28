@@ -6,11 +6,15 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilIndustry, cilCheckAlt } from '@coreui/icons';
+import { cilX, cilIndustry, cilCheckAlt, cilPrint } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faToiletsPortable } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import { exportStyledExcel } from '../../utils/exportExcel'
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -36,6 +40,22 @@ const SmartTable = () => {
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+
+  const columns = [
+    { header: 'CODE', key: 'CODE', width: 10 },
+    { header: 'CTL_CODE', key: 'CTL_CODE', width: 15 },
+    { header: 'NAME', key: 'NAME', width: 35 },
+    { header: 'PROBE_ID', key: 'PROBE_ID', width: 13 },
+    { header: 'CAPACITY(L)', key: 'CAPACITY', width: 16 },
+    { header: 'SYSTEM VOL(L)', key: 'VOLUME', width: 18 },
+    { header: 'COMP OIL(MM)', key: 'COMP_OIL', width: 18 },
+    { header: 'COMP WATER(MM)', key: 'COMP_WATER', width: 23 },
+  ]
+  const handleExport = () => {
+    const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
+    const sheetName = document.querySelector('strong').innerText.trim();
+    exportStyledExcel(users, columns, fileName, sheetName);
+  }
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
@@ -252,7 +272,7 @@ const addOrUpdateData = () => {
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
+              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_Tank?.includes('W')) {
                   setVisible(true);

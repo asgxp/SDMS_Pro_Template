@@ -6,10 +6,14 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilWc, cilCheckAlt, cilCloudDownload } from '@coreui/icons';
+import { cilX, cilWc, cilCheckAlt, cilCloudDownload, cilInput, cilPrint } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import { exportStyledExcel } from '../../utils/exportExcel'
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -28,6 +32,45 @@ const SmartTable = () => {
   const [qrCodeData, setQrCodeData] = useState('');
   const [qrCodeModalVisible, setQrCodeModalVisible] = useState(false)
   const [selectedUserForQr, setSelectedUserForQr] = useState(null)
+
+  const handleImport = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".csv";
+  
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (file && file.type === "text/csv") {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const csvData = event.target.result;
+          const parsedData = csvData.split("\n").map(row => {
+            const [CODE, NAME, DEPARTMENT, TRUCK_NUM, ID_CARD] = row.split(",");
+            return {CODE, NAME, DEPARTMENT, TRUCK_NUM, ID_CARD};
+          });
+          setUsers(parsedData); 
+        };
+        reader.readAsText(file);
+      } else {
+        alert("โปรดเลือกไฟล์ CSV");
+      }
+    };
+  
+    input.click();
+  };
+  
+  const columns = [
+    { header: 'CODE', key: 'CODE', width: 10 },
+    { header: 'NAME', key: 'NAME', width: 30 },
+    { header: 'DEPARTMENT', key: 'DEPARTMENT', width: 20 },
+    { header: 'TRUCK_NUM', key: 'TRUCK_NUM', width: 15 },
+    { header: 'ID_CARD', key: 'ID_CARD', width: 15 },
+  ]
+  const handleExport = () => {
+    const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
+    const sheetName = document.querySelector('strong').innerText.trim();
+    exportStyledExcel(users, columns, fileName, sheetName);
+  }
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
@@ -192,7 +235,10 @@ const addOrUpdateData = () => {
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
+              <div>
+                <CButton style={{ width: "110px" , backgroundColor: '#daa520' , color: 'white'  }} onClick={handleImport}><CIcon icon={cilInput}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px'}} />Import</CButton>{' '}
+                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              </div>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPM_Employee?.includes('W')) {
                   setVisible(true);

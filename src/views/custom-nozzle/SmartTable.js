@@ -5,10 +5,14 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilCheckAlt, cilControl, cilX } from '@coreui/icons';
+import { cilCheckAlt, cilControl, cilPrint, cilX } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import FuelNozzle from '../../assets/images/FuelNozzle.svg'
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import { exportStyledExcel } from '../../utils/exportExcel'
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -25,6 +29,22 @@ const SmartTable = () => {
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+
+  const columns = [
+    { header: 'CODE', key: 'CODE', width: 10 },
+    { header: 'NAME', key: 'NAME', width: 40 },
+    { header: 'CTL_CODE', key: 'CTL_CODE', width: 15 },
+    { header: 'TANK', key: 'TANK', width: 30 },
+    { header: 'FILL MODE', key: 'FILL_MODE', width: 15 },
+    { header: 'AUTHORIZE MODE', key: 'AUTHORIZE_MODE', width: 20 },
+    { header: 'PUMP', key: 'PUMP', width: 10 },
+    { header: 'NOZZLE AT', key: 'NOZZLE_AT', width: 15 },
+  ]
+  const handleExport = () => {
+    const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
+    const sheetName = document.querySelector('strong').innerText.trim();
+    exportStyledExcel(users, columns, fileName, sheetName);
+  }
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
@@ -167,7 +187,7 @@ const SmartTable = () => {
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
+              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_Nozzle?.includes('W')) {
                   setVisible(true);

@@ -6,9 +6,13 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilIndustry, cilCheckAlt, cilBeaker } from '@coreui/icons';
+import { cilX, cilIndustry, cilCheckAlt, cilBeaker, cilPrint } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import { exportStyledExcel } from '../../utils/exportExcel'
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -24,6 +28,90 @@ const SmartTable = () => {
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+
+  const columns = [
+    { header: 'CODE', key: 'CODE', width: 10 },
+    { header: 'DATE', key: 'DATE', width: 25 },
+    { header: 'BRANCH', key: 'BRANCH', width: 30 },
+    { header: 'TANK', key: 'TANK', width: 30 },
+    { header: 'DESCRIPTION', key: 'DESCRIPTION', width: 30 },
+    { header: 'FUEL_BEFORE(L)', key: 'FUEL_BEFORE', width: 20 },
+    { header: 'CURRENT_FUEL(L)', key: 'CURRENT_FUEL', width: 20 },
+    { header: 'VARIANT(L)', key: 'VARIAN', width: 15 },
+    { header: 'EDIT_BY', key: 'EDIT_BY', width: 15 },
+  ]
+  const handleExport = async () => {
+    const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet(document.querySelector('strong').innerText.trim());
+    
+    // ตั้งค่าหัวคอลัมน์
+    worksheet.columns = columns;
+  
+    // ใส่ข้อมูลแถวละรายการ
+    users.forEach(user => {
+      const fuelBefore = parseFloat(user.FUEL_BEFORE) || 0;
+      const currentFuel = parseFloat(user.CURRENT_FUEL) || 0;
+      const diff = Math.abs(currentFuel - fuelBefore);
+      const isNegative = currentFuel - fuelBefore < 0;
+  
+      // เพิ่ม row ใหม่
+      const row = worksheet.addRow([
+        user.CODE,
+        user.DATE,
+        user.BRANCH,
+        user.TANK,
+        user.DESCRIPTION,
+        user.FUEL_BEFORE,
+        user.CURRENT_FUEL,
+        diff, // VARIANT
+        user.EDIT_BY,
+      ]);
+  
+      // ดึงเซลล์ VARIANT มาเปลี่ยนสีตามค่า
+      const variantCell = row.getCell(8); // Column index เริ่มจาก 1 → cell 8 = VARIANT
+      variantCell.font = {
+        color: { argb: isNegative ? 'FFFF0000' : 'FF00AA00' }, // แดงหรือเขียว
+        bold: true,
+      };
+    });
+  
+    // สไตล์หัวตาราง
+    worksheet.getRow(1).eachCell((cell) => {
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF225EC4' },
+      };
+      cell.alignment = { horizontal: 'center' };
+      cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' },
+      };
+    });
+  
+    // สไตล์ข้อมูลทั่วไป
+    worksheet.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) return; // ข้ามหัวตาราง
+      row.eachCell((cell) => {
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' },
+        };
+        cell.alignment = { vertical: 'middle', horizontal: 'left' };
+      });
+    });
+  
+    // บันทึกไฟล์
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveAs(new Blob([buffer]), fileName);
+  };
+  
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
@@ -105,7 +193,7 @@ const addOrUpdateData = () => {
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
+              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               {/*<CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>*/}
             </div>
             <SmartTableSelectableExample

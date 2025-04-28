@@ -7,9 +7,13 @@ import {
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import MultiSelect from './MultiSelect';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilTruck, cilCheckAlt } from '@coreui/icons';
+import { cilX, cilTruck, cilCheckAlt, cilInput, cilPrint } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import { exportStyledExcel } from '../../utils/exportExcel'
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -29,6 +33,47 @@ const SmartTable = () => {
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+
+  const handleImport = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".csv";
+  
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (file && file.type === "text/csv") {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const csvData = event.target.result;
+          const parsedData = csvData.split("\n").map(row => {
+            const [CODE, NAME, TYPE, LIMIT, UNIT, FUEL, BRANCH] = row.split(",");
+            return {CODE, NAME, TYPE, LIMIT, UNIT, FUEL, BRANCH};
+          });
+          setUsers(parsedData); 
+        };
+        reader.readAsText(file);
+      } else {
+        alert("โปรดเลือกไฟล์ CSV");
+      }
+    };
+  
+    input.click();
+  };
+  
+  const columns = [
+    { header: 'CODE', key: 'CODE', width: 10 },
+    { header: 'NAME', key: 'NAME', width: 20 },
+    { header: 'TYPE', key: 'TYPE', width: 20 },
+    { header: 'LIMIT', key: 'LIMIT', width: 15 },
+    { header: 'UNIT', key: 'UNIT', width: 15 },
+    { header: 'FUEL', key: 'FUEL', width: 15 },
+    { header: 'BRANCH', key: 'BRANCH', width: 30 },
+  ]
+  const handleExport = () => {
+    const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
+    const sheetName = document.querySelector('strong').innerText.trim();
+    exportStyledExcel(users, columns, fileName, sheetName);
+  }
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
@@ -193,7 +238,10 @@ const addOrUpdateData = () => {
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
+              <div>
+                <CButton style={{ width: "110px" , backgroundColor: '#daa520' , color: 'white'  }} onClick={handleImport}><CIcon icon={cilInput}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px'}} />Import</CButton>{' '}
+                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              </div>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPM_Truck?.includes('W')) {
                   setVisible(true);

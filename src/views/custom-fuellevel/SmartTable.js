@@ -6,12 +6,16 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilCheckAlt, cilPaintBucket, cilBarChart } from '@coreui/icons';
+import { cilX, cilCheckAlt, cilPaintBucket, cilBarChart, cilPrint } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { faLessThanEqual } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import MainChart from './MainChart'
 import { format, parse } from 'date-fns';
+import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import { exportStyledExcel } from '../../utils/exportExcel'
 
 
 const SmartTable = () => {
@@ -37,6 +41,118 @@ const SmartTable = () => {
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+
+  const columns = [
+    { header: 'CODE', key: 'CODE', width: 10 },
+    { header: 'BRANCH', key: 'BRANCH', width: 30 },
+    { header: 'TANK', key: 'TANK', width: 30 },
+    { header: 'TIME', key: 'NOW', width: 25 },
+    { header: 'OIL(L)', key: 'OILL', width: 10 },
+    { header: 'OIL(%)', key: 'OILP', width: 10 },
+    { header: 'WATER(L)', key: 'WATERL', width: 13 },
+    { header: 'WATER(%)', key: 'WATERP', width: 13 },
+    { header: 'TEMP(C)', key: 'TEMP', width: 12 },
+    { header: 'HIGH ALARM(L)', key: 'HIGHALARM', width: 18 },
+    { header: 'HIGH ALERT(L)', key: 'HIGHALERT', width: 17 },
+    { header: 'LOW ALARM(L)', key: 'LOWALARM', width: 18 },
+    { header: 'WATER HIGH ALARM(L)', key: 'WHIGHALARM', width: 25 },
+  ]
+  const handleExport = async () => {
+    const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet(document.querySelector('strong').innerText.trim());
+    
+    // ตั้งค่าหัวคอลัมน์
+    worksheet.columns = columns;
+  
+    // ใส่ข้อมูลแถวละรายการ
+    [...users].reverse().forEach(user => {
+      const highAlarm = parseFloat(user.HIGHALARM) || 0;
+      const highAlert = parseFloat(user.HIGHALERT) || 0;
+      const lowAlarm = parseFloat(user.LOWALARM) || 0;
+      const waterHighAlarm = parseFloat(user.WHIGHALARM) || 0;
+      const oilL = parseFloat(user.OILL) || 0;
+      const waterL = parseFloat(user.WATERL) || 0;
+      const isHighAlarm = oilL >= highAlarm;
+      const isHighAlert = oilL >= highAlert;
+      const isLowAlarm = oilL <= lowAlarm;
+      const isWHighAlarm = waterL >= waterHighAlarm;
+  
+      // เพิ่ม row ใหม่
+      const row = worksheet.addRow([
+        user.CODE,
+        user.BRANCH,
+        user.TANK,
+        user.NOW,
+        user.OILL,
+        user.OILP,
+        user.WATERL,
+        user.WATERP,
+        user.TEMP,
+        user.HIGHALARM,
+        user.HIGHALERT,
+        user.LOWALARM,
+        user.WHIGHALARM,
+      ]);
+  
+      // ดึงเซลล์มาเปลี่ยนสีตามค่า
+      const highAlarmCell = row.getCell(10); // Column index เริ่มจาก 1 → cell 10 = highAlarmCell
+      const highAlertCell = row.getCell(11);
+      const lowAlarmCell = row.getCell(12);
+      const whighAlarmCell = row.getCell(13);
+      highAlarmCell.font = {
+        color: { argb: isHighAlarm ? 'FFFF0000' : 'FF000000' }, // แดงหรือดำ
+        bold: false,
+      };
+      highAlertCell.font = {
+        color: { argb: isHighAlert ? 'FFFFA500' : 'FF000000' }, // ส้มหรือดำ
+        bold: false,
+      };
+      lowAlarmCell.font = {
+        color: { argb: isLowAlarm ? 'FFFF0000' : 'FF000000' }, // แดงหรือดำ
+        bold: false,
+      };
+      whighAlarmCell.font = {
+        color: { argb: isWHighAlarm ? 'FFFF0000' : 'FF000000' }, // แดงหรือดำ
+        bold: false,
+      };
+    });
+  
+    // สไตล์หัวตาราง
+    worksheet.getRow(1).eachCell((cell) => {
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF225EC4' },
+      };
+      cell.alignment = { horizontal: 'center' };
+      cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' },
+      };
+    });
+  
+    // สไตล์ข้อมูลทั่วไป
+    worksheet.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) return; // ข้ามหัวตาราง
+      row.eachCell((cell) => {
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' },
+        };
+        cell.alignment = { vertical: 'middle', horizontal: 'left' };
+      });
+    });
+  
+    // บันทึกไฟล์
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveAs(new Blob([buffer]), fileName);
+  };
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
@@ -255,12 +371,12 @@ const addOrUpdateData = () => {
         <CCard className="mb-4" style={{ width: '1650px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilBarChart} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>FUEL LEVEL</strong>
+            <strong>FUEL LEVEL REPORT</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
+              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
             </div>
             <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px', marginTop: '30px' }}>

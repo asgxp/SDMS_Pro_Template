@@ -6,9 +6,13 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilIndustry, cilCheckAlt, cilBeaker, cilFilter } from '@coreui/icons';
+import { cilX, cilIndustry, cilCheckAlt, cilBeaker, cilFilter, cilPrint } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import { exportStyledExcel } from '../../utils/exportExcel'
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -28,6 +32,27 @@ const SmartTable = () => {
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+
+  const columns = [
+    { header: 'CODE', key: 'CODE', width: 10 },
+    { header: 'DATE', key: 'DATE', width: 25 },
+    { header: 'STATION', key: 'BRANCH', width: 30 },
+    { header: 'EMPLOYEE', key: 'EMPLOYEE', width: 25 },
+    { header: 'DEPARTMENT', key: 'DEPARTMENT', width: 20 },
+    { header: 'TRUCK', key: 'TRUCK', width: 15 },
+    { header: 'TYPE', key: 'TYPE', width: 25 },
+    { header: 'MILES(KM)', key: 'MILES', width: 15 },
+    { header: 'RATE(KM/L)', key: 'RATE', width: 15 },
+    { header: 'ROUTE', key: 'ROUTE', width: 35 },
+    { header: 'PRICE(BAHT/L)', key: 'PRICE', width: 20 },
+    { header: 'VOLUME(L)', key: 'VOLUME', width: 15 },
+    { header: 'AMOUNT(BAHT)', key: 'AMOUNT', width: 20 },
+  ]
+  const handleExport = () => {
+    const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
+    const sheetName = document.querySelector('strong').innerText.trim();
+    exportStyledExcel(users, columns, fileName, sheetName);
+  }
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
@@ -109,12 +134,12 @@ const addOrUpdateData = () => {
         <CCard className="mb-4" style={{ width: '1800px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilFilter} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>COMSUMPTION REPORT</strong>
+            <strong>FUEL COMSUMPTION REPORT</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
+              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               {/*<CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>*/}
             </div>
             <SmartTableSelectableExample

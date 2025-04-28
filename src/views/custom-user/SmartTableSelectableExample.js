@@ -229,11 +229,11 @@ const openEditModal = (targetUser) => {
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>LEVEL :</CFormLabel>
               <CFormSelect value={level} onChange={(e) => setLevel(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>ระดับการเข้าถึง</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
+                <option value="" disabled>Access Level</option>
+                  <option value="Admin">Admin</option>
+                  <option value="Technician">Technician</option>
+                  <option value="SuperUser">SuperUser</option>
+                  <option value="User">User</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>

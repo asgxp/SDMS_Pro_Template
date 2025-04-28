@@ -6,9 +6,13 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilCheckAlt, cilPaintBucket } from '@coreui/icons';
+import { cilX, cilCheckAlt, cilPaintBucket, cilPrint } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import { exportStyledExcel } from '../../utils/exportExcel'
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -30,6 +34,24 @@ const SmartTable = () => {
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+
+  const columns = [
+    { header: 'CODE', key: 'CODE', width: 10 },
+    { header: 'BRANCH', key: 'BRANCH', width: 30 },
+    { header: 'TANK', key: 'TANK', width: 30 },
+    { header: 'SUPPLIER', key: 'SUPPLIER', width: 30 },
+    { header: 'DATE START', key: 'START', width: 25 },
+    { header: 'DATE END', key: 'END', width: 25 },
+    { header: 'VOL START(L)', key: 'VOL_START', width: 20 },
+    { header: 'VOL END(L)', key: 'VOL_END', width: 15 },
+    { header: 'ACTUAL VOL(L)', key: 'ACTUAL_VOL', width: 20 },
+    { header: 'DIFF(L)', key: 'DIFF_VOL', width: 15 },
+  ]
+  const handleExport = () => {
+    const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
+    const sheetName = document.querySelector('strong').innerText.trim();
+    exportStyledExcel(users, columns, fileName, sheetName);
+  }
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
@@ -169,11 +191,15 @@ const addOrUpdateData = () => {
         <CCard className="mb-4" style={{ width: '1600px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilPaintBucket} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>FUEL LOADING</strong>
+            <strong>FUEL LOADING REPORT</strong>
           </CCardHeader>
 
           <CCardBody>
-
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              </div>
+            </div>
             <SmartTableSelectableExample
               usersData={users}
               setUsersData={setUsers}

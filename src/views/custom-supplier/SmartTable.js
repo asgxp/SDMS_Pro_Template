@@ -9,8 +9,10 @@ import CIcon from '@coreui/icons-react';
 import { cilX, cilIndustry, cilCheckAlt, cilPrint, cilInput } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
+import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import { exportStyledExcel } from '../../utils/exportExcel'
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -51,30 +53,19 @@ const SmartTable = () => {
     input.click();
   };
   
-  const handleExportPDF = () => {
-    const doc = new jsPDF();
-  
-    const tableColumn = ['CODE', 'COMPANY', 'ADDRESS', 'PHONE', 'TAX_ID', 'BRANCH'];
-  
-    const tableRows = users.map(user => [
-      user.CODE,
-      user.COMPANY,
-      user.ADDRESS,
-      user.PHONE,
-      user.TAX_ID,
-      user.BRANCH,
-    ]);
-  
-    autoTable(doc, {
-      head: [tableColumn],
-      body: tableRows,
-      styles: { font: 'helvetica', fontSize: 10 },
-      theme: 'grid',
-      headStyles: { fillColor: [22, 160, 133] },
-    });
-  
-    doc.save('users_data.pdf');
-  };
+  const columns = [
+    { header: 'CODE', key: 'CODE', width: 10 },
+    { header: 'COMPANY', key: 'COMPANY', width: 35 },
+    { header: 'ADDRESS', key: 'ADDRESS', width: 30 },
+    { header: 'PHONE', key: 'PHONE', width: 20 },
+    { header: 'TAX_ID', key: 'TAX_ID', width: 20 },
+    { header: 'BRANCH', key: 'BRANCH', width: 30 },
+  ]
+  const handleExport = () => {
+    const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
+    const sheetName = document.querySelector('strong').innerText.trim();
+    exportStyledExcel(users, columns, fileName, sheetName);
+  }
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
@@ -168,7 +159,7 @@ const addOrUpdateData = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <CButton style={{ width: "110px" , backgroundColor: '#daa520' , color: 'white'  }} onClick={handleImport}><CIcon icon={cilInput}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px'}} />Import</CButton>{' '}
-                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExportPDF}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               </div>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPM_Supplier?.includes('W')) {
