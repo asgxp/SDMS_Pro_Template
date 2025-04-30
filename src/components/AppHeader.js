@@ -70,7 +70,7 @@ const AppHeader = () => {
             </CNavLink>
           </CNavItem>
           <CNavItem>
-            <CNavLink className="NavLink" href ='/#/forms/form-control'>{t('Realtime')} </CNavLink>
+            <CNavLink className="NavLink" as={NavLink} to='/custom-realtime'>{t('Realtime')} </CNavLink>
           </CNavItem>  
         </CHeaderNav >
 

@@ -30,6 +30,10 @@ const AppHeaderDropdown = () => {
   dispatch({ type: 'LOGOUT' })  
   navigate('/login')
   }
+
+  const handleProfile = () => {
+    navigate('/custom-profile')
+  }
   
 
   return (
@@ -41,7 +45,7 @@ const AppHeaderDropdown = () => {
         <CDropdownHeader className="bg-body-secondary text-body-secondary fw-semibold rounded-top mb-2">
           {t('account')}
         </CDropdownHeader>
-        <CDropdownItem href="#">
+        <CDropdownItem onClick={handleProfile}>
           <CIcon icon={cilUser} className="me-2" />
           {t('profile')}
         </CDropdownItem>

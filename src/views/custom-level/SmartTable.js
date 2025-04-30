@@ -151,8 +151,7 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h5 style={{ margin: 0 }}>📋 รายการข้อมูล</h5>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
               <CButton onClick={() => {
                 if (user?.LEVEL?.MA_LEVEL?.includes('W')) {
                   openAddModal();
