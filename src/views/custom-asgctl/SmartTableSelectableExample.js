@@ -19,6 +19,15 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [comport, setComport] = useState('');
   const [address, setAddress] = useState(''); 
   
+  const branchList = [
+    "สาขาปตท.สุขุมวิท",
+    "สาขาบางจาก เพลินจิต",
+    "สาขาเชลล์ สีลม",
+    "สาขาเอสโซ่ พระราม9",
+    "สาขาคาลเท็กซ์ เจริญกรุง",
+  ]
+
+  branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
 
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
@@ -185,13 +194,10 @@ const openEditModal = (targetUser) => {
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
               <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled>เลือกสาขา</option>
-                <option value='สาขาปตท.สุขุมวิท'>สาขาปตท.สุขุมวิท</option>
-                <option value='สาขาบางจาก เพลินจิต'>สาขาบางจาก เพลินจิต</option>
-                <option value='สาขาเชลล์ สีลม'>สาขาเชลล์ สีลม</option>
-                <option value='สาขาเอสโซ่ พระราม9'>สาขาเอสโซ่ พระราม9</option>
-                <option value='สาขาคาลเท็กซ์ เจริญกรุง'>สาขาคาลเท็กซ์ เจริญกรุง</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+                <option value="" disabled>เลือกสาขา</option>
+                {branchList.map((branchName) => (
+                  <option key={branchName} value={branchName}>{branchName}</option>
+                ))}
               </CFormSelect>
             </div>
 

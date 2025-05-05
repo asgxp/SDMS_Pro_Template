@@ -27,6 +27,22 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [mode, setMode] = useState(''); // 'Volume' หรือ 'Amount'
   const [volume, setVolume] = useState('');
   const [amount, setAmount] = useState('');
+
+  const branchList = [
+    "สาขาภายนอก โปรดระบุ",
+    "สาขาปตท.สุขุมวิท",
+    "สาขาบางจาก เพลินจิต",
+    "สาขาเชลล์ สีลม",
+    "สาขาเอสโซ่ พระราม9",
+    "สาขาคาลเท็กซ์ เจริญกรุง",
+  ]
+
+  branchList.sort((a, b) => 
+    { if (a ==="สาขาภายนอก โปรดระบุ") return -1; 
+      if (b ==="สาขาภายนอก โปรดระบุ") return 1;
+      return a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })
+    }); // เรียงลำดับตามตัวอักษร
+
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
       ? [...prevSelected, code]
@@ -214,14 +230,11 @@ const openEditModal = (targetUser) => {
           <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '220px' }}>
+              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
                 <option value="" disabled>เลือกสาขา</option>
-                  <option value="สาขาปตท.สุขุมวิท">สาขาปตท.สุขุมวิท</option>
-                  <option value="สาขาบางจาก เพลินจิต">สาขาบางจาก เพลินจิต</option>
-                  <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>
-                  <option value="สาขาเอสโซ่ พระราม9">สาขาเอสโซ่ พระราม9</option>
-                  <option value="สาขาคาลเท็กซ์ เจริญกรุง">สาขาคาลเท็กซ์ เจริญกรุง</option>
-                  <option value="สาขาภายนอก โปรดระบุ">สาขาภายนอก โปรดระบุ</option>
+                {branchList.map((branchName) => (
+                  <option key={branchName} value={branchName}>{branchName}</option>
+                ))}
               </CFormSelect>
               {branch === 'สาขาภายนอก โปรดระบุ' && 
             <span style={{ display: 'flex', alignItems: 'center' , marginBottom: '0' }}>
@@ -278,8 +291,7 @@ const openEditModal = (targetUser) => {
                   <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
                   <option value="ลานตู้">ลานตู้</option>
                   <option value="ความปลอดภัย">ความปลอดภัย</option>
-                  <option value="โลจิสติกส์">โลจิสติกส์</option>
-                  
+                  <option value="โลจิสติกส์">โลจิสติกส์</option>         
               </CFormSelect>
             </div> 
 
@@ -310,7 +322,6 @@ const openEditModal = (targetUser) => {
                   <option value="รถบรรทุก8ล้อง">รถบรรทุก8ล้อ</option>
                   <option value="รถกระบะ">รถกระบะ</option>
                   <option value="รถบรรทุก6ล้อ">รถบรรทุก6ล้อ</option>
-                  
               </CFormSelect>
             </div>
 
@@ -327,10 +338,7 @@ const openEditModal = (targetUser) => {
                   <option value="กรุงเทพมหานคร-ศรีสะเกษ">กรุงเทพมหานคร-ศรีสะเกษ</option>
                   <option value="สมุทรปราการ-แม่ฮ่องสอน">สมุทรปราการ-แม่ฮ่องสอน</option>
                   <option value="นครปฐม-กระบี่">นครปฐม-กระบี่</option>
-
-                  
               </CFormSelect>
-
             </div>
 
             
