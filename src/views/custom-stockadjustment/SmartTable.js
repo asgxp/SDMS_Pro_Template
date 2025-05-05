@@ -163,7 +163,7 @@ const addOrUpdateData = () => {
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '155px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK :</CFormLabel>
-              <CFormSelect value={tank} onChange={(e) => setTank(e.target.value)} style={{ width: '240px' }}>
+              <CFormSelect value={tank} onChange={(e) => setTank(e.target.value)} style={{ width: '240px' }} disabled={!branch}>
               <option value="" disabled>เลือกแทงค์</option>
                 <option value='แทงค์น้ำมันเบนซิน 95'>แทงค์น้ำมันเบนซิน 95</option>
                 <option value='แทงค์น้ำมันดีเซล'>แทงค์น้ำมันดีเซล</option>

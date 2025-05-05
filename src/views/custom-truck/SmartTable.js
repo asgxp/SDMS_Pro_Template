@@ -37,24 +37,34 @@ const SmartTable = () => {
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = ".csv";
+    input.accept = ".xlsx,.xls"; // รับไฟล์ Excel
   
     input.onchange = (e) => {
       const file = e.target.files[0];
-      if (file && file.type === "text/csv") {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const csvData = event.target.result;
-          const parsedData = csvData.split("\n").map(row => {
-            const [CODE, NAME, TYPE, LIMIT, UNIT, FUEL, BRANCH] = row.split(",");
-            return {CODE, NAME, TYPE, LIMIT, UNIT, FUEL, BRANCH};
-          });
-          setUsers(parsedData); 
-        };
-        reader.readAsText(file);
-      } else {
-        alert("โปรดเลือกไฟล์ CSV");
-      }
+      if (!file) return;
+  
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+  
+        const firstSheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[firstSheetName];
+  
+        const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' }); // defval: '' ป้องกัน undefined
+        // ตรวจสอบว่า jsonData มีโครงสร้างตรงกับ fields ที่ต้องการ
+        const formattedData = jsonData.map((row, index) => ({
+          id: index,
+          CODE: row.CODE || '',
+          DEPARTMENT: row.DEPARTMENT || '',
+          DATE: row.DATE || '',
+          EDIT_BY: row.EDIT_BY || '',
+          EDIT: '',
+        }));
+  
+        setUsers(formattedData);
+      };
+      reader.readAsArrayBuffer(file); // อ่านเป็น binary buffer
     };
   
     input.click();

@@ -78,7 +78,7 @@ const MainChart = ({ startDate, endDate, granularity, trigger }) => {
         }
 
         labels.push(label)
-        dataset1.push(Math.floor(Math.random() * 100) + 50) // random 50–150
+        dataset1.push(Math.floor(Math.random() * 25000) + 5000) // random 50–150
         dataset2.push(Math.floor(Math.random() * 80) + 20)  // random 20–100
       }
 
@@ -95,7 +95,7 @@ const MainChart = ({ startDate, endDate, granularity, trigger }) => {
             fill: true,
           },
           {
-            label: t('Target Volume'),
+            label: t('Water Volume'),
             backgroundColor: 'transparent',
             borderColor: getStyle('--cui-success'),
             pointHoverBackgroundColor: getStyle('--cui-success'),
@@ -139,6 +139,13 @@ const MainChart = ({ startDate, endDate, granularity, trigger }) => {
           },
           y: {
             beginAtZero: true,
+            min: 0,
+            max: 30000,
+            tick: {
+              color: getStyle('--cui-body-color'),
+              stepSize: 5000,
+              callback: (value) => value.tolocaleString(),
+            },
             grid: {
               color: getStyle('--cui-border-color-translucent'),
             },

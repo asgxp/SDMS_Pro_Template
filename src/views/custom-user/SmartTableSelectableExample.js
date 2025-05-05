@@ -198,6 +198,7 @@ const openEditModal = (targetUser) => {
                   <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>
                   <option value="สาขาเอสโซ่ พระราม9">สาขาเอสโซ่ พระราม9</option>
                   <option value="สาขาคาลเท็กซ์ เจริญกรุง">สาขาคาลเท็กซ์ เจริญกรุง</option>
+                  <option value="All">All</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
@@ -222,6 +223,7 @@ const openEditModal = (targetUser) => {
                   <option value="ลานตู้">ลานตู้</option>
                   <option value="ความปลอดภัย">ความปลอดภัย</option>
                   <option value="โลจิสติกส์">โลจิสติกส์</option>
+                  <option value="All">All</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
