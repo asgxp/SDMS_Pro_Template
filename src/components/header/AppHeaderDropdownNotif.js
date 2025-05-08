@@ -49,9 +49,15 @@ const AppHeaderDropdownNotif = () => {
 
       // แสดงข้อความเตือนเฉพาะน้ำมันถ้ามี
       if (showOil) {
-        if (oilLevel >= highAlarm) alertMessages.push('High Alarm (Oil)')
-        if (oilLevel >= highAlert) alertMessages.push('High Alert (Oil)')
-        if (oilLevel <= lowAlarm) alertMessages.push('Low Alarm (Oil)')
+        if (oilLevel >= highAlarm) {
+          alertMessages.push('High Alarm (Oil)');
+        } else if (oilLevel >= highAlert) {
+          alertMessages.push('High Alert (Oil)');
+        }
+      
+        if (oilLevel <= lowAlarm) {
+          alertMessages.push('Low Alarm (Oil)');
+        }
       }
 
       // แสดงข้อความเตือนเฉพาะน้ำถ้ามี

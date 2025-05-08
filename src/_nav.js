@@ -86,7 +86,7 @@ const _nav = [
       },
       {
         component: CNavItem,
-        name: <Translation>{(t) => t('Manual Feuling')}</Translation>,
+        name: <Translation>{(t) => t('Manual Fueling')}</Translation>,
         to: '/custom-manual',
         icon: <FontAwesomeIcon icon={faHand} className="nav-icon"/>,
         style: { marginLeft: '10px' }

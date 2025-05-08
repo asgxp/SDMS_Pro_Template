@@ -26,6 +26,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [highAlert, setHighAlert] = useState('');
   const [lowAlarm, setLowAlarm] = useState('');
   const [wHighAlarm, setWHighAlarm] = useState('');
+  
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
       ? [...prevSelected, code]
@@ -125,7 +126,7 @@ const openEditModal = (targetUser) => {
     alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
   }
   };
-  /*
+  
   const openDeleteModal = (id) => {
     if (user?.LEVEL?.VIPT_ReceivingOil?.includes('D')) {
     setUserToDelete(id);
@@ -144,7 +145,7 @@ const openEditModal = (targetUser) => {
     setDeleteModalOpen(false);
     setUserToDelete(null);
   };
-  */
+  
   return (
     <CCardBody>
        {/* แสดง CODE ที่ถูกเลือก */}{/*

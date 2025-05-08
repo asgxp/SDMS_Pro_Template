@@ -15,6 +15,7 @@ import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { Liquid } from '@ant-design/plots';
+/*import { color } from 'html2canvas/dist/types/css/types/color.js';*/
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -37,379 +38,480 @@ const SmartTable = () => {
   const [highAlert, setHighAlert] = useState('');
   const [lowAlarm, setLowAlarm] = useState('');
   const [waterHighAlarm, setWaterHighAlarm] = useState('');
+  const [currentView, setCurrentView] = useState('TANK');
+  const [selectedBranch, setSelectedBranch] = useState('ลาดพร้าว 95');
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
 
-  const DemoLiquid = () => {
+  const DemoLiquid = ({ waterColor , percent}) => {
+    const [theme, setTheme] = useState(document.documentElement.getAttribute("data-coreui-theme"));
+  
+    useEffect(() => {
+      const observer = new MutationObserver(() => {
+        const currentTheme = document.documentElement.getAttribute("data-coreui-theme");
+        setTheme(currentTheme);
+      });
+  
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-coreui-theme'],
+      });
+  
+      return () => observer.disconnect();
+    }, []);
+  
     const config = {
-      percent: 0.9,
-      width: 200,
+      percent: percent,
+      width: 150,
+      height: 150,
       style: {
         outlineBorder: 4,
         outlineDistance: 2,
         waveLength: 100,
+        textFill:' #003366',
+        fill: waterColor, // สีของน้ำ
+        stroke: waterColor, // สีของน้ำ
       },
     };
+  
     return <Liquid {...config} />;
   };
-
-  // ฟังก์ชันลบข้อมูล
-  const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
-  };
-
-  useEffect(() => {
-    if (
-      compOil && probeOil &&
-      !isNaN(compOil) && !isNaN(probeOil)
-    ) {
-      const comp = parseFloat(compOil);
-      const probe = parseFloat(probeOil);
-      const calculatedActualOil = comp + probe;
-      setActualOil(calculatedActualOil.toFixed(2));
-  
-      if (
-        vertical && horizontal && length &&
-        !isNaN(vertical) && !isNaN(horizontal) && !isNaN(length) &&
-        tankType
-      ) {
-        const a = parseFloat(horizontal); // mm
-        const b = parseFloat(vertical);   // mm
-        const h = calculatedActualOil;    // mm
-        const l = parseFloat(length);     // mm
-  
-        const mm3ToLiters = (mm3) => mm3 / 1_000_000;
-        let volume = 0;
-  
-        if (tankType === 'Vertical') {
-          // ถังแนวตั้ง (วงรี)
-          volume = mm3ToLiters((Math.PI * a * b / 4) * h);
-        } else if (tankType === 'Horizontal') {
-          // ถังแนวนอน (วงรี)
-          if (h >= 0 && h <= b) {
-            const acosPart = Math.acos((b - h) / b);
-            const sqrtPart = Math.sqrt(b ** 2 - (b - h) ** 2);
-  
-            const A_segment = a * b * acosPart - (b - h) * sqrtPart;
-            volume = mm3ToLiters(A_segment * l);
-          } else {
-            setVolume('');
-            return;
-          }
-        } else {
-          setVolume('');
-          return;
-        }
-  
-        setVolume(volume.toFixed(2)); // ลิตร
-      } else {
-        setVolume('');
-      }
-    } else {
-      setActualOil('');
-      setVolume('');
-    }
-  }, [vertical, horizontal, length, compOil, probeOil, tankType]);
-  
-const addOrUpdateData = () => {
-
-  //if (!deptName.trim()) return;
-  if (!tankCode.trim()) {
-    alert("กรุณากรอก CODE");
-    return;
-  }
-  if (!ctlCode.trim()) {
-    alert("กรุณาเลือก CTL");
-    return;
-  }
-  if (!tankName.trim()) {
-    alert("กรุณากรอกชื่อแทงค์");
-    return;
-  }
-  if (!probe.trim()) {
-    alert("กรุณากรอก Probe-ID");
-    return;
-  }
-  if (!capacity.trim()) {
-    alert("กรุณากรอกขนาดแทงค์");
-    return;
-  }
-  if (isNaN(capacity)) {
-    alert("กรุณากรอกขนาดแทงค์เป็นตัวเลข");
-    return;
-  }
-  if (!highAlarm.trim()) {
-    alert("กรอกเลขน้ำมันที่เตือนว่าเกิน");
-    return;
-  }
-  if (isNaN(highAlarm)) {
-    alert("กรอกเลขน้ำมันที่เตือนว่าเกินเป็นตัวเลขเท่านั้น");
-    return;
-  }
-  if (!highAlert.trim()) {
-    alert("กรอกเลขน้ำมันที่เตือนน้ำมันสูง");
-    return;
-  }
-  if (isNaN(highAlert)) {
-    alert("กรอกเลขน้ำมันที่เตือนน้ำมันสูงเป็นตัวเลขเท่านั้น");
-    return;
-  }
-  if (!lowAlarm.trim()) {
-    alert("กรอกเลขน้ำมันที่เตือนว่าน้อยเกิน");
-    return;
-  }
-  if (isNaN(lowAlarm)) {
-    alert("กรอกเลขน้ำมันที่เตือนว่าน้อยเกินเป็นตัวเลขเท่านั้น");
-    return;
-  }
-  if (!waterHighAlarm.trim()) {
-    alert("กรอกเลขเตือนน้ำมากเกินไป");
-    return;
-  }
-  if (isNaN(waterHighAlarm)) {
-    alert("กรอกเลขเตือนน้ำมากเป็นตัวเลขเท่านั้น");
-    return;
-  }
-
-  const newCode = tankCode.trim();
-  const newVolume = parseInt(capacity) - 1000 //คำนวณ volume จาก capacity
-  //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-  
-  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-
-  const newUser = {
-    id: newId,
-    CODE: newCode,
-    CTL_CODE: ctlCode,
-    NAME: tankName,
-    PROBE_ID: probe,
-    CAPACITY: capacity,
-    VOLUME: volume,
-    TYPE: tankType,
-    VERTICAL: vertical,
-    HORIZONTAL: horizontal,
-    LENGTH: length,
-    COMP_OIL: compOil,
-    COMP_WATER: compWater,
-    HIGHALARM: highAlarm,
-    HIGHALERT: highAlert,
-    LOWALARM: lowAlarm,
-    WATERHIGH: waterHighAlarm,
-    EDIT: '',
-  };
-
-  setUsers(prevUsers => {
-    if (isEditing) {
-      return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
-    }
-    return [...prevUsers, newUser];
-  });
-
-  closeModal();
-};
-  const openAddModal = () => {  
-    setProbe('0');
-    setVisible(true);
-  }
-  // เปิด modal แก้ไข
-  const openEditModal = (user) => {
-    setTankCode(user.CODE);
-    setCtlCode(user.CTL_CODE || '')
-    setTankName(user.NAME);
-    setProbe(user.PROBE_ID || '');
-    setCapacity(user.CAPACITY);
-    setTankType(user.TYPE || '');
-    setVertical(user.VERTICAL)
-    setHorizontal(user.HORIZONTAL)
-    setLength(user.LENGTH)
-    setVolume(user.VOLUME)
-    setCompOil(user.COMP_OIL);
-    setCompWater(user.COMP_WATER);
-    setHighAlarm(user.HIGHALARM);
-    setHighAlert(user.HIGHALERT);
-    setLowAlarm(user.LOWALARM);
-    setWaterHighAlarm(user.WATERHIGH);
-    setIsEditing(true);
-    setEditingUser(user);
-    setVisible(true);
-  };
-
-  // ปิด modal
-  const closeModal = () => {
-    setVisible(false);
-    setTankCode('');
-    setCtlCode('')
-    setTankName('');
-    setProbe('');
-    setCapacity('');
-    setTankType('');
-    setVertical('')
-    setHorizontal('')
-    setLength('')
-    setVolume('')
-    setCompOil('');
-    setCompWater('');
-    setHighAlarm('');
-    setHighAlert('');
-    setLowAlarm('');
-    setWaterHighAlarm('');
-    setIsEditing(false);
-    setEditingUser(null);
-  };
-
   return (
-    <CRow className='mt-4'>
-      <CCol md={3}>
-        
-        <CCard className="text-center">
-        <DemoLiquid/>
-          <CCardBody>
-            
-            <h5>Name</h5>
-            <p className="text-medium-emphasis">Email</p>
-          </CCardBody>
+<>
+<CRow className="mb-4 align-items-center">
+  <CCol xs="12" className="d-flex justify-content-between align-items-center mb-3">
+    {/* Toggle Buttons + Branch Dropdown */}
+    <div className="d-flex align-items-center gap-2">
+      <CButton
+        color={currentView === 'TANK' ? 'warning' : 'secondary'}
+        onClick={() => setCurrentView('TANK')}
+        style={{ color: 'white', fontWeight: '550' ,fontSize: '18px'}}
+        fontWeight="800px"
+      >
+        TANK
+      </CButton>
+      <CButton
+        color={currentView === 'DISPENSER' ? 'warning' : 'secondary'}
+        onClick={() => setCurrentView('DISPENSER')}
+        style={{ color: 'white', fontWeight: '550' ,fontSize: '18px'}}
+      >
+        DISPENSER
+      </CButton>
+
+      <CFormSelect
+        value={selectedBranch}
+        onChange={(e) => setSelectedBranch(e.target.value)}
+        className="ms-3"
+      >
+        <option value="ทุกสถานี">ทุกสถานี</option>
+        <option value="ลาดพร้าว 95">สถานีลาดพร้าว 95</option>
+        <option value="บางนา">สถานีบางนา</option>
+        <option value="รามอินทรา">สถานีรามอินทรา</option>
+        {/* เพิ่มสถานีอื่นๆ ตามต้องการ */}
+      </CFormSelect>
+    </div>
+  </CCol>
+</CRow>
+
+{ currentView === 'TANK' && (
+<CRow className="mb-4 g-5">
+  {/* Tank 1 */}
+  <CCol xs="12" md="6">
+    <CRow className="g-0">
+      {/* Fuel Type */}
+      <CCol xs="12" md="4">
+        <CCard className="text-center h-100" style={{ borderRadius: '10px', padding: '1rem' }}>
+        <div className="status-dot"
+          style={{
+            position: 'absolute',
+            top: '10px',
+            left: '10px',
+            width: '12px',
+            height: '12px',
+            borderRadius: '50%',
+            backgroundColor: 'green', // ใช้สถานะจริงตรงนี้
+            zIndex: 1,
+          }}
+        ></div>
+          <DemoLiquid waterColor="#45b6fe" percent={0.8}/>
+          <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
+          <div>ดีเซล</div>
         </CCard>
       </CCol>
 
-      <CCol xs={12}>
-        <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
-          <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <FontAwesomeIcon icon={faToiletsPortable} className="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>TANK</strong>
-          </CCardHeader>
+      {/* Tank Info */}
+      <CCol xs="12" md="8">
+        <CCard className="h-100" style={{ borderRadius: '10px', padding: '1rem' }}>
 
-          <CCardBody>
-            <SmartTableSelectableExample
-              usersData={users}
-              setUsersData={setUsers}
-              openEditModal={openEditModal}
-              onDelete={deleteUser}
-            />
-          </CCardBody>
+          <div style={{ marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+            <h5 style={{ fontWeight: '600', margin: 0 }}>TANK 1: Regular</h5>
+            <h5 style={{ fontWeight: '600', margin: 0 }}>10000.00 L</h5>
+          </div>
+            <div><strong>Branch:</strong> สถานีลาดพร้าว 95</div>
+          </div>
+          <CRow className="g-2">
+            <CCol xs="6" md="4">
+              <CCard className="text-center" style={{ borderRadius: '10px', padding: '0.5rem' }}>
+                <div style={{ fontSize: '14px' }}><strong>VOLUME</strong></div>
+                <div style={{ fontSize: '15px' }}>8000.00 L</div>
+                <div style={{ marginTop: '1rem' , fontSize: '14px' }}><strong>FUEL HEIGHT</strong></div>
+                <div style={{ fontSize: '15px' }}>39 mm</div>
+              </CCard>
+            </CCol>
+            <CCol xs="6" md="4">
+              <CCard className="text-center" style={{ borderRadius: '10px', padding: '0.5rem' }}>
+                <div style={{ fontSize: '14px' }}><strong>WATER</strong></div>
+                <div style={{ fontSize: '15px' }}>200.00 L</div>
+                <div style={{ marginTop: '1rem' , fontSize: '14px' }}><strong>WATER HEIGHT</strong></div>
+                <div style={{ fontSize: '15px' }}>2 mm</div>
+              </CCard>
+            </CCol>
+            <CCol xs="6" md="4">
+              <CCard className="text-center" style={{ borderRadius: '10px', padding: '0.5rem' }}>
+                <div style={{ fontSize: '14px' }}><strong>ULLAGE</strong></div>
+                <div style={{ fontSize: '15px' }}>1800.00 L</div>
+                <div style={{ marginTop: '1rem' , fontSize: '14px'  }}><strong>TEMPERATURE</strong></div>
+                <div style={{ fontSize: '15px' }}>34 C</div>
+              </CCard>
+            </CCol>
+          </CRow>
         </CCard>
       </CCol>
-
-      {/* MODAL - DEPARTMENT SETTING */}
-      <CModal visible={visible} onClose={closeModal} size='lg'>
-        <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT TANK' : 'TANK SETTING'}</CModalTitle>
-          <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
-            <CIcon icon={cilX} style={{ fontSize: '17px' }} />
-          </CButton>
-        </CModalHeader>
-
-        <CModalBody>
-          <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={tankCode} onChange={(e) => setTankCode(e.target.value)} style={{ width: '200px' , marginRight: '-30px' }} placeholder="กรอก CODE" />
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK_NAME :</CFormLabel>
-              <CFormInput type="text" value={tankName} onChange={(e) => setTankName(e.target.value)} style={{ width: '245px' }} placeholder="กรอกชื่อแทงค์"/>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>CTL_CODE :</CFormLabel>
-              <CFormSelect value={ctlCode} onChange={(e) => setCtlCode(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }}>
-                <option value="" disabled>เลือก CTL</option>
-                  <option value="CTL01">CTL01</option>
-                  <option value="CTL02">CTL02</option>
-                  <option value="CTL03">CTL03</option>
-                  <option value="CTL04">CTL04</option>
-                  <option value="CTL05">CTL05</option>
-                  <option value="CTL06">CTL06</option>
-                  <option value="CTL07">CTL07</option>
-                  <option value="CTL08">CTL08</option>
-                  <option value="CTL09">CTL09</option>
-                  <option value="CTL10">CTL10</option>
-                  <option value="CTL11">CTL11</option>
-                  <option value="CTL12">CTL12</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PROBE_ID :</CFormLabel>
-              <CFormSelect value={probe} onChange={(e) => setProbe(e.target.value)} style={{ width: '260px', marginRight: '-20px'  }}>
-                <option value="" disabled>เลือก Probe</option>
-                  <option value="0">0</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                  <option value="5">5</option>
-                  <option value="6">6</option>
-                  <option value="7">7</option>
-                  <option value="8">8</option>
-                  <option value="9">9</option>
-                  <option value="10">10</option>
-                  <option value="11">11</option>
-                  <option value="12">12</option>
-                  <option value="13">13</option>
-                  <option value="14">14</option>
-                  <option value="15">15</option>
-                  <option value="16">16</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-            </div> 
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>CAPACITY (L) :</CFormLabel>
-              <CFormInput type="text" value={capacity} onChange={(e) => setCapacity(e.target.value)} style={{ width: '200px', marginRight: '-40px' }} placeholder="กรอกความจุ"/>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK TYPE :</CFormLabel>
-              <CFormSelect value={tankType} onChange={(e) => setTankType(e.target.value)} style={{ width: '255px' }} >
-                  <option value="แทงค์แนวนอน">แทงค์แนวนอน</option>
-                  <option value="แทงค์แนวตั้ง">แทงค์แนวตั้ง</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>VERTICAL (MM) :</CFormLabel>
-              <CFormInput type="text" value={vertical} onChange={(e) => setVertical(e.target.value)} style={{ width: '200px', marginRight: '15px' }} placeholder="เส้นผ่านศูนย์กลางแนวตั้ง"/>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>HORIZONTAL (MM) :</CFormLabel>
-              <CFormInput type="text" value={horizontal} onChange={(e) => setHorizontal(e.target.value)} style={{ width: '200px' }} placeholder="เส้นผ่านศูนย์กลางแนวนอน"/>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK LENGTH (MM) :</CFormLabel>
-              <CFormInput type="text" value={length} onChange={(e) => setLength(e.target.value)} style={{ width: '200px' }} placeholder="ความยาวแทงค์"/>
-              <CFormLabel style={{ width: '113px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>VOLUME (L) :</CFormLabel>
-              <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '245px' }} placeholder="ปริมาณน้ำมันจากระบบ" disabled={true}/>
-
-              </div>
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMP_OIL (MM) :</CFormLabel>
-              <CFormInput type="text" value={compOil} onChange={(e) => setCompOil(e.target.value)} style={{ width: '200px' , marginRight: '15px'}} placeholder="ความสูงน้ำมัน"/>
-              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMP_WATER (MM) :</CFormLabel>
-              <CFormInput type="text" value={compWater} onChange={(e) => setCompWater(e.target.value)} style={{ width: '185px' }} placeholder="ความสูงน้ำ"/>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>HIGH_ALARM (L) :</CFormLabel>
-              <CFormInput type="text" value={highAlarm} onChange={(e) => setHighAlarm(e.target.value)} style={{ width: '200px', marginRight: '10px'  }} placeholder="เตือนน้ำมันเกิน"/>
-              <CFormLabel style={{ width: '135px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>HIGH_ALERT (L) :</CFormLabel>
-              <CFormInput type="text" value={highAlert} onChange={(e) => setHighAlert(e.target.value)} style={{ width: '220px' }} placeholder="เตือนน้ำมันสูง"/>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>LOW_ALARM (L) :</CFormLabel>
-              <CFormInput type="text" value={lowAlarm} onChange={(e) => setLowAlarm(e.target.value)} style={{ width: '200px' , marginRight: '-12px'  }} placeholder="เตือนน้ำมันน้อยเกิน"/>
-              <CFormLabel style={{ width: '220px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>WATER_HIGH_ALARM (L) :</CFormLabel>
-              <CFormInput type="text" value={waterHighAlarm} onChange={(e) => setWaterHighAlarm(e.target.value)} style={{ width: '150px' }} placeholder="เตือนน้ำเริ่มสูง"/>
-            </div>
-
-
-          </CForm>
-        </CModalBody>
-
-        <CModalFooter>
-          <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeModal}>
-            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
-          </CButton>
-          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>
-            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-          </CButton>
-        </CModalFooter>
-      </CModal>
     </CRow>
+  </CCol>
+
+  {/* Tank 2 */}
+  <CCol xs="12" md="6">
+  <CRow className="g-0">
+    {/* Fuel Type */}
+    <CCol xs="12" md="4">
+      <CCard
+        className="text-center h-100"
+        style={{
+          borderRadius: '10px',
+          padding: '1rem',
+          backgroundColor: '#f0f4f8', // ฟ้าอ่อน
+          color: '#003366', // ฟ้าน้ำเงินเข้ม
+        }}
+      >
+        <div className="status-dot"
+          style={{
+            position: 'absolute',
+            top: '10px',
+            left: '10px',
+            width: '12px',
+            height: '12px',
+            borderRadius: '50%',
+            backgroundColor: 'red', // ใช้สถานะจริงตรงนี้
+            zIndex: 1,
+          }}
+        />
+        <DemoLiquid waterColor="#72cc50" percent={0.62}/>
+        <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
+        <div>แก๊สโซฮอล์ 91</div>
+      </CCard>
+    </CCol>
+
+    {/* Tank Info */}
+    <CCol xs="12" md="8">
+      <CCard
+        className="h-100"
+        style={{
+          borderRadius: '10px',
+          padding: '1rem',
+          backgroundColor: '#ffffff',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+        }}
+      >
+        <div style={{ marginBottom: '1rem' }}>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+            <h5 style={{ fontWeight: '600', margin: 0 , color: '#003366' }}>TANK 2: 91</h5>
+            <h5 style={{ fontWeight: '600', margin: 0 , color: '#555' }}>8000.00 L</h5>
+          </div>
+          <div style={{ color: '#555' }}>
+            <strong>Branch:</strong> สถานีลาดพร้าว 95
+          </div>
+        </div>
+        <CRow className="g-2">
+          {/* VOLUME + CAPACITY */}
+          <CCol xs="6" md="4">
+            <CCard
+              className="text-center"
+              style={{
+                borderRadius: '10px',
+                padding: '0.5rem',
+                backgroundColor: '#f9fbfc',
+                color: '#333',
+              }}
+            >
+              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+                <strong>VOLUME</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>5000.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+                <strong>FUEL HEIGHT</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>28 mm</div>
+            </CCard>
+          </CCol>
+
+          {/* HEIGHTS */}
+          <CCol xs="6" md="4">
+            <CCard
+              className="text-center"
+              style={{
+                borderRadius: '10px',
+                padding: '0.5rem',
+                backgroundColor: '#f9fbfc',
+                color: '#333',
+              }}
+            >
+              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+                <strong>WATER</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>100.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+                <strong>WATER HEIGHT</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>1 mm</div>
+            </CCard>
+          </CCol>
+
+          {/* ULLAGE + TEMP */}
+          <CCol xs="6" md="4">
+            <CCard
+              className="text-center"
+              style={{
+                borderRadius: '10px',
+                padding: '0.5rem',
+                backgroundColor: '#f9fbfc',
+                color: '#333',
+              }}
+            >
+              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+                <strong>ULLAGE</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>2900.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+                <strong>TEMPERATURE</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>32 C</div>
+            </CCard>
+          </CCol>
+        </CRow>
+      </CCard>
+    </CCol>
+  </CRow>
+</CCol>
+
+  {/* Tank 3 */}
+  <CCol xs="12" md="6">
+  <CRow className="g-0">
+    {/* Fuel Type */}
+    <CCol xs="12" md="4">
+      <CCard
+        className="text-center h-100"
+        style={{
+          borderRadius: '10px',
+          padding: '1rem',
+          backgroundColor: '#f0f4f8', // ฟ้าอ่อน
+          color: '#003366', // ฟ้าน้ำเงินเข้ม
+        }}
+      >
+        <div className="status-dot"
+          style={{
+            position: 'absolute',
+            top: '10px',
+            left: '10px',
+            width: '12px',
+            height: '12px',
+            borderRadius: '50%',
+            backgroundColor: 'green', // ใช้สถานะจริงตรงนี้
+            zIndex: 1,
+          }}
+        />
+        <DemoLiquid waterColor="#ff991c" percent={0.5}/>
+        <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
+        <div>เบนซิน</div>
+      </CCard>
+    </CCol>
+
+    {/* Tank Info */}
+    <CCol xs="12" md="8">
+      <CCard
+        className="h-100"
+        style={{
+          borderRadius: '10px',
+          padding: '1rem',
+          backgroundColor: '#ffffff',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+        }}
+      >
+        <div style={{ marginBottom: '1rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+            <h5 style={{ fontWeight: '600', margin: 0 , color: '#003366' }}>TANK 3: เบนซิน</h5>
+            <h5 style={{ fontWeight: '600', margin: 0 , color: '#555' }}>12000.00 L</h5>
+          </div>
+          <div style={{ color: '#555' }}>
+            <strong>Branch:</strong> สถานีลาดพร้าว 95
+          </div>
+        </div>
+        <CRow className="g-2">
+          {/* VOLUME + CAPACITY */}
+          <CCol xs="6" md="4">
+            <CCard
+              className="text-center"
+              style={{
+                borderRadius: '10px',
+                padding: '0.5rem',
+                backgroundColor: '#f9fbfc',
+                color: '#333',
+              }}
+            >
+              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+                <strong>VOLUME</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>6000.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+                <strong>FUEL HEIGHT</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>31 mm</div>
+            </CCard>
+          </CCol>
+
+          {/* HEIGHTS */}
+          <CCol xs="6" md="4">
+            <CCard
+              className="text-center"
+              style={{
+                borderRadius: '10px',
+                padding: '0.5rem',
+                backgroundColor: '#f9fbfc',
+                color: '#333',
+              }}
+            >
+              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+                <strong>WATER</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>200.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+                <strong>WATER HEIGHT</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>1 mm</div>
+            </CCard>
+          </CCol>
+
+          {/* ULLAGE + TEMP */}
+          <CCol xs="6" md="4">
+            <CCard
+              className="text-center"
+              style={{
+                borderRadius: '10px',
+                padding: '0.5rem',
+                backgroundColor: '#f9fbfc',
+                color: '#333',
+              }}
+            >
+              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+                <strong>ULLAGE</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>5800.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+                <strong>TEMPERATURE</strong>
+              </div>
+              <div style={{ fontSize: '15px' }}>34 C</div>
+            </CCard>
+          </CCol>
+        </CRow>
+      </CCard>
+    </CCol>
+  </CRow>
+</CCol>
+</CRow>
+)}
+{ currentView === 'DISPENSER' && (
+  <CRow className="mb-4" style={{ gap: '1rem' }}>
+  {/* บล็อคซ้ายบน: วงกลม */}
+  <CCol xs="12" md="4">
+    <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
+      <DemoLiquid />
+      <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
+      <div>ดีเซล</div>
+    </CCard>
+  </CCol>
+
+  {/* บล็อคขวาบน: หัวข้อ + branch + bar */}
+  <CCol xs="12" md="7">
+    <CCard style={{ borderRadius: '10px', padding: '1rem' }}>
+      <h5 style={{ fontWeight: '600' }}>TANK 1: Regular</h5>
+      <div style={{ marginBottom: '0.5rem' }}>
+        <strong>Branch:</strong> สถานีลาดพร้าว 95
+      </div>
+      <div>
+        <div style={{ color: 'red', fontWeight: 'bold' }}>% FILL UP</div>
+        <div style={{ fontSize: '28px', color: 'crimson', fontWeight: 'bold' }}>58.68%</div>
+        <div
+          style={{
+            background: '#b3ecb3',
+            borderRadius: '30px',
+            height: '25px',
+            width: '100%',
+            marginBottom: '0.5rem',
+            boxShadow: 'inset 0 0 3px #555',
+          }}
+        >
+          <div
+            style={{
+              height: '100%',
+              width: '58.68%',
+              backgroundColor: 'green',
+              borderRadius: '30px',
+            }}
+          />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <span>PRICE: 10.00 ฿/L</span>
+          <span>ORDER: 100.00 L</span>
+        </div>
+      </div>
+    </CCard>
+  </CCol>
+
+  {/* กล่องซ้ายล่าง 1: Volume/Capacity */}
+  <CCol xs="6" md="4">
+    <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
+      <div><strong>VOLUME</strong></div>
+      <div>8000.00 L</div>
+      <div style={{ marginTop: '1rem' }}><strong>CAPACITY</strong></div>
+      <div>10000.00 L</div>
+    </CCard>
+  </CCol>
+
+  {/* กล่องล่าง 2: Fuel Height / Water Height */}
+  <CCol xs="6" md="3">
+    <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
+      <div><strong>FUEL HEIGHT</strong></div>
+      <div>39 mm</div>
+      <div style={{ marginTop: '1rem' }}><strong>WATER HEIGHT</strong></div>
+      <div>2 mm</div>
+    </CCard>
+  </CCol>
+
+  {/* กล่องล่าง 3: Ullage / Temp */}
+  <CCol xs="6" md="3">
+    <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
+      <div><strong>ULLAGE</strong></div>
+      <div>1800.00 L</div>
+      <div style={{ marginTop: '1rem' }}><strong>TEMPERATURE</strong></div>
+      <div>34 C</div>
+    </CCard>
+  </CCol>
+</CRow>
+)}
+    </>
   );
 };
 

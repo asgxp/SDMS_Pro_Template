@@ -235,7 +235,7 @@ const addOrUpdateData = () => {
                   <option value="ลานตู้">ลานตู้</option>
                   <option value="ความปลอดภัย">ความปลอดภัย</option>
                   <option value="โลจิสติกส์">โลจิสติกส์</option>
-                  <option value="All">All</option>
+                  <option value="ทุกแผนก">ทุกแผนก</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
