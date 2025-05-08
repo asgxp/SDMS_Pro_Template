@@ -16,6 +16,9 @@ import { exportStyledExcel } from '../../utils/exportExcel'
 import { format } from 'date-fns';
 
 const SmartTable = () => {
+  const todayNow = new Date();
+  const todayMidnight = new Date();
+  todayMidnight.setHours(0,0,0,0)
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [loadCode, setLoadCode] = useState('');
@@ -25,8 +28,8 @@ const SmartTable = () => {
   const [supplier, setSupplier] = useState('');
   const [dateStart, setDateStart] = useState('');
   const [dateEnd, setDateEnd] = useState('');
-  const [exportStart, setExportStart] = useState(null);
-  const [exportEnd, setExportEnd] = useState(null);
+  const [exportStart, setExportStart] = useState(todayMidnight);
+  const [exportEnd, setExportEnd] = useState(todayNow);
   const [volume, setVolume] = useState('');
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('')
@@ -159,6 +162,10 @@ const SmartTable = () => {
     return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
   };
 
+  const handleGenerate = () => {
+
+  }
+
 const addOrUpdateData = () => {
 
 
@@ -270,10 +277,8 @@ const addOrUpdateData = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
-              <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' , marginTop: '10px'  , marginLeft: '-15px'}}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '30px' , fontWeight: '500' }}>EXPORT RANGE :</CFormLabel>
+          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '27px' , marginTop: '10px'}}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DATE RANGE :</CFormLabel>
               <CDateRangePicker 
                 startDate={exportStart}
                 endDate={exportEnd}
@@ -286,6 +291,12 @@ const addOrUpdateData = () => {
                 locale="th-TH"
               />
             </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' ,marginLeft: '30px' }}>
+                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+                <CButton onClick={handleGenerate} style={{ backgroundColor: '#5856D6', width: '120px', marginLeft: '10px' }}>
+                  <span style={{ color: '#FF7F00' }}>✚</span>
+                  <span className="always-white-text">Generate</span>
+                </CButton>
               </div>
 
             <SmartTableSelectableExample
@@ -368,18 +379,6 @@ const addOrUpdateData = () => {
               <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px', marginRight: '-40px' }} placeholder="ปริมาณการลงน้ำมัน"/>
               <CFormLabel style={{ width: '167px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PRICE (BAHT) :</CFormLabel>
               <CFormInput type="text" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '220px' }}  placeholder="ราคาการลงน้ำมัน" />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>DATE RANGE :</CFormLabel>
-              <CDateRangePicker 
-                startDate={dateStart}
-                endDate={dateEnd}
-                onStartDateChange={(date) => setDateStart(date)}
-                onEndDateChange={(date) => setDateEnd(date)}
-                timepicker={true}
-                portal={false}
-              />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>

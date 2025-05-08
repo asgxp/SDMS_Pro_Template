@@ -17,6 +17,9 @@ import { exportStyledExcel } from '../../utils/exportExcel'
 import { format } from 'date-fns';
 
 const SmartTable = () => {
+  const todayNow = new Date();
+  const todayMidnight = new Date();
+  todayMidnight.setHours(0,0,0,0)
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [consCode, setConsCode] = useState('');
@@ -31,8 +34,8 @@ const SmartTable = () => {
   const [price, setPrice] = useState('');
   const [volume, setVolume] = useState('');
   const [amount, setAmount] = useState('');
-  const [exportStart, setExportStart] = useState(null);
-  const [exportEnd, setExportEnd] = useState(null);
+  const [exportStart, setExportStart] = useState(todayMidnight);
+  const [exportEnd, setExportEnd] = useState(todayNow);
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
@@ -145,6 +148,20 @@ const getNextCode = () => {
   return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
 };
 
+const handleGenerate = () => {
+  if (!exportStart || !exportEnd) return;
+
+  const start = new Date(exportStart);
+  const end = new Date(exportEnd);
+
+  const filteredUsers = usersData.filter(user => {
+    const userDate = new Date(user.DATE);
+    return userDate >= start && userDate <= end;
+  });
+
+  setUsers(filteredUsers);  // อัปเดต users ให้แสดงเฉพาะข้อมูลที่ตรงช่วงเวลา
+  }
+
 const addOrUpdateData = () => {
 
   const newCode = consCode.trim() ? consCode : getNextCode();
@@ -215,10 +232,8 @@ const addOrUpdateData = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
-              <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' , marginTop: '10px'  , marginLeft: '-15px'}}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '30px' , fontWeight: '500' }}>EXPORT RANGE :</CFormLabel>
+          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '30px' , marginTop: '10px'  , marginLeft: '-15px'}}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '30px' , fontWeight: '500' }}>DATE RANGE :</CFormLabel>
               <CDateRangePicker 
                 startDate={exportStart}
                 endDate={exportEnd}
@@ -231,6 +246,14 @@ const addOrUpdateData = () => {
                 locale="th-TH"
               />
             </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' , marginLeft: '40px' }}>
+              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton onClick={handleGenerate} style={{ backgroundColor: '#5856D6', width: '120px', marginLeft: '10px' }}
+            >
+              <span style={{ color: '#FF7F00' }}>✚</span>
+              <span className="always-white-text">Generate</span>
+            </CButton>
+
               {/*<CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>*/}
             </div>
             <SmartTableSelectableExample

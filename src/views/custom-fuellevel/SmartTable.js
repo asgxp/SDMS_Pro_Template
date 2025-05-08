@@ -27,10 +27,10 @@ const SmartTable = () => {
   const [fuelLevelCode, setFuelLevelCode] = useState('');
   const [branch, setBranch] = useState('');
   const [tank, setTank] = useState('');
-  const [dateStart, setDateStart] = useState(todayMidnight);
-  const [dateEnd, setDateEnd] = useState(todayNow);
-  const [exportStart, setExportStart] = useState(null);
-  const [exportEnd, setExportEnd] = useState(null);
+  const [dateStart, setDateStart] = useState('');
+  const [dateEnd, setDateEnd] = useState('');
+  const [exportStart, setExportStart] = useState(todayMidnight);
+  const [exportEnd, setExportEnd] = useState(todayNow);
   const [now, setNow] = useState('');
   const [oilL, setOilL] = useState('');
   const [oilP, setOilP] = useState('')
@@ -104,8 +104,8 @@ const SmartTable = () => {
       const nowTime = new Date(user.NOW);
   
       return (
-        (startTime >= start && startTime <= end) ||
-        (endTime >= start && endTime <= end) ||
+        /*(startTime >= start && startTime <= end) ||
+        (endTime >= start && endTime <= end) ||*/
         (nowTime >= start && nowTime <= end)
       );
     });
@@ -229,30 +229,45 @@ const SmartTable = () => {
     return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
   };
   const handleGenerate = () => {
-    if (dateStart && dateEnd) {
-      const granularity = getChartGranularity(new Date(dateStart), new Date(dateEnd));
-      setChartGranularity(granularity);
-      setGenerateTrigger(prev => !prev); // ทำให้ MainChart รีโหลดใหม่
-    }
-  };
-  const getChartGranularity = (startDate, endDate) => {
-    const diffMs = endDate - startDate;
-    const diffMinutes = diffMs / (1000 * 60);
-    const diffHours = diffMs / (1000 * 60 * 60); // ชั่วโมง
-    const diffDays = diffMs / (1000 * 60 * 60 * 24); // วัน
-    const diffMonths = diffDays / 30; // เดือน
+    if (!exportStart || !exportEnd) return;
   
-    if (diffHours <= 12) {
-      return 'minute-1'; // ทุก 1 นาที
-    } else if (diffHours <= 24) {
-      return 'minute-5'; // ทุก 5 นาที
-    } else if (diffDays <= 7) {
-      return 'hour';     // รายชั่วโมง
-    } else if (diffDays <= 90) {
-      return 'day';      // รายวัน
-    } else {
-      return 'month';    // รายเดือน
-    }
+    const start = new Date(exportStart);
+    const end = new Date(exportEnd);
+  
+    // 1. ตั้งค่า granularity และ trigger chart reload
+    const granularity = getChartGranularity(start, end);
+    setChartGranularity(granularity);
+    setGenerateTrigger(prev => !prev);
+  
+    // 2. กรอง usersData ตามช่วงวันที่ และอัปเดต users
+    const filteredUsers = usersData.filter(user => {
+      const userDate = new Date(user.DATE);
+      return userDate >= start && userDate <= end;
+    });
+  
+    setUsers(filteredUsers);
+  };
+
+  const getChartGranularity = (startDate, endDate) => {{
+      const diffMs = endDate - startDate;
+      const diffMinutes = diffMs / (1000 * 60);
+      const diffHours = diffMs / (1000 * 60 * 60); // ชั่วโมง
+      const diffDays = diffMs / (1000 * 60 * 60 * 24); // วัน
+    
+      if (diffHours <= 12) {
+        return 'minute-1'; // ทุก 1 นาที
+      } else if (diffHours <= 24) {
+        return 'minute-5'; // ทุก 5 นาที
+      } else if (diffDays <= 7) {
+        return 'hour';     // รายชั่วโมง
+      } else if (diffDays <= 30) {
+        return 'day';      // รายวัน
+      } else if (diffDays <= 183) { // 6 เดือน ≈ 183 วัน
+        return 'day-7';     // รายสัปดาห์ (ช่วงละ 7 วัน)
+      } else {
+        return 'month';    // รายเดือน
+      }
+    };
   };
 const addOrUpdateData = () => {
   const newCode = fuelLevelCode.trim() ? fuelLevelCode : getNextCode();
@@ -353,23 +368,7 @@ const addOrUpdateData = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
-              <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' , marginTop: '10px'  , marginLeft: '-15px'}}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '30px' , fontWeight: '500' }}>EXPORT RANGE :</CFormLabel>
-              <CDateRangePicker 
-                startDate={exportStart}
-                endDate={exportEnd}
-                onStartDateChange={(date) => setExportStart(date)}
-                onEndDateChange={(date) => setExportEnd(date)}
-                timepicker={true}
-                portal={false}
-                inputDateParse={(date) => parse(date, 'yyyy/MM/dd HH:mm:ss', new Date())}
-                inputDateFormat={(date) => format(new Date(date), 'yyyy/MM/dd HH:mm:ss')}
-                locale="th-TH"
-              />
-            </div>
-            </div>
+
             <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px', marginTop: '30px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
@@ -396,10 +395,10 @@ const addOrUpdateData = () => {
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '30px' , fontWeight: '500' }}>DATE RANGE :</CFormLabel>
               <CDateRangePicker 
-                startDate={dateStart}
-                endDate={dateEnd}
-                onStartDateChange={(date) => setDateStart(date)}
-                onEndDateChange={(date) => setDateEnd(date)}
+                startDate={exportStart}
+                endDate={exportEnd}
+                onStartDateChange={(date) => setExportStart(date)}
+                onEndDateChange={(date) => setExportEnd(date)}
                 timepicker={true}
                 portal={false}
                 inputDateParse={(date) => parse(date, 'yyyy/MM/dd HH:mm:ss', new Date())}
@@ -407,16 +406,20 @@ const addOrUpdateData = () => {
                 locale="th-TH"
               />
             </div>
-            <CButton
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
+              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' , marginLeft: '40px'}} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton
               onClick={handleGenerate}
-              style={{ backgroundColor: '#5856D6', width: '120px', marginLeft: '40px' }}
+              style={{ backgroundColor: '#5856D6', width: '120px', marginLeft: '10px' }}
             >
               <span style={{ color: '#FF7F00' }}>✚</span>
               <span className="always-white-text">Generate</span>
             </CButton>
+            </div>
+
             <MainChart
-              startDate={dateStart}
-              endDate={dateEnd}
+              startDate={exportStart}
+              endDate={exportEnd}
               granularity={chartGranularity}
               trigger={generateTrigger}
             />

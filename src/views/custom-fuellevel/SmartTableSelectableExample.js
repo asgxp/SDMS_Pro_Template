@@ -102,7 +102,7 @@ const handleEdit = () => {
 };
 
 const openEditModal = (targetUser) => {
-  const permission = user?.LEVEL?.VIPT_ReceivingOil || '----'; // จาก useAuth()
+  const permission = user?.LEVEL?.VIPT_Probe || '----'; // จาก useAuth()
 
   if (permission.includes('E')) {
     setUserToEdit(targetUser);
@@ -128,7 +128,7 @@ const openEditModal = (targetUser) => {
   };
   
   const openDeleteModal = (id) => {
-    if (user?.LEVEL?.VIPT_ReceivingOil?.includes('D')) {
+    if (user?.LEVEL?.VIPT_Probe?.includes('D')) {
     setUserToDelete(id);
     setDeleteModalOpen(true);
   } else {

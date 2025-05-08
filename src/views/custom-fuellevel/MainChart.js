@@ -44,7 +44,7 @@ const MainChart = ({ startDate, endDate, granularity, trigger }) => {
           case 'hour':
             label = current.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             current.setHours(current.getHours() + 1)
-            break
+            break;
           case 'second':
             label = current.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
              current.setSeconds(current.getSeconds() + 1);
@@ -62,16 +62,23 @@ const MainChart = ({ startDate, endDate, granularity, trigger }) => {
              label = current.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
              current.setMinutes(current.getMinutes() + 5);
              break;
-          case 'day':
+          case 'day': {
             const day = current.toLocaleString('en-US', { day: 'numeric' })
             const month = current.toLocaleString('en-US', { month: 'long' })
             label = `${day} ${month}`
             current.setDate(current.getDate() + 1)
-            break
+            break;
+          }
+          case 'day-7':
+            const day = current.toLocaleString('en-US', { day: 'numeric' });
+            const month = current.toLocaleString('en-US', { month: 'long' });
+            label = `${day} ${month}`;
+            current.setDate(current.getDate() + 7);
+            break;
           case 'month':
             label = current.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
             current.setMonth(current.getMonth() + 1)
-            break
+            break;
           default:
             label = current.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })
             current.setDate(current.getDate() + 1)
