@@ -15,6 +15,7 @@ import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { Liquid } from '@ant-design/plots';
+import '../../scss/style.scss';
 /*import { color } from 'html2canvas/dist/types/css/types/color.js';*/
 
 const SmartTable = () => {
@@ -43,24 +44,22 @@ const SmartTable = () => {
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [isDarkMode, setIsDarkMode] = useState(document.documentElement.getAttribute('data-coreui-theme') === 'dark');
 
-  const DemoLiquid = ({ waterColor , percent}) => {
-    const [theme, setTheme] = useState(document.documentElement.getAttribute("data-coreui-theme"));
-  
-    useEffect(() => {
-      const observer = new MutationObserver(() => {
-        const currentTheme = document.documentElement.getAttribute("data-coreui-theme");
-        setTheme(currentTheme);
-      });
-  
-      observer.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-coreui-theme'],
-      });
-  
-      return () => observer.disconnect();
-    }, []);
-  
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDarkMode(document.documentElement.getAttribute('data-coreui-theme') === 'dark');
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-coreui-theme'],
+    });
+
+    return () => observer.disconnect(); // Cleanup observer เมื่อ Component Unmount
+  }, []);
+
+  const DemoLiquid = ({ waterColor , percent }) => {
     const config = {
       percent: percent,
       width: 150,
@@ -69,7 +68,7 @@ const SmartTable = () => {
         outlineBorder: 4,
         outlineDistance: 2,
         waveLength: 100,
-        textFill:' #003366',
+        textFill: isDarkMode ? '#ffffff' : '#003366',
         fill: waterColor, // สีของน้ำ
         stroke: waterColor, // สีของน้ำ
       },
@@ -118,10 +117,10 @@ const SmartTable = () => {
 <CRow className="mb-4 g-5">
   {/* Tank 1 */}
   <CCol xs="12" md="6">
-    <CRow className="g-0">
-      {/* Fuel Type */}
-      <CCol xs="12" md="4">
-        <CCard className="text-center h-100" style={{ borderRadius: '10px', padding: '1rem' }}>
+  <CRow className="g-0">
+    {/* Fuel Type */}
+    <CCol xs="12" md="4">
+      <CCard className="text-center h-100 tank-card">
         <div className="status-dot"
           style={{
             position: 'absolute',
@@ -133,105 +132,32 @@ const SmartTable = () => {
             backgroundColor: 'green', // ใช้สถานะจริงตรงนี้
             zIndex: 1,
           }}
-        ></div>
-          <DemoLiquid waterColor="#45b6fe" percent={0.8}/>
-          <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
-          <div>ดีเซล</div>
-        </CCard>
-      </CCol>
-
-      {/* Tank Info */}
-      <CCol xs="12" md="8">
-        <CCard className="h-100" style={{ borderRadius: '10px', padding: '1rem' }}>
-
-          <div style={{ marginBottom: '1rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <h5 style={{ fontWeight: '600', margin: 0 }}>TANK 1: Regular</h5>
-            <h5 style={{ fontWeight: '600', margin: 0 }}>10000.00 L</h5>
-          </div>
-            <div><strong>Branch:</strong> สถานีลาดพร้าว 95</div>
-          </div>
-          <CRow className="g-2">
-            <CCol xs="6" md="4">
-              <CCard className="text-center" style={{ borderRadius: '10px', padding: '0.5rem' }}>
-                <div style={{ fontSize: '14px' }}><strong>VOLUME</strong></div>
-                <div style={{ fontSize: '15px' }}>8000.00 L</div>
-                <div style={{ marginTop: '1rem' , fontSize: '14px' }}><strong>FUEL HEIGHT</strong></div>
-                <div style={{ fontSize: '15px' }}>39 mm</div>
-              </CCard>
-            </CCol>
-            <CCol xs="6" md="4">
-              <CCard className="text-center" style={{ borderRadius: '10px', padding: '0.5rem' }}>
-                <div style={{ fontSize: '14px' }}><strong>WATER</strong></div>
-                <div style={{ fontSize: '15px' }}>200.00 L</div>
-                <div style={{ marginTop: '1rem' , fontSize: '14px' }}><strong>WATER HEIGHT</strong></div>
-                <div style={{ fontSize: '15px' }}>2 mm</div>
-              </CCard>
-            </CCol>
-            <CCol xs="6" md="4">
-              <CCard className="text-center" style={{ borderRadius: '10px', padding: '0.5rem' }}>
-                <div style={{ fontSize: '14px' }}><strong>ULLAGE</strong></div>
-                <div style={{ fontSize: '15px' }}>1800.00 L</div>
-                <div style={{ marginTop: '1rem' , fontSize: '14px'  }}><strong>TEMPERATURE</strong></div>
-                <div style={{ fontSize: '15px' }}>34 C</div>
-              </CCard>
-            </CCol>
-          </CRow>
-        </CCard>
-      </CCol>
-    </CRow>
-  </CCol>
-
-  {/* Tank 2 */}
-  <CCol xs="12" md="6">
-  <CRow className="g-0">
-    {/* Fuel Type */}
-    <CCol xs="12" md="4">
-      <CCard
-        className="text-center h-100"
-        style={{
-          borderRadius: '10px',
-          padding: '1rem',
-          backgroundColor: '#f0f4f8', // ฟ้าอ่อน
-          color: '#003366', // ฟ้าน้ำเงินเข้ม
-        }}
-      >
-        <div className="status-dot"
-          style={{
-            position: 'absolute',
-            top: '10px',
-            left: '10px',
-            width: '12px',
-            height: '12px',
-            borderRadius: '50%',
-            backgroundColor: 'red', // ใช้สถานะจริงตรงนี้
-            zIndex: 1,
-          }}
         />
-        <DemoLiquid waterColor="#72cc50" percent={0.62}/>
+        <DemoLiquid waterColor="#45b6fe" percent={0.80}/>
         <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
-        <div>แก๊สโซฮอล์ 91</div>
+        <div>ดีเซล</div>
       </CCard>
     </CCol>
 
     {/* Tank Info */}
+    
     <CCol xs="12" md="8">
       <CCard
         className="h-100"
         style={{
           borderRadius: '10px',
           padding: '1rem',
-          backgroundColor: '#ffffff',
+          backgroundColor: isDarkMode ? '#212631' : '#ffffff',
           boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
         }}
       >
         <div style={{ marginBottom: '1rem' }}>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: '#003366' }}>TANK 2: 91</h5>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: '#555' }}>8000.00 L</h5>
+            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#003366' }}>TANK 1: ดีเซล</h5>
+            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#555' }}>10000.00 L</h5>
           </div>
-          <div style={{ color: '#555' }}>
+          <div style={{ color: isDarkMode ? '#ffffff' : '#555' }}>
             <strong>Branch:</strong> สถานีลาดพร้าว 95
           </div>
         </div>
@@ -243,18 +169,18 @@ const SmartTable = () => {
               style={{
                 borderRadius: '10px',
                 padding: '0.5rem',
-                backgroundColor: '#f9fbfc',
+                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
                 color: '#333',
               }}
             >
-              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>VOLUME</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>5000.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>8000.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>FUEL HEIGHT</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>28 mm</div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>39 mm</div>
             </CCard>
           </CCol>
 
@@ -265,18 +191,18 @@ const SmartTable = () => {
               style={{
                 borderRadius: '10px',
                 padding: '0.5rem',
-                backgroundColor: '#f9fbfc',
+                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
                 color: '#333',
               }}
             >
-              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>WATER</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>100.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>200.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>WATER HEIGHT</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>1 mm</div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>2 mm</div>
             </CCard>
           </CCol>
 
@@ -287,18 +213,136 @@ const SmartTable = () => {
               style={{
                 borderRadius: '10px',
                 padding: '0.5rem',
-                backgroundColor: '#f9fbfc',
+                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
                 color: '#333',
               }}
             >
-              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>ULLAGE</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>2900.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>1800.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>TEMPERATURE</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>32 C</div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>34 C</div>
+            </CCard>
+          </CCol>
+        </CRow>
+      </CCard>
+    </CCol>
+  </CRow>
+</CCol>
+
+  {/* Tank 2 */}
+  <CCol xs="12" md="6">
+  <CRow className="g-0">
+    {/* Fuel Type */}
+    <CCol xs="12" md="4">
+      <CCard className="text-center h-100 tank-card">
+        <div className="status-dot"
+          style={{
+            position: 'absolute',
+            top: '10px',
+            left: '10px',
+            width: '12px',
+            height: '12px',
+            borderRadius: '50%',
+            backgroundColor: 'green', // ใช้สถานะจริงตรงนี้
+            zIndex: 1,
+          }}
+        />
+        <DemoLiquid waterColor="#72cc50" percent={0.62}/>
+        <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
+        <div>แก๊สโซฮอล์ 91</div>
+      </CCard>
+    </CCol>
+
+    {/* Tank Info */}
+    
+    <CCol xs="12" md="8">
+      <CCard
+        className="h-100"
+        style={{
+          borderRadius: '10px',
+          padding: '1rem',
+          backgroundColor: isDarkMode ? '#212631' : '#ffffff',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+        }}
+      >
+        <div style={{ marginBottom: '1rem' }}>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#003366' }}>TANK 2: 91</h5>
+            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#555' }}>8000.00 L</h5>
+          </div>
+          <div style={{ color: isDarkMode ? '#ffffff' : '#555' }}>
+            <strong>Branch:</strong> สถานีลาดพร้าว 95
+          </div>
+        </div>
+        <CRow className="g-2">
+          {/* VOLUME + CAPACITY */}
+          <CCol xs="6" md="4">
+            <CCard
+              className="text-center"
+              style={{
+                borderRadius: '10px',
+                padding: '0.5rem',
+                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
+                color: '#333',
+              }}
+            >
+              <div style={{ fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
+                <strong>VOLUME</strong>
+              </div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>5000.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
+                <strong>FUEL HEIGHT</strong>
+              </div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>28 mm</div>
+            </CCard>
+          </CCol>
+
+          {/* HEIGHTS */}
+          <CCol xs="6" md="4">
+            <CCard
+              className="text-center"
+              style={{
+                borderRadius: '10px',
+                padding: '0.5rem',
+                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
+                color: '#333',
+              }}
+            >
+              <div style={{ fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
+                <strong>WATER</strong>
+              </div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>100.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
+                <strong>WATER HEIGHT</strong>
+              </div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>1 mm</div>
+            </CCard>
+          </CCol>
+
+          {/* ULLAGE + TEMP */}
+          <CCol xs="6" md="4">
+            <CCard
+              className="text-center"
+              style={{
+                borderRadius: '10px',
+                padding: '0.5rem',
+                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
+                color: '#333',
+              }}
+            >
+              <div style={{ fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
+                <strong>ULLAGE</strong>
+              </div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>2900.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
+                <strong>TEMPERATURE</strong>
+              </div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>32 C</div>
             </CCard>
           </CCol>
         </CRow>
@@ -312,15 +356,7 @@ const SmartTable = () => {
   <CRow className="g-0">
     {/* Fuel Type */}
     <CCol xs="12" md="4">
-      <CCard
-        className="text-center h-100"
-        style={{
-          borderRadius: '10px',
-          padding: '1rem',
-          backgroundColor: '#f0f4f8', // ฟ้าอ่อน
-          color: '#003366', // ฟ้าน้ำเงินเข้ม
-        }}
-      >
+      <CCard className="text-center h-100 tank-card">
         <div className="status-dot"
           style={{
             position: 'absolute',
@@ -329,33 +365,35 @@ const SmartTable = () => {
             width: '12px',
             height: '12px',
             borderRadius: '50%',
-            backgroundColor: 'green', // ใช้สถานะจริงตรงนี้
+            backgroundColor: 'red', // ใช้สถานะจริงตรงนี้
             zIndex: 1,
           }}
         />
-        <DemoLiquid waterColor="#ff991c" percent={0.5}/>
+        <DemoLiquid waterColor="#ff991c" percent={0.50}/>
         <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
         <div>เบนซิน</div>
       </CCard>
     </CCol>
 
     {/* Tank Info */}
+    
     <CCol xs="12" md="8">
       <CCard
         className="h-100"
         style={{
           borderRadius: '10px',
           padding: '1rem',
-          backgroundColor: '#ffffff',
+          backgroundColor: isDarkMode ? '#212631' : '#ffffff',
           boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
         }}
       >
         <div style={{ marginBottom: '1rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: '#003366' }}>TANK 3: เบนซิน</h5>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: '#555' }}>12000.00 L</h5>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#003366' }}>TANK 3: เบนซิน</h5>
+            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#555' }}>12000.00 L</h5>
           </div>
-          <div style={{ color: '#555' }}>
+          <div style={{ color: isDarkMode ? '#ffffff' : '#555' }}>
             <strong>Branch:</strong> สถานีลาดพร้าว 95
           </div>
         </div>
@@ -367,18 +405,18 @@ const SmartTable = () => {
               style={{
                 borderRadius: '10px',
                 padding: '0.5rem',
-                backgroundColor: '#f9fbfc',
+                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
                 color: '#333',
               }}
             >
-              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>VOLUME</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>6000.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>6000.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>FUEL HEIGHT</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>31 mm</div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>31 mm</div>
             </CCard>
           </CCol>
 
@@ -389,18 +427,18 @@ const SmartTable = () => {
               style={{
                 borderRadius: '10px',
                 padding: '0.5rem',
-                backgroundColor: '#f9fbfc',
+                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
                 color: '#333',
               }}
             >
-              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>WATER</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>200.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>200.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>WATER HEIGHT</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>1 mm</div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>1 mm</div>
             </CCard>
           </CCol>
 
@@ -411,18 +449,18 @@ const SmartTable = () => {
               style={{
                 borderRadius: '10px',
                 padding: '0.5rem',
-                backgroundColor: '#f9fbfc',
+                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
                 color: '#333',
               }}
             >
-              <div style={{ fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>ULLAGE</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>5800.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: '#0073b1' }}>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>5800.00 L</div>
+              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ff0000' : '#0073b1' }}>
                 <strong>TEMPERATURE</strong>
               </div>
-              <div style={{ fontSize: '15px' }}>34 C</div>
+              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>34 C</div>
             </CCard>
           </CCol>
         </CRow>
@@ -430,6 +468,7 @@ const SmartTable = () => {
     </CCol>
   </CRow>
 </CCol>
+
 </CRow>
 )}
 { currentView === 'DISPENSER' && (
