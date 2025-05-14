@@ -18,6 +18,7 @@ import { Liquid } from '@ant-design/plots';
 import '../../scss/style.scss';
 /*import { color } from 'html2canvas/dist/types/css/types/color.js';*/
 
+
 const SmartTable = () => {
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
@@ -40,11 +41,22 @@ const SmartTable = () => {
   const [lowAlarm, setLowAlarm] = useState('');
   const [waterHighAlarm, setWaterHighAlarm] = useState('');
   const [currentView, setCurrentView] = useState('TANK');
-  const [selectedBranch, setSelectedBranch] = useState('ลาดพร้าว 95');
+  const [selectedBranch, setSelectedBranch] = useState('ทุกสาขา');
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [isDarkMode, setIsDarkMode] = useState(document.documentElement.getAttribute('data-coreui-theme') === 'dark');
+
+  const branchList = [
+    "ทุกสาขา",
+    "สาขาปตท.สุขุมวิท",
+    "สาขาบางจาก เพลินจิต",
+    "สาขาเชลล์ สีลม",
+    "สาขาเอสโซ่ พระราม9",
+    "สาขาคาลเท็กซ์ เจริญกรุง",
+  ]
+
+  branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
 
 useEffect(() => {
   const checkTheme = () => {
@@ -66,7 +78,8 @@ useEffect(() => {
   return () => observer.disconnect();
 }, []);
 
-  const DemoLiquid = ({ waterColor , percent }) => {
+  const DemoLiquid = ({ waterColor , volume , capacity }) => {
+    const percent = parseFloat((parseFloat(volume) / parseFloat(capacity)).toFixed(2));
     const config = {
       percent: percent,
       width: 150,
@@ -83,6 +96,80 @@ useEffect(() => {
   
     return <Liquid {...config} />;
   };
+const tanks = [
+  {
+    id: 1,
+    name: 'TANK 1: ดีเซล',
+    fuelType: 'ดีเซล',
+    fuelColor: '#45b6fe',
+    status: 'online', // 'online', 'offline', 'no-probe'
+    capacity: '10000.00',
+    volume: '8000.00',
+    system: '8010.00',
+    fuelHeight: '39',
+    water: '200.00',
+    waterHeight: '2',
+    ullage: '1800.00',
+    temperature: '34',
+    branch: 'สาขาเอสโซ่ พระราม9',
+    fuelAlarm: 'High',
+    waterAlarm: undefined,
+  },
+  {
+    id: 2,
+    name: 'TANK 2: 91',
+    fuelType: 'แก๊สโซฮอล์ 91',
+    fuelColor: '#72cc50',
+    status: 'offline',
+    capacity: '8000.00',
+    volume: '5000.00',
+    system: '5100.00',
+    fuelHeight: '28',
+    water: '100.00',
+    waterHeight: '1',
+    ullage: '2900.00',
+    temperature: '32',
+    branch: 'สาขาเอสโซ่ พระราม9',
+    fuelAlarm: 'AlertHigh',
+    waterAlarm: undefined,
+  },
+  {
+    id: 3,
+    name: 'TANK 3: เบนซิน',
+    fuelType: 'เบนซิน',
+    fuelColor: '#ff991c',
+    status: 'no-probe',
+    capacity: '12000.00',
+    volume: '6000.00',
+    system: '5980.00',
+    fuelHeight: '22',
+    water: '80.00',
+    waterHeight: '1',
+    ullage: '3200.00',
+    temperature: '30',
+    branch: 'สาขาเชลล์ สีลม',
+    fuelAlarm: undefined,
+    waterAlarm: undefined,
+  },
+    {
+    id: 4,
+    name: 'TANK 4: 91 (tank 2)',
+    fuelType: 'แก๊สโซฮอล์ 91',
+    fuelColor: '#72cc50',
+    status: 'idle',
+    capacity: '7500.00',
+    volume: '2550.00',
+    system: '2600.00',
+    fuelHeight: '19',
+    water: '50.00',
+    waterHeight: '1',
+    ullage: '4900.00',
+    temperature: '34',
+    branch: 'สาขาเชลล์ สีลม',
+    fuelAlarm: 'Low',
+    waterAlarm: 'High',
+  },
+];
   return (
 <>
 <CRow className="mb-4 align-items-center">
@@ -110,618 +197,315 @@ useEffect(() => {
         onChange={(e) => setSelectedBranch(e.target.value)}
         className="ms-3"
       >
-        <option value="ทุกสถานี">ทุกสถานี</option>
-        <option value="ลาดพร้าว 95">สถานีลาดพร้าว 95</option>
-        <option value="บางนา">สถานีบางนา</option>
-        <option value="รามอินทรา">สถานีรามอินทรา</option>
-        {/* เพิ่มสถานีอื่นๆ ตามต้องการ */}
+        {branchList.map((branchName) => (
+          <option key={branchName} value={branchName}>{branchName}</option>
+        ))}
       </CFormSelect>
     </div>
   </CCol>
 </CRow>
 
-{ currentView === 'TANK' && (
-<CRow className="mb-4 g-5">
-  {/* Tank 1 */}
-  <CCol xs="12" md="6">
-  <CRow className="g-0">
-    {/* Fuel Type */}
-    <CCol xs="12" md="4">
-      <CCard className="text-center h-100 tank-card">
-        <div className="status-dot"
-          style={{
-            position: 'absolute',
-            top: '10px',
-            left: '10px',
-            width: '12px',
-            height: '12px',
-            borderRadius: '50%',
-            backgroundColor: 'green', // ใช้สถานะจริงตรงนี้
-            zIndex: 1,
-          }}
-        />
-        <DemoLiquid waterColor="#45b6fe" percent={0.80}/>
-        <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
-        <div>ดีเซล</div>
-      </CCard>
-    </CCol>
+{
+  currentView === 'TANK' && (
+    <CRow className="mb-4 g-5">
+      {tanks.filter((tank) =>
+        selectedBranch === 'ทุกสาขา' || tank.branch.includes(selectedBranch))
+        .map((tank) => (
+        <CCol xs="12" md="6" key={tank.id}>
+          <CRow className="g-0">
+            {/* Fuel Type Display */}
+            <CCol xs="12" md="4">
+              <CCard className="text-center h-100 tank-card" style={{ position: 'relative' }}>
+                {(tank.status === 'offline' || tank.status === 'no-probe' || tank.status === 'online') && (
+                  <div
+                    className="d-flex align-items-center"
+                    style={{
+                      position: 'absolute',
+                      top: '10px',
+                      left: '10px',
+                      zIndex: 1,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '12px',
+                        height: '12px',
+                        borderRadius: '50%',
+                        backgroundColor: tank.status === 'online' ? 'green' : 'red',
+                        marginRight: tank.status === 'online' ? '0' : '6px',
+                      }}
+                    />
+                    {tank.status !== 'online' && (
+                      <span style={{ fontSize: '13px', fontWeight: 450, color: 'red' }}>
+                        {tank.status === 'offline' ? 'OFFLINE' : 'NO PROBE'}
+                      </span>
+                    )}
+                  </div>
+                )}
+                <DemoLiquid waterColor={tank.fuelColor} volume={tank.volume} capacity={tank.capacity} />
+                <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
+                <div>{tank.fuelType}</div>
+              </CCard>
+            </CCol>
 
-    {/* Tank Info */}
-    
-    <CCol xs="12" md="8">
-      <CCard
-        className="h-100"
-        style={{
-          borderRadius: '10px',
-          padding: '1rem',
-          backgroundColor: isDarkMode ? '#212631' : '#ffffff',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-        }}
-      >
-        <div style={{ marginBottom: '1rem' }}>
+            {/* Tank Info */}
+            <CCol xs="12" md="8">
+              <CCard
+                className="h-100"
+                style={{
+                  borderRadius: '10px',
+                  padding: '1rem',
+                  backgroundColor: isDarkMode ? '#212631' : '#ffffff',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+                }}
+              >
+                <div style={{ marginBottom: '1rem' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '0.5rem',
+                    }}
+                  >
+                    <h5 style={{ fontWeight: '600', margin: 0, color: isDarkMode ? '#ffffff' : '#003366' }}>
+                      {tank.name}
+                    </h5>
+                    {/* SYSTEM VALUE */}
+                    <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#555' }}>
+                      {tank.capacity} L
+                    </h5>
+                  </div>
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    rowGap: '0.25rem',
+                    fontSize: '14px',
+                    color: isDarkMode ? '#ffffff' : '#555',
+                  }}>
+                    <div><strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>Branch:</strong> {tank.branch}</div>
+                    <div><strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>System Volume:</strong> {tank.system} L</div>
+                  </div>
+                </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#003366' }}>TANK 1: ดีเซล</h5>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#555' }}>10000.00 L</h5>
+                <CRow className="g-2">
+                  {/* VOLUME + FUEL HEIGHT */}
+                  <CCol xs="6" md="4">
+                    <CCard
+                      className="text-center"
+                      style={{
+                        borderRadius: '10px',
+                        padding: '0.5rem',
+                        backgroundColor: isDarkMode ? '#212631' : '#f9fbfc',
+                        opacity: tank.status !== 'online' ? 0.5 : 1,
+                        filter: tank.status !== 'online' ? 'grayscale(100%)' : 'none',
+                      }}
+                    >
+                      <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
+                        <strong>VOLUME</strong>
+                      </div>
+                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
+                        {tank.volume} L
+                      </div>
+                      <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
+                        <strong>FUEL HEIGHT</strong>
+                      </div>
+                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
+                        {tank.fuelHeight} mm
+                      </div>
+                    </CCard>
+                  </CCol>
+
+                  {/* WATER + WATER HEIGHT */}
+                  <CCol xs="6" md="4">
+                    <CCard
+                      className="text-center"
+                      style={{
+                        borderRadius: '10px',
+                        padding: '0.5rem',
+                        backgroundColor: isDarkMode ? '#212631' : '#f9fbfc',
+                        opacity: tank.status !== 'online' ? 0.5 : 1,
+                        filter: tank.status !== 'online' ? 'grayscale(100%)' : 'none',
+                      }}
+                    >
+                      <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
+                        <strong>WATER</strong>
+                      </div>
+                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
+                        {tank.water} L
+                      </div>
+                      <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
+                        <strong>WATER HEIGHT</strong>
+                      </div>
+                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
+                        {tank.waterHeight} mm
+                      </div>
+                    </CCard>
+                  </CCol>
+
+                  {/* ULLAGE + TEMPERATURE */}
+                  <CCol xs="6" md="4">
+                    <CCard
+                      className="text-center"
+                      style={{
+                        borderRadius: '10px',
+                        padding: '0.5rem',
+                        backgroundColor: isDarkMode ? '#212631' : '#f9fbfc',
+                        opacity: tank.status !== 'online' ? 0.5 : 1,
+                        filter: tank.status !== 'online' ? 'grayscale(100%)' : 'none',
+                      }}
+                    >
+                      <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
+                        <strong>ULLAGE</strong>
+                      </div>
+                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
+                        {tank.ullage} L
+                      </div>
+                      <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
+                        <strong>TEMPERATURE</strong>
+                      </div>
+                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
+                        {tank.temperature} C
+                      </div>
+                    </CCard>
+                  </CCol>
+
+                  {/* ALARMS */}
+                  <CCol xs="12">
+                    <div className="d-flex justify-content-between mt-3">
+                      <div
+                        style={{
+                          fontSize: '14px',
+                          color:
+                            tank.fuelAlarm === 'High' || tank.fuelAlarm === 'Low'
+                              ? 'crimson'
+                              : tank.fuelAlarm === 'AlertHigh'
+                              ? '#fc5404'
+                              : '#28a745',
+                          fontWeight: 'bold',
+                        }}
+                      >
+                        {tank.fuelAlarm === 'High' && 'Fuel Alarm: High'}
+                        {tank.fuelAlarm === 'Low' && 'Fuel Alarm: Low'}
+                        {tank.fuelAlarm === 'AlertHigh' && 'Fuel Alert: High'}
+                        {!['High', 'Low', 'AlertHigh'].includes(tank.fuelAlarm) && 'Fuel Alarm: Normal'}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '14px',
+                          color: tank.waterAlarm === 'High' ? 'crimson' : '#28a745',
+                          fontWeight: 'bold',
+                        }}
+                      >
+                        {tank.waterAlarm === 'High'
+                          ? 'Water Alarm: High'
+                          : 'Water Alarm: Normal'}
+                      </div>
+                    </div>
+                  </CCol>
+                </CRow>
+              </CCard>
+            </CCol>
+          </CRow>
+        </CCol>
+      ))}
+    </CRow>
+  )
+}
+{
+  currentView === 'DISPENSER' && (
+    <CRow className="mb-4" style={{ gap: '1rem' }}>
+      {/* บล็อคซ้ายบน: วงกลม */}
+      <CCol xs="12" md="4">
+        <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
+          <DemoLiquid />
+          <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
+          <div>ดีเซล</div>
+        </CCard>
+      </CCol>
+
+      {/* บล็อคขวาบน: หัวข้อ + branch + bar */}
+      <CCol xs="12" md="7">
+        <CCard style={{ borderRadius: '10px', padding: '1rem' }}>
+          <h5 style={{ fontWeight: '600' }}>TANK 1: Regular</h5>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <strong>Branch:</strong> สาขาบางจาก เพลินจิต
           </div>
-          <div style={{ color: isDarkMode ? '#ffffff' : '#555' }}>
-            <strong>Branch:</strong> สถานีลาดพร้าว 95
+          <div>
+            <div style={{ color: 'red', fontWeight: 'bold' }}>% FILL UP</div>
+            <div style={{ fontSize: '28px', color: 'crimson', fontWeight: 'bold' }}>58.68%</div>
+            <div
+              style={{
+                background: '#b3ecb3',
+                borderRadius: '30px',
+                height: '25px',
+                width: '100%',
+                marginBottom: '0.5rem',
+                boxShadow: 'inset 0 0 3px #555',
+              }}
+            >
+              <div
+                style={{
+                  height: '100%',
+                  width: '58.68%',
+                  backgroundColor: 'green',
+                  borderRadius: '30px',
+                }}
+              />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>PRICE: 10.00 ฿/L</span>
+              <span>ORDER: 100.00 L</span>
+            </div>
           </div>
-        </div>
-        <CRow className="g-2">
-          {/* VOLUME + CAPACITY */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>VOLUME</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>8000.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>FUEL HEIGHT</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>39 mm</div>
-            </CCard>
-          </CCol>
+        </CCard>
+      </CCol>
 
-          {/* HEIGHTS */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>WATER</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>200.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>WATER HEIGHT</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>2 mm</div>
-            </CCard>
-          </CCol>
-
-          {/* ULLAGE + TEMP */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>ULLAGE</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>1800.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>TEMPERATURE</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>34 C</div>
-            </CCard>
-          </CCol>
-        </CRow>
-      </CCard>
-    </CCol>
-  </CRow>
-</CCol>
-
-  {/* Tank 2 */}
-  <CCol xs="12" md="6">
-  <CRow className="g-0">
-    {/* Fuel Type */}
-    <CCol xs="12" md="4">
-      <CCard className="text-center h-100 tank-card"  style={{ position: 'relative' }}>
-      <div className="d-flex align-items-center"
-        style={{
-          position: 'absolute',
-          top: '10px',
-          left: '10px',
-          zIndex: 1,
-        }}
-      >
-      <div
-        style={{
-          width: '12px',
-          height: '12px',
-          borderRadius: '50%',
-          backgroundColor: 'red',
-          marginRight: '6px',
-        }}
-      ></div>
-    <span style={{ fontSize: '13px', fontWeight: 450, color: 'red' }}>OFFLINE</span>
-  </div>
-
-        <DemoLiquid waterColor="#72cc50" percent={0.62}/>
-        <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
-        <div>แก๊สโซฮอล์ 91</div>
-      </CCard>
-    </CCol>
-
-    {/* Tank Info */}
-    
-    <CCol xs="12" md="8">
-      <CCard
-        className="h-100"
-        style={{
-          borderRadius: '10px',
-          padding: '1rem',
-          backgroundColor: isDarkMode ? '#212631' : '#ffffff',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-        }}
-      >
-        <div style={{ marginBottom: '1rem' }}>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#003366' }}>TANK 2: 91</h5>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#555' }}>8000.00 L</h5>
+      {/* กล่องซ้ายล่าง 1: Volume/Capacity */}
+      <CCol xs="6" md="4">
+        <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
+          <div>
+            <strong>VOLUME</strong>
           </div>
-          <div style={{ color: isDarkMode ? '#ffffff' : '#555' }}>
-            <strong>Branch:</strong> สถานีลาดพร้าว 95
+          <div>8000.00 L</div>
+          <div style={{ marginTop: '1rem' }}>
+            <strong>CAPACITY</strong>
           </div>
-        </div>
-        <CRow className="g-2">
-          {/* VOLUME + CAPACITY */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>VOLUME</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>5000.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>FUEL HEIGHT</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>28 mm</div>
-            </CCard>
-          </CCol>
+          <div>10000.00 L</div>
+        </CCard>
+      </CCol>
 
-          {/* HEIGHTS */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>WATER</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>100.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>WATER HEIGHT</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>1 mm</div>
-            </CCard>
-          </CCol>
-
-          {/* ULLAGE + TEMP */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>ULLAGE</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>2900.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>TEMPERATURE</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>32 C</div>
-            </CCard>
-          </CCol>
-        </CRow>
-      </CCard>
-    </CCol>
-  </CRow>
-</CCol>
-
-  {/* Tank 3 */}
-  <CCol xs="12" md="6">
-  <CRow className="g-0">
-    {/* Fuel Type */}
-    <CCol xs="12" md="4">
-    <CCard className="text-center h-100 tank-card"  style={{ position: 'relative' }}>
-      <div className="d-flex align-items-center"
-        style={{
-          position: 'absolute',
-          top: '10px',
-          left: '10px',
-          zIndex: 1,
-        }}
-      >
-      <div
-        style={{
-          width: '12px',
-          height: '12px',
-          borderRadius: '50%',
-          backgroundColor: 'red',
-          marginRight: '6px',
-        }}
-      ></div>
-    <span style={{ fontSize: '13px', fontWeight: 450, color: 'red' }}>NO PROBE</span>
-  </div>
-        <DemoLiquid waterColor="#ff991c" percent={0.50}/>
-        <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
-        <div>เบนซิน</div>
-      </CCard>
-    </CCol>
-
-    {/* Tank Info */}
-    
-    <CCol xs="12" md="8">
-      <CCard
-        className="h-100"
-        style={{
-          borderRadius: '10px',
-          padding: '1rem',
-          backgroundColor: isDarkMode ? '#212631' : '#ffffff',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-        }}
-      >
-        <div style={{ marginBottom: '1rem' }}>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#003366' }}>TANK 3: เบนซิน</h5>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#555' }}>12000.00 L</h5>
+      {/* กล่องล่าง 2: Fuel Height / Water Height */}
+      <CCol xs="6" md="3">
+        <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
+          <div>
+            <strong>FUEL HEIGHT</strong>
           </div>
-          <div style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            rowGap: '0.25rem',
-            fontSize: '14px',
-            color: isDarkMode ? '#ffffff' : '#555',
-          }}>
-            <div><strong>Branch:</strong> สถานีลาดพร้าว 95</div>
-            <div style={{ color: isDarkMode ? '#ffffff' : '#555' }}><strong>System Volume:</strong> 5980.00 L</div>
+          <div>39 mm</div>
+          <div style={{ marginTop: '1rem' }}>
+            <strong>WATER HEIGHT</strong>
           </div>
-        </div>
-        <CRow className="g-2">
-          {/* VOLUME + CAPACITY */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>VOLUME</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>6000.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>FUEL HEIGHT</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>31 mm</div>
-            </CCard>
-          </CCol>
+          <div>2 mm</div>
+        </CCard>
+      </CCol>
 
-          {/* HEIGHTS */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>WATER</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>200.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>WATER HEIGHT</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>1 mm</div>
-            </CCard>
-          </CCol>
-
-          {/* ULLAGE + TEMP */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>ULLAGE</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>5800.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>TEMPERATURE</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>34 C</div>
-            </CCard>
-          </CCol>
-        </CRow>
-        <div
-          style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          rowGap: '0.25rem',
-          fontSize: '14px',
-          fontWeight: 500,
-          marginTop: '1rem',
-          }}
-        >
-        <div style={{ display: 'flex', alignItems: 'center', color: '#ff0000' }}>
-        <div
-          style={{
-          width: '10px',  
-          height: '10px',
-          borderRadius: '50%',
-          backgroundColor: '#ff0000',
-          marginRight: '6px',
-          }}
-        ></div>
-        Fuel high alarm
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', color: '#225eca' }}>
-        <div
-          style={{
-          width: '10px',
-          height: '10px',
-          borderRadius: '50%',
-          backgroundColor: '#225eca',
-          marginRight: '6px',
-          }}
-        ></div>
-        Water high alarm
-        </div>
-        </div>
-      </CCard>
-    </CCol>
-  </CRow>
-</CCol>
-
-  {/* Tank 4 */}
-  <CCol xs="12" md="6">
-  <CRow className="g-0">
-    {/* Fuel Type */}
-    <CCol xs="12" md="4">
-      <CCard className="text-center h-100 tank-card">
-        <DemoLiquid waterColor="#72cc50" percent={0.34}/>
-        <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
-        <div>แก๊สโซฮอล์ 91</div>
-      </CCard>
-    </CCol>
-
-    {/* Tank Info */}
-    
-    <CCol xs="12" md="8">
-      <CCard
-        className="h-100"
-        style={{
-          borderRadius: '10px',
-          padding: '1rem',
-          backgroundColor: isDarkMode ? '#212631' : '#ffffff',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-        }}
-      >
-        <div style={{ marginBottom: '1rem' }}>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#003366' }}>TANK 4: 91 (tank 2)</h5>
-            <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#555' }}>7500.00 L</h5>
+      {/* กล่องล่าง 3: Ullage / Temp */}
+      <CCol xs="6" md="3">
+        <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
+          <div>
+            <strong>ULLAGE</strong>
           </div>
-          <div style={{ color: isDarkMode ? '#ffffff' : '#555' }}>
-            <strong>Branch:</strong> สถานีลาดพร้าว 95
+          <div>1800.00 L</div>
+          <div style={{ marginTop: '1rem' }}>
+            <strong>TEMPERATURE</strong>
           </div>
-        </div>
-        <CRow className="g-2">
-          {/* VOLUME + CAPACITY */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>VOLUME</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>2550.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>FUEL HEIGHT</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>19 mm</div>
-            </CCard>
-          </CCol>
-
-          {/* HEIGHTS */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>WATER</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>50.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>WATER HEIGHT</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>1 mm</div>
-            </CCard>
-          </CCol>
-
-          {/* ULLAGE + TEMP */}
-          <CCol xs="6" md="4">
-            <CCard
-              className="text-center"
-              style={{
-                borderRadius: '10px',
-                padding: '0.5rem',
-                backgroundColor:  isDarkMode ? '#212631' :'#f9fbfc',
-                color: '#333',
-              }}
-            >
-              <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>ULLAGE</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>4900.00 L</div>
-              <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                <strong>TEMPERATURE</strong>
-              </div>
-              <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>29 C</div>
-            </CCard>
-          </CCol>
-        </CRow>
-      </CCard>
-    </CCol>
-  </CRow>
-</CCol>
-
-</CRow>
-)}
-{ currentView === 'DISPENSER' && (
-  <CRow className="mb-4" style={{ gap: '1rem' }}>
-  {/* บล็อคซ้ายบน: วงกลม */}
-  <CCol xs="12" md="4">
-    <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
-      <DemoLiquid />
-      <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
-      <div>ดีเซล</div>
-    </CCard>
-  </CCol>
-
-  {/* บล็อคขวาบน: หัวข้อ + branch + bar */}
-  <CCol xs="12" md="7">
-    <CCard style={{ borderRadius: '10px', padding: '1rem' }}>
-      <h5 style={{ fontWeight: '600' }}>TANK 1: Regular</h5>
-      <div style={{ marginBottom: '0.5rem' }}>
-        <strong>Branch:</strong> สถานีลาดพร้าว 95
-      </div>
-      <div>
-        <div style={{ color: 'red', fontWeight: 'bold' }}>% FILL UP</div>
-        <div style={{ fontSize: '28px', color: 'crimson', fontWeight: 'bold' }}>58.68%</div>
-        <div
-          style={{
-            background: '#b3ecb3',
-            borderRadius: '30px',
-            height: '25px',
-            width: '100%',
-            marginBottom: '0.5rem',
-            boxShadow: 'inset 0 0 3px #555',
-          }}
-        >
-          <div
-            style={{
-              height: '100%',
-              width: '58.68%',
-              backgroundColor: 'green',
-              borderRadius: '30px',
-            }}
-          />
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span>PRICE: 10.00 ฿/L</span>
-          <span>ORDER: 100.00 L</span>
-        </div>
-      </div>
-    </CCard>
-  </CCol>
-
-  {/* กล่องซ้ายล่าง 1: Volume/Capacity */}
-  <CCol xs="6" md="4">
-    <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
-      <div><strong>VOLUME</strong></div>
-      <div>8000.00 L</div>
-      <div style={{ marginTop: '1rem' }}><strong>CAPACITY</strong></div>
-      <div>10000.00 L</div>
-    </CCard>
-  </CCol>
-
-  {/* กล่องล่าง 2: Fuel Height / Water Height */}
-  <CCol xs="6" md="3">
-    <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
-      <div><strong>FUEL HEIGHT</strong></div>
-      <div>39 mm</div>
-      <div style={{ marginTop: '1rem' }}><strong>WATER HEIGHT</strong></div>
-      <div>2 mm</div>
-    </CCard>
-  </CCol>
-
-  {/* กล่องล่าง 3: Ullage / Temp */}
-  <CCol xs="6" md="3">
-    <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
-      <div><strong>ULLAGE</strong></div>
-      <div>1800.00 L</div>
-      <div style={{ marginTop: '1rem' }}><strong>TEMPERATURE</strong></div>
-      <div>34 C</div>
-    </CCard>
-  </CCol>
-</CRow>
-)}
+          <div>34 C</div>
+        </CCard>
+      </CCol>
+    </CRow>
+  )
+}
     </>
   );
 };
