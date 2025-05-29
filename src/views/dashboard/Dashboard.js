@@ -1,11 +1,11 @@
-import React from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import classNames from 'classnames'
 import { useTranslation } from 'react-i18next'
 
 import {
-  CAvatar,
   CButton,
   CButtonGroup,
+  CFormSelect,
   CCard,
   CCardBody,
   CCardFooter,
@@ -22,220 +22,312 @@ import {
 } from '@coreui/react-pro'
 import CIcon from '@coreui/icons-react'
 import {
-  cibCcAmex,
-  cibCcApplePay,
-  cibCcMastercard,
-  cibCcPaypal,
-  cibCcStripe,
-  cibCcVisa,
-  cibGoogle,
-  cibFacebook,
-  cibLinkedin,
-  cifBr,
-  cifEs,
-  cifFr,
-  cifIn,
-  cifPl,
-  cifUs,
-  cibTwitter,
   cilCloudDownload,
-  cilPeople,
-  cilUser,
-  cilUserFemale,
 } from '@coreui/icons'
 
-import avatar1 from 'src/assets/images/avatars/1.jpg'
-import avatar2 from 'src/assets/images/avatars/2.jpg'
-import avatar3 from 'src/assets/images/avatars/3.jpg'
-import avatar4 from 'src/assets/images/avatars/4.jpg'
-import avatar5 from 'src/assets/images/avatars/5.jpg'
-import avatar6 from 'src/assets/images/avatars/6.jpg'
+import { CChartPie } from '@coreui/react-chartjs'
 
 import WidgetsBrand from '../widgets/WidgetsBrand'
 import WidgetsDropdown from '../widgets/WidgetsDropdown'
 import MainChart from './MainChart'
+import ChartDataLabels from 'chartjs-plugin-datalabels';
 
 const Dashboard = () => {
   const { t } = useTranslation()
+  const [selectedBranch, setSelectedBranch] = useState('ทุกสาขา')
+  // ตรวจสถานะธีม
+   const getThemeStatus = () => {
+    return document.documentElement.classList.contains('dark') ||
+      document.documentElement.getAttribute('data-coreui-theme') === 'dark'
+  }
+
+  const [isDarkMode, setIsDarkMode] = useState(getThemeStatus())
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDarkMode(getThemeStatus())
+    })
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-coreui-theme', 'class'], // ตรวจทั้ง attribute และ class
+    })
+
+    return () => observer.disconnect()
+  }, [])
 
   const progressExample = [
     {
-      title: t('visits'),
-      value: t('usersCounter', { counter: '29.703' }),
+      title: t('สาขาคาลเท็กซ์ เจริญกรุง'),
+      value: 'Nozzle1 40,000',
       percent: 40,
       color: 'success',
     },
     {
-      title: t('unique'),
-      value: t('usersCounter', { counter: '24.093' }),
-      percent: 20,
+      title: t('สาขาคาลเท็กซ์ เจริญกรุง'),
+      value: 'Nozzle2 41,500',
+      percent: 40.15,
+      color: 'success',
+    },
+    {
+      title: t('สาขาเอสโซ่ พระราม9'),
+      value: 'Nozzle1 40,000',
+      //value: t('usersCounter', { counter: '29.703' }),
+      percent: 40,
+      color: 'success',
+    },
+    {
+      title: t('สาขาเอสโซ่ พระราม9'),
+      value: 'Nozzle1 20,000',
+      percent: 20, 
       color: 'info',
     },
     {
-      title: t('pageviews'),
-      value: t('viewsCounter', { counter: '78.706' }),
+      title: t('สาขาเอสโซ่ พระราม9'),
+      value: 'Nozzle2 60,000',
       percent: 60,
       color: 'warning',
     },
     {
-      title: t('newUsers'),
-      value: t('usersCounter', { counter: '22.123' }),
+      title: t('สาขาเอสโซ่ พระราม9'),
+      value: 'Nozzle3 80,000',
       percent: 80,
       color: 'danger',
     },
-    { title: t('bounceRate'), value: '', percent: 40.15, color: 'primary' },
+        {
+      title: t('สาขาเชลล์ สีลม'),
+      value: 'Nozzle1 40,000',
+      percent: 40,
+      color: 'success',
+    },
+    {
+      title: t('สาขาเชลล์ สีลม'),
+      value: 'Nozzle2 20,000',
+      percent: 20,
+      color: 'info',
+    },
+    {
+      title: t('สาขาบางจาก เพลินจิต'),
+      value: 'Nozzle1 60,000',
+      percent: 60,
+      color: 'warning',
+    },
+    {
+      title: t('สาขาปตท.สุขุมวิท'),
+      value: 'Nozzle1 80,000',
+      percent: 80,
+      color: 'danger',
+    },
+        {
+      title: t('สาขาปตท.สุขุมวิท'),
+      value: 'Nozzle2 40,000',
+      percent: 40,
+      color: 'success',
+    },
+    {
+      title: t('สาขาปตท.สุขุมวิท'),
+      value: 'Nozzle3 20,000',
+      percent: 20,
+      color: 'info',
+    },
+    {
+      title: t('สาขาปตท.สุขุมวิท'),
+      value: 'Nozzle4 60,000',
+      percent: 60,
+      color: 'warning',
+    },
+    {
+      title: t('สาขาปตท.สุขุมวิท'),
+      value: 'Nozzle5 80,000',
+      percent: 80,
+      color: 'danger',
+    },
   ]
-
+  const last7Days = 5185 ;
   const progressGroupExample1 = [
-    { title: t('monday'), value1: 34, value2: 78 },
-    { title: t('tuesday'), value1: 56, value2: 94 },
-    { title: t('wednesday'), value1: 12, value2: 67 },
-    { title: t('thursday'), value1: 43, value2: 91 },
-    { title: t('friday'), value1: 22, value2: 73 },
-    { title: t('saturday'), value1: 53, value2: 82 },
-    { title: t('sunday'), value1: 9, value2: 69 },
+    { title: t('Monday'), /*icon: cibGoogle,*/ percent: parseInt(parseInt(985)/last7Days*100), value: '985 L' },
+    { title: 'Tuesday', /*icon: cibFacebook,*/ percent: parseInt(parseInt(772)/last7Days*100), value: '772 L' },
+    { title: 'Wednesday', /*icon: cibTwitter,*/ percent: parseInt(parseInt(1155)/last7Days*100), value: '1155 L' },
+    { title: 'Thursday', /*icon: cibLinkedin,*/ percent: parseInt(parseInt(431)/last7Days*100), value: '431 L' },
+    { title: t('Fridayy'), /*icon: cibGoogle,*/ percent: parseInt(parseInt(624)/last7Days*100), value: '624 L' },
+    { title: 'Saturday', /*icon: cibFacebook,*/ percent: parseInt(parseInt(335)/last7Days*100), value: '335 L' },
+    { title: 'Sunday', /*icon: cibTwitter,*/ percent: parseInt(parseInt(883)/last7Days*100), value: '883 L' },
   ]
 
-  const progressGroupExample2 = [
+  /*const progressGroupExample2 = [
     { title: t('male'), icon: cilUser, value: 53 },
     { title: t('female'), icon: cilUserFemale, value: 43 },
   ]
-
+*/
+  const allTruck = 120 ;
   const progressGroupExample3 = [
-    { title: t('organicSearch'), icon: cibGoogle, percent: 56, value: '191,235' },
-    { title: 'Facebook', icon: cibFacebook, percent: 15, value: '51,223' },
-    { title: 'Twitter', icon: cibTwitter, percent: 11, value: '37,564' },
-    { title: 'LinkedIn', icon: cibLinkedin, percent: 8, value: '27,319' },
+    { title: t('January'), /*icon: cibGoogle,*/ percent: parseInt(parseInt(12)/allTruck*100), value: '12' },
+    { title: 'February', /*icon: cibFacebook,*/ percent: parseInt(parseInt(24)/allTruck*100), value: '24' },
+    { title: 'March', /*icon: cibTwitter,*/ percent: parseInt(parseInt(6)/allTruck*100), value: '6' },
+    { title: 'April', /*icon: cibLinkedin,*/ percent: parseInt(parseInt(32)/allTruck*100), value: '32' },
+    { title: t('May'), /*icon: cibGoogle,*/ percent: parseInt(parseInt(41)/allTruck*100), value: '41' },
+    { title: 'June', /*icon: cibFacebook,*/ percent: parseInt(parseInt(33)/allTruck*100), value: '33' },
+    { title: 'July', /*icon: cibTwitter,*/ percent: parseInt(parseInt(32)/allTruck*100), value: '32' },
+    { title: 'August', /*icon: cibLinkedin,*/ percent: parseInt(parseInt(8)/allTruck*100), value: '8' },
+    { title: t('September'), /*icon: cibGoogle,*/ percent: parseInt(parseInt(14)/allTruck*100), value: '14' },
+    { title: 'October', /*icon: cibFacebook,*/ percent: parseInt(parseInt(24)/allTruck*100), value: '24' },
+    { title: 'November', /*icon: cibTwitter,*/ percent: parseInt(parseInt(16)/allTruck*100), value: '16' },
+    { title: 'December', /*icon: cibLinkedin,*/ percent: parseInt(parseInt(27)/allTruck*100), value: '27' },
   ]
 
-  const tableExampleUsagePeriod = (dateStart, dateEnd) => {
-    const formatParams = { date: { year: 'numeric', month: 'short', day: 'numeric' } }
-    return `${t('date', {
-      date: dateStart,
-      formatParams,
-    })} - ${t('date', {
-      date: dateEnd,
-      formatParams,
-    })}`
-  }
-
-  const tableExample = [
-    {
-      avatar: { src: avatar1, status: 'success' },
-      user: {
-        name: 'Yiorgos Avraamu',
-        new: true,
-        registered: t('date', {
-          date: new Date(2023, 0, 10),
-          formatParams: { date: { year: 'numeric', month: 'short', day: 'numeric' } },
-        }),
-      },
-      country: { name: 'USA', flag: cifUs },
-      usage: {
-        value: 50,
-        period: tableExampleUsagePeriod(new Date(2023, 5, 11), new Date(2023, 6, 10)),
-        color: 'success',
-      },
-      payment: { name: 'Mastercard', icon: cibCcMastercard },
-      activity: t('relativeTime', { val: -10, range: 'seconds' }),
-    },
-    {
-      avatar: { src: avatar2, status: 'danger' },
-      user: {
-        name: 'Avram Tarasios',
-        new: false,
-        registered: t('date', {
-          date: new Date(2023, 0, 10),
-          formatParams: { date: { year: 'numeric', month: 'short', day: 'numeric' } },
-        }),
-      },
-      country: { name: 'Brazil', flag: cifBr },
-      usage: {
-        value: 22,
-        period: tableExampleUsagePeriod(new Date(2023, 5, 11), new Date(2023, 6, 10)),
-        color: 'info',
-      },
-      payment: { name: 'Visa', icon: cibCcVisa },
-      activity: t('relativeTime', { val: -5, range: 'minutes' }),
-    },
-    {
-      avatar: { src: avatar3, status: 'warning' },
-      user: {
-        name: 'Quintin Ed',
-        new: true,
-        registered: t('date', {
-          date: new Date(2023, 0, 10),
-          formatParams: { date: { year: 'numeric', month: 'short', day: 'numeric' } },
-        }),
-      },
-      country: { name: 'India', flag: cifIn },
-      usage: {
-        value: 74,
-        period: tableExampleUsagePeriod(new Date(2023, 5, 11), new Date(2023, 6, 10)),
-        color: 'warning',
-      },
-      payment: { name: 'Stripe', icon: cibCcStripe },
-      activity: t('relativeTime', { val: -1, range: 'hours' }),
-    },
-    {
-      avatar: { src: avatar4, status: 'secondary' },
-      user: {
-        name: 'Enéas Kwadwo',
-        new: true,
-        registered: t('date', {
-          date: new Date(2023, 0, 10),
-          formatParams: { date: { year: 'numeric', month: 'short', day: 'numeric' } },
-        }),
-      },
-      country: { name: 'France', flag: cifFr },
-      usage: {
-        value: 98,
-        period: tableExampleUsagePeriod(new Date(2023, 5, 11), new Date(2023, 6, 10)),
-        color: 'danger',
-      },
-      payment: { name: 'PayPal', icon: cibCcPaypal },
-      activity: t('relativeTime', { val: -1, range: 'weeks' }),
-    },
-    {
-      avatar: { src: avatar5, status: 'success' },
-      user: {
-        name: 'Agapetus Tadeáš',
-        new: true,
-        registered: t('date', {
-          date: new Date(2023, 0, 10),
-          formatParams: { date: { year: 'numeric', month: 'short', day: 'numeric' } },
-        }),
-      },
-      country: { name: 'Spain', flag: cifEs },
-      usage: {
-        value: 22,
-        period: tableExampleUsagePeriod(new Date(2023, 5, 11), new Date(2023, 6, 10)),
-        color: 'primary',
-      },
-      payment: { name: 'Google Wallet', icon: cibCcApplePay },
-      activity: t('relativeTime', { val: -3, range: 'months' }),
-    },
-    {
-      avatar: { src: avatar6, status: 'danger' },
-      user: {
-        name: 'Friderik Dávid',
-        new: true,
-        registered: t('date', {
-          date: new Date(2023, 0, 10),
-          formatParams: { date: { year: 'numeric', month: 'short', day: 'numeric' } },
-        }),
-      },
-      country: { name: 'Poland', flag: cifPl },
-      usage: {
-        value: 43,
-        period: tableExampleUsagePeriod(new Date(2023, 5, 11), new Date(2023, 6, 10)),
-        color: 'success',
-      },
-      payment: { name: 'Amex', icon: cibCcAmex },
-      activity: t('relativeTime', { val: -1, range: 'years' }),
-    },
+    const branchList = [
+    "ทุกสาขา",
+    "สาขาปตท.สุขุมวิท",
+    "สาขาบางจาก เพลินจิต",
+    "สาขาเชลล์ สีลม",
+    "สาขาเอสโซ่ พระราม9",
+    "สาขาคาลเท็กซ์ เจริญกรุง",
   ]
 
+    branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
+
+const generatePieChartConfig = (rawData, isDarkMode, sortedColors) =>
+  useMemo(() => {
+    const sorted = [...rawData].sort((a, b) => b.value - a.value)
+
+    const colored = sorted.map((item, index) => ({
+      ...item,
+      color: sortedColors[index % sortedColors.length], // ป้องกันเกิน
+    }))
+
+    const data = {
+      labels: colored.map((item) => item.label),
+      datasets: [
+        {
+          data: colored.map((item) => item.value),
+          backgroundColor: colored.map((item) => item.color),
+          borderColor: isDarkMode ? '#2b3035' : '#fff',
+          borderWidth: 1,
+        },
+      ],
+    }
+
+    const options = {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: {
+            color: isDarkMode ? '#fff' : '#333',
+          },
+        },
+        datalabels: {
+          color:'#000',
+        },
+      },
+    }
+
+    return { data, options }
+  }, [rawData, isDarkMode])
+
+  const sortedColors = [
+  '#FFCE56', '#FFA07A', '#F08080', '#FF6384',
+  '#CC66CC', '#9966FF', '#36A2EB', '#4BC0C0',
+  '#20B2AA', '#27AE60',
+]
+
+  const chartTruckData = [
+    { label: '65อด4879', value: 450 },
+    { label: 'ดก6713', value: 120 },
+    { label: 'นส3548', value: 380 },
+    { label: '91ผป6547', value: 70 },
+    { label: '54หก4784', value: 250 },
+    { label: 'กด4832', value: 180 },
+    { label: '65อด4879', value: 310 },
+    { label: '91ผป6547', value: 90 },
+    { label: 'ดก6713', value: 420 },
+    { label: 'นส3548', value: 200 },
+  ]
+
+    const chartEmployeeData = [
+    { label: 'นางนภา วัฒนา', value: 450 },
+    { label: 'นายศักดิ์ชัย มั่นคง', value: 120 },
+    { label: 'นางสาวอรุณี แสงเพชร', value: 380 },
+    { label: 'นายสมชาย ใจดี', value: 70 },
+    { label: 'นายประเสริฐ ศรีสุข', value: 250 },
+  ]
+// เตรียม rawData รูปแบบ label-value
+const truckRawChartData = chartTruckData
+const employeeRawChartData = chartEmployeeData
+
+// ใช้ฟังก์ชัน reusable ที่สร้างไว้
+const truckPieConfig = generatePieChartConfig(truckRawChartData, isDarkMode, sortedColors)
+const employeePieConfig = generatePieChartConfig(employeeRawChartData, isDarkMode, sortedColors)
+
+
+ // 1. เตรียมข้อมูล volume ล่วงหน้า
+const rawTruckData = [
+  { name: '54หก4784', type: 'รถกระบะ', volume: 21500, rate: '36.2', color: 'info' },
+  { name: 'กด4832', type: 'รถบรรทุก10ล้อ', volume: 9460, rate: '33.5', color: 'success' },
+  { name: 'นส3548', type: 'รถบรรทุก8ล้อ', volume: 31820, rate: '29.2', color: 'warning' },
+  { name: '65อด4879', type: 'รถยนต์4ล้อ', volume: 43000, rate: '31.1', color: 'danger' },
+  { name: '91ผป6547', type: 'รถบรรทุก10ล้อ', volume: 9460, rate: '35.6', color: 'success' },
+  { name: 'ดก6713', type: 'รถกระบะ', volume: 18490, rate: '32.4', color: 'info' },
+  { name: '95หก5413', type: 'รถบรรทุก8ล้อ', volume: 16770, rate: '29.2', color: 'success' },
+  { name: '72รก7315', type: 'รถยนต์4ล้อ', volume: 23220, rate: '31.1', color: 'primary' },
+  { name: 'ฟห7413', type: 'รถบรรทุก10ล้อ', volume: 26660, rate: '35.6', color: 'warning' },
+  { name: 'ปป4628', type: 'รถกระบะ', volume: 24000, rate: '32.4', color: 'primary' },
+]
+
+const rawEmployeeData = [
+  { name: 'นายสมชาย ใจดี', department: 'ลานตู้', volume: 21500, usage: 50, time: 30, color: 'info' },
+  { name: 'นางสาวอรุณี แสงเพชร', department: 'ขนส่ง', volume: 9460, usage: 22, time: 28, color: 'success' },
+  { name: 'นายศักดิ์ชัย มั่นคง', department: 'โลจิสติกส์', volume: 31820, usage: 74, time: 25, color: 'warning' },
+  { name: 'นางนภา วัฒนา', department: 'ซ่อมบำรุง', volume: 43000, usage: 100, time: 26, color: 'danger' },
+  { name: 'นายประเสริฐ ศรีสุข', department: 'ความปลอดภัย', volume: 9460, usage: 22, time: 27, color: 'success' },
+  { name: 'นางสาวรัตนาภรณ์ พงศ์ไพบูลย์', department: 'คลังสินค้า', volume: 18490, usage: 43, time: 33, color: 'info' },
+  { name: 'นายวีรยุทธ สุขสบาย', department: 'ลานตู้', volume: 16770, usage: 39, time: 24, color: 'success' },
+  { name: 'นางพรรณิภา เลิศล้ำ', department: 'ซ่อมบำรุง', volume: 23220, usage: 54, time: 21, color: 'primary' },
+  { name: 'นายเฉลิมพล รุ่งเรือง', department: 'ความปลอดภัย', volume: 26660, usage: 62, time: 19, color: 'warning' },
+  { name: 'นางสาวปรียาพร เจริญยิ่ง', department: 'โลจิสติกส์', volume: 24080, usage: 56, time: 40, color: 'primary' },
+]
+// 2. หาค่า maxVolume
+const maxTruckVolume = Math.max(...rawTruckData.map((item)=> item.volume))
+const maxEmployeeVolume = Math.max(...rawEmployeeData.map((item)=> item.volume))
+
+// 3. สร้าง tableTruckExample โดยคำนวณ % จาก volume
+const tableTruckExample = rawTruckData.map((item) => ({
+  truck: {
+    name: item.name,
+    type: item.type,
+    new: true,
+    registered: t('date', {
+      date: new Date(2023, 0, 10),
+      formatParams: { date: { year: 'numeric', month: 'short', day: 'numeric' } },
+    }),
+  },
+  usage: {
+    value: parseInt((item.volume / maxTruckVolume) * 100),
+    volume: item.volume,
+    color: item.color,
+  },
+  rate: { value: item.rate },
+}))
+
+// 4. สร้าง tableEmployeeExample โดยคำนวณ % จาก volume
+const tableEmployeeExample = rawEmployeeData.map((item) => ({
+  employee: {
+    name: item.name,
+    department: item.department,
+    new: true,
+    registered: t('date', {
+      date: new Date(2023, 0, 10),
+      formatParams: { date: { year: 'numeric', month: 'short', day: 'numeric' } },
+    }),
+  },
+  usage: {
+    value: parseInt((item.volume / maxEmployeeVolume) * 100),
+    volume: item.volume,
+    color: item.color,
+  },
+  time: { value: item.time },
+}))
+ 
   return (
     <>
       <WidgetsDropdown className="mb-4" />
@@ -243,14 +335,28 @@ const Dashboard = () => {
       <CCard className="mb-4">
         <CCardBody>
           <CRow>
-            <CCol sm={5}>
+            <CCol sm={12}>
+              <div className='w-100 d-flex justify-content-between align-items-center'>
               <h4 id="traffic" className="card-title mb-0">
-                {t('traffic')}
+                {t('Fuel Consumption ')}<span className="small">{t('(L)')}</span>
               </h4>
+                <CFormSelect
+                  value={selectedBranch}
+                  onChange={(e) => setSelectedBranch(e.target.value)}
+                  className="me-3"
+                  style={{ width: '225px' }} // ปรับความกว้างตามต้องการ
+                >
+                {branchList.map((branchName) => (
+                  <option key={branchName} value={branchName}>
+                    {branchName}
+                  </option>
+                ))}
+                </CFormSelect>
+              </div>
               <div className="small text-body-secondary">
                 {' '}
                 {t('date', {
-                  date: new Date(2023, 0, 1),
+                  date: new Date(2024, 0, 1),
                   formatParams: {
                     date: {
                       month: 'long',
@@ -259,7 +365,7 @@ const Dashboard = () => {
                 })}{' '}
                 -{' '}
                 {t('date', {
-                  date: new Date(2023, 6, 1),
+                  date: new Date(2024, 11, 1),
                   formatParams: {
                     date: {
                       year: 'numeric',
@@ -269,63 +375,17 @@ const Dashboard = () => {
                 })}
               </div>
             </CCol>
-            <CCol sm={7} className="d-none d-md-block">
-              <CButton color="primary" className="float-end">
-                <CIcon icon={cilCloudDownload} />
-              </CButton>
-              <CButtonGroup className="float-end me-3">
-                {[t('day'), t('month'), t('year')].map((value, index) => (
-                  <CButton
-                    color="outline-secondary"
-                    key={value}
-                    className="mx-0"
-                    active={index === 1}
-                  >
-                    {value}
-                  </CButton>
-                ))}
-              </CButtonGroup>
-            </CCol>
           </CRow>
           <MainChart />
         </CCardBody>
-        <CCardFooter>
-          <CRow
-            xs={{ cols: 1, gutter: 4 }}
-            sm={{ cols: 2 }}
-            lg={{ cols: 4 }}
-            xl={{ cols: 5 }}
-            className="mb-2 text-center"
-          >
-            {progressExample.map((item, index, items) => (
-              <CCol
-                className={classNames({
-                  'd-none d-xl-block': index + 1 === items.length,
-                })}
-                key={index}
-              >
-                <div className="text-body-secondary">{item.title}</div>
-                <div className="fw-semibold text-truncate">
-                  {item.value} ({item.percent}%)
-                </div>
-                <CProgress
-                  thin
-                  className="mt-2"
-                  color={`${item.color}-gradient`}
-                  value={item.percent}
-                />
-              </CCol>
-            ))}
-          </CRow>
-        </CCardFooter>
       </CCard>
-
+        
       <WidgetsBrand className="mb-4" withCharts />
 
       <CRow>
-        <CCol xs>
+        <CCol>
           <CCard className="mb-4">
-            <CCardHeader>{t('trafficAndSales')}</CCardHeader>
+            <CCardHeader>{t('Estimate Fuel & Truck Use Info')}</CCardHeader>
             <CCardBody>
               <CRow>
                 <CCol xs={12} md={6} xl={6}>
@@ -333,29 +393,33 @@ const Dashboard = () => {
                     <CCol xs={6}>
                       <div className="border-start border-start-4 border-start-info py-1 px-3">
                         <div className="text-body-secondary text-truncate small">
-                          {t('newClients')}
+                          {t('Last 7 Days')}
                         </div>
-                        <div className="fs-5 fw-semibold">9,123</div>
+                        <div className="fs-5 fw-semibold">5,185 L</div>
                       </div>
                     </CCol>
                     <CCol xs={6}>
                       <div className="border-start border-start-4 border-start-danger py-1 px-3 mb-3">
                         <div className="text-body-secondary text-truncate small">
-                          {t('recurringClients')}
+                          {t('Est. Monthly')}
                         </div>
-                        <div className="fs-5 fw-semibold">22,643</div>
+                        <div className="fs-5 fw-semibold">20,740 L</div>
                       </div>
                     </CCol>
                   </CRow>
                   <hr className="mt-0" />
                   {progressGroupExample1.map((item, index) => (
-                    <div className="progress-group mb-4" key={index}>
-                      <div className="progress-group-prepend">
-                        <span className="text-body-secondary small">{item.title}</span>
+                    <div className="progress-group" key={index}>
+                      <div className="progress-group-header">
+                        {/*<CIcon className="me-2" icon={item.icon} size="lg" />*/}
+                        <span>{item.title}</span>
+                        <span className="ms-auto fw-semibold">
+                          {item.value}{' '}
+                          <span className="text-body-secondary small">({item.percent}%)</span>
+                        </span>
                       </div>
                       <div className="progress-group-bars">
-                        <CProgress thin color="info-gradient" value={item.value1} />
-                        <CProgress thin color="danger-gradient" value={item.value2} />
+                        <CProgress thin color="info-gradient" value={item.percent} />
                       </div>
                     </div>
                   ))}
@@ -365,42 +429,27 @@ const Dashboard = () => {
                     <CCol xs={6}>
                       <div className="border-start border-start-4 border-start-warning py-1 px-3 mb-3">
                         <div className="text-body-secondary text-truncate small">
-                          {t('pageviews')}
+                          {t('Use Trucks (Yearly)')}
                         </div>
-                        <div className="fs-5 fw-semibold">78,623</div>
+                        <div className="fs-5 fw-semibold">82 <span className="text-body-secondary" style={{fontSize: '15px'}}>({parseInt(82/120*100)}%)</span></div>
                       </div>
                     </CCol>
                     <CCol xs={6}>
                       <div className="border-start border-start-4 border-start-success py-1 px-3 mb-3">
                         <div className="text-body-secondary text-truncate small">
-                          {t('organic')}
+                          {t('All Trucks')}
                         </div>
-                        <div className="fs-5 fw-semibold">49,123</div>
+                        <div className="fs-5 fw-semibold">120</div>
                       </div>
                     </CCol>
                   </CRow>
 
                   <hr className="mt-0" />
 
-                  {progressGroupExample2.map((item, index) => (
-                    <div className="progress-group mb-4" key={index}>
-                      <div className="progress-group-header">
-                        <CIcon className="me-2" icon={item.icon} size="lg" />
-                        <span>{item.title}</span>
-                        <span className="ms-auto fw-semibold">{item.value}%</span>
-                      </div>
-                      <div className="progress-group-bars">
-                        <CProgress thin color="warning-gradient" value={item.value} />
-                      </div>
-                    </div>
-                  ))}
-
-                  <div className="mb-5"></div>
-
                   {progressGroupExample3.map((item, index) => (
                     <div className="progress-group" key={index}>
                       <div className="progress-group-header">
-                        <CIcon className="me-2" icon={item.icon} size="lg" />
+                        {/*<CIcon className="me-2" icon={item.icon} size="lg" />*/}
                         <span>{item.title}</span>
                         <span className="ms-auto fw-semibold">
                           {item.value}{' '}
@@ -408,75 +457,217 @@ const Dashboard = () => {
                         </span>
                       </div>
                       <div className="progress-group-bars">
-                        <CProgress thin color="success-gradient" value={item.percent} />
+                        <CProgress thin color="warning-gradient" value={item.percent} />
                       </div>
                     </div>
                   ))}
                 </CCol>
               </CRow>
+              </CCardBody>
+              </CCard>
+
+<CCard className="mb-4">
+  <CCardHeader>{t('Nozzle Totalizer')}</CCardHeader>
+  <CCardBody>
+    <CRow>
+      <CCol xs={12} md={6} xl={6}>
+        <CRow>
+          <CCol xs={6}>
+            <div className="border-start border-start-4 border-start-primary py-1 px-3">
+              <div className="text-body-secondary text-truncate small">
+                {t('Branch')}
+              </div>
+              <div className="fs-5 fw-semibold">ทุกสาขา</div>
+            </div>
+          </CCol>
+          <CCol xs={6}>
+            <div className="border-start border-start-4 border-start-primary py-1 px-3 mb-3">
+              <div className="text-body-secondary text-truncate small">
+                {t('Number of Nozzles:')}
+              </div>
+              <div className="fs-5 fw-semibold">14</div>
+            </div>
+          </CCol>
+        </CRow>
+        <hr className="mt-0" />
+      </CCol>
+
+      <CCol xs={12} md={6} xl={6}>
+        <CRow>
+          <CCol xs={6}>
+            <div className="border-start border-start-4 border-start-primary py-1 px-3 mb-3">
+              <div className="text-body-secondary text-truncate small">
+                {t('Maintenance Threshold')}
+              </div>
+              <div className="fs-5 fw-semibold">
+                100,000 L
+              </div>
+            </div>
+          </CCol>
+          <CCol xs={6}>
+            <div className="border-start border-start-4 border-start-primary py-1 px-3 mb-3">
+              <div className="text-body-secondary text-truncate small">
+                {t('Maintenance Warning (80%)')}
+              </div>
+              <div className="fs-5 fw-semibold">3</div>
+            </div>
+          </CCol>
+        </CRow>
+        <hr className="mt-0" />
+      </CCol>
+    </CRow>
+
+    {/* ย้ายส่วนนี้ออกมาให้กินพื้นที่เต็มแถว */}
+    <CRow
+      xs={{ cols: 1, gutter: 4 }}
+      sm={{ cols: 2 }}
+      lg={{ cols: 4 }}
+      xl={{ cols: 5 }}
+      className="mb-2 text-center"
+    >
+      {progressExample.map((item, index, items) => (
+        <CCol
+          className={classNames({
+            'd-none d-xl-block': index + 1 === items.length,
+          })}
+          key={index}
+        >
+          <div className="text-body-secondary">{item.title}</div>
+          <div className="fw-semibold text-truncate">
+            {item.value} ({item.percent}%)
+          </div>
+          <CProgress
+            thin
+            className="mt-2"
+            color={`${item.color}-gradient`}
+            value={item.percent}
+          />
+        </CCol>
+      ))}
+    </CRow>
+  </CCardBody>
+</CCard>
+
+
+
+          <CCard className="mb-4">
+            <CCardHeader>{t('Truck & Employee Fueling')}</CCardHeader>
+            <CCardBody>
+              <CRow className="mt-4 justify-content-between">
+                <CCol style={{ width: '43%' }} className="text-start">
+                  <CChartPie
+                    data={truckPieConfig.data}
+                    options={truckPieConfig.options}
+                    plugins={[ChartDataLabels]}
+                    style={{ height: '430px', width: '100%' }}
+                  />
+                </CCol>
+
+                <CCol style={{ width: '43%' }} className="text-start">
+                  <CChartPie
+                    data={employeePieConfig.data}
+                    options={employeePieConfig.options}
+                    plugins={[ChartDataLabels]}
+                    style={{ height: '430px', width: '100%' }}
+                  />
+                </CCol>
+              </CRow>
 
               <br />
-
+              <CRow className="mt-4">
+              <CCol md={6}>
               <CTable align="middle" className="mb-0 border" hover responsive>
                 <CTableHead className="text-nowrap">
                   <CTableRow>
+                    <CTableHeaderCell className="bg-body-tertiary text-center">No.</CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary">{t('Truck')}</CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary text-center">{t('Type')}</CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary">{t('Fuel Consumption')}</CTableHeaderCell>
                     <CTableHeaderCell className="bg-body-tertiary text-center">
-                      <CIcon icon={cilPeople} />
-                    </CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary">{t('user')}</CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary text-center">
-                      {t('country')}
-                    </CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary">{t('usage')}</CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary text-center">
-                      {t('paymentMethod')}
-                    </CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary">
-                      {t('activity')}
+                      Rate <span style={{ fontWeight: '550' }}>(฿/L)</span>
                     </CTableHeaderCell>
                   </CTableRow>
                 </CTableHead>
                 <CTableBody>
-                  {tableExample.map((item, index) => (
-                    <CTableRow v-for="item in tableItems" key={index}>
-                      <CTableDataCell className="text-center">
-                        <CAvatar size="md" src={item.avatar.src} status={item.avatar.status} />
-                      </CTableDataCell>
-                      <CTableDataCell>
-                        <div>{item.user.name}</div>
-                        <div className="small text-body-secondary text-nowrap">
-                          <span>{item.user.new ? t('new') : t('recurring')}</span> |{' '}
-                          {t('registered')}
-                          {item.user.registered}
-                        </div>
-                      </CTableDataCell>
-                      <CTableDataCell className="text-center">
-                        <CIcon size="xl" icon={item.country.flag} title={item.country.name} />
-                      </CTableDataCell>
-                      <CTableDataCell>
-                        <div className="d-flex justify-content-between align-items-baseline text-nowrap">
-                          <div className="fw-semibold">{item.usage.value}%</div>
-                          <div className="text-body-secondary small ms-3">{item.usage.period}</div>
-                        </div>
-                        <CProgress
-                          thin
-                          color={`${item.usage.color}-gradient`}
-                          value={item.usage.value}
-                        />
-                      </CTableDataCell>
-                      <CTableDataCell className="text-center">
-                        <CIcon size="xl" icon={item.payment.icon} />
-                      </CTableDataCell>
-                      <CTableDataCell>
-                        <div className="small text-body-secondary text-nowrap">
-                          {t('lastLogin')}
-                        </div>
-                        <div className="fw-semibold text-nowrap">{item.activity}</div>
-                      </CTableDataCell>
-                    </CTableRow>
-                  ))}
+                  {tableTruckExample
+                    .slice()
+                    .sort((a, b) => b.usage.value - a.usage.value)
+                    .map((item, index) => (
+                      <CTableRow key={index}>
+                        <CTableDataCell className="text-center fw-semibold">{index + 1}.</CTableDataCell>
+                        <CTableDataCell>
+                          <div>{item.truck.name}</div>
+                        </CTableDataCell>
+                        <CTableDataCell>
+                          <div>{item.truck.type}</div>
+                        </CTableDataCell>
+                        <CTableDataCell>
+                          <div className="d-flex justify-content-between align-items-baseline text-nowrap">
+                            <div className="fw-semibold">{item.usage.value}%</div>
+                            <div className="text-body-secondary small ms-3">{item.usage.volume} L</div>
+                          </div>
+                          <CProgress
+                            thin
+                            color={`${item.usage.color}-gradient`}
+                            value={item.usage.value}
+                          />
+                        </CTableDataCell>
+                        <CTableDataCell className="text-center">
+                          <div>{item.rate.value}</div>
+                        </CTableDataCell>
+                      </CTableRow>
+                    ))}
                 </CTableBody>
               </CTable>
+              </CCol>
+
+              <CCol md={6}>
+              <CTable align="middle" className="mb-0 border" hover responsive>
+                <CTableHead className="text-nowrap">
+                  <CTableRow>
+                    <CTableHeaderCell className="bg-body-tertiary text-center">No.</CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary">{t('Employee')}</CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary text-center">{t('Department')}</CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary">{t('Fuel Consumption')}</CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary text-center">
+                      Use Time
+                    </CTableHeaderCell>
+                  </CTableRow>
+                </CTableHead>
+                <CTableBody>
+                  {tableEmployeeExample
+                    .slice()
+                    .sort((a, b) => b.usage.value - a.usage.value)
+                    .map((item, index) => (
+                      <CTableRow key={index}>
+                        <CTableDataCell className="text-center fw-semibold">{index + 1}.</CTableDataCell>
+                        <CTableDataCell>
+                          <div>{item.employee.name}</div>
+                        </CTableDataCell>
+                        <CTableDataCell>
+                          <div>{item.employee.department}</div>
+                        </CTableDataCell>
+                        <CTableDataCell>
+                          <div className="d-flex justify-content-between align-items-baseline text-nowrap">
+                            <div className="fw-semibold">{item.usage.value}%</div>
+                            <div className="text-body-secondary small ms-3">{item.usage.volume} L</div>
+                          </div>
+                          <CProgress
+                            thin
+                            color={`${item.usage.color}-gradient`}
+                            value={item.usage.value}
+                          />
+                        </CTableDataCell>
+                        <CTableDataCell className="text-center">
+                          <div>{item.time.value}</div>
+                        </CTableDataCell>
+                      </CTableRow>
+                    ))}
+                </CTableBody>
+              </CTable>
+              </CCol>
+              </CRow>
+
             </CCardBody>
           </CCard>
         </CCol>

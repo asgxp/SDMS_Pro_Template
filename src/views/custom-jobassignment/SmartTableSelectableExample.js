@@ -261,7 +261,7 @@ const openEditModal = (targetUser) => {
                   <option key={branchName} value={branchName}>{branchName}</option>
                 ))}
               </CFormSelect>
-              <CFormLabel style={{ width: '100px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>WORKDATE :</CFormLabel>
+              <CFormLabel style={{ width: '100px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px' , fontWeight: '500' }}>WORKDATE :</CFormLabel>
               <CDatePicker
                 value={selectedDate}
                 onDateChange={(date) => setSelectedDate(date)}

@@ -44,6 +44,11 @@ const MainChart = () => {
             t('may'),
             t('june'),
             t('july'),
+            t('august'),
+            t('september'),
+            t('october'),
+            t('november'),
+            t('december'),
           ],
           datasets: [
             {
@@ -53,6 +58,11 @@ const MainChart = () => {
               pointHoverBackgroundColor: getStyle('--cui-info'),
               borderWidth: 2,
               data: [
+                random(50, 200),
+                random(50, 200),
+                random(50, 200),
+                random(50, 200),
+                random(50, 200),
                 random(50, 200),
                 random(50, 200),
                 random(50, 200),
@@ -77,6 +87,11 @@ const MainChart = () => {
                 random(50, 200),
                 random(50, 200),
                 random(50, 200),
+                random(50, 200),
+                random(50, 200),
+                random(50, 200),
+                random(50, 200),
+                random(50, 200),
               ],
             },
             {
@@ -86,7 +101,7 @@ const MainChart = () => {
               pointHoverBackgroundColor: getStyle('--cui-danger'),
               borderWidth: 1,
               borderDash: [8, 5],
-              data: [65, 65, 65, 65, 65, 65, 65],
+              data: [65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65],
             },
           ],
         }}

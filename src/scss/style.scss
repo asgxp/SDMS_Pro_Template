@@ -187,5 +187,16 @@ img.FuelNozzle-icon-title {
   color: #003366; // ฟ้าน้ำเงินเข้ม
   }
 
+@keyframes loading-bar-animation {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
 
-
+@keyframes indeterminate-bar {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
