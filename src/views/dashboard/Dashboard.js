@@ -34,9 +34,13 @@ import WidgetsDropdown from '../widgets/WidgetsDropdown'
 import MainChart from './MainChart'
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 
+// นำเข้า useBranch hook
+import { useBranch } from '../../contexts/BranchContext'; // <--- เพิ่มบรรทัดนี้
+
 const Dashboard = () => {
   const { t } = useTranslation()
-  const [selectedBranch, setSelectedBranch] = useState('ทุกสาขา')
+  //const [selectedBranch, setSelectedBranch] = useState('ทุกสาขา')
+  const { selectedBranch } = useBranch(); // <--- ใช้ useBranch hook เพื่อเข้าถึง selectedBranch
   const [currentView, setCurrentView] = useState('VOLUME');
   // ตรวจสถานะธีม
    const getThemeStatus = () => {
@@ -218,7 +222,7 @@ const progressGroupExample1 = [
   ...item,
   percent: parseInt((monthlyVolumes[index] / allTruck) * 100),
 }));
-
+/*
     const branchList = [
     "ทุกสาขา",
     "สาขาปตท.สุขุมวิท",
@@ -229,7 +233,7 @@ const progressGroupExample1 = [
   ]
 
     branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-
+*/
 const generatePieChartConfig = (rawData, isDarkMode, sortedColors ,mode='VOLUME') =>
   useMemo(() => {
     const sorted = [...rawData]
@@ -409,6 +413,7 @@ return (
               <h4 id="traffic" className="card-title mb-0">
                 {t('Fuel Consumption ')}<span className="small">{t('(L)')}</span>
               </h4>
+              {/*
               <CFormSelect
                 value={selectedBranch}
                 onChange={(e) => setSelectedBranch(e.target.value)}
@@ -421,6 +426,7 @@ return (
                   </option>
                 ))}
               </CFormSelect>
+              */}
             </div>
             <div className="small text-body-secondary">
               {' '}

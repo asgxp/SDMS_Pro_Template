@@ -14,6 +14,7 @@ import {
   CNavLink,
   CNavItem,
   useColorModes,
+  CFormSelect, // <--- เพิ่ม CFormSelect
 } from '@coreui/react-pro'
 import CIcon from '@coreui/icons-react'
 import '../scss/style.scss'
@@ -37,6 +38,8 @@ import {
   AppHeaderDropdownTasks,
 } from './header/index'
 
+import { useBranch } from '../contexts/BranchContext'; // <--- นำเข้า useBranch hook
+
 const AppHeader = () => {
   const headerRef = useRef()
   const { colorMode, setColorMode } = useColorModes('coreui-pro-react-admin-template-theme-default')
@@ -45,6 +48,20 @@ const AppHeader = () => {
   const dispatch = useDispatch()
   const asideShow = useSelector((state) => state.asideShow)
   const sidebarShow = useSelector((state) => state.sidebarShow)
+  // ใช้ useBranch hook เพื่อเข้าถึง selectedBranch และ setSelectedBranch
+  const { selectedBranch, setSelectedBranch } = useBranch(); // <--- เพิ่มบรรทัด
+
+    // กำหนด list ของสาขา (อาจจะมาจาก API หรือข้อมูลอื่น)
+  const branchList = [
+    "ทุกสาขา",
+    "สาขาปตท.สุขุมวิท",
+    "สาขาบางจาก เพลินจิต",
+    "สาขาเชลล์ สีลม",
+    "สาขาเอสโซ่ พระราม9",
+    "สาขาคาลเท็กซ์ เจริญกรุง",
+  ]
+
+  branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' }));
 
   useEffect(() => {
     document.addEventListener('scroll', () => {
@@ -72,6 +89,22 @@ const AppHeader = () => {
           <CNavItem>
             <CNavLink className="NavLink" as={NavLink} to='/custom-realtime'>{t('Realtime')} </CNavLink>
           </CNavItem>  
+          {/* เพิ่ม Dropdown สำหรับ Branch ที่นี่ */}
+          <CNavItem>
+            <CFormSelect
+              value={selectedBranch}
+              onChange={(e) => setSelectedBranch(e.target.value)}
+              className="me-3" // ใช้ Bootstrap spacing utility
+              aria-label={t('Select Branch')}
+              style={{ width: '215px' , marginLeft: '10px'}} // ปรับขนาดตามต้องการ
+            >
+              {branchList.map((branchName) => (
+                <option key={branchName} value={branchName}>
+                  {branchName}
+                </option>
+              ))}
+            </CFormSelect>
+          </CNavItem>
         </CHeaderNav >
 
         <CHeaderNav className="NavTheme d-flex justify-content-end">

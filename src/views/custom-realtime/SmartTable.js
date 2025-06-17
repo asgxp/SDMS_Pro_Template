@@ -25,6 +25,9 @@ import nozzleOffline from '../../assets/images/offline.png';
 import nozzleNoCTL from '../../assets/images/noController.png';
 /*import { color } from 'html2canvas/dist/types/css/types/color.js';*/
 
+// นำเข้า useBranch hook
+import { useBranch } from '../../contexts/BranchContext'; // <--- เพิ่มบรรทัดนี้
+
 // ย้ายออกมาเป็น function ภายนอก SmartTable
 const DemoLiquid = React.memo(
   ({ waterColor, volume, capacity, isDarkMode }) => {
@@ -321,7 +324,7 @@ const SmartTable = () => {
   const { user } = useAuth();
   const [route, setRoute] = useState('');
   const [distance, setDistance] = useState('');
-  const [branch, setBranch] = useState('');
+  //const [branch, setBranch] = useState('');
   const [tank, setTank] = useState('');
   const [fuel, setFuel] = useState('');
   const [dose, setDose] = useState('');
@@ -333,11 +336,14 @@ const SmartTable = () => {
   const [miles, setMiles] = useState('');
   const [mode, setMode] = useState('');
   const [currentView, setCurrentView] = useState('TANK');
-  const [selectedBranch, setSelectedBranch] = useState('ทุกสาขา');
+  //const [selectedBranch, setSelectedBranch] = useState('ทุกสาขา');
   const [users, setUsers] = useState(usersData || []); // แก้ไขตรงนี้
   const [visible, setVisible] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(document.documentElement.getAttribute('data-coreui-theme') === 'dark');
 
+    // ใช้ useBranch hook
+  const { selectedBranch } = useBranch(); // <--- เพิ่มบรรทัดนี้
+/*
   const branchList = [
     "ทุกสาขา",
     "สาขาปตท.สุขุมวิท",
@@ -348,7 +354,7 @@ const SmartTable = () => {
   ]
 
   branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-
+*/
   const employeeList = [
     "สมชาย ใจดี",
     "สุภาพร มั่นคง",
@@ -698,7 +704,7 @@ const dispensers = [
     //const permission = user?.LEVEL?.VIPT_JobAssignment || '----'; // จาก useAuth()
     //if (permission.includes('E')) 
     {
-      setBranch(dispenser.branch || '')
+      //setBranch(dispenser.branch || '')
       setRoute(dispenser.route || 'ไม่กำหนดเส้นทาง')
       setDistance('')
       setTank('');
@@ -718,7 +724,7 @@ const dispensers = [
     // ปิด modal
   const closeModal = () => {
     setVisible(false);
-    setBranch('')
+    //setBranch('')
     setRoute('')
     setDistance('')
     setTank('');
@@ -1061,6 +1067,7 @@ return (
       </CModalHeader>
       <CModalBody>
         <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+          {/*
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel
               style={{
@@ -1090,6 +1097,8 @@ return (
               ))}
             </CFormSelect>
           </div>
+          */}
+          
 
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel
@@ -1455,7 +1464,7 @@ return (
           >
             DISPENSER
           </CButton>
-
+           {/*
           <CFormSelect
             value={selectedBranch}
             onChange={(e) => setSelectedBranch(e.target.value)}
@@ -1467,6 +1476,7 @@ return (
               </option>
             ))}
           </CFormSelect>
+          */}
         </div>
       </CCol>
     </CRow>
@@ -1483,436 +1493,4 @@ return (
 
 export default SmartTable;
 
-{/*
-{
-  currentView === 'TANK' && (
-    <CRow className="mb-4 g-5">
-      {tanks.filter((tank) =>
-        selectedBranch === 'ทุกสาขา' || tank.branch.includes(selectedBranch))
-        .map((tank) => (
-        <CCol xs="12" md="6" key={tank.id}>
-          <CRow className="g-0">
 
-            <CCol xs="12" md="4">
-              <CCard className="text-center h-100 tank-card" style={{ position: 'relative' }}>
-                {(tank.status === 'offline' || tank.status === 'no-controller' || tank.status === 'online') && (
-                  <div
-                    className="d-flex align-items-center"
-                    style={{
-                      position: 'absolute',
-                      top: '10px',
-                      left: '10px',
-                      zIndex: 1,
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: '12px',
-                        height: '12px',
-                        borderRadius: '50%',
-                        backgroundColor: tank.status === 'online' ? 'green' : 'red',
-                        marginRight: tank.status === 'online' ? '0' : '6px',
-                      }}
-                    />
-                    {tank.status !== 'online' && (
-                      <span style={{ fontSize: '13px', fontWeight: 450, color: 'red' }}>
-                        {tank.status === 'offline' ? 'OFFLINE' : 'NO CONTROLLER'}
-                      </span>
-                    )}
-                  </div>
-                )}
-                <DemoLiquid waterColor={tank.fuelColor} volume={tank.volume} capacity={tank.capacity} />
-                <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
-                <div>{tank.fuelType}</div>
-              </CCard>
-            </CCol>
-
-
-            <CCol xs="12" md="8">
-              <CCard
-                className="h-100"
-                style={{
-                  borderRadius: '10px',
-                  padding: '1rem',
-                  backgroundColor: isDarkMode ? '#212631' : '#ffffff',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-                }}
-              >
-                <div style={{ marginBottom: '1rem' }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginBottom: '0.5rem',
-                    }}
-                  >
-                    <h5 style={{ fontWeight: '600', margin: 0, color: isDarkMode ? '#ffffff' : '#003366' }}>
-                      {tank.name}
-                    </h5>
-
-                    <h5 style={{ fontWeight: '600', margin: 0 , color: isDarkMode ? '#ffffff' : '#555' }}>
-                      {tank.capacity} L
-                    </h5>
-                  </div>
-                  <div style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    justifyContent: 'space-between',
-                    rowGap: '0.25rem',
-                    fontSize: '14px',
-                    color: isDarkMode ? '#ffffff' : '#555',
-                  }}>
-                    <div><strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>Branch:</strong> {tank.branch}</div>
-                    <div><strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>System Volume:</strong> {tank.system} L</div>
-                  </div>
-                </div>
-
-                <CRow className="g-2">
-
-                  <CCol xs="6" md="4">
-                    <CCard
-                      className="text-center"
-                      style={{
-                        borderRadius: '10px',
-                        padding: '0.5rem',
-                        backgroundColor: isDarkMode ? '#212631' : '#f9fbfc',
-                        opacity: tank.status !== 'online' ? 0.5 : 1,
-                        filter: tank.status !== 'online' ? 'grayscale(100%)' : 'none',
-                      }}
-                    >
-                      <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                        <strong>VOLUME</strong>
-                      </div>
-                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-                        {tank.volume} L
-                      </div>
-                      <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                        <strong>FUEL HEIGHT</strong>
-                      </div>
-                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-                        {tank.fuelHeight} mm
-                      </div>
-                    </CCard>
-                  </CCol>
-
-
-                  <CCol xs="6" md="4">
-                    <CCard
-                      className="text-center"
-                      style={{
-                        borderRadius: '10px',
-                        padding: '0.5rem',
-                        backgroundColor: isDarkMode ? '#212631' : '#f9fbfc',
-                        opacity: tank.status !== 'online' ? 0.5 : 1,
-                        filter: tank.status !== 'online' ? 'grayscale(100%)' : 'none',
-                      }}
-                    >
-                      <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                        <strong>WATER</strong>
-                      </div>
-                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-                        {tank.water} L
-                      </div>
-                      <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                        <strong>WATER HEIGHT</strong>
-                      </div>
-                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-                        {tank.waterHeight} mm
-                      </div>
-                    </CCard>
-                  </CCol>
-
-
-                  <CCol xs="6" md="4">
-                    <CCard
-                      className="text-center"
-                      style={{
-                        borderRadius: '10px',
-                        padding: '0.5rem',
-                        backgroundColor: isDarkMode ? '#212631' : '#f9fbfc',
-                        opacity: tank.status !== 'online' ? 0.5 : 1,
-                        filter: tank.status !== 'online' ? 'grayscale(100%)' : 'none',
-                      }}
-                    >
-                      <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                        <strong>ULLAGE</strong>
-                      </div>
-                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-                        {tank.ullage} L
-                      </div>
-                      <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                        <strong>TEMPERATURE</strong>
-                      </div>
-                      <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-                        {tank.temperature} C
-                      </div>
-                    </CCard>
-                  </CCol>
-
-
-                  <CCol xs="12">
-                    <div className="d-flex justify-content-between mt-3">
-                      <div
-                        style={{
-                          fontSize: '14px',
-                          color:
-                            tank.fuelAlarm === 'High' || tank.fuelAlarm === 'Low'
-                              ? 'crimson'
-                              : tank.fuelAlarm === 'AlertHigh'
-                              ? '#fc5404'
-                              : '#28a745',
-                          fontWeight: 'bold',
-                        }}
-                      >
-                        {tank.fuelAlarm === 'High' && 'Fuel Alarm: High'}
-                        {tank.fuelAlarm === 'Low' && 'Fuel Alarm: Low'}
-                        {tank.fuelAlarm === 'AlertHigh' && 'Fuel Alert: High'}
-                        {!['High', 'Low', 'AlertHigh'].includes(tank.fuelAlarm) && 'Fuel Alarm: Normal'}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '14px',
-                          color: tank.waterAlarm === 'High' ? 'crimson' : '#28a745',
-                          fontWeight: 'bold',
-                        }}
-                      >
-                        {tank.waterAlarm === 'High'
-                          ? 'Water Alarm: High'
-                          : 'Water Alarm: Normal'}
-                      </div>
-                    </div>
-                  </CCol>
-                </CRow>
-              </CCard>
-            </CCol>
-          </CRow>
-        </CCol>
-      ))}
-    </CRow>
-  )
-}
-{
-  currentView === 'DISPENSER' && (
-    <CRow className="mb-4 g-5">
-      {dispensersValue
-        .filter(
-          (dispenser) =>
-            selectedBranch === 'ทุกสาขา' || dispenser.branch.includes(selectedBranch)
-        )
-        .map((dispenser) => (
-          
-          <CCol xs="12" md="6" key={dispenser.id}>
-            <CRow className="g-0">
-
-              <CCol xs="12" md="4">
-                <CCard className="text-center h-100" style={{ position: 'relative' , borderRadius: '10px', }}>
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '10px',
-                      left: '10px',
-                      backgroundColor: getStatusColor(dispenser.status),
-                      color: 'white',
-                      padding: '2px 8px',
-                      borderRadius: '8px',
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      zIndex: 1,
-                    }}
-                  >
-                    {getStatusText(dispenser.status)}
-                  </div>
-                  <div style={{ height: '150px', marginBottom: '0.5rem' }}>
-                    <img
-                      src={getStatusImage(dispenser.status)}
-                      alt="nozzle"
-                      style={{ height: '100px', objectFit: 'contain', marginTop: '2.5rem' }}
-                    />
-                  </div>
-                  <div style={{ fontWeight: 600 }}>FUEL TYPE</div>
-                  <div>{dispenser.fuelType}</div>
-                </CCard>
-              </CCol>
-
-
-              <CCol xs="12" md="8">
-                <CCard
-                  style={{
-                    borderRadius: '10px',
-                    padding: '1rem',
-                    backgroundColor: isDarkMode ? '#212631' : '#ffffff',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-                    height: '220px',
-                  }}
-                >
-                  <div style={{ marginBottom: '1rem' }}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: '0.5rem',
-                      }}
-                    >
-                      <h5 style={{ fontWeight: '600', margin: 0 }}>{dispenser.nozzleName}</h5>
-                      <h5 style={{ fontWeight: '600', margin: 0 }}>{dispenser.dispenserName}</h5>
-                    </div>
-                    <div style={{ fontSize: '15px', marginBottom: '2rem' }}>
-                      <strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>Branch:</strong>{' '}
-                      {dispenser.branch}
-                    </div>
-                    <div>
-                      <div className="d-flex justify-content-between mt-2">
-                        <span style={{fontWeight: '410' , fontSize: '15px'}}>AMOUNT: {dispenser.amount} ฿</span>
-                        <span style={{fontWeight: '410' , fontSize: '15px'}}>VOLUME: {dispenser.volume} L</span>
-                      </div>
-                      {/*
-                      <div style={{ color: 'red', fontWeight: 'bold' }}>% FILL UP</div>
-                      <div style={{ fontSize: '28px', color: 'crimson', fontWeight: 'bold' }}>
-                        {dispenser.fillPercent}%
-                      </div>
-                      */}
-                      {/*
-                      <div
-                        style={{
-                          background: '#b3ecb3',
-                          borderRadius: '30px',
-                          height: '50px',
-                          width: '100%',
-                          boxShadow: 'inset 0 0 3px #555',
-                          position: 'relative',
-                          overflow: 'hidden',
-                        }}
-                      >
-
-                        <div
-                          style={{
-                            height: '100%',
-                            width: `${dispenser.fillPercent}%`,
-                            backgroundColor: 'green',
-                            borderRadius: '30px',
-                            transition: 'width 0.3s ease-in-out',
-                          }}
-                        />
-                        <div style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            height: '100%',
-                            width: '100%',
-                            display: 'flex',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            fontWeight: 'bold',
-                            fontSize: '18px',
-                            pointerEvents: 'none', // ป้องกันไม่ให้ข้อความบัง hover/click
-                            color: parseInt(dispenser.fillPercent)>=55 ? 'white' : 'black',
-                          }}>
-                          {dispenser.fillPercent}%                                      
-                        </div>
-                      </div>
-                      <div className="d-flex justify-content-between mt-2">
-                        <span style={{fontWeight: '410' , fontSize: '15px'}}>PRICE: {dispenser.price} ฿/L</span>
-                        <span style={{fontWeight: '410' , fontSize: '15px'}}>ORDER: {dispenser.orderVolume} L</span>
-                      </div>
-                    </div>
-                  </div>
-                </CCard>
-              </CCol>
-            </CRow>
-
-            <CCard
-              className="pt-2 p-3"
-              style={{ borderRadius: '12px', backgroundColor: isDarkMode ? '#2a2e39' : '#f8f9fa', marginTop: 0 }}
-            >
-              <CRow className="g-2">
-
-                <CCol xs="6" md="4">
-                  <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
-                    <div style={{ fontSize: '15px' , color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                      <strong>TOTAL AMOUNT</strong>
-                    </div>
-                    <div style={{ fontSize: '16px' }}>{dispenser.totalAmount} ฿</div>
-                    <div style={{ fontSize: '15px', marginTop: '1rem' , color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                      <strong>TOTAL VOLUME</strong>
-                    </div>
-                    <div style={{ fontSize: '16px' }}>{dispenser.totalVolume} L</div>
-                  </CCard>
-                </CCol>
-
-
-                <CCol xs="6" md="4">
-                  <CCard className="text-center" style={{ borderRadius: '10px', padding: '1rem' }}>
-                    <div style={{ fontSize: '15px' , color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                      <strong>DRIVER</strong>
-                    </div>
-                    <div style={{ fontSize: '16px' }}>{dispenser.driver}</div>
-                    <div style={{ fontSize: '15px', marginTop: '1rem' , color: isDarkMode ? '#ee8019' : '#0073b1'}}>
-                      <strong>LICENSE NO.</strong>
-                    </div>
-                    <div style={{ fontSize: '16px' }}>{dispenser.truckNum}</div>
-                  </CCard>
-                </CCol>
-
-
-                <CCol xs="6" md="4">
-                  <CCard
-                    className="p-0"
-                    style={{
-                      borderRadius: '10px',
-                      overflow: 'hidden',
-                      height: '100%',
-                    }}
-                  >
-
-                    <div style={{ display: 'flex' , flexDirection: 'column' , height: '100%'}}>
-                      <div onClick={()=> handleStop(dispenser)}
-                        style={{
-                          flex: 1,
-                          backgroundColor: '#c23b3b',
-                          color: '#fff',
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          cursor: 'pointer',
-                          fontWeight: 'bold',
-                          transition: 'background-color 0.3s',
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#a83232')}
-                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#c23b3b')}
-                        >
-                          STOP
-                      </div>
-
-                      <div onClick={()=> openNewOrderModal(dispenser)}
-                        style={{
-                          flex: '1',
-                          backgroundColor: '#0056b3',
-                          color: '#fff',
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          cursor: 'pointer',
-                          fontWeight: 'bold',
-                          transition: 'background-color 0.3s', 
-                          borderTop: '2px solid #fff',
-                        }}
-                        
-                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#004899')}
-                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#0056b3')}
-                        >
-                        + NEW ORDER
-                      </div>
-                    </div>
-                  </CCard>
-                </CCol>
-              </CRow>
-            </CCard>
-          </CCol>
-        ))
-      }
-    </CRow>
-    
-  )
-}*/}
