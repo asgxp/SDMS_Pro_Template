@@ -88,6 +88,10 @@ const SmartTable = () => {
     });
   
     [...filteredUsers].forEach(user => {
+      const price = Number(user.PRICE) || 0;
+      const volume = Number(user.VOLUME) || 0;
+      const amount = price * volume; // คำนวณ AMOUNT
+      
       const row = worksheet.addRow([
         user.CODE,
         user.DATE,
@@ -101,7 +105,7 @@ const SmartTable = () => {
         user.ROUTE,
         user.PRICE,
         user.VOLUME,
-        user.AMOUNT,
+        amount.toFixed(2) // แสดง AMOUNT เป็นทศนิยม 2 ตำแหน่ง,
       ]);
     });
   

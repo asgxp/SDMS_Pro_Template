@@ -25,112 +25,26 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [volEnd, setVolEnd] = useState('')
   const [actualVol, setActualVol] = useState('');
   const [diff, setDiff] = useState('');
+
+  const formatNumber = (value) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
+
     setSelected(prevSelected => e.target.checked
       ? [...prevSelected, code]
       : prevSelected.filter(itemCode => itemCode !== code)
     );
   };
 
-
-  const handleDelete = () => {
-    if (userToDelete !== null) {
-      setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
-      closeDeleteModal();
-    }
-  };
-
-const handleEdit = () => {
-  if (!tank.trim()) {
-    alert("กรุณาเลือกแทงค์");
-    return;
-  }
-  if (!supplier.trim()) {
-    alert("กรุณาเลือก Supplier");
-    return;
-  }
-  if (!volume.trim()) {
-    alert("กรุณากรอกปริมาณน้ำมันที่ลง");
-    return;
-  }
-  if (isNaN(volume)) {
-    alert("กรุณากรอกปริมาณน้ำมันเป็นตัวเลข");
-    return;
-  }
-  if (!price.trim()) {
-    alert("กรุณากรอกราคาน้ำมัน");
-    return;
-  }
-  if (isNaN(price)) {
-    alert("กรุณากรอกราคาน้ำมันเป็นตัวเลข");
-    return;
-  }
-  if (isNaN(lowAlert)) {
-    alert("กรอกเลขน้ำมันที่เตือนว่าเริ่มน้อยเป็นตัวเลขเท่านั้น");
-    return;
-  }
-  if (userToEdit !== null) {
-      const newVolume = parseInt(capacity) - 1000
-      const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, CODE: loadCode , BRANCH: branch,
-            TANK: tank,
-            FUEL: fuel,
-            SUPPLIER: supplier,
-            START: dateStart,
-            END: dateEnd,
-            VOLUME: volume,
-            PRICE: price,
-            DESCRIPTION: description,
-            VOL_START: volStart,
-            VOL_END: volEnd,
-            ACTUAL_VOL: actualVol,
-            DIFF_VOL: diff } : user
-      );
-      setUsersData(updatedUsers);
-      closeEditModal();
-  }
-};
-
-  const openEditModal = (user) => {
-    setUserToEdit(user);
-    setLoadCode(user.CODE);
-    setBranch(user.BRANCH || '')
-    setTank(user.TANK || '');
-    setFuel(user.FUEL);
-    setSupplier(user.SUPPLIER || '');
-    setDateStart(user.START);
-    setDateEnd(user.END)
-    setVolume(user.VOLUME);
-    setPrice(user.PRICE)
-    setDescription(user.DESCRIPTION)
-    setVolStart(user.VOL_START)
-    setVolEnd(user.VOL_END)
-    setActualVol(user.ACTUAL_VOL);
-    setDiff(user.DIFF_VOL);
-    setEditModalOpen(true);
-  };
-
-  const openDeleteModal = (id) => {
-    setUserToDelete(id);
-    setDeleteModalOpen(true);
-  };
-
-  const closeEditModal = () => {
-    setEditModalOpen(false);
-    setUserToEdit(null);
-  };
-
-  const closeDeleteModal = () => {
-    setDeleteModalOpen(false);
-    setUserToDelete(null);
-  };
-
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
@@ -144,6 +58,7 @@ const handleEdit = () => {
           { key: 'VOL_START', label: 'VOL START(L)', _style: { width: '110px' } },
           { key: 'VOL_END', label: 'VOL END(L)', _style: { width: '90px' } },
           { key: 'ACTUAL_VOL', label: 'ACTUAL VOL (L)', _style: { width: '95px' } },
+          { key: 'VOLUME', label: 'ORDER VOL (L)', _style: { width: '95px' } },
           { key: 'DIFF_VOL', label: 'DIFF (L)', _style: { width: '100px' } },
         ]}
         itemsPerPage={10}
@@ -151,6 +66,16 @@ const handleEdit = () => {
         columnSorter
         pagination
         scopedColumns={{
+        ACTUAL_VOL: (item) => {
+          const start = parseFloat(item.VOL_START) || 0;
+          const end = parseFloat(item.VOL_END) || 0;
+          const actual = end - start;
+          return (
+            <td>
+              {formatNumber(Math.abs(actual))}
+            </td>
+          );
+        },
           select: (item) => (
             <td>{/*}
               <CFormCheck
@@ -160,136 +85,23 @@ const handleEdit = () => {
               />*/}
             </td>
           ),
+          VOL_START: (item) => <td>{formatNumber(item.VOL_START)}</td>,
+          VOL_END: (item) => <td>{formatNumber(item.VOL_END)}</td>,
+          VOLUME: (item) => <td>{formatNumber(item.VOLUME)}</td>,
+          DIFF_VOL: (item) =>{
+          const start = parseFloat(item.VOL_START) || 0;
+          const end = parseFloat(item.VOL_END) || 0;
+          const volume = parseFloat(item.VOLUME) || 0;
+          const actual = end - start;          
+          const diff = actual - volume;
+            return (
+            <td style={{ color: diff >= 0 ? 'green' : 'red' }}>
+              {formatNumber(Math.abs(diff))}
+            </td>
+          )},
         }}
         tableProps={{ hover: true }}
       />
-
-
-      <CModal visible={editModalOpen} onClose={closeEditModal} size='lg'>
-        <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>EDIT FUEL_LOADING</CModalTitle>
-          <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeEditModal}>
-            <CIcon icon={cilX} style={{ fontSize: '17px' }} />
-          </CButton>
-        </CModalHeader>
-        <CModalBody>
-          <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }}>
-                <option value="" disabled>เลือก BRANCH</option>
-                  <option value="สาขาปตท.สุขุมวิท">"สาขาปตท.สุขุมวิท"</option>
-                  <option value="สาขาบางจาก เพลินจิต">สาขาบางจาก เพลินจิต</option>
-                  <option value="สาขาเชลล์ สีลม">สาขาเชลล์ สีลม</option>
-                  <option value="สาขาเอสโซ่ พระราม9">สาขาเอสโซ่ พระราม9</option>
-                  <option value="สาขาคาลเท็กซ์ เจริญกรุง">สาขาคาลเท็กซ์ เจริญกรุง</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-              <CFormLabel style={{ width: '88px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK :</CFormLabel>
-              <CFormSelect value={tank} onChange={(e) => setTank(e.target.value)} style={{ width: '280px', marginRight: '-20px'  }}>
-                <option value="" disabled>เลือก TANK</option>
-                  <option value="แทงค์น้ำมันเบนซิน 95">แทงค์น้ำมันเบนซิน 95</option>
-                  <option value="แทงค์น้ำมันดีเซล">แทงค์น้ำมันดีเซล</option>
-                  <option value="แทงค์น้ำมันแก๊สโซฮอล์ 91">แทงค์น้ำมันแก๊สโซฮอล์ 91</option>
-                  <option value="แทงค์น้ำมันเบนซิน 91">แทงค์น้ำมันเบนซิน 91</option>
-                  <option value="แทงค์น้ำมัน E85">แทงค์น้ำมัน E85</option>
-                  <option value="แทงค์น้ำมันแก๊สโซฮอล์ E20">แทงค์น้ำมันแก๊สโซฮอล์ E20</option>
-                  <option value="แทงค์น้ำมันแก๊สโซฮอล์ 95">แทงค์น้ำมันแก๊สโซฮอล์ 95</option>
-                  <option value="แทงค์น้ำมัน E20">แทงค์น้ำมัน E20</option>
-                  <option value="แทงค์น้ำมันดีเซล B20">แทงค์น้ำมันดีเซล B20</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>SUPPLIER :</CFormLabel>
-              <CFormSelect value={supplier} onChange={(e) => setSupplier(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }}>
-                <option value="" disabled>เลือก Supplier</option>
-                  <option value="บริษัท เอ บี ซี จำกัด">บริษัท เอ บี ซี จำกัด</option>
-                  <option value="บริษัท ไทยรุ่งเรือง">บริษัท ไทยรุ่งเรือง</option>
-                  <option value="บริษัท xyz Ltd.">บริษัท xyz Ltd.</option>
-                  <option value="หจก. สมชายค้าไม้">หจก. สมชายค้าไม้</option>
-                  <option value="บริษัท รุ่งอรุณ จำกัด">บริษัท รุ่งอรุณ จำกัด</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-              <CFormLabel style={{ width: '85px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL :</CFormLabel>
-              <CFormSelect value={fuel} onChange={(e) => setFuel(e.target.value)} style={{ width: '285px', marginRight: '-20px'  }} disabled={true}>
-                <option value="" disabled>เลือกน้ำมัน</option>
-                  <option value="น้ำมันเบนซิน 95">น้ำมันเบนซิน 95</option>
-                  <option value="น้ำมันดีเซล">น้ำมันดีเซล</option>
-                  <option value="น้ำมันแก๊สโซฮอล์ 91">น้ำมันแก๊สโซฮอล์ 91</option>
-                  <option value="น้ำมันเบนซิน 91">น้ำมันเบนซิน 91</option>
-                  <option value="น้ำมัน E85">น้ำมัน E85</option>
-                  <option value="น้ำมันแก๊สโซฮอล์ E20">น้ำมันแก๊สโซฮอล์ E20</option>
-                  <option value="น้ำมันแก๊สโซฮอล์ 95">น้ำมันแก๊สโซฮอล์ 95</option>
-                  <option value="น้ำมัน E20">น้ำมัน E20</option>
-                  <option value="น้ำมันดีเซล B20">น้ำมันดีเซล B20</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-            </div> 
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>VOLUME (L) :</CFormLabel>
-              <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px', marginRight: '-40px' }} placeholder="ปริมาณการลงน้ำมัน"/>
-              <CFormLabel style={{ width: '167px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PRICE (BAHT) :</CFormLabel>
-              <CFormInput type="text" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '220px' }}  placeholder="ราคาการลงน้ำมัน" />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>DATE RANGE :</CFormLabel>
-              <CDateRangePicker 
-                startDate={dateStart}
-                endDate={dateEnd}
-                onStartDateChange={(date) => setDateStart(date)}
-                onEndDateChange={(date) => setDateEnd(date)}
-                timepicker={true}
-                portal={false}
-              />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>VOL_START (L) :</CFormLabel>
-              <CFormInput type="text" value={volStart} onChange={(e) => setVolStart(e.target.value)} style={{ width: '200px', marginRight: '15px' }} placeholder="ปริมาณน้ำมันก่อนลง"/>
-              <CFormLabel style={{ width: '100px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>VOL_END (L) :</CFormLabel>
-              <CFormInput type="text" value={volEnd} onChange={(e) => setVolEnd(e.target.value)} style={{ width: '230px' }} placeholder="ปริมาณน้ำมันหลังลง" disabled={true}/>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ACTUAL_VOL (L) :</CFormLabel>
-              <CFormInput type="text" value={actualVol} onChange={(e) => setActualVol(e.target.value)} style={{ width: '200px' }} placeholder="ปริมาณน้ำมันที่ลงจริง" disabled={true}/>
-              <CFormLabel style={{ width: '117px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DIFF_VOL (L) :</CFormLabel>
-              <CFormInput type="text" value={diff} onChange={(e) => setDiff(e.target.value)} style={{ width: '230px' }} placeholder="น้ำมันที่สูญหาย" disabled={true}/>
-            </div>
-
-          </CForm>
-        </CModalBody>
-        <CModalFooter>
-          <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeEditModal}>
-            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
-          </CButton>
-          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={handleEdit}>
-            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-          </CButton>
-        </CModalFooter>
-      </CModal>
-
-      <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
-        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
-          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE TANK</CModalTitle>
-          <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
-                      <CIcon icon={cilX} size = "lg" />
-                    </CButton>
-        </CModalHeader>
-        <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
-        <CModalFooter>
-          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9' , color: '#dc3545'}}>
-            <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-          </CButton>
-          <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={handleDelete}>
-            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-          </CButton>
-        </CModalFooter>
-      </CModal>
     </CCardBody>
   );
 };

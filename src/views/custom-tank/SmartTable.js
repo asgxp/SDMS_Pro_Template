@@ -30,7 +30,7 @@ const SmartTable = () => {
   const [vertical, setVertical] = useState('')
   const [horizontal, setHorizontal] = useState('')
   const [length, setLength] = useState('')
-  const [volume, setVolume] = useState('');
+  const [calc, setCalc] = useState('');
   const [compOil, setCompOil] = useState('');
   const [compWater, setCompWater] = useState('');
   const [highAlarm, setHighAlarm] = useState('');
@@ -41,79 +41,156 @@ const SmartTable = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
 
+  const formatNumber = (value) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
   const columns = [
     { header: 'CODE', key: 'CODE', width: 10 },
     { header: 'CTL_CODE', key: 'CTL_CODE', width: 15 },
     { header: 'NAME', key: 'NAME', width: 35 },
     { header: 'PROBE_ID', key: 'PROBE_ID', width: 13 },
     { header: 'CAPACITY(L)', key: 'CAPACITY', width: 16 },
-    { header: 'SYSTEM VOL(L)', key: 'VOLUME', width: 18 },
+    { header: 'CALC_CAPACITY(L)', key: 'CALC', width: 23 },
     { header: 'COMP OIL(MM)', key: 'COMP_OIL', width: 18 },
     { header: 'COMP WATER(MM)', key: 'COMP_WATER', width: 23 },
   ]
-  const handleExport = () => {
-    const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
-    const sheetName = document.querySelector('strong').innerText.trim();
-    exportStyledExcel(users, columns, fileName, sheetName);
+const handleExport = async () => {
+  try {
+    const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet(document.querySelector('strong').innerText.trim());
+
+    //  กำหนดคอลัมน์ พร้อม width
+    worksheet.columns = columns.map(col => ({
+      header: col.header,
+      key: col.key,
+      width: col.width,
+    }));
+
+    //  เพิ่มข้อมูลโดยใช้ column key ตรงกับ columns
+    users.forEach(user => {
+      const a = Number(user.HORIZONTAL) || 0;
+      const b = Number(user.VERTICAL) || 0;
+      const l = Number(user.LENGTH) || 0;
+      const calc = Math.PI * a * b * l / 4_000_000;
+
+      worksheet.addRow({
+        CODE      : user.CODE,
+        CTL_CODE  : user.CTL_CODE,
+        NAME      : user.NAME,
+        PROBE_ID  : user.PROBE_ID,
+        CAPACITY  : user.CAPACITY,
+        CALC      : calc.toFixed(2),
+        COMP_OIL  : user.COMP_OIL,
+        COMP_WATER: user.COMP_WATER,
+      });
+    });
+
+    //  สไตล์หัวตาราง
+    worksheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF225EC4' } };
+      cell.alignment = { horizontal: 'center' };
+      cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' },
+      };
+    });
+
+    //  กำหนด border สำหรับแถวอื่น ๆ
+    worksheet.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) return;
+      row.eachCell(cell => {
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' },
+        };
+        cell.alignment = { vertical: 'middle', horizontal: 'left' };
+      });
+    });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveAs(new Blob([buffer]), fileName);
+  } catch (err) {
+    console.error('Export failed:', err);
+    alert('Export failed. See console for details.');
   }
+};
+
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
     setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
   };
-
-  useEffect(() => {
+useEffect(() => {
+  
     if (
-      compOil && probeOil &&
-      !isNaN(compOil) && !isNaN(probeOil)
+      vertical && horizontal && length &&
+      !isNaN(vertical) && !isNaN(horizontal) && !isNaN(length)
     ) {
-      const comp = parseFloat(compOil);
-      const probe = parseFloat(probeOil);
-      const calculatedActualOil = comp + probe;
-      setActualOil(calculatedActualOil.toFixed(2));
-  
-      if (
-        vertical && horizontal && length &&
-        !isNaN(vertical) && !isNaN(horizontal) && !isNaN(length) &&
-        tankType
-      ) {
-        const a = parseFloat(horizontal); // mm
-        const b = parseFloat(vertical);   // mm
-        const h = calculatedActualOil;    // mm
-        const l = parseFloat(length);     // mm
-  
-        const mm3ToLiters = (mm3) => mm3 / 1_000_000;
-        let volume = 0;
-  
-        if (tankType === 'Vertical') {
-          // ถังแนวตั้ง (วงรี)
-          volume = mm3ToLiters((Math.PI * a * b / 4) * h);
-        } else if (tankType === 'Horizontal') {
-          // ถังแนวนอน (วงรี)
-          if (h >= 0 && h <= b) {
-            const acosPart = Math.acos((b - h) / b);
-            const sqrtPart = Math.sqrt(b ** 2 - (b - h) ** 2);
-  
-            const A_segment = a * b * acosPart - (b - h) * sqrtPart;
-            volume = mm3ToLiters(A_segment * l);
-          } else {
-            setVolume('');
-            return;
-          }
-        } else {
-          setVolume('');
-          return;
-        }
-  
-        setVolume(volume.toFixed(2)); // ลิตร
+      const a = parseFloat(horizontal); // mm
+      const b = parseFloat(vertical);   // mm
+      const l = parseFloat(length);     // mm
+
+        const calc = Math.PI*a*b*l / 4_000_000;    // ลิตร
+        setCalc(parseFloat(calc.toFixed(2)));
       } else {
-        setVolume('');
+        setCalc('');
+      }
+  }, [vertical, horizontal, length, compOil, probeOil]);
+/*
+useEffect(() => {
+  
+  if (
+    compOil && probeOil &&
+    !isNaN(compOil) && !isNaN(probeOil)
+  ) {
+    const comp = parseFloat(compOil);
+    const probe = parseFloat(probeOil);
+    const calculatedActualOil = comp + probe;
+    setActualOil(calculatedActualOil.toFixed(2));
+
+    if (
+      vertical && horizontal && length &&
+      !isNaN(vertical) && !isNaN(horizontal) && !isNaN(length) &&
+      tankType === 'Horizontal'
+    ) {
+      const a = parseFloat(horizontal); // mm
+      const b = parseFloat(vertical);   // mm
+      const l = parseFloat(length);     // mm
+      const h = calculatedActualOil;    // mm
+
+      const Rx = a / 2;
+      const Ry = b / 2;
+
+      if (h >= 0 && h <= b) {
+        const term1 = Rx * Ry * Math.acos((Ry - h) / Ry);
+        const term2 = (Ry - h) * Math.sqrt(2 * Ry * h - h ** 2);
+        const volumeMM3 = l * (term1 - term2); // mm³
+        const calc = volumeMM3 / 1_000_000;    // ลิตร
+        setCalc(parseFloat(calc.toFixed(2)));
+      } else {
+        setCalc('');
       }
     } else {
-      setActualOil('');
-      setVolume('');
+      setCalc('');
     }
-  }, [vertical, horizontal, length, compOil, probeOil, tankType]);
+  } else {
+    setActualOil('');
+    setCalc('');
+  }
+}, [vertical, horizontal, length, compOil, probeOil, tankType]);*/
+
   
 const addOrUpdateData = () => {
 
@@ -176,7 +253,7 @@ const addOrUpdateData = () => {
   }
 
   const newCode = tankCode.trim();
-  const newVolume = parseInt(capacity) - 1000 //คำนวณ volume จาก capacity
+  //const newVolume = parseInt(capacity) - 1000 //คำนวณ volume จาก capacity
   //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
   
   const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
@@ -188,7 +265,7 @@ const addOrUpdateData = () => {
     NAME: tankName,
     PROBE_ID: probe,
     CAPACITY: capacity,
-    VOLUME: volume,
+    CALC: calc,
     TYPE: tankType,
     VERTICAL: vertical,
     HORIZONTAL: horizontal,
@@ -226,7 +303,7 @@ const addOrUpdateData = () => {
     setVertical(user.VERTICAL)
     setHorizontal(user.HORIZONTAL)
     setLength(user.LENGTH)
-    setVolume(user.VOLUME)
+    //setCalc(user.VOLUME)
     setCompOil(user.COMP_OIL);
     setCompWater(user.COMP_WATER);
     setHighAlarm(user.HIGHALARM);
@@ -250,7 +327,7 @@ const addOrUpdateData = () => {
     setVertical('')
     setHorizontal('')
     setLength('')
-    setVolume('')
+    setCalc('')
     setCompOil('');
     setCompWater('');
     setHighAlarm('');
@@ -373,8 +450,8 @@ const addOrUpdateData = () => {
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK LENGTH (MM) :</CFormLabel>
               <CFormInput type="text" value={length} onChange={(e) => setLength(e.target.value)} style={{ width: '200px' }} placeholder="ความยาวแทงค์"/>
-              <CFormLabel style={{ width: '113px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>VOLUME (L) :</CFormLabel>
-              <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '245px' }} placeholder="ปริมาณน้ำมันจากระบบ" disabled={true}/>
+              <CFormLabel style={{ width: '163px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>Calc_CAPACITY (L) :</CFormLabel>
+              <CFormInput type="text" value={formatNumber(calc)} onChange={(e) => setCalc(e.target.value)} style={{ width: '200px' }} placeholder="ขนาดแทงค์จากการคำนวณ" disabled={true}/>
 
               </div>
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>

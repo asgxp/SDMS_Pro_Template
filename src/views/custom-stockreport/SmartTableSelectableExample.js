@@ -20,6 +20,15 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [variant, setVariant] = useState('');
   const [editBy, setEditBy] = useState('');
 
+  const formatNumber = (value) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
   return (
     <CCardBody>
       <CSmartTable
@@ -41,15 +50,23 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
         columnSorter
         pagination
         scopedColumns={{
-          VARIANT: (item) => (
-            <td style={{ color: parseFloat(item.FUEL_BEFORE) < parseFloat(item.CURRENT_FUEL) ? 'green' : 'red' }}>
-              {item.VARIANT}
+          VARIANT: (item) => {
+          const fuelBefore = Number(item.FUEL_BEFORE) || 0;
+          const fuelCurrent = Number(item.CURRENT_FUEL) || 0;
+          const rawVariant = fuelBefore - fuelCurrent;
+          const displayVariant = Math.abs(rawVariant); // แสดงเฉพาะค่าบวก
+          return (
+            <td style={{ color: rawVariant >= 0 ? 'red' : 'green' }}>
+              {formatNumber(displayVariant)}
             </td>
-          ),
+          );
+          },
           select: (item) => (
             <td>
             </td>
           ),
+          FUEL_BEFORE: (item) => <td>{formatNumber(item.FUEL_BEFORE)}</td>,
+          CURRENT_FUEL: (item) => <td>{formatNumber(item.CURRENT_FUEL)}</td>,
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>

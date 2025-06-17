@@ -32,6 +32,15 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [miles, setMiles] = useState('');
   const [mode, setMode] = useState('');
 
+  const formatNumber = (value) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  };
+
   const branchList = [
     "ทุกสาขา",
     "สาขาปตท.สุขุมวิท",
@@ -207,12 +216,12 @@ const openEditModal = (targetUser) => {
           { key: 'CODE', label: 'CODE', _style: { width: '80px' } },
           { key: 'BRANCH', label: 'BRANCH', _style: { width: 'auto' }},
           { key: 'WORKDATE', label: 'WORKDATE', _style: { width: '130px' } },
-          { key: 'EMPLOYEE', label: 'EMPLOYEE', _style: { width: '130px' } },
+          { key: 'EMPLOYEE', label: 'EMPLOYEE', _style: { width: '160px' } },
           { key: 'TRUCK_NUM', label: 'TRUCK_NUM', _style: { width: '140px' } },
-          { key: 'ROUTE', label: 'ROUTE', _style: { width: '90px' } },
+          { key: 'ROUTE', label: 'ROUTE', _style: { width: '175px' } },
           { key: 'DESCRIPTION', label: 'DESCRIPTION', _style: { width: 'auto', minWidth:'130px' }},
           { key: 'MODE', label: 'MODE', _style: { width: '90px' } },
-          { key: 'DOSE', label: 'DOSE', _style: { width: '90px' } },
+          { key: 'DOSE', label: 'DOSE', _style: { width: '110px' } },
           { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
         ]}
         itemsPerPage={10}
@@ -229,6 +238,7 @@ const openEditModal = (targetUser) => {
               />*/}
             </td>
           ),
+          DOSE: (item) => <td>{formatNumber(item.DOSE)}</td>,
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
@@ -344,7 +354,7 @@ const openEditModal = (targetUser) => {
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
               <CFormLabel style={{ width: '90px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>DISTANCE :</CFormLabel>
-              <CFormSelect value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }} disabled={true}> 
+              <CFormSelect value={formatNumber(distance)} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }} disabled={true}> 
                 <option value="" disabled>ระยะทาง</option>
                   <option value="0">0</option>
                   <option value="730">730</option>

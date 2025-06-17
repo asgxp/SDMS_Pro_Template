@@ -15,6 +15,14 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [routeName, setRouteName] = useState('');
   const [distance, setDistance] = useState('');
   
+  const formatNumber = (value) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
+};
 
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
@@ -119,6 +127,7 @@ const openEditModal = (targetUser) => {
               />*/}
             </td>
           ),
+          DISTANCE: (item) => <td>{formatNumber(item.DISTANCE)}</td>,
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>

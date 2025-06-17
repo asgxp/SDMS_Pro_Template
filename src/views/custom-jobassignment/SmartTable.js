@@ -39,6 +39,15 @@ const SmartTable = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
 
+  const formatNumber = (value) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  };
+
   const branchList = [
     "ทุกสาขา",
     "สาขาปตท.สุขุมวิท",
@@ -212,7 +221,7 @@ const formatDate = (date) => {
   return (
     <CRow>
       <CCol xs={12}>
-        <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
+        <CCard className="mb-4" style={{ width: '1400px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilBriefcase} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>JOB ASSIGNMENT</strong>
@@ -340,7 +349,7 @@ const formatDate = (date) => {
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
               <CFormLabel style={{ width: '90px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>DISTANCE :</CFormLabel>
-              <CFormSelect value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }} disabled={true}> 
+              <CFormSelect value={formatNumber(distance)} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }} disabled={true}> 
                 <option value="" disabled>ระยะทาง</option>
                   <option value="0">0</option>
                   <option value="730">730</option>

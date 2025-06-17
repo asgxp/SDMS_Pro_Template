@@ -166,7 +166,7 @@ const TankView = React.memo(
                         </h5>
                         {/* SYSTEM VALUE */}
                         <h5 style={{ fontWeight: '600', margin: 0, color: isDarkMode ? '#ffffff' : '#555' }}>
-                          {tank.capacity} L
+                          {(Number(tank.capacity)||0).toLocaleString('en-US', {minimumFractionDigits: 2,maximumFractionDigits: 2})} L
                         </h5>
                       </div>
                       <div
@@ -180,7 +180,7 @@ const TankView = React.memo(
                         }}
                       >
                         <div><strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>Branch:</strong> {tank.branch}</div>
-                        <div><strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>System Volume:</strong> {tank.system} L</div>
+                        <div><strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>System Volume:</strong> {(Number(tank.system)||0).toLocaleString('en-US', {minimumFractionDigits: 2,maximumFractionDigits: 2})} L</div>
                       </div>
                     </div>
 
@@ -201,13 +201,13 @@ const TankView = React.memo(
                             <strong>VOLUME</strong>
                           </div>
                           <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-                            {tank.volume} L
+                            {(Number(tank.volume)||0).toLocaleString('en-US', {minimumFractionDigits: 2,maximumFractionDigits: 2})} L
                           </div>
                           <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
                             <strong>FUEL HEIGHT</strong>
                           </div>
                           <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-                            {tank.fuelHeight} mm
+                            {(Number(tank.fuelHeight)||0).toLocaleString('en-US', {minimumFractionDigits: 0,maximumFractionDigits: 0})} mm
                           </div>
                         </CCard>
                       </CCol>
@@ -228,13 +228,13 @@ const TankView = React.memo(
                             <strong>WATER</strong>
                           </div>
                           <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-                            {tank.water} L
+                            {(Number(tank.water)||0).toLocaleString('en-US', {minimumFractionDigits: 2,maximumFractionDigits: 2})} L
                           </div>
                           <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
                             <strong>WATER HEIGHT</strong>
                           </div>
                           <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-                            {tank.waterHeight} mm
+                            {(Number(tank.waterHeight)||0).toLocaleString('en-US', {minimumFractionDigits: 0,maximumFractionDigits: 0})} mm
                           </div>
                         </CCard>
                       </CCol>
@@ -255,7 +255,7 @@ const TankView = React.memo(
                             <strong>ULLAGE</strong>
                           </div>
                           <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-                            {tank.ullage} L
+                            {(Number(tank.ullage)||0).toLocaleString('en-US', {minimumFractionDigits: 2,maximumFractionDigits: 2})} L
                           </div>
                           <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
                             <strong>TEMPERATURE</strong>
@@ -820,8 +820,8 @@ const DispenserView = React.memo(({ dispensers, selectedBranch, isDarkMode }) =>
                     </div>
                     <div>
                       <div className="d-flex justify-content-between mt-2">
-                        <span style={{ fontWeight: '410', fontSize: '15px' }}>AMOUNT: {dispenser.amount} ฿</span>
-                        <span style={{ fontWeight: '410', fontSize: '15px' }}>VOLUME: {dispenser.volume} L</span>
+                        <span style={{ fontWeight: '410', fontSize: '15px' }}>AMOUNT: {(Number(dispenser.amount)||0).toLocaleString()} ฿</span>
+                        <span style={{ fontWeight: '410', fontSize: '15px' }}>VOLUME: {(Number(dispenser.volume)||0).toLocaleString()} L</span>
                       </div>
                       {/*
                       <div style={{ color: 'red', fontWeight: 'bold' }}>% FILL UP</div>
@@ -890,8 +890,8 @@ const DispenserView = React.memo(({ dispensers, selectedBranch, isDarkMode }) =>
                         </div>
                       </div>
                       <div className="d-flex justify-content-between mt-2">
-                        <span style={{ fontWeight: '410', fontSize: '15px' }}>PRICE: {dispenser.price} ฿/L</span>
-                        <span style={{ fontWeight: '410', fontSize: '15px' }}>ORDER: {dispenser.orderVolume==='fullTank' ? 'FullTank' : `${dispenser.orderVolume} L`}</span>
+                        <span style={{ fontWeight: '410', fontSize: '15px' }}>PRICE: {(Number(dispenser.price)||0).toLocaleString()} ฿/L</span>
+                        <span style={{ fontWeight: '410', fontSize: '15px' }}>ORDER: {dispenser.orderVolume==='fullTank' ? 'FullTank' : `${(Number(dispenser.orderVolume)||0).toLocaleString()} L`}</span>
                       </div>
                     </div>
                   </div>
@@ -915,11 +915,11 @@ const DispenserView = React.memo(({ dispensers, selectedBranch, isDarkMode }) =>
                     <div style={{ fontSize: '15px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
                       <strong>TOTAL AMOUNT</strong>
                     </div>
-                    <div style={{ fontSize: '16px' }}>{dispenser.totalAmount} ฿</div>
+                    <div style={{ fontSize: '16px' }}>{(Number(dispenser.totalAmount)||0).toLocaleString('en-US', {minimumFractionDigits: 2,maximumFractionDigits: 2})} ฿</div>
                     <div style={{ fontSize: '15px', marginTop: '1rem', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
                       <strong>TOTAL VOLUME</strong>
                     </div>
-                    <div style={{ fontSize: '16px' }}>{dispenser.totalVolume} L</div>
+                    <div style={{ fontSize: '16px' }}>{(Number(dispenser.totalVolume)||0).toLocaleString('en-US', {minimumFractionDigits: 2,maximumFractionDigits: 2})} L</div>
                   </CCard>
                 </CCol>
 

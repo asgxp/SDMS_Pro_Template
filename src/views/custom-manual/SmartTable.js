@@ -37,6 +37,15 @@ const SmartTable = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
 
+  const formatNumber = (value, noDecimal = false) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: noDecimal ? 0 : 2,
+    maximumFractionDigits: noDecimal ? 0 : 2,
+  });
+  };
+
   const branchList = [
     "สาขาภายนอก โปรดระบุ",
     "สาขาปตท.สุขุมวิท",
@@ -360,10 +369,10 @@ const addOrUpdateData = () => {
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>VOLUME :</CFormLabel>
-              <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px' }} placeholder="กรอกปริมาณน้ำมันที่เติมไป" disabled={mode==='Amount'}/>
+              <CFormInput type="text" value={mode==='Amount'? formatNumber(volume) : volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px' }} placeholder="กรอกปริมาณน้ำมันที่เติมไป" disabled={mode==='Amount'}/>
               <CFormLabel style={{ width: '25px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>L</CFormLabel>
               <CFormLabel style={{ width: '103px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>AMOUNT :</CFormLabel>
-              <CFormInput type="text" value={amount} onChange={(e) => setAmount(e.target.value)} style={{ width: '180px' }} placeholder="เงินที่ใช้เติมทั้งหมด" disabled={mode==='Volume'}/>
+              <CFormInput type="text" value={mode==='Volume'? formatNumber(amount) : amount} onChange={(e) => setAmount(e.target.value)} style={{ width: '180px' }} placeholder="เงินที่ใช้เติมทั้งหมด" disabled={mode==='Volume'}/>
               <CFormLabel style={{ width: '55px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BAHT</CFormLabel>
             </div>
              

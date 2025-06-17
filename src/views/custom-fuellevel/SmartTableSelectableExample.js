@@ -26,6 +26,15 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [highAlert, setHighAlert] = useState('');
   const [lowAlarm, setLowAlarm] = useState('');
   const [wHighAlarm, setWHighAlarm] = useState('');
+
+  const formatNumber = (value) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  };
   
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
@@ -176,24 +185,26 @@ const openEditModal = (targetUser) => {
         sorterValue={{ column: 'NOW', state: 'desc' }}
         pagination
         scopedColumns={{
+          OILL: (item) => <td>{formatNumber(item.OILL)}</td>,
+          WATERL: (item) => <td>{formatNumber(item.WATERL)}</td>,
           HIGHALARM: (item) => (
             <td style={{ color: parseFloat(item.OILL) >= parseFloat(item.HIGHALARM) ? 'red' : 'var(--cui-body-color)' }}>
-              {item.HIGHALARM}
+              {formatNumber(item.HIGHALARM)}
             </td>
           ),
           HIGHALERT: (item) => (
             <td style={{ color: parseFloat(item.OILL) >= parseFloat(item.HIGHALERT) ? 'orange' : 'var(--cui-body-color)' }}>
-              {item.HIGHALERT}
+              {formatNumber(item.HIGHALERT)}
             </td>
           ),
           LOWALARM: (item) => (
             <td style={{ color: parseFloat(item.OILL) <= parseFloat(item.LOWALARM) ? 'red' : 'var(--cui-body-color)' }}>
-              {item.LOWALARM}
+              {formatNumber(item.LOWALARM)}
             </td>
           ),
           WHIGHALARM: (item) => (
             <td style={{ color: parseFloat(item.WATERL) >= parseFloat(item.WHIGHALARM) ? 'red' : 'var(--cui-body-color)' }}>
-              {item.WHIGHALARM}
+              {formatNumber(item.WHIGHALARM)}
             </td>
           ),
           select: (item) => (

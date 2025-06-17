@@ -28,6 +28,15 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [actualVol, setActualVol] = useState('');
   const [diff, setDiff] = useState('');
 
+  const formatNumber = (value) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  };
+
   const branchList = [
     "สาขาปตท.สุขุมวิท",
     "สาขาบางจาก เพลินจิต",
@@ -65,6 +74,24 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
 
     return`${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
 };
+
+  useEffect(() => {
+    if (volStart && volEnd && !isNaN(volStart) && !isNaN(volEnd)) {
+      const calculatedActualVol = parseFloat(volEnd) - parseFloat(volStart);
+      setActualVol(calculatedActualVol.toFixed(2)); // คำนวณ actual_vol และปรับเป็นทศนิยม 2 ตำแหน่ง
+  
+      if (volume && !isNaN(volume)) {
+        const calculatedDiff = parseFloat(volume) - calculatedActualVol;
+        setDiff(calculatedDiff.toFixed(2)); // คำนวณ diff แล้วอัปเดตค่า
+      } else {
+        setDiff('');
+      }
+    } else {
+      setActualVol('');
+      setDiff('');
+    }
+  }, [volStart, volEnd, volume]); 
+  
 const handleEdit = () => {
   if (!tank.trim()) {
     alert("กรุณาเลือกแทงค์");
@@ -175,6 +202,7 @@ const openEditModal = (targetUser) => {
           { key: 'VOL_START', label: 'VOL START(L)', _style: { width: '110px' } },
           { key: 'VOL_END', label: 'VOL END(L)', _style: { width: '90px' } },
           { key: 'ACTUAL_VOL', label: 'ACTUAL VOL (L)', _style: { width: '95px' } },
+          { key: 'VOLUME', label: 'ORDER VOL (L)', _style: { width: '95px' } },
           { key: 'DIFF_VOL', label: 'DIFF (L)', _style: { width: '100px' } },
           { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
         ]}
@@ -192,6 +220,30 @@ const openEditModal = (targetUser) => {
               />*/}
             </td>
           ),
+          ACTUAL_VOL: (item) => {
+          const start = parseFloat(item.VOL_START) || 0;
+          const end = parseFloat(item.VOL_END) || 0;
+          const actual = end - start;
+          return (
+            <td>
+              {formatNumber(Math.abs(actual))}
+            </td>
+          );
+          },
+          VOL_START: (item) => <td>{formatNumber(item.VOL_START)}</td>,
+          VOL_END: (item) => <td>{formatNumber(item.VOL_END)}</td>,
+          VOLUME: (item) => <td>{formatNumber(item.VOLUME)}</td>,
+          DIFF_VOL: (item) =>{
+          const start = parseFloat(item.VOL_START) || 0;
+          const end = parseFloat(item.VOL_END) || 0;
+          const volume = parseFloat(item.VOLUME) || 0;
+          const actual = end - start;          
+          const diff = actual - volume;
+            return (
+            <td style={{ color: diff >= 0 ? 'green' : 'red' }}>
+              {formatNumber(Math.abs(diff))}
+            </td>
+          )},
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
@@ -291,16 +343,16 @@ const openEditModal = (targetUser) => {
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>VOL_START (L) :</CFormLabel>
-              <CFormInput type="text" value={volStart} onChange={(e) => setVolStart(e.target.value)} style={{ width: '200px', marginRight: '15px' }} placeholder="ปริมาณน้ำมันก่อนลง" disabled={true}/>
+              <CFormInput type="text" value={formatNumber(volStart)} onChange={(e) => setVolStart(e.target.value)} style={{ width: '200px', marginRight: '15px' }} placeholder="ปริมาณน้ำมันก่อนลง" disabled={true}/>
               <CFormLabel style={{ width: '100px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>VOL_END (L) :</CFormLabel>
-              <CFormInput type="text" value={volEnd} onChange={(e) => setVolEnd(e.target.value)} style={{ width: '230px' }} placeholder="ปริมาณน้ำมันหลังลง" disabled={true}/>
+              <CFormInput type="text" value={formatNumber(volEnd)} onChange={(e) => setVolEnd(e.target.value)} style={{ width: '230px' }} placeholder="ปริมาณน้ำมันหลังลง" disabled={true}/>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ACTUAL_VOL (L) :</CFormLabel>
-              <CFormInput type="text" value={actualVol} onChange={(e) => setActualVol(e.target.value)} style={{ width: '200px' }} placeholder="ปริมาณน้ำมันที่ลงจริง" disabled={true}/>
+              <CFormInput type="text" value={formatNumber(actualVol)} onChange={(e) => setActualVol(e.target.value)} style={{ width: '200px' }} placeholder="ปริมาณน้ำมันที่ลงจริง" disabled={true}/>
               <CFormLabel style={{ width: '117px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DIFF_VOL (L) :</CFormLabel>
-              <CFormInput type="text" value={diff} onChange={(e) => setDiff(e.target.value)} style={{ width: '230px' }} placeholder="น้ำมันที่สูญหาย" disabled={true}/>
+              <CFormInput type="text" value={formatNumber(diff)} onChange={(e) => setDiff(e.target.value)} style={{ width: '230px' }} placeholder="น้ำมันที่สูญหาย" disabled={true}/>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>

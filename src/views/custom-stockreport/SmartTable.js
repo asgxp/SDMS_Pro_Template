@@ -30,6 +30,7 @@ const SmartTable = () => {
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  
 
   const columns = [
     { header: 'CODE', key: 'CODE', width: 25 },
@@ -39,7 +40,7 @@ const SmartTable = () => {
     { header: 'DESCRIPTION', key: 'DESCRIPTION', width: 30 },
     { header: 'FUEL_BEFORE(L)', key: 'FUEL_BEFORE', width: 20 },
     { header: 'CURRENT_FUEL(L)', key: 'CURRENT_FUEL', width: 20 },
-    { header: 'VARIANT(L)', key: 'VARIAN', width: 15 },
+    { header: 'VARIANT(L)', key: 'VARIANT', width: 15 },
     { header: 'EDIT_BY', key: 'EDIT_BY', width: 15 },
   ]
   const handleExport = async () => {
@@ -75,6 +76,11 @@ const SmartTable = () => {
     });
   
     [...filteredUsers].forEach(user => {
+      const fuelBefore = Number(user.FUEL_BEFORE) || 0;
+      const currentFuel = Number(user.CURRENT_FUEL) || 0;
+      const variantRaw = fuelBefore - currentFuel;
+      const variant = Math.abs(variantRaw); // ทำให้เป็นค่าบวกเสมอ 
+
       const row = worksheet.addRow([
         user.CODE,
         user.DATE,
@@ -83,9 +89,14 @@ const SmartTable = () => {
         user.DESCRIPTION,
         user.FUEL_BEFORE,
         user.CURRENT_FUEL,
-        user.VARIANT,
+        variant,
         user.EDIT_BY,
       ]);
+
+      const variantCell = row.getCell(8);
+      variantCell.font = {
+        color: { argb: variantRaw >= 0 ? 'FF0000' : '008000'}
+      }
     });
   
     worksheet.getRow(2).eachCell((cell) => {
@@ -153,15 +164,19 @@ const addOrUpdateData = () => {
   
   const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
 
+  const fuelBeforeValue = Number(fuelBefore) || 0;
+  const fuelCurrentValue = Number(fuelCurrent) || 0;
+  const calculatedVariant = Math.abs(fuelBeforeValue - fuelCurrentValue); // ทำให้เป็นค่าบวกเสมอ
+
   const newUser = {
     id: newId,
     CODE: newCode,
     BRANCH: branch,
     TANK: tank,
     DESCRIPTION: description,
-    FUEL_BEFORE: fuelBefore,
-    CURRENT_FUEL: fuelCurrent,
-    VARIANT: variant,
+    FUEL_BEFORE: fuelBeforeValue,
+    CURRENT_FUEL: fuelCurrentValue,
+    VARIANT: calculatedVariant,
     EDIT_BY: editBy,
   };
 

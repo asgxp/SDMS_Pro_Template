@@ -22,7 +22,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [probeOil, setProbeOil] = useState('')
   const [horizontal, setHorizontal] = useState('')
   const [length, setLength] = useState('')
-  const [volume, setVolume] = useState('');
+  const [calc, setCalc] = useState('');
   const [compOil, setCompOil] = useState('');
   const [compWater, setCompWater] = useState('');
   const [highAlarm, setHighAlarm] = useState('');
@@ -36,6 +36,15 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
     );
   };
 
+  const formatNumber = (value ,noDecimal = false) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: noDecimal ? 0 : 2,
+    maximumFractionDigits: noDecimal ? 0 : 2,
+  });
+};
+
 
   const handleDelete = () => {
     if (userToDelete !== null) {
@@ -43,7 +52,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
       closeDeleteModal();
     }
   };
-
+/*
    useEffect(() => {
       if (
         compOil && probeOil &&
@@ -96,7 +105,23 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
         setVolume('');
       }
     }, [vertical, horizontal, length, compOil, probeOil, tankType]);
-    
+    */
+   useEffect(() => {
+     
+       if (
+         vertical && horizontal && length &&
+         !isNaN(vertical) && !isNaN(horizontal) && !isNaN(length)
+       ) {
+         const a = parseFloat(horizontal); // mm
+         const b = parseFloat(vertical);   // mm
+         const l = parseFloat(length);     // mm
+   
+           const calc = Math.PI*a*b*l / 4_000_000;    // ลิตร
+           setCalc(parseFloat(calc.toFixed(2)));
+         } else {
+           setCalc('');
+         }
+     }, [vertical, horizontal, length, compOil, probeOil]);
 const handleEdit = () => {
   if (!tankCode.trim()) {
     alert("กรุณากรอก CODE");
@@ -155,12 +180,12 @@ const handleEdit = () => {
     return;
   }
   if (userToEdit !== null) {
-      const newVolume = parseInt(capacity) - 1000
+      //const newVolume = parseInt(capacity) - 1000
       const updatedUsers = usersData.map(user =>
           user.CODE === userToEdit.CODE ? { ...user, NAME: tankName, CODE: tankCode , CTL_CODE: ctlCode,
             PROBE_ID: probe,
             CAPACITY: capacity,
-            VOLUME: volume,
+            CALC: calc,
             TYPE: tankType,
             VERTICAL: vertical,
             HORIZONTAL: horizontal,
@@ -191,7 +216,7 @@ const openEditModal = (targetUser) => {
     setVertical(targetUser.VERTICAL)
     setHorizontal(targetUser.HORIZONTAL)
     setLength(targetUser.LENGTH)
-    setVolume(targetUser.VOLUME)
+    //setVolume(targetUser.VOLUME)
     setCompOil(targetUser.COMP_OIL);
     setCompWater(targetUser.COMP_WATER);
     setHighAlarm(targetUser.HIGHALARM);
@@ -238,7 +263,7 @@ const openEditModal = (targetUser) => {
           { key: 'NAME', label: 'NAME', _style: { width: 'auto' }},
           { key: 'PROBE_ID', label: 'PROBE_ID', _style: { width: '120px' }},
           { key: 'CAPACITY', label: 'CAPACITY(L)', _style: { width: '140px' } },
-          { key: 'VOLUME', label: 'SYSTEM VOLUME(L)', _style: { width: '140px' } },
+          { key: 'CALC', label: 'CALC CAPACITY(L)', _style: { width: '140px' } },
           { key: 'COMP_OIL', label: 'COMP OIL(MM)', _style: { width: '110px' } },
           { key: 'COMP_WATER', label: 'COMP WATER(MM)', _style: { width: '130px' } },
           { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
@@ -257,6 +282,18 @@ const openEditModal = (targetUser) => {
               />*/}
             </td>
           ),
+          CAPACITY: (item) => <td>{formatNumber(item.CAPACITY)}</td>,
+          CALC: (item) => {
+            const a = parseFloat(item.HORIZONTAL);
+            const b = parseFloat(item.VERTICAL);
+            const l = parseFloat(item.LENGTH);
+            if (isNaN(a) || isNaN(b) || isNaN(l)) return <td>-</td>;
+
+              const calcValue = Math.PI * a * b * l / 4_000_000;
+              return <td>{formatNumber(calcValue)}</td>;
+          },
+          COMP_OIL: (item) => <td>{formatNumber(item.COMP_OIL, true)}</td>,
+          COMP_WATER: (item) => <td>{formatNumber(item.COMP_WATER, true)}</td>,
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
@@ -351,8 +388,8 @@ const openEditModal = (targetUser) => {
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK LENGTH (MM) :</CFormLabel>
               <CFormInput type="text" value={length} onChange={(e) => setLength(e.target.value)} style={{ width: '200px' }} placeholder="ความยาวแทงค์"/>
-              <CFormLabel style={{ width: '113px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>VOLUME (L) :</CFormLabel>
-              <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '245px' }} placeholder="ปริมาณน้ำมันจากระบบ" disabled={true}/>
+              <CFormLabel style={{ width: '163px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>Calc_CAPACITY (L) :</CFormLabel>
+              <CFormInput type="text" value={formatNumber(calc)} onChange={(e) => setCalc(e.target.value)} style={{ width: '200px' }} placeholder="ปริมาณน้ำมันจากระบบ" disabled={true}/>
 
               </div>
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>

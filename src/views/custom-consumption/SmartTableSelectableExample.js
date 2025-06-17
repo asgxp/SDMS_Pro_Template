@@ -23,6 +23,16 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [price, setPrice] = useState('');
   const [volume, setVolume] = useState('');
   const [amount, setAmount] = useState('');
+
+  const formatNumber = (value ,noDecimal = false) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: noDecimal ? 0 : 2,
+    maximumFractionDigits: noDecimal ? 0 : 2,
+  });
+  };
+
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
       ? [...prevSelected, code]
@@ -132,6 +142,17 @@ const handleEdit = () => {
               />*/}
             </td>
           ),
+          MILES: (item) => (<td>{formatNumber(item.MILES, true)}</td>),
+          RATE: (item) => (<td>{formatNumber(item.RATE, true)}</td>),
+          PRICE: (item) => (<td>{formatNumber(item.PRICE)}</td>),
+          VOLUME: (item) => (<td>{formatNumber(item.VOLUME)}</td>),
+          AMOUNT: (item) => {
+            const priceRaw = parseFloat(item.PRICE);
+            const volumeRaw = parseFloat(item.VOLUME);
+            const amount = priceRaw * volumeRaw;
+            if (isNaN(amount)) return <td>-</td>;
+            return <td>{formatNumber(amount)}</td>;
+          },
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>

@@ -18,6 +18,15 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [price, setPrice] = useState('');
   const [priceAt, setPriceAt] = useState('');
 
+  const formatNumber = (value) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  };
+
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
       ? [...prevSelected, code]
@@ -122,6 +131,7 @@ const openEditModal = (targetUser) => {
               />*/}
             </td>
           ),
+          PRICE: (item) => <td>{formatNumber(item.PRICE)}</td>,
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>

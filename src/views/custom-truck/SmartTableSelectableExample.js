@@ -25,6 +25,15 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [branch, setBranch] = useState('');
   const [fuelbranch, setFuelBranch] = useState([]);
 
+  const formatNumber = (value) => {
+  const number = parseFloat(value);
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
+  };
+
   const branchList = [
     "สาขาปตท.สุขุมวิท",
     "สาขาบางจาก เพลินจิต",
@@ -200,7 +209,7 @@ const openEditModal = (targetUser) => {
           ),
           LIMIT: (item) => (
             <td style={{ textAlign: 'right' }}>
-                {item.LIMIT} 
+                {formatNumber(item.LIMIT)} 
             </td>
         ),
         }}
