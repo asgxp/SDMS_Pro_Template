@@ -24,6 +24,8 @@ import {
 } from '@coreui/react-pro'
 import CIcon from '@coreui/icons-react'
 import {
+  cilArrowBottom,
+  cilArrowTop,
   cilCloudDownload,
 } from '@coreui/icons'
 
@@ -42,6 +44,15 @@ const Dashboard = () => {
   //const [selectedBranch, setSelectedBranch] = useState('ทุกสาขา')
   const { selectedBranch } = useBranch(); // <--- ใช้ useBranch hook เพื่อเข้าถึง selectedBranch
   const [currentView, setCurrentView] = useState('VOLUME');
+
+// สำหรับ Truck Table
+const [truckSortBy, setTruckSortBy] = useState('usage')
+const [truckSortDirection, setTruckSortDirection] = useState('desc')
+// สำหรับ Employee Table
+const [employeeSortBy, setEmployeeSortBy] = useState('usage')
+const [employeeSortDirection, setEmployeeSortDirection] = useState('desc')
+
+
   // ตรวจสถานะธีม
    const getThemeStatus = () => {
     return document.documentElement.classList.contains('dark') ||
@@ -375,8 +386,24 @@ const tableTruckExample = rawTruckData.map(item => {
       volume: item.volume,
       color: getColorByPercent(percent),
     },
-    rate: { value: item.amount },
+    amount: { value: item.amount },
   }
+})
+
+
+const handleTruckSort = (field) => {
+  if (truckSortBy === field) {
+    setTruckSortDirection(truckSortDirection === 'asc' ? 'desc' : 'asc')
+  } else {
+    setTruckSortBy(field)
+    setTruckSortDirection('desc')
+  }
+}
+
+const sortedTruckData = [...tableTruckExample].sort((a, b) => {
+  const aVal = truckSortBy === 'usage' ? a.usage.value : a.amount.value
+  const bVal = truckSortBy === 'usage' ? b.usage.value : b.amount.value
+  return truckSortDirection === 'asc' ? aVal - bVal : bVal - aVal
 })
 
 // 4. สร้าง tableEmployeeExample โดยคำนวณ % จาก volume
@@ -397,10 +424,34 @@ const tableEmployeeExample = rawEmployeeData.map(item => {
       volume: item.volume,
       color: getColorByPercent(percent),
     },
-    time: { value: item.amount },
+    amount: { value: item.amount },
   }
 })
 
+const handleEmployeeSort = (field) => {
+  if (employeeSortBy === field) {
+    setEmployeeSortDirection(employeeSortDirection === 'asc' ? 'desc' : 'asc')
+  } else {
+    setEmployeeSortBy(field)
+    setEmployeeSortDirection('desc')
+  }
+}
+
+const sortedEmployeeData = [...tableEmployeeExample].sort((a, b) => {
+  const aVal = employeeSortBy === 'usage' ? a.usage.value : a.amount.value
+  const bVal = employeeSortBy === 'usage' ? b.usage.value : b.amount.value
+  return employeeSortDirection === 'asc' ? aVal - bVal : bVal - aVal
+})
+
+
+
+  // แปลงวันที่ทั้งหมดเป็น Date object เอาไว้ใช้ตอนทำ Dynamic
+  /*
+  const dates = fuelData.map(item => new Date(item.date))
+
+  const minDate = new Date(Math.min(...dates))
+  const maxDate = new Date(Math.max(...dates))
+  */
 return (
   <>
     <WidgetsDropdown className="mb-4" />
@@ -431,20 +482,21 @@ return (
             <div className="small text-body-secondary">
               {' '}
               {t('date', {
+                //date: minDate, เอาไว้ใช้ตอนทำ Dynamic
                 date: new Date(2024, 0, 1),
                 formatParams: {
                   date: {
-                    month: 'long',
+                    month: 'long', year: 'numeric'
                   },
                 },
-              })}{' '}
-              -{' '}
+              })}
+              {' '}-{' '}
               {t('date', {
+                //date: maxDate, เอาไว้ใช้ตอนทำ Dynamic
                 date: new Date(2024, 11, 1),
                 formatParams: {
                   date: {
-                    year: 'numeric',
-                    month: 'long',
+                    month: 'long', year: 'numeric',
                   },
                 },
               })}
@@ -771,97 +823,134 @@ return (
               <br />
               <CRow className="mt-4">
               <CCol md={6}>
-              <CTable align="middle" className="mb-0 border" hover responsive>
-                <CTableHead className="text-nowrap">
-                  <CTableRow>
-                    <CTableHeaderCell className="bg-body-tertiary text-center">No.</CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary">{t('Truck')}</CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary text-center">{t('Type')}</CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary">{t('Fuel Consumption')}</CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary text-center">
-                      Amount<span style={{ fontWeight: '550', fontSize: '14px' }}>(฿)</span>
-                    </CTableHeaderCell>
-                  </CTableRow>
-                </CTableHead>
-                <CTableBody>
-                  {tableTruckExample
-                    .slice()
-                    .sort((a, b) => b.usage.value - a.usage.value)
-                    .map((item, index) => (
-                      <CTableRow key={index}>
-                        <CTableDataCell className="text-center fw-semibold">{index + 1}.</CTableDataCell>
-                        <CTableDataCell>
-                          <div>{item.truck.name}</div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                          <div>{item.truck.type}</div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                          <div className="d-flex justify-content-between align-items-baseline text-nowrap">
-                            <div className="fw-semibold">{item.usage.value}%</div>
-                            <div className="text-body-secondary small ms-3">{item.usage.volume.toLocaleString()} L</div>
-                          </div>
-                          <CProgress
-                            thin
-                            color={`${item.usage.color}-gradient`}
-                            value={item.usage.value}
-                          />
-                        </CTableDataCell>
-                        <CTableDataCell className="text-center">
-                          <div>{item.rate.value.toLocaleString()}</div>
-                        </CTableDataCell>
-                      </CTableRow>
-                    ))}
-                </CTableBody>
-              </CTable>
+             <CTable align="middle" className="mb-0 border" hover responsive>
+               <CTableHead className="text-nowrap">
+                 <CTableRow>
+                   <CTableHeaderCell className="bg-body-tertiary text-center" style={{fontSize: '15px'}}>No.</CTableHeaderCell>
+                   <CTableHeaderCell className="bg-body-tertiary" style={{fontSize: '15px'}}>{t('Truck')}</CTableHeaderCell>
+                   <CTableHeaderCell className="bg-body-tertiary text-center" style={{fontSize: '15px'}}>{t('Type')}</CTableHeaderCell>
+
+                   <CTableHeaderCell
+                     className="bg-body-tertiary cursor-pointer"
+                     style={{fontSize: '15px'}}
+                     onClick={() => handleTruckSort('usage')}
+                   >
+                  {t('Fuel Consumption')}
+                  {truckSortBy === 'usage' && (
+                    <CIcon
+                      icon={truckSortDirection === 'asc' ? cilArrowTop : cilArrowBottom}
+                      size="sm"
+                      className="ms-1"
+                      style={{ cursor: 'pointer', verticalAlign: 'middle' }}
+                    />
+                  )}
+                   </CTableHeaderCell>
+
+                   <CTableHeaderCell
+                     className="bg-body-tertiary text-center cursor-pointer"
+                     style={{fontSize: '15px'}}
+                     onClick={() => handleTruckSort('amount')}
+                   >
+                  Amount <span style={{ fontWeight: '550', fontSize: '14px' }}>(฿)</span>
+                  {truckSortBy === 'amount' && (
+                    <CIcon
+                      icon={truckSortDirection === 'asc' ? cilArrowTop : cilArrowBottom}
+                      size="sm"
+                      className="ms-1"
+                      style={{ cursor: 'pointer', verticalAlign: 'middle' }}
+                    />
+                  )}
+                   </CTableHeaderCell>
+                 </CTableRow>
+               </CTableHead>
+
+               <CTableBody>
+                 {sortedTruckData.map((item, index) => (
+                   <CTableRow key={index} style={{fontSize: '15px'}}>
+                     <CTableDataCell className="text-center fw-semibold">{index + 1}.</CTableDataCell>
+                     <CTableDataCell><div>{item.truck.name}</div></CTableDataCell>
+                     <CTableDataCell><div>{item.truck.type}</div></CTableDataCell>
+                     <CTableDataCell>
+                       <div className="d-flex justify-content-between align-items-baseline text-nowrap">
+                         <div className="fw-semibold">{item.usage.value}%</div>
+                         <div className="text-body-secondary small ms-3">{item.usage.volume.toLocaleString()} L</div>
+                       </div>
+                       <CProgress thin color={`${item.usage.color}-gradient`} value={item.usage.value} />
+                     </CTableDataCell>
+                     <CTableDataCell className="text-center">
+                       <div>{item.amount.value.toLocaleString()}</div>
+                     </CTableDataCell>
+                   </CTableRow>
+                 ))}
+               </CTableBody>
+             </CTable>
+
               </CCol>
 
-              <CCol md={6}>
-              <CTable align="middle" className="mb-0 border" hover responsive>
-                <CTableHead className="text-nowrap">
-                  <CTableRow>
-                    <CTableHeaderCell className="bg-body-tertiary text-center">No.</CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary">{t('Employee')}</CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary text-center">{t('Department')}</CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary">{t('Fuel Consumption')}</CTableHeaderCell>
-                    <CTableHeaderCell className="bg-body-tertiary text-center">
-                      Amount<span style={{ fontWeight: '550', fontSize: '14px'}}>(฿)</span>
-                    </CTableHeaderCell>
-                  </CTableRow>
-                </CTableHead>
-                <CTableBody>
-                  {tableEmployeeExample
-                    .slice()
-                    .sort((a, b) => b.usage.value - a.usage.value)
-                    .map((item, index) => (
-                      <CTableRow key={index}>
-                        <CTableDataCell className="text-center fw-semibold">{index + 1}.</CTableDataCell>
-                        <CTableDataCell>
-                          <div>{item.employee.name}</div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                          <div>{item.employee.department}</div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                          <div className="d-flex justify-content-between align-items-baseline text-nowrap">
-                            <div className="fw-semibold">{item.usage.value}%</div>
-                            <div className="text-body-secondary small ms-3">{item.usage.volume.toLocaleString()} L</div>
-                          </div>
-                          <CProgress
-                            thin
-                            color={`${item.usage.color}-gradient`}
-                            value={item.usage.value}
-                          />
-                        </CTableDataCell>
-                        <CTableDataCell className="text-center">
-                          <div>{item.time.value.toLocaleString()}</div>
-                        </CTableDataCell>
-                      </CTableRow>
-                    ))}
-                </CTableBody>
-              </CTable>
-              </CCol>
-              </CRow>
+            <CCol md={6}>
+             <CTable align="middle" className="mb-0 border" hover responsive>
+               <CTableHead className="text-nowrap">
+                 <CTableRow>
+                   <CTableHeaderCell className="bg-body-tertiary text-center" style={{fontSize: '15px'}}>No.</CTableHeaderCell>
+                   <CTableHeaderCell className="bg-body-tertiary" style={{fontSize: '15px'}}>{t('Employee')}</CTableHeaderCell>
+                   <CTableHeaderCell className="bg-body-tertiary text-center" style={{fontSize: '15px'}}>{t('Department')}</CTableHeaderCell>
+
+                   <CTableHeaderCell
+                     className="bg-body-tertiary cursor-pointer"
+                     style={{fontSize: '15px'}}
+                     onClick={() => handleEmployeeSort('usage')}
+                   >
+                  {t('Fuel Consumption')}
+                  {employeeSortBy === 'usage' && (
+                    <CIcon
+                      icon={employeeSortDirection === 'asc' ? cilArrowTop : cilArrowBottom}
+                      size="sm"
+                      className="ms-1"
+                      style={{ cursor: 'pointer', verticalAlign: 'middle' }}
+                    />
+                  )}
+                   </CTableHeaderCell>
+
+                   <CTableHeaderCell
+                     className="bg-body-tertiary text-center cursor-pointer"
+                     style={{fontSize: '15px'}}
+                     onClick={() => handleEmployeeSort('amount')}
+                   >
+                  Amount <span style={{ fontWeight: '550', fontSize: '14px' }}>(฿)</span>
+                  {employeeSortBy === 'amount' && (
+                    <CIcon
+                      icon={employeeSortDirection === 'asc' ? cilArrowTop : cilArrowBottom}
+                      size="sm"
+                      className="ms-1"
+                      style={{ cursor: 'pointer', verticalAlign: 'middle' }}
+                    />
+                  )}
+                   </CTableHeaderCell>
+                 </CTableRow>
+               </CTableHead>
+
+               <CTableBody>
+                 {sortedEmployeeData.map((item, index) => (
+                   <CTableRow key={index} style={{fontSize: '15px'}}>
+                     <CTableDataCell className="text-center fw-semibold">{index + 1}.</CTableDataCell>
+                     <CTableDataCell><div>{item.employee.name}</div></CTableDataCell>
+                     <CTableDataCell><div>{item.employee.department}</div></CTableDataCell>
+                     <CTableDataCell>
+                       <div className="d-flex justify-content-between align-items-baseline text-nowrap">
+                         <div className="fw-semibold">{item.usage.value}%</div>
+                         <div className="text-body-secondary small ms-3">{item.usage.volume.toLocaleString()} L</div>
+                       </div>
+                       <CProgress thin color={`${item.usage.color}-gradient`} value={item.usage.value} />
+                     </CTableDataCell>
+                     <CTableDataCell className="text-center">
+                       <div>{item.amount.value.toLocaleString()}</div>
+                     </CTableDataCell>
+                   </CTableRow>
+                 ))}
+               </CTableBody>
+             </CTable>
+            </CCol>
+            </CRow>
 
             </CCardBody>
           </CCard>
