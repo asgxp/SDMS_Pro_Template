@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios'
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 
-const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+const SmartTableSelectableExample = ({   
+  usersData,
+  setUsersData,
+  currentPage,
+  setCurrentPage,
+  itemsPerPage, }) => {
   const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -12,25 +18,90 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [userToDelete, setUserToDelete] = useState(null);
   const [userToEdit, setUserToEdit] = useState(null);
   const [fuelCode, setFuelCode] = useState('');
+  const [CTE, setCTE] = useState(0);
   const [fuelName, setFuelName] = useState('');
-  const [fuelType, setFuelType] = useState('');
+  const [selectedType, setSelectedType] = useState('');
+  const [typeOptions, setTypeOptions] = useState([]);
   const [description, setDescription] = useState('');
 
+  /*
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
       ? [...prevSelected, code]
       : prevSelected.filter(itemCode => itemCode !== code)
     );
   };
+*/
+  const handleDelete = async () => {
+   if (userToDelete !== null) {
+    try {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
-  const handleDelete = () => {
-    if (userToDelete !== null) {
-      setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
+      const config = {
+        method: 'delete',
+        maxBodyLength: Infinity,
+        url: `http://192.168.1.14:3000/api/FuelGrade/${userToDelete}`,
+        headers: { 
+          'Content-Type': 'application/json', 
+          Authorization: `Bearer ${token}`,
+        },
+        withCredentials: true,
+      };
+
+      const response = await axios.request(config);
+
+      setUsersData((prevUsers) => {
+        const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
+
+        // คำนวณจำนวนหน้าทั้งหมด
+        const totalItems = updatedUsers.length;
+        const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+        // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
+        if (currentPage > totalPages) {
+          setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+        }
+
+        return updatedUsers;
+      });
+
       closeDeleteModal();
+
+    } catch (error) {
+      console.error("Error deleting fuel:", error);
+      alert(error?.response?.data?.Error?.message || "เกิดข้อผิดพลาดขณะลบข้อมูล");
     }
+  }
   };
 
-const handleEdit = () => {
+    useEffect(() => {
+    const fetchTypeOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/FuelGradeType/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(fueltype => ({
+          label: fueltype.Name,
+          value: fueltype.Code,
+        }));
+
+        setTypeOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลประเภทเชื้อเพลิงได้", err);
+      }
+    };
+
+    fetchTypeOptions();
+
+  }, []);
+
+const handleEdit = async () => {
   if (!fuelCode.trim()) {
     alert("กรุณากรอก CODE");
     return;
@@ -39,16 +110,51 @@ const handleEdit = () => {
     alert("กรุณากรอกชื่อน้ำมัน");
     return;
   }
-  if (!fuelType.trim()) {
+  if (!selectedType.trim()) {
     alert("กรุณาเลือกประเภทน้ำมัน");
     return;
   }
-  if (userToEdit !== null) {
-      const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, CODE: fuelCode , FUEL: fuelName , TYPE: fuelType , DESCRIPTION: description } : user
-      );
-      setUsersData(updatedUsers);
-      closeEditModal();
+  try {
+    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+    const response = await axios.patch(
+      `http://192.168.1.14:3000/api/FuelGrade/${userToEdit.Code}`,
+      {
+        Code: fuelCode,
+        Name: fuelName,
+        CTE: CTE,
+        Description: description,
+        FuelGradeType_Code: selectedType
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        withCredentials: true
+      }
+    );
+
+    const updatedItem = response.data?.data;
+
+    const updatedUsers = usersData.map(user =>
+      user.Code === userToEdit.Code
+        ? {
+            ...user,
+            Code: updatedItem.Code,
+            Name: updatedItem.Name,
+            CTE: updatedItem.CTE,
+            Description: updatedItem.Description,
+            FuelGradeType_Code: updatedItem.FuelGradeType_Code,
+            FuelGradeType_Name: typeOptions.find(b => b.value === updatedItem.FuelGradeType_Code)?.label || ''
+          }
+        : user
+    );
+
+    setUsersData(updatedUsers);
+    closeEditModal();
+  } catch (error) {
+    console.error("Error updating fuel:", error);
+    alert("เกิดข้อผิดพลาดขณะอัปเดตข้อมูล");
   }
 };
 
@@ -57,19 +163,20 @@ const openEditModal = (targetUser) => {
 
   if (permission.includes('E')) {
     setUserToEdit(targetUser);
-    setFuelCode(targetUser.CODE);
-    setFuelName(targetUser.FUEL);
-    setFuelType(targetUser.TYPE || '');
-    setDescription(targetUser.DESCRIPTION);
+    setFuelCode(targetUser.Code);
+    setFuelName(targetUser.Name);
+    setCTE(targetUser.CTE.toFixed(4) || '0.0000');
+    setSelectedType(targetUser.FuelGradeType_Code || '');
+    setDescription(targetUser.Description);
     setEditModalOpen(true);
   } else {
     alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
   }
   };
 
-  const openDeleteModal = (id) => {
+  const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPS_FuelGrade?.includes('D')) {
-    setUserToDelete(id);
+    setUserToDelete(Code);
     setDeleteModalOpen(true);
   } else {
     alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
@@ -96,32 +203,30 @@ const openEditModal = (targetUser) => {
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
-          { key: 'CODE', label: 'CODE', _style: { width: '80px'} },
-          { key: 'FUEL', label: 'FUEL', _style: { width: '230px'} },
-          { key: 'TYPE', label: 'TYPE', _style: { width: '180px'} },
-          { key: 'DESCRIPTION', label: 'DESCRIPTION', _style: { width: 'auto'} },
+          { key: 'Code', label: 'CODE', _style: { width: '80px'} },
+          { key: 'Name', label: 'FUEL', _style: { width: '230px'} },
+          { key: 'FuelGradeType_Name', label: 'TYPE', _style: { width: '180px'} },
+          { key: 'Description', label: 'DESCRIPTION', _style: { width: 'auto'} },
           { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
         ]}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         columnFilter
         columnSorter
-        pagination
+        pagination={{
+          activePage: currentPage,
+          onActivePageChange: setCurrentPage,
+          pages: Math.ceil(usersData.length / itemsPerPage),
+        }}
         scopedColumns={{
           select: (item) => (
-            <td>{/*}
-              <CFormCheck
-                id={`checkbox${item.id}`}
-                checked={selected.includes(item.CODE)}
-                onChange={(e) => check(e, item.CODE)}
-              />*/}
-            </td>
+            <td></td>
           ),
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
               </CButton>
-              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.id)}>
+              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.Code)}>
                 <CIcon icon={cilTrash} size="lg" />
               </CButton>
             </td>
@@ -150,12 +255,18 @@ const openEditModal = (targetUser) => {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>TYPE :</CFormLabel>
-            <CFormSelect value={fuelType} onChange={(e) => setFuelType(e.target.value)} style={{ width: '200px' }}>
-            <option value="" disabled>ประเภทน้ำมัน</option>
-                <option value="DIESEL">DIESEL</option>
-                <option value="GASOLINE">GASOLINE</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-            </CFormSelect>
+              <CFormSelect value={selectedType} onChange={(e) => setSelectedType(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>เลือกประเภทเชื้อเพลิง</option>
+                {typeOptions.map((type) => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+                ))}
+              </CFormSelect>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>CTE :</CFormLabel>
+            <CFormInput type="text" value={CTE} onChange={(e) => setCTE(e.target.value)} style={{ width: '200px' }} placeholder="กรอกค่า CTE" />
           </div>
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>DESCRIPTION :</CFormLabel>

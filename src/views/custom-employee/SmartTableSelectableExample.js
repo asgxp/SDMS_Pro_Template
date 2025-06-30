@@ -1,10 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios'
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt, cilQrCode } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 
-const SmartTableSelectableExample = ({ usersData, setUsersData, openQrCodeModal }) => {
+const SmartTableSelectableExample = ({ 
+  usersData, 
+  setUsersData, 
+  openQrCodeModal,
+  currentPage,
+  setCurrentPage,
+  itemsPerPage, }) => {
   const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -13,42 +20,129 @@ const SmartTableSelectableExample = ({ usersData, setUsersData, openQrCodeModal 
   const [userToEdit, setUserToEdit] = useState(null);
   const [empCode, setEmpCode] = useState('');
   const [empName, setEmpName] = useState('');
-  const [empDept, setEmpDept] = useState('');
-  const [truckNum, setTruckNum] = useState('');
+  const [deptOptions, setDeptOptions] = useState([]);
+  const [selectedDept, setSelectedDept] = useState('');
+  const [truckOptions, setTruckOptions] = useState([]);
+  const [selectedTruck, setSelectedTruck] = useState('');
   const [ID_Card, setID_Card] = useState('');
   const [pin, setPin] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   
-
+/*
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
       ? [...prevSelected, code]
       : prevSelected.filter(itemCode => itemCode !== code)
     );
   };
+*/
+  const handleDelete = async () => {
+   if (userToDelete !== null) {
+    try {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
-  const handleDelete = () => {
-    if (userToDelete !== null) {
-      setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
+      const config = {
+        method: 'delete',
+        maxBodyLength: Infinity,
+        url: `http://192.168.1.14:3000/api/Employee/${userToDelete}`,
+        headers: { 
+          'Content-Type': 'application/json', 
+          Authorization: `Bearer ${token}`,
+        },
+        withCredentials: true,
+      };
+
+      const response = await axios.request(config);
+
+      setUsersData((prevUsers) => {
+        const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
+
+        // คำนวณจำนวนหน้าทั้งหมด
+        const totalItems = updatedUsers.length;
+        const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+        // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
+        if (currentPage > totalPages) {
+          setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+        }
+
+        return updatedUsers;
+      });
+
       closeDeleteModal();
+
+    } catch (error) {
+      console.error("Error deleting employee:", error);
+      alert(error?.response?.data?.Error?.message || "เกิดข้อผิดพลาดขณะลบข้อมูล");
     }
+  }
   };
 
-const handleEdit = () => {
-  if (!empCode.trim()) {
-    alert("กรุณากรอกรหัสที่ต้องการแก้ไข");
-    return;
-  }
+  useEffect(() => {
+    const fetchDeptOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Department/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(dept => ({
+          label: dept.Name,
+          value: dept.Code,
+        }));
+
+        setDeptOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลDepartmentได้", err);
+      }
+    };
+
+    fetchDeptOptions();
+
+  }, []);
+
+    useEffect(() => {
+    const fetchTruckOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Truck/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(truck => ({
+          label: truck.Name,
+          value: truck.Code,
+        }));
+
+        setTruckOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลTruckได้", err);
+      }
+    };
+
+    fetchTruckOptions();
+
+  }, []);
+
+const handleEdit = async () => {
   if (!empName.trim()) {
     alert("กรุณากรอกชื่อ");
     return;
   }
-  if (!empDept.trim()) {
+  if (!selectedDept.trim()) {
     alert("กรุณาเลือกแผนก");
     return;
   }
-  if (!truckNum.trim()) {
+  if (!selectedTruck.trim()) {
     alert("กรุณาเลือกรถ");
     return;
   }
@@ -72,12 +166,56 @@ const handleEdit = () => {
     alert("กรุณากรอก Password");
     return;
   }
-  if (userToEdit !== null) {
-      const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, NAME: empName, CODE: empCode ,DEPARTMENT: empDept,  TRUCK_NUM: truckNum,  ID_CARD: ID_Card, PIN: pin , USERNAME: username, PASSWORD: password } : user
-      );
-      setUsersData(updatedUsers);
-      closeEditModal();
+  try {
+    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+    const response = await axios.patch(
+      `http://192.168.1.14:3000/api/Employee/${userToEdit.Code}`,
+      {
+        Code: empCode,
+        Name: empName,
+        Dept_Code: selectedDept,
+        Truck_Code: selectedTruck,
+        IDCard: ID_Card,
+        PIN: pin,
+        Username: username,
+        Password: password
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        withCredentials: true
+      }
+    );
+
+      console.log("PATCH response:", response.data);
+
+    const updatedItem = response.data?.data;
+
+    const updatedUsers = usersData.map(user =>
+      user.Code === userToEdit.Code
+        ? {
+            ...user,
+            Code: updatedItem.Code,
+            Name: updatedItem.Name,
+            Dept_Code: updatedItem.Dept_Code,
+            Dept_Name: deptOptions.find(b => b.value === updatedItem.Dept_Code)?.label || '',
+            Truck_Code: updatedItem.Truck_Code,
+            Truck_Name: truckOptions.find(b => b.value === updatedItem.Truck_Code)?.label || '',
+            IDCard: updatedItem.IDCard,
+            PIN: updatedItem.PIN,
+            Username: updatedItem.Username,
+            Password: updatedItem.Password,
+          }
+        : user
+    );
+
+    setUsersData(updatedUsers);
+    closeEditModal();
+  } catch (error) {
+    console.error("Error updating employee:", error);
+    alert("เกิดข้อผิดพลาดขณะอัปเดตข้อมูล");
   }
 };
 
@@ -86,23 +224,23 @@ const openEditModal = (targetUser) => {
 
   if (permission.includes('E')) {
     setUserToEdit(targetUser);
-    setEmpCode(targetUser.CODE);
-    setEmpName(targetUser.NAME);
-    setEmpDept(targetUser.DEPARTMENT || '');
-    setTruckNum(targetUser.TRUCK_NUM || '');
-    setID_Card(targetUser.ID_CARD);
+    setEmpCode(targetUser.Code);
+    setEmpName(targetUser.Name);
+    setSelectedDept(targetUser.Dept_Code || '');
+    setSelectedTruck(targetUser.Truck_Code || '');
+    setID_Card(targetUser.IDCard);
     setPin(targetUser.PIN);
-    setUsername(targetUser.USERNAME);
-    setPassword(targetUser.PASSWORD);
+    setUsername(targetUser.Username);
+    setPassword(targetUser.Password);
     setEditModalOpen(true);
   } else {
     alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
   }
   };
 
-  const openDeleteModal = (id) => {
+  const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPM_Employee?.includes('D')) {
-    setUserToDelete(id);
+    setUserToDelete(Code);
     setDeleteModalOpen(true);
   } else {
     alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
@@ -129,26 +267,24 @@ const openEditModal = (targetUser) => {
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
-          { key: 'CODE', label: 'CODE', _style: { width: '85px' } },
-          'NAME',
-          'DEPARTMENT',
-          { key: 'TRUCK_NUM', label: 'TRUCK_NUM', _style: { width: '150px' } },
-          { key: 'ID_CARD', label: 'ID_CARD', _style: { width: '150px' } },
+          { key: 'Code', label: 'CODE', _style: { width: '85px' } },
+          { key: 'Name', label: 'Name' },
+          { key: 'Dept_Name', label: 'DEPARTMENT' },
+          { key: 'Truck_Name', label: 'TRUCK_NUM', _style: { width: '150px' } },
+          { key: 'IDCard', label: 'ID_CARD', _style: { width: '150px' } },
           { key: 'EDIT', label: 'EDIT', _style: { width: '150px' , flexShrink: 0},sorter: false, }
         ]}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         columnFilter
         columnSorter
-        pagination
+        pagination={{
+          activePage: currentPage,
+          onActivePageChange: setCurrentPage,
+          pages: Math.ceil(usersData.length / itemsPerPage),
+        }}
         scopedColumns={{
           select: (item) => (
-            <td>{/*
-              <CFormCheck
-                id={`checkbox${item.id}`}
-                checked={selected.includes(item.CODE)}
-                onChange={(e) => check(e, item.CODE)}
-              />*/}
-            </td>
+            <td></td>
           ),
           EDIT: (item) => (
             <td>
@@ -158,7 +294,7 @@ const openEditModal = (targetUser) => {
               <CButton color="gradient" size="sm" className="ml-2" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
               </CButton>
-              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.id)}>
+              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.Code)}>
                 <CIcon icon={cilTrash} size="lg" />
               </CButton>
             </td>
@@ -187,35 +323,24 @@ const openEditModal = (targetUser) => {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
-            <CFormSelect value={empDept} onChange={(e) => setEmpDept(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled>เลือกแผนก</option>
-                <option value="คลังสินค้า">คลังสินค้า</option>
-                  <option value="ขนส่ง">ขนส่ง</option>
-                  <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
-                  <option value="ลานตู้">ลานตู้</option>
-                  <option value="ความปลอดภัย">ความปลอดภัย</option>
-                  <option value="โลจิสติกส์">โลจิสติกส์</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-            </CFormSelect>
+              <CFormSelect value={selectedDept} onChange={(e) => setSelectedDept(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>เลือกแผนก</option>
+                {deptOptions.map((dept) => (
+                <option key={dept.value} value={dept.value}>
+                  {dept.label}
+                </option>
+                ))}
+              </CFormSelect>
           </div>
           <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TRUCK_NUM :</CFormLabel>
-              <CFormSelect value={truckNum} onChange={(e) => setTruckNum(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกรถ</option>
-                  <option value="หก5461">หก5461</option>
-                  <option value="ฟห6546">ฟห6546</option>
-                  <option value="32ปป4687">32ปป4687</option>
-                  <option value="44ปด9874">44ปด9874</option>
-                  <option value="หท4621">หท4621</option>
-                  <option value="สท1354">สท1354</option>
-                  <option value="ทส4873">ทส4873</option>
-                  <option value="8อป3487">8อป3487</option>
-                  <option value="หก4798">หก4798</option>
-                  <option value="ผป4687">ผป4687</option>
-                  <option value="98ผป9845">98ผป9845</option>
-                  <option value="21ปท3246">21ปท3246</option>
-                  <option value="97กห3215">97กห3215</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              <CFormSelect value={selectedTruck} onChange={(e) => setSelectedTruck(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>เลือกรถ</option>
+                {truckOptions.map((truck) => (
+                <option key={truck.value} value={truck.value}>
+                  {truck.label}
+                </option>
+                ))}
               </CFormSelect>
           </div>
           

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect
@@ -6,7 +7,7 @@ import {
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilGarage, cilCheckAlt, cilInput, cilPrint } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
@@ -18,9 +19,44 @@ const SmartTable = () => {
   const [visible, setVisible] = useState(false);
   const [trucktypeCode, setTruckTypeCode] = useState('');
   const [trucktypeName, setTruckTypeName] = useState('');
-  const [users, setUsers] = useState(usersData);
+  const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+
+  useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: 'http://192.168.1.14:3000/api/TruckType/page',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        withCredentials: true
+      };
+
+      const response = await axios.request(config);
+      const apiData = response.data?.data || [];
+
+      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+      const formatted = apiData.map((item, index) => ({
+        Code: item.Code || '',
+        Name: item.Name || '',
+        EDIT: '',
+      }));
+
+      setUsers(formatted);
+    } catch (error) {
+      console.error('API fetch error:', error);
+    }
+  };
+
+  fetchData();
+}, []);
 
   const handleImport = () => {
     const input = document.createElement("input");
@@ -59,8 +95,8 @@ const SmartTable = () => {
   };
   
   const columns = [
-    { header: 'CODE', key: 'CODE', width: 10 },
-    { header: 'TYPE', key: 'TYPE', width: 20 },
+    { header: 'CODE', key: 'Code', width: 10 },
+    { header: 'TYPE', key: 'Name', width: 20 },
   ]
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
@@ -70,8 +106,24 @@ const SmartTable = () => {
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+    setUsers(prevUsers => {
+      const filteredUsers = prevUsers.filter(user => user.Code !== userId);
+
+      // คำนวณจำนวนหน้าหลังลบ
+      const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
+
+      // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+      setCurrentPage((prevPage) => {
+        if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+          return prevPage - 1;
+        }
+        return prevPage;
+      });
+
+      return filteredUsers;
+    });
   };
+  /*
 const getNextCode = () => {
   // หาค่า CODE ล่าสุดที่เป็นตัวเลข
   const lastCode = users
@@ -81,29 +133,43 @@ const getNextCode = () => {
 
   return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
 };
-
-const addOrUpdateData = () => {
+*/
+const addOrUpdateData = async () => {
   //if (!deptName.trim()) return;
   if (!trucktypeName.trim()) {
     alert("กรุณากำหนดชนิดรถ");
     return;
   }
-
-  const newCode = trucktypeCode.trim() ? trucktypeCode : getNextCode();
-  //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
   
-  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+  const config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.168.1.14:3000/api/TruckType',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+    },
+    data:{
+      Code:trucktypeCode,
+      Name:trucktypeName
+    },
+    withCredentials: true
+  };
+
+  const response = await axios.request(config);
+  const apiData = response.data?.data || {};
+  
 
   const newUser = {
-    id: newId,
-    CODE: newCode,
-    TYPE: trucktypeName,
+    Code: apiData.Code,
+    Name: apiData.Name,
     EDIT: '',
   };
 
   setUsers(prevUsers => {
     if (isEditing) {
-      return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+      
+      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
     }
     return [...prevUsers, newUser];
   });
@@ -113,8 +179,8 @@ const addOrUpdateData = () => {
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setTruckTypeCode(user.CODE);
-    setTruckTypeName(user.TYPE);
+    setTruckTypeCode(user.Code);
+    setTruckTypeName(user.Name);
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -158,6 +224,10 @@ const addOrUpdateData = () => {
               setUsersData={setUsers}
               openEditModal={openEditModal}
               onDelete={deleteUser}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              key={users.length}
             />
           </CCardBody>
         </CCard>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect, CFormTextarea
@@ -6,27 +7,33 @@ import {
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilCheckAlt, cilControl, cilPrint, cilX } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
+import { useSelector, useDispatch } from 'react-redux'
 
 const SmartTable = () => {
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [ctlCode, setCtlCode] = useState('');
   const [ctlName, setCtlName] = useState('');
-  const [branch, setBranch] = useState('');
+  const [branchOptions, setBranchOptions] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('');
+  const [controllerOptions, setControllerOptions] = useState([]);
+  const [selectedController, setSelectedController] = useState('');
   const [ctlMode, setCtlMode] = useState('');
-  const [ctlID, setCtlID] = useState('');
+  //const [ctlID, setCtlID] = useState('');
   const [comport, setComport] = useState('');
   const [address, setAddress] = useState('');   
-  const [users, setUsers] = useState(usersData);
+  const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
-
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+/*
   const branchList = [
     "สาขาปตท.สุขุมวิท",
     "สาขาบางจาก เพลินจิต",
@@ -36,41 +43,141 @@ const SmartTable = () => {
   ]
 
   branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
+*/
+
+const ApiBranch = useSelector((state) => state.ApiBranch)
+
+useEffect(() => {
+
+    setBranchOptions([{ label: 'ALL', value: 'ALL' }, ...ApiBranch])
+
+}, [ApiBranch])
+
+  useEffect(() => {
+    const fetchControllerOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Controller/DeviceId", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        console.log("Dropdown data:", response.data);
+        const options = response.data.data
+
+        setControllerOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลประเภทControllerได้", err);
+      }
+    };
+
+    fetchControllerOptions();
+
+  }, []);
+
+  useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: 'http://192.168.1.14:3000/api/Controller/page',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        withCredentials: true
+      };
+
+      const response = await axios.request(config);
+      const apiData = response.data?.data || [];
+      console.log("API Data:", apiData);
+
+      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+      const formatted = apiData.map((item, index) => ({
+        Code: item.Code || '',
+        Name: item.Name || '',
+        Branch_Code: item.Branch_Code || '',
+        Branch_Name: item.Branch_Name || '',
+        ConnectMod: item.ConnectMod || '',
+        DeviceId: item.DeviceId || '',
+        ModComport: item.ModComport || '',
+        Address: item.Address || '',
+        Device: item.Device || '',
+        EDIT: '',
+      }));
+
+      setUsers(formatted);
+    } catch (error) {
+      console.error('API fetch error:', error);
+    }
+  };
+
+  fetchData();
+}, []);
+
 
   const columns = [
-    { header: 'CODE', key: 'CODE', width: 10 },
-    { header: 'CONTROLLER', key: 'CONTROLLER', width: 15 },
-    { header: 'BRANCH', key: 'BRANCH', width: 25 },
-    { header: 'CTL_MODE', key: 'CTL_MODE', width: 15 },
-    { header: 'CTL_ID', key: 'CTL_ID', width: 15 },
-    { header: 'COMPORT', key: 'COMPORT', width: 15 },
-    { header: 'ADDRESS', key: 'ADDRESS', width: 30 },
+    { header: 'CODE', key: 'Code', width: 10 },
+    { header: 'CONTROLLER', key: 'Name', width: 15 },
+    { header: 'BRANCH', key: 'Branch_Name', width: 30 },
+    { header: 'CTL_MODE', key: 'ConnectMod', width: 15 },
+    { header: 'CTL_ID', key: 'DeviceId', width: 15 },
+    { header: 'COMPORT', key: 'ModComport', width: 15 },
+    { header: 'ADDRESS', key: 'Address', width: 30 },
   ]
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
     const sheetName = document.querySelector('strong').innerText.trim();
-    exportStyledExcel(users, columns, fileName, sheetName);
+
+    // map users → แปลง Branch code เป็น name
+    const exportData = users.map(user => {
+      const Branch_Name = branchOptions.find(b => b.value === user.Branch_Code)?.label || user.Branch_Code;
+      return {
+        ...user,
+        Branch_Name,
+      };
+    });
+    exportStyledExcel(exportData, columns, fileName, sheetName);
   }
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+     setUsers(prevUsers => {
+      const filteredUsers = prevUsers.filter(user => user.Code !== userId);
+
+      // คำนวณจำนวนหน้าหลังลบ
+      const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
+
+      // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+      setCurrentPage((prevPage) => {
+        if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+          return prevPage - 1;
+        }
+        return prevPage;
+      });
+
+      return filteredUsers;
+    });
   };
 
   useEffect(() => {
     // สามารถเพิ่ม logic สำหรับการโหลดข้อมูลจาก API หรือไฟล์ที่มีข้อมูลเก่ามาได้ที่นี่
   }, []);
 
-  const addOrUpdateData = () => {
+  const addOrUpdateData = async () => {
     //ส่วนทำค่า NULL ใหเ PTSID และ Comport
-    let newCtlID = ctlID.trim()
-    let newComport = comport
-    if (ctlMode === 'Websocket') {
+    /*let newCtlID = ctlID.trim()
+    let newComport = comport*/
+    /*if (ctlMode === 'Websocket') {
       newComport = 'NULL'
     }
     if (ctlMode === 'Comport') {
       newCtlID = 'NULL'
-    }
+    }*/
     //ส่วน handle error
     if (!ctlCode.trim()) {
       alert("กรุณากรอก CODE");
@@ -80,7 +187,7 @@ const SmartTable = () => {
       alert("กรุณากรอกชื่อ Controller");
       return;
     }
-    if (!branch.trim()) {
+    if (!selectedBranch.trim()) {
       alert("กรุณาเลือกสาขา");
       return;
     }
@@ -92,47 +199,108 @@ const SmartTable = () => {
       alert("กรุณาระบุที่อยู่");
       return;
     }
+    // ถ้ามีการกรอก comport
+    /*if (comport.trim()) {
+      let numericOnly = comport.trim();
 
-    const newCode = ctlCode.trim();
+      // ตรวจสอบว่า comport เป็นตัวเลขล้วน
+      if (!/^\d+$/.test(numericOnly)) {
+        alert("กรุณากรอกค่า COMPORT เป็นตัวเลขเท่านั้น");
+        return;
+      }
+
+      // ตัดเลข 0 นำหน้าออก และอัปเดตกลับไปที่ตัวแปร comport
+      numericOnly = numericOnly.replace(/^0+/, '');
+
+      if (!numericOnly) {
+        alert("COMPORT ต้องไม่เป็นเลข 0 ล้วน");
+        return;
+      }
+
+      //comport = numericOnly;       // อัปเดตค่าตัวแปรต้นฉบับ
+      setComport(numericOnly);         // ใช้ตัวแปร comport ที่ถูกตัด 0 แล้ว
+    }*/
+
+
+    //const newCode = ctlCode.trim();
     //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
   
-    const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
 
-    const newUser = {
-      id: newId,
-      CODE: newCode,
-      CONTROLLER: ctlName,
-      BRANCH: branch,
-      CTL_MODE: ctlMode,
-      CTL_ID: newCtlID,
-      COMPORT: newComport,
-      ADDRESS: address,
-      EDIT: '',
-    };
+  console.log(" ส่งข้อมูล:", {
+  Code: ctlCode,
+  Name: ctlName,
+  Branch_Code: selectedBranch,
+  Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+  ConnectMod: ctlMode,
+  DeviceId: selectedController,
+  ModComport: comport ? `com${comport}` : "",
+  Address: address,
+});
+  try {
+    const config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.168.1.14:3000/api/Controller',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+    },
+    data:{
+      Code: ctlCode,
+      Name: ctlName,
+      Branch_Code: selectedBranch,
+      ConnectMod: ctlMode,
+      DeviceId: selectedController,
+      ModComport: comport ? `com${comport}` : "",
+      Address: address,
+    },
+    withCredentials: true
+  };
+  
+  const response = await axios.request(config);
+  const apiData = response.data?.data || {};
 
-    setUsers(prevUsers => {
-      if (isEditing) {
-        return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
-      }
-      return [...prevUsers, newUser];
-    });
-
-    closeModal();
+  const newUser = {
+    Code: apiData.Code,
+    Name: apiData.Name,
+    Branch_Code: selectedBranch,
+    Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+    ConnectMod: apiData.ConnectMod,
+    DeviceId: selectedController,
+    ModComport: apiData.ModComport,
+    Address: apiData.Address,
+    EDIT: '',
   };
 
+  setUsers(prevUsers => {
+    if (isEditing) {
+      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+    }
+    return [...prevUsers, newUser];
+  });
+
+  closeModal();
+} catch (error) {
+    console.error("🔴 ERROR:", error.response?.data || error.message);
+    alert(error.response?.data?.Error?.message || "เกิดข้อผิดพลาดในการเพิ่มข้อมูล");
+  }
+  };
+/*
   const openAddModal = () => {
     setCtlMode('Websocket');
     setVisible(true)
   }
+    */
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setCtlCode(user.CODE);
-    setCtlName(user.CONTROLLER);
-    setBranch(user.BRANCH || '');
-    setCtlMode(user.CTL_MODE || '');
-    setCtlID(user.CTL_ID === 'NULL' ? '':user.CTL_ID);
-    setComport(user.COMPORT === 'NULL' ? '':user.COMPORT);
-    setAddress(user.ADDRESS);
+    setCtlCode(user.Code);
+    setCtlName(user.Name);
+    setSelectedBranch(user.Branch_Code || '');
+    setCtlMode(user.ConnectMod || 'Websocket');
+    setSelectedController(user.DeviceId === null || user.DeviceId === 'NULL' ? '' : user.DeviceId);
+    setComport(user.ModComport === null || user.ModComport === 'NULL' ? '':user.ModComport);
+    setAddress(user.Address);
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -143,9 +311,9 @@ const SmartTable = () => {
     setVisible(false);
     setCtlCode('');
     setCtlName('');
-    setBranch('');
+    setSelectedBranch('');
     setCtlMode('');
-    setCtlID('');
+    setSelectedController('');
     setComport('');
     setAddress('');
     setIsEditing(false);
@@ -169,7 +337,7 @@ const SmartTable = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
-                if (user?.LEVEL?.VIPS_PTS?.includes('W')) {
+                if (user?.LEVEL?.VIPS_Ctrl?.includes('W')) {
                   setVisible(true);
                 } else {
                   alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
@@ -182,6 +350,10 @@ const SmartTable = () => {
               setUsersData={setUsers}
               openEditModal={openEditModal}
               onDelete={deleteUser}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              key={users.length}
             />
           </CCardBody>
         </CCard>
@@ -210,10 +382,12 @@ const SmartTable = () => {
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกสาขา</option>
-                {branchList.map((branchName) => (
-                  <option key={branchName} value={branchName}>{branchName}</option>
+              <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>เลือกสาขา</option>
+                {branchOptions.map((branch) => (
+                <option key={branch.value} value={branch.value}>
+                  {branch.label}
+                </option>
                 ))}
               </CFormSelect>
             </div>
@@ -230,22 +404,20 @@ const SmartTable = () => {
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL_ID :</CFormLabel>
-              <CFormInput type="text" value={ctlID} onChange={(e) => setCtlID(e.target.value)} style={{ width: '200px' }} placeholder="กรอก CTL-ID" disabled={ctlMode === 'Comport'}/>
+                <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Comport'}>
+                  <option value="" disabled={true}>เลือกCTL-ID</option>
+                  {controllerOptions.map((item, index) => (
+                  <option key={index} value={item}>
+                    {item}
+                  </option>
+                  ))}
+                </CFormSelect>
             </div>
           
 
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMPORT :</CFormLabel>
-              <CFormSelect value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Websocket'}>
-              <option value="" disabled>เลือก Port</option>
-                <option value="Com1">Com1</option>
-                <option value="Com2">Com2</option>
-                <option value="Com3">Com3</option>
-                <option value="Com4">Com4</option>
-                <option value="Com5">Com5</option>
-                <option value="Com6">Com6</option>
-                
-              </CFormSelect>
+              <CFormInput type="text" value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} placeholder="กรอก COMPORT" disabled={ctlMode === 'Websocket'}/>
             </div>
 
           <div style={{ display: 'flex', alignItems: 'center' }}>

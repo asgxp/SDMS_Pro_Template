@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios'
+import { useCookies } from 'react-cookie';
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput
@@ -6,63 +8,149 @@ import {
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilViewQuilt, cilCheckAlt, cilInput, cilPrint } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 
+function chunkArray(array, size) {
+  const result = [];
+  for (let i = 0; i < array.length; i += size) {
+    result.push(array.slice(i, i + size));
+  }
+  return result;
+}
+
+async function sendBatchesAxios(batches) {
+  const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
+  for (const batch of batches) {
+    try {
+      const response = await axios.post('http://192.168.1.14:3000/api/Department/Batches', batch, {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log('Batch sent:', response.data);
+    } catch (error) {
+      console.error('Error sending batch:', error);
+    }
+  }
+}
+
+
 const SmartTable = () => {
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [deptCode, setDeptCode] = useState('');
   const [deptName, setDeptName] = useState('');
-  const [users, setUsers] = useState(usersData);
+  const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
-  const handleImport = () => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".xlsx,.xls"; // รับไฟล์ Excel
-  
-    input.onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-  
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const data = new Uint8Array(event.target.result);
-        const workbook = XLSX.read(data, { type: "array" });
-  
-        const firstSheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[firstSheetName];
-  
-        const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' }); // defval: '' ป้องกัน undefined
-        // ตรวจสอบว่า jsonData มีโครงสร้างตรงกับ fields ที่ต้องการ
-        const formattedData = jsonData.map((row, index) => ({
-          id: index,
-          CODE: row.CODE || '',
-          DEPARTMENT: row.DEPARTMENT || '',
-          DATE: row.DATE || '',
-          EDIT_BY: row.EDIT_BY || '',
-          EDIT: '',
-        }));
-  
-        setUsers(formattedData);
+  //const [cookies] = useCookies(['auth_token']);
+
+  useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: 'http://192.168.1.14:3000/api/Department/page',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        withCredentials: true
       };
-      reader.readAsArrayBuffer(file); // อ่านเป็น binary buffer
-    };
-  
-    input.click();
+
+      const response = await axios.request(config);
+      const apiData = response.data?.data || [];
+      console.log("API Data:", apiData);
+      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+      const formatted = apiData.map((item, index) => ({
+        Code: item.Code || '',
+        Name: item.Name || '',
+        Update_Time: item.Update_Time ? new Date(item.Update_Time).toLocaleDateString('en-GB') : '',
+        Update_User: item.Update_User || '',
+        EDIT: '',
+      }));
+
+      setUsers(formatted);
+    } catch (error) {
+      console.error('API fetch error:', error);
+    }
   };
+
+  fetchData();
+}, []);
+
+const handleImport = () => {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".xlsx,.xls";
+
+  input.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const data = new Uint8Array(event.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+      const batchSize = 1000;
+      const formattedData = jsonData.map(row => ({
+        Code: row.CODE || row.Code || '',
+        Name: row.DEPARTMENT || row.Name || '',
+      }));
+
+      const batches = chunkArray(formattedData, batchSize);
+      await sendBatchesAxios(batches)
+
+      //--------------------------------------
+      // 1) อัพเดตรายการบนหน้าจอก่อน (ถ้าต้องการ)
+      setUsers(formattedData.map((item, idx) => ({
+        ...item,
+        Update_Time: '', Update_User: '', EDIT: '', id: item.Code || idx
+      })));
+
+      // 2) ส่งข้อมูลแต่ละแถวไป backend
+      // const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
+      // try {
+      //   await Promise.all(formattedData.map(item =>
+      //     axios.post(
+      //       'http://192.168.1.14:3000/api/Department',
+      //       { Code: item.Code, Name: item.Name },
+      //       { headers: { Authorization: `Bearer ${token}` } }
+      //     )
+      //   ));
+      //   alert('Import สำเร็จทั้งหมด');
+      //   // ถ้าต้องรีโหลดข้อมูลเต็ม ให้ fetchData() อีกครั้ง
+      // } catch (error) {
+      //   console.error('Import บางรายการล้มเหลว:', error);
+      //   alert('เกิดข้อผิดพลาดขณะ import');
+      // }
+    };
+
+    reader.readAsArrayBuffer(file);
+  };
+
+  input.click();
+};
   
   const columns = [
-    { header: 'CODE', key: 'CODE', width: 10 },
-    { header: 'DEPARTMENT', key: 'DEPARTMENT', width: 25 },
-    { header: 'DATE', key: 'DATE', width: 20 },
-    { header: 'EDIT_BY', key: 'EDIT_BY', width: 15 },
+    { header: 'CODE', key: 'Code', width: 10 },
+    { header: 'DEPARTMENT', key: 'Name', width: 25 },
+    { header: 'DATE', key: 'Update_Time', width: 20 },
+    { header: 'EDIT_BY', key: 'Update_User', width: 15 },
   ]
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
@@ -72,42 +160,64 @@ const SmartTable = () => {
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+    setUsers(prevUsers => {
+      const filteredUsers = prevUsers.filter(user => user.Code !== userId);
+
+      // คำนวณจำนวนหน้าหลังลบ
+      const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
+
+      // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+      setCurrentPage((prevPage) => {
+        if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+          return prevPage - 1;
+        }
+        return prevPage;
+      });
+
+      return filteredUsers;
+    });
   };
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
 
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-};
-
-const addOrUpdateData = () => {
+const addOrUpdateData = async () => {
+  
   //if (!deptName.trim()) return;
   if (!deptName.trim()) {
     alert("กรุณากรอกชื่อแผนก");
     return;
   }
 
-  const newCode = deptCode.trim() ? deptCode : getNextCode();
-  const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+  const config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.168.1.14:3000/api/Department',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+    },
+    data:{
+      Code:deptCode,
+      Name:deptName
+    },
+    withCredentials: true
+  };
+
+  const response = await axios.request(config);
+  const apiData = response.data?.data || {};
   
-  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
 
   const newUser = {
-    id: newId,
-    CODE: newCode,
-    DEPARTMENT: deptName,
-    DATE: newDate,
-    EDIT_BY: 'Admin',
+    Code: apiData.Code,
+    Name: apiData.Name,
+    Update_Time: new Date(apiData.Update_Time).toLocaleDateString('en-GB'),
+    Update_User: apiData.Update_User,
     EDIT: '',
   };
 
+
   setUsers(prevUsers => {
     if (isEditing) {
-      return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+      
+      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
     }
     return [...prevUsers, newUser];
   });
@@ -117,8 +227,8 @@ const addOrUpdateData = () => {
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setDeptCode(user.CODE);
-    setDeptName(user.DEPARTMENT);
+    setDeptCode(user.Code);
+    setDeptName(user.Name);
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -162,6 +272,10 @@ const addOrUpdateData = () => {
               setUsersData={setUsers}
               openEditModal={openEditModal}
               onDelete={deleteUser}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              key={users.length}
             />
           </CCardBody>
         </CCard>

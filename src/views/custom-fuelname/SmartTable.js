@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
@@ -7,7 +8,7 @@ import {
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilCheckAlt, cilDrop, cilPrint, cilX } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
@@ -20,33 +21,122 @@ const SmartTable = () => {
   const [visible, setVisible] = useState(false);
   const [fuelCode, setFuelCode] = useState('');
   const [fuelName, setFuelName] = useState('');
-  const [fuelType, setFuelType] = useState('');
+  const [typeOptions, setTypeOptions] = useState([]);
+  const [selectedType, setSelectedType] = useState('');
+  const [CTE, setCTE] = useState(0);
   const [description, setDescription] = useState('');
-  const [users, setUsers] = useState(usersData);
+  const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+
+  useEffect(() => {
+    const fetchTypeOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/FuelGradeType/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(fueltype => ({
+          label: fueltype.Name,
+          value: fueltype.Code,
+        }));
+
+        setTypeOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลประเภทเชื้อเพลิงได้", err);
+      }
+    };
+
+    fetchTypeOptions();
+
+  }, []);
+
+  useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: 'http://192.168.1.14:3000/api/FuelGrade/page',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        withCredentials: true
+      };
+
+      const response = await axios.request(config);
+      const apiData = response.data?.data || [];
+      console.log("API Data:", apiData);
+
+      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+      const formatted = apiData.map((item, index) => ({
+        Code: item.Code || '',
+        Name: item.Name || '',
+        Description: item.Description || '',
+        FuelGradeType_Code: item.FuelGradeType_Code || '',
+        FuelGradeType_Name: item.FuelGradeType_Name || '',
+        CTE: item.CTE || '',
+        EDIT: '',
+      }));
+
+      setUsers(formatted);
+    } catch (error) {
+      console.error('API fetch error:', error);
+    }
+  };
+
+  fetchData();
+}, []);
 
   const columns = [
-    { header: 'CODE', key: 'CODE', width: 10 },
-    { header: 'FUEL', key: 'FUEL', width: 20 },
-    { header: 'TYPE', key: 'TYPE', width: 15 },
-    { header: 'DESCRIPTION', key: 'DESCRIPTION', width: 80 },
+    { header: 'CODE', key: 'Code', width: 10 },
+    { header: 'FUEL', key: 'Name', width: 20 },
+    { header: 'TYPE', key: 'FuelGradeType_Name', width: 15 },
+    { header: 'DESCRIPTION', key: 'Description', width: 80 },
   ]
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
     const sheetName = document.querySelector('strong').innerText.trim();
-    exportStyledExcel(users, columns, fileName, sheetName);
+
+    const exportData = users.map(user => {
+      const FuelGradeType_Name = typeOptions.find(b => b.value === user.FuelGradeType_Code)?.label || user.FuelGradeType_Code;
+      return {
+        ...user,
+        FuelGradeType_Name,
+      };
+    });
+    exportStyledExcel(exportData, columns, fileName, sheetName);
   }
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+    setUsers(prevUsers => {
+      const filteredUsers = prevUsers.filter(user => user.Code !== userId);
+
+      // คำนวณจำนวนหน้าหลังลบ
+      const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
+
+      // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+      setCurrentPage((prevPage) => {
+        if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+          return prevPage - 1;
+        }
+        return prevPage;
+      });
+
+      return filteredUsers;
+    });
   };
 
-  useEffect(() => {
-    // สามารถเพิ่ม logic สำหรับการโหลดข้อมูลจาก API หรือไฟล์ที่มีข้อมูลเก่ามาได้ที่นี่
-  }, []);
-
+/*
   const getNextCode = () => {
     // หาค่า CODE ล่าสุดที่เป็นตัวเลข
     const lastCode = users
@@ -56,8 +146,8 @@ const SmartTable = () => {
 
     return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
   };
-
-  const addOrUpdateData = () => {
+*/
+  const addOrUpdateData = async () => {
     if (!fuelCode.trim()) {
       alert("กรุณากรอก CODE");
       return;
@@ -66,40 +156,77 @@ const SmartTable = () => {
       alert("กรุณากรอกชื่อน้ำมัน");
       return;
     }
-    if (!fuelType.trim()) {
+    if (!selectedType.trim()) {
       alert("กรุณาเลือกชนิดน้ำมัน");
       return;
     }
-    const newCode = fuelCode.trim();
+    //const newCode = fuelCode.trim();
     //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
   
-    const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
 
-    const newUser = {
-      id: newId,
-      CODE: newCode,
-      FUEL: fuelName,
-      TYPE: fuelType,
-      DESCRIPTION: description,
-      EDIT: '',
-    };
 
-    setUsers(prevUsers => {
-      if (isEditing) {
-        return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
-      }
-      return [...prevUsers, newUser];
-    });
+  console.log(" ส่งข้อมูล:", {
+  Code: fuelCode,
+  Name: fuelName,
+  Description: description,
+  CTE: CTE,
+  FuelGradeType_Code: selectedType,
+  FuelGradeType_Name: typeOptions.find(b => b.value === selectedType)?.label || '',
+});
+  try {
+    const config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.168.1.14:3000/api/FuelGrade',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+    },
+    data:{
+      Code:fuelCode,
+      Name:fuelName,
+      CTE:CTE,
+      Description:description,
+      FuelGradeType_Code: selectedType
+    },
+    withCredentials: true
+  };
+  
+  const response = await axios.request(config);
+  const apiData = response.data?.data || {};
 
-    closeModal();
+  const newUser = {
+    Code: apiData.Code,
+    Name: apiData.Name,
+    CTE: apiData.CTE,
+    FuelGradeType_Code: selectedType,
+    FuelGradeType_Name: typeOptions.find(b => b.value === selectedType)?.label || '',
+    Description: apiData.Description,
+    EDIT: '',
+  };
+
+  setUsers(prevUsers => {
+    if (isEditing) {
+      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+    }
+    return [...prevUsers, newUser];
+  });
+
+  closeModal();
+} catch (error) {
+    console.error("🔴 ERROR:", error.response?.data || error.message);
+    alert(error.response?.data?.Error?.message || "เกิดข้อผิดพลาดในการเพิ่มข้อมูล");
+  }
   };
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setFuelCode(user.CODE);    
-    setFuelName(user.FUEL);
-    setFuelType(user.TYPE || '');
-    setDescription(user.DESCRIPTION);
+    setFuelCode(user.Code);    
+    setFuelName(user.Name);
+    setSelectedType(user.FuelGradeType_Code || '');
+    setCTE(user.CTE);
+    setDescription(user.Description);
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -110,7 +237,8 @@ const SmartTable = () => {
     setVisible(false);
     setFuelCode('');
     setFuelName('');
-    setFuelType('');
+    setSelectedType('');
+    setCTE(0);
     setDescription('');
     setIsEditing(false);
     setEditingUser(null);
@@ -143,6 +271,10 @@ const SmartTable = () => {
               setUsersData={setUsers}
               openEditModal={openEditModal}
               onDelete={deleteUser}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              key={users.length}
             />
           </CCardBody>
         </CCard>
@@ -171,20 +303,25 @@ const SmartTable = () => {
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>TYPE :</CFormLabel>
-              <CFormSelect value={fuelType} onChange={(e) => setFuelType(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled>ประเภทน้ำมัน</option>
-                <option value="DIESEL">DIESEL</option>
-                <option value="GASOLINE">GASOLINE</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              <CFormSelect value={selectedType} onChange={(e) => setSelectedType(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>เลือกประเภทเชื้อเพลิง</option>
+                {typeOptions.map((type) => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+                ))}
               </CFormSelect>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>CTE :</CFormLabel>
+              <CFormInput type="text" value={CTE} onChange={(e) => setCTE(e.target.value)} style={{ width: '200px' }} placeholder="กรอกค่า CTE" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>DESCRIPTION :</CFormLabel>
               <CFormTextarea value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder="รายละเอียดน้ำมัน" />
             </div>
-
-            
 
           </CForm>
         </CModalBody>

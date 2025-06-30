@@ -1,10 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios'
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import { useSelector, useDispatch } from 'react-redux'
 
-const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+const SmartTableSelectableExample = ({   
+  usersData,
+  setUsersData,
+  currentPage,
+  setCurrentPage,
+  itemsPerPage, }) => {
   const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -13,12 +20,16 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [userToEdit, setUserToEdit] = useState(null);
   const [ctlCode, setCtlCode] = useState('');
   const [ctlName, setCtlName] = useState('');
-  const [branch, setBranch] = useState('');
+  const [branchOptions, setBranchOptions] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('');
+  const [controllerOptions, setControllerOptions] = useState([]);
+  const [selectedController, setSelectedController] = useState('');
   const [ctlMode, setCtlMode] = useState('');
-  const [ctlID, setCtlID] = useState('');
+  //const [ctlID, setCtlID] = useState('');
   const [comport, setComport] = useState('');
   const [address, setAddress] = useState(''); 
   
+/*
   const branchList = [
     "สาขาปตท.สุขุมวิท",
     "สาขาบางจาก เพลินจิต",
@@ -28,31 +39,99 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   ]
 
   branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-
+*/
+/*
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
       ? [...prevSelected, code]
       : prevSelected.filter(itemCode => itemCode !== code)
     );
   };
+  */
+  const handleDelete = async () => {
+   if (userToDelete !== null) {
+    try {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
-  const handleDelete = () => {
-    if (userToDelete !== null) {
-      setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
+      const config = {
+        method: 'delete',
+        maxBodyLength: Infinity,
+        url: `http://192.168.1.14:3000/api/Controller/${userToDelete}`,
+        headers: { 
+          'Content-Type': 'application/json', 
+          Authorization: `Bearer ${token}`,
+        },
+        withCredentials: true,
+      };
+
+      const response = await axios.request(config);
+
+      setUsersData((prevUsers) => {
+        const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
+
+        // คำนวณจำนวนหน้าทั้งหมด
+        const totalItems = updatedUsers.length;
+        const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+        // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
+        if (currentPage > totalPages) {
+          setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+        }
+
+        return updatedUsers;
+      });
+
       closeDeleteModal();
+
+    } catch (error) {
+      console.error("Error deleting controller:", error);
+      alert(error?.response?.data?.Error?.message || "เกิดข้อผิดพลาดขณะลบข้อมูล");
     }
+  }
   };
 
-const handleEdit = () => {
+  const ApiBranch = useSelector((state) => state.ApiBranch)
+
+useEffect(() => {
+
+    setBranchOptions([{ label: 'ALL', value: 'ALL' }, ...ApiBranch])
+
+}, [ApiBranch])
+
+  useEffect(() => {
+    const fetchControllerOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Controller/DeviceId", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data
+
+        setControllerOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลประเภทControllerได้", err);
+      }
+    };
+
+    fetchControllerOptions();
+
+  }, []);
+
+const handleEdit = async () => {
   //ส่วนทำค่า NULL ให้ CTLID และ Comport
-  let newCtlID = ctlID.trim();
-  let newComport = comport;
-  if (ctlMode === 'Websocket') {
+/*  let newCtlID = ctlID.trim();
+  let newComport = comport;*/
+/*  if (ctlMode === 'Websocket') {
     newComport = 'NULL';
   }
   if (ctlMode === 'Comport') {
     newCtlID = 'NULL';
-  }
+  }*/
   //ส่วน handle error
   if (!ctlCode.trim()) {
     alert("กรุณากรอก CODE");
@@ -62,11 +141,11 @@ const handleEdit = () => {
     alert("กรุณากรอกชื่อ Controller");
     return;
   }
-  if (!branch.trim()) {
+  if (!selectedBranch.trim()) {
     alert("กรุณาเลือกสาขา");
     return;
   }
-  if (!ctlMode.trim()) {
+  if (!selectedController.trim()) {
     alert("กรุณาเลือก CTL Mode");
     return;
   }
@@ -74,40 +153,75 @@ const handleEdit = () => {
     alert("กรุณาระบุที่อยู่");
     return;
   }
-  if (userToEdit !== null) {
-      const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, CONTROLLER: ctlName, CODE: ctlCode ,BRANCH: branch,
-            CTL_MODE: ctlMode,
-            CTL_ID: newCtlID,
-            COMPORT: newComport,
-            ADDRESS: address } : user
-      );
-      setUsersData(updatedUsers);
-      closeEditModal();
+  try {
+    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+    const response = await axios.patch(
+      `http://192.168.1.14:3000/api/Controller/${userToEdit.Code}`,
+      {
+        Code: ctlCode,
+        Name: ctlName,
+        Branch_Code: selectedBranch,
+        ConnectMod: ctlMode,
+        DeviceId: selectedController,
+        ModComport: comport ? `com${comport}` : "",
+        Address: address,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        withCredentials: true
+      }
+    );
+
+    const updatedItem = response.data?.data;
+
+    const updatedUsers = usersData.map(user =>
+      user.Code === userToEdit.Code
+        ? {
+            ...user,
+            Code: updatedItem.Code,
+            Name: updatedItem.Name,
+            DeviceId: updatedItem.DeviceId,
+            ConnectMod: updatedItem.ConnectMod,
+            ModComport: updatedItem.ModComport,
+            Address: updatedItem.Address,
+            Branch_Code: updatedItem.Branch_Code,
+            Branch_Name: branchOptions.find(b => b.value === updatedItem.Branch_Code)?.label || ''
+          }
+        : user
+    );
+
+    setUsersData(updatedUsers);
+    closeEditModal();
+  } catch (error) {
+    console.error("Error updating controller:", error);
+    alert("เกิดข้อผิดพลาดขณะอัปเดตข้อมูล");
   }
 };
 
 const openEditModal = (targetUser) => {
-  const permission = user?.LEVEL?.VIPS_PTS || '----'; // จาก useAuth()
+  const permission = user?.LEVEL?.VIPS_Ctrl || '----'; // จาก useAuth()
 
   if (permission.includes('E')) {
     setUserToEdit(targetUser);
-    setCtlCode(targetUser.CODE);
-    setCtlName(targetUser.CONTROLLER);
-    setBranch(targetUser.BRANCH || '');
-    setCtlMode(targetUser.CTL_MODE || '');
-    setCtlID(targetUser.CTL_ID === 'NULL' ? '':targetUser.CTL_ID);
-    setComport(targetUser.COMPORT === 'NULL' ? '':targetUser.COMPORT);
-    setAddress(targetUser.ADDRESS);
+    setCtlCode(targetUser.Code);
+    setCtlName(targetUser.Name);
+    setSelectedBranch(targetUser.Branch_Code || '');
+    setCtlMode(targetUser.ConnectMod || '');
+    setSelectedController(targetUser.DeviceId === 'NULL' ? '':targetUser.DeviceId);
+    setComport(targetUser.ModComport === 'NULL' ? '':targetUser.ModComport);
+    setAddress(targetUser.Address);
     setEditModalOpen(true);
     } else {
       alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
     }
   };
 
-  const openDeleteModal = (id) => {
-    if (user?.LEVEL?.VIPS_PTS?.includes('D')) {
-    setUserToDelete(id);
+  const openDeleteModal = (Code) => {
+    if (user?.LEVEL?.VIPS_Ctrl?.includes('D')) {
+    setUserToDelete(Code);
     setDeleteModalOpen(true);
   } else {
     alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
@@ -124,6 +238,8 @@ const openEditModal = (targetUser) => {
     setUserToDelete(null);
   };
 
+  console.log('🔧 controllerOptions:', controllerOptions);
+
   return (
     <CCardBody>
        {/* แสดง CODE ที่ถูกเลือก */}
@@ -135,34 +251,32 @@ const openEditModal = (targetUser) => {
         columns={[
           { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
           { key: 'CODE', label: 'CODE', _style: { width: '80px'} },
-          { key: 'CONTROLLER', label: 'CONTROLLER', _style: { width: 'auto'} },
-          { key: 'BRANCH', label: 'BRANCH', _style: { width: 'auto'} },
-          { key: 'CTL_MODE', label: 'CTL_MODE', _style: { width: '150px'} },
-          { key: 'CTL_ID', label: 'CTL_ID', _style: { width: '130px'} },
-          { key: 'COMPORT', label: 'COMPORT', _style: { width: '130px'} },
-          { key: 'ADDRESS', label: 'ADDRESS', _style: { width: '230px'} },
+          { key: 'Name', label: 'CONTROLLER', _style: { width: 'auto'} },
+          { key: 'Branch_Name', label: 'BRANCH', _style: { width: 'auto'} },
+          { key: 'ConnectMod', label: 'CTL_MODE', _style: { width: '150px'} },
+          { key: 'DeviceId', label: 'CTL_ID', _style: { width: '130px'} },
+          { key: 'ModComport', label: 'COMPORT', _style: { width: '130px'} },
+          { key: 'Address', label: 'ADDRESS', _style: { width: '230px'} },
           { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
         ]}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         columnFilter
         columnSorter
-        pagination
+        pagination={{
+          activePage: currentPage,
+          onActivePageChange: setCurrentPage,
+          pages: Math.ceil(usersData.length / itemsPerPage),
+        }}
         scopedColumns={{
           select: (item) => (
-            <td>{/*
-              <CFormCheck
-                id={`checkbox${item.id}`}
-                checked={selected.includes(item.CODE)}
-                onChange={(e) => check(e, item.CODE)}
-              />*/}
-            </td>
+            <td></td>
           ),
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
               </CButton>
-              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.id)}>
+              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.Code)}>
                 <CIcon icon={cilTrash} size="lg" />
               </CButton>
             </td>
@@ -193,12 +307,14 @@ const openEditModal = (targetUser) => {
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกสาขา</option>
-                {branchList.map((branchName) => (
-                  <option key={branchName} value={branchName}>{branchName}</option>
-                ))}
-              </CFormSelect>
+            <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
+              <option value="" disabled={true}>เลือกสาขา</option>
+              {branchOptions.map((branch) => (
+              <option key={branch.value} value={branch.value}>
+                {branch.label}
+              </option>
+              ))}
+            </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
@@ -213,22 +329,20 @@ const openEditModal = (targetUser) => {
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL_ID :</CFormLabel>
-              <CFormInput type="text" value={ctlID} onChange={(e) => setCtlID(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Comport'}/>
+              <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Comport'}>
+                <option value="" disabled={true}>เลือกCTL-ID</option>
+                {controllerOptions.map((item, index) => (
+                <option key={index} value={item}>
+                  {item}
+                </option>
+                ))}
+              </CFormSelect>
             </div>
           
 
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMPORT :</CFormLabel>
-              <CFormSelect value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Websocket'}>
-              <option value="" disabled>เลือก Port</option>
-                <option value="Com1">Com1</option>
-                <option value="Com2">Com2</option>
-                <option value="Com3">Com3</option>
-                <option value="Com4">Com4</option>
-                <option value="Com5">Com5</option>
-                <option value="Com6">Com6</option>
-                
-              </CFormSelect>
+              <CFormInput type="text" value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} placeholder="กรอก COMPORT" disabled={ctlMode === 'Websocket'}/>
             </div>
 
           <div style={{ display: 'flex', alignItems: 'center' }}>

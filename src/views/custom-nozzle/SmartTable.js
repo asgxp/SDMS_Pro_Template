@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect, CFormTextarea
@@ -20,16 +21,78 @@ const SmartTable = () => {
   const [nozzleCode, setNozzleCode] = useState('');
   const [nozzleName, setNozzleName] = useState('');
   const [ctlCode, setCtlCode] = useState('');
+  const [controllerOptions, setControllerOptions] = useState([]);
+  const [selectedController, setSelectedController] = useState('');
   const [fillmode, setFillMode] = useState('');
   const [pump, setPump] = useState('');
   const [nozzat, setNozzAt] = useState('');
   const [authmode, setAuthMode] = useState('');
-  const [tank, setTank] = useState(''); 
-  const [dispenser, setDispenser] = useState('');     
+  const [tank, setTank] = useState('');
+  const [tankOptions, setTankOptions] = useState([]);
+  const [selectedTank, setSelectedTank] = useState('');
+  const [dispenser, setDispenser] = useState('')
+  const [dispenserOptions, setDispenserOptions] = useState([]);
+  const [selectedDispenser, setSelectedDispenser] = useState('');   
   const [users, setUsers] = useState(usersData);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  //const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+ /* 
+    useEffect(() => {
+    const fetchControllerOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Controller/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(ctl => ({
+          label: ctl.Name,
+          value: ctl.Code,
+        }));
+
+        setControllerOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลControllerได้", err);
+      }
+    };
+
+    fetchControllerOptions();
+
+  }, []);
+
+    useEffect(() => {
+    const fetchTankOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Tank/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(tank => ({
+          label: tank.Name,
+          value: tank.Code,
+        }));
+
+        setTankOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลTankได้", err);
+      }
+    };
+
+    fetchTankOptions();
+
+  }, []);
+*/
   const columns = [
     { header: 'CODE', key: 'CODE', width: 10 },
     { header: 'NAME', key: 'NAME', width: 40 },

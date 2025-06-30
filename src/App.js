@@ -11,7 +11,22 @@ import './scss/examples.scss'
 import ProtectedRouteAuth from './views/pages/protectedRouteAuth/protectedRouteAuth'
 import LogoutListener from './LogoutListener'
 
+// เพิ่มตรงนี้
+/*import axios from 'axios'
+axios.interceptors.request.use(
+  (config) => {
+    const storedToken = localStorage.getItem('token')
+    const token = storedToken ? JSON.parse(storedToken) : null
 
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+
+    return config
+  },
+  (error) => Promise.reject(error)
+)
+  */
 // Containers
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 

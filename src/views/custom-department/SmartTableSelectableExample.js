@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
+import axios from 'axios';
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 
-const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+const SmartTableSelectableExample = ({   
+  usersData,
+  setUsersData,
+  currentPage,
+  setCurrentPage,
+  itemsPerPage, }) => {
   const { user } = useAuth(); // ใช้ useAuth() เพื่อดึงข้อมูลผู้ใช้
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -14,22 +19,110 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [deptCode, setDeptCode] = useState('');
   const [deptName, setDeptName] = useState('');
 
-  const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-    setSelected(prevSelected => e.target.checked
-      ? [...prevSelected, code]
-      : prevSelected.filter(itemCode => itemCode !== code)
-    );
-  };
 
+  const handleDelete = async () => {
+   if (userToDelete !== null) {
+    try {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      const config = {
+        method: 'delete',
+        maxBodyLength: Infinity,
+        url: `http://192.168.1.14:3000/api/Department/${userToDelete}`,
+        headers: { 
+          'Content-Type': 'application/json', 
+          Authorization: `Bearer ${token}`,
+        },
+        withCredentials: true,
+      };
+
+      const response = await axios.request(config);
+
+      setUsersData((prevUsers) => {
+        const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
+
+        // คำนวณจำนวนหน้าทั้งหมด
+        const totalItems = updatedUsers.length;
+        const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+        // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
+        if (currentPage > totalPages) {
+          setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+        }
+
+        return updatedUsers;
+      });
+
+      closeDeleteModal();
+
+    } catch (error) {
+      console.error("Error deleting department:", error);
+      alert(error?.response?.data?.Error?.message || "เกิดข้อผิดพลาดขณะลบข้อมูล");
+    }
+  }
+};
+/*
   const handleDelete = () => {
     if (userToDelete !== null) {
       setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
       closeDeleteModal();
     }
   };
+  */
+const handleEdit = async () => {
+  if (!deptCode.trim()) {
+    alert("กรุณากรอกเลขที่ต้องการแก้ไข");
+    return;
+  }
+  if (!deptName.trim()) {
+    alert("กรุณากรอกชื่อแผนก");
+    return;
+  }
 
+  try {
+    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+    const response = await axios.patch(
+      `http://192.168.1.14:3000/api/Department/${userToEdit.Code}`,
+      {
+        Code: deptCode,
+        Name: deptName
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        withCredentials: true
+      }
+    );
+
+    const updatedItem = response.data?.data;
+
+    console.log("👉 PATCH response:", response.data);
+    console.log("👉 updatedItem:", updatedItem);
+
+    const updatedUsers = usersData.map(user =>
+      user.Code === userToEdit.Code
+        ? {
+            ...user,
+            Code: updatedItem.Code,
+            Name: updatedItem.Name,
+            Update_Time: updatedItem.Update_Time ? new Date(updatedItem.Update_Time).toLocaleDateString('en-GB') : '',
+            Update_User: updatedItem.Update_User
+          }
+        : user
+    );
+
+    setUsersData(updatedUsers);
+    closeEditModal();
+  } catch (error) {
+    console.error("Error updating department:", error);
+    alert("เกิดข้อผิดพลาดขณะอัปเดตข้อมูล");
+  }
+};
+/*
 const handleEdit = () => {
-  const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+  const newDate = new Date().toLocaleDateString('en-GB');
   if (!deptCode.trim()) {
     alert("กรุณากรอกเลขที่ต้องการแก้ไข");
     return;
@@ -46,23 +139,23 @@ const handleEdit = () => {
       closeEditModal();
   }
 };
-
+*/
 const openEditModal = (targetUser) => {
   const permission = user?.LEVEL?.VIPM_Department || '----'; // จาก useAuth()
 
   if (permission.includes('E')) {
     setUserToEdit(targetUser);
-    setDeptCode(targetUser.CODE);
-    setDeptName(targetUser.DEPARTMENT);
+    setDeptCode(targetUser.Code);
+    setDeptName(targetUser.Name);
     setEditModalOpen(true);
   } else {
     alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
   }
   };
 
-  const openDeleteModal = (id) => {
+  const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPM_Department?.includes('D')) {
-    setUserToDelete(id);
+    setUserToDelete(Code);
     setDeleteModalOpen(true);
   } else {
     alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
@@ -89,32 +182,30 @@ const openEditModal = (targetUser) => {
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
-          { key: 'CODE', label: 'CODE', _style: { width: '80px' } },
-          'DEPARTMENT',
-          { key: 'DATE', label: 'DATE', _style: { width: '150px' } },
-          { key: 'EDIT_BY', label: 'EDIT_BY', _style: { width: '130px' } },
+          { key: 'Code', label: 'CODE', _style: { width: '80px' } },
+          { key: 'Name', label: 'DEPARTMENT' },
+          { key: 'Update_Time', label: 'DATE', _style: { width: '150px' } },
+          { key: 'Update_User', label: 'EDIT_BY', _style: { width: '130px' } },
           { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
         ]}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         columnFilter
         columnSorter
-        pagination
+        pagination={{
+          activePage: currentPage,
+          onActivePageChange: setCurrentPage,
+          pages: Math.ceil(usersData.length / itemsPerPage),
+        }}
         scopedColumns={{
           select: (item) => (
-            <td>{/*
-              <CFormCheck
-                id={`checkbox${item.id}`}
-                checked={selected.includes(item.CODE)}
-                onChange={(e) => check(e, item.CODE)}
-              />*/}
-            </td>
+            <td></td>
           ),
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
               </CButton>
-              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.id)}>
+              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.Code)}>
                 <CIcon icon={cilTrash} size="lg" />
               </CButton>
             </td>

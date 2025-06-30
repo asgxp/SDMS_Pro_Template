@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
@@ -7,33 +8,72 @@ import {
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilLocomotive, cilCheckAlt, cilInput, cilPrint } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
+import { useSelector, useDispatch } from 'react-redux'
 
 const SmartTable = () => {
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [tailCode, setTailCode] = useState('');
   const [tailName, setTailName] = useState('');
-  const [branch, setBranch] = useState('');
-  const [distance, setDistance] = useState('');
-  const [users, setUsers] = useState(usersData);
+  const [branchOptions, setBranchOptions] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('');
+  const [rate, setRate] = useState(0);
+  const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
-  const branchList = [
-    "สาขาปตท.สุขุมวิท",
-    "สาขาบางจาก เพลินจิต",
-    "สาขาเชลล์ สีลม",
-    "สาขาเอสโซ่ พระราม9",
-    "สาขาคาลเท็กซ์ เจริญกรุง",
-  ]
+const ApiBranch = useSelector((state) => state.ApiBranch)
 
-  branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
+useEffect(() => {
+
+    setBranchOptions([{ label: 'ALL', value: 'ALL' }, ...ApiBranch])
+
+}, [ApiBranch])
+
+  useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: 'http://192.168.1.14:3000/api/TruckTail/page',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        withCredentials: true
+      };
+
+      const response = await axios.request(config);
+      const apiData = response.data?.data || [];
+      console.log("API Data:", apiData);
+
+      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+      const formatted = apiData.map((item, index) => ({
+        Code: item.Code || '',
+        Name: item.Name || '',
+        AddKMPerLIT: item.AddKMPerLIT || 0,
+        Branch_Code: item.Branch_Code || '',
+        Branch_Name: item.Branch_Name || '',
+        EDIT: '',
+      }));
+
+      setUsers(formatted);
+    } catch (error) {
+      console.error('API fetch error:', error);
+    }
+  };
+
+  fetchData();
+}, []);
 
   const handleImport = () => {
     const input = document.createElement("input");
@@ -72,21 +112,46 @@ const SmartTable = () => {
   };
   
   const columns = [
-    { header: 'CODE', key: 'CODE', width: 10 },
-    { header: 'NAME', key: 'NAME', width: 20 },
-    { header: 'BRANCH', key: 'BRANCH', width: 30 },
-
+    { header: 'CODE', key: 'Code', width: 10 },
+    { header: 'NAME', key: 'Name', width: 20 },
+    { header: 'BRANCH', key: 'Branch_Name', width: 30 },
+    { header: '+RATE(KM/L)', key: 'AddKMPerLIT', width: 17 },
   ]
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
     const sheetName = document.querySelector('strong').innerText.trim();
-    exportStyledExcel(users, columns, fileName, sheetName);
+
+    // map users → แปลง Branch code เป็น name
+    const exportData = users.map(user => {
+      const Branch_Name = branchOptions.find(b => b.value === user.Branch_Code)?.label || user.Branch_Code;
+      return {
+        ...user,
+        Branch_Name,
+      };
+    });
+    exportStyledExcel(exportData, columns, fileName, sheetName);
   }
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+    setUsers(prevUsers => {
+      const filteredUsers = prevUsers.filter(user => user.Code !== userId);
+
+      // คำนวณจำนวนหน้าหลังลบ
+      const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
+
+      // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+      setCurrentPage((prevPage) => {
+        if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+          return prevPage - 1;
+        }
+        return prevPage;
+      });
+
+      return filteredUsers;
+    });
   };
+  /*
 const getNextCode = () => {
   // หาค่า CODE ล่าสุดที่เป็นตัวเลข
   const lastCode = users
@@ -96,17 +161,27 @@ const getNextCode = () => {
 
   return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
 };
+*/
 
-const addOrUpdateData = () => {
+const addOrUpdateData = async () => {
   //if (!deptName.trim()) return;
   if (!tailName.trim()) {
     alert("กรุณากรอกเลขรถ");
     return;
   }
-  if (!branch.trim()) {
-    alert("กรุณาเลือกสาขา");
+  if (!selectedBranch.trim()) {
+    alert("กรุณาระบุสาขา");
     return;
   }
+  if (!rate.trim()) {
+    alert("กรุณากรอกอัตรากินน้ำมัน");
+    return;
+  }
+  if (isNaN(rate)) {
+    alert("กรุณากรอกอัตรากินน้ำมันเป็นตัวเลข");
+    return;
+  }
+  /*
   if (!distance.trim()) {
     alert("กรุณากรอกอัตรากินน้ำมัน");
     return;
@@ -114,42 +189,75 @@ const addOrUpdateData = () => {
   if (isNaN(distance)) {
     alert("กรุณากรอกอัตรากินน้ำมันเป็นตัวเลข");
     return;
-  }
+  }*/
   
-  const newCode = tailCode.trim() ? tailCode : getNextCode();
+  //const newCode = tailCode.trim() ? tailCode : getNextCode();
   //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
   
-  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+  //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+
+  console.log(" ส่งข้อมูล:", {
+  Code: tailCode,
+  Name: tailName,
+  Branch_Code: selectedBranch,
+  Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+  AddKMPerLIT: rate,
+});
+  try {
+    const config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.168.1.14:3000/api/TruckTail',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+    },
+    data:{
+      Code:tailCode,
+      Name:tailName,
+      Branch_Code: selectedBranch,
+      AddKMPerLIT: rate
+    },
+    withCredentials: true
+  };
+  
+  const response = await axios.request(config);
+  const apiData = response.data?.data || {};
 
   const newUser = {
-    id: newId,
-    CODE: newCode,
-    NAME: tailName,
-    DISTANCE: distance,
-    BRANCH: branch,
+    Code: apiData.Code,
+    Name: apiData.Name,
+    Branch_Code: selectedBranch,
+    Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+    AddKMPerLIT: rate,
     EDIT: '',
   };
 
   setUsers(prevUsers => {
     if (isEditing) {
-      return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
     }
     return [...prevUsers, newUser];
   });
 
   closeModal();
+} catch (error) {
+    console.error("🔴 ERROR:", error.response?.data || error.message);
+    alert(error.response?.data?.Error?.message || "เกิดข้อผิดพลาดในการเพิ่มข้อมูล");
+  }
 };
-
+/*
   const openAddModal = () => {
     setDistance('0');
     setVisible(true);
   }
+    */
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setTailCode(user.CODE);
-    setTailName(user.NAME);
-    setDistance(user.DISTANCE);
-    setBranch(user.BRANCH || '');
+    setTailCode(user.Code);
+    setTailName(user.Name);
+    setRate(user.AddKMPerLIT);
+    setSelectedBranch(user.Branch_Code || '');
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -160,8 +268,8 @@ const addOrUpdateData = () => {
     setVisible(false);
     setTailCode('');
     setTailName('');
-    setDistance('');
-    setBranch('');
+    setRate(0);
+    setSelectedBranch('');
     setIsEditing(false);
     setEditingUser(null);
   };
@@ -195,6 +303,10 @@ const addOrUpdateData = () => {
               setUsersData={setUsers}
               openEditModal={openEditModal}
               onDelete={deleteUser}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              key={users.length}
             />
           </CCardBody>
         </CCard>
@@ -223,17 +335,19 @@ const addOrUpdateData = () => {
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px'  }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกสาขา</option>
-                {branchList.map((branchName) => (
-                  <option key={branchName} value={branchName}>{branchName}</option>
-                ))}
+              <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
+              <option value="" disabled={true}>เลือกสาขา</option>
+                {branchOptions.map((branch) => (
+                  <option key={branch.value} value={branch.value}>
+                    {branch.label}
+                  </option>
+              ))}
               </CFormSelect>
             </div>
            
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '135px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CONS. RATE :</CFormLabel>
-              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '150px' }} placeholder="อัตราการใช้น้ำมัน" />
+              <CFormInput type="text" value={rate} onChange={(e) => setRate(e.target.value)} style={{ width: '150px' }} placeholder="อัตราการใช้น้ำมัน" />
               <CFormLabel style={{ width: '53px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>KM/L</CFormLabel>
             </div>
 

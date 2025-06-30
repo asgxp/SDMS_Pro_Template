@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useRef, useCallback } from 'react';
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
@@ -7,7 +8,7 @@ import {
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilWc, cilCheckAlt, cilCloudDownload, cilInput, cilPrint } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
@@ -20,18 +21,118 @@ const SmartTable = () => {
   const [visible, setVisible] = useState(false);
   const [empCode, setEmpCode] = useState('');
   const [empName, setEmpName] = useState('');
-  const [empDept, setEmpDept] = useState('');
-  const [truckNum, setTruckNum] = useState('');
+  const [deptOptions, setDeptOptions] = useState([]);
+  const [selectedDept, setSelectedDept] = useState('');
+  const [truckOptions, setTruckOptions] = useState([]);
+  const [selectedTruck, setSelectedTruck] = useState('');
   const [ID_Card, setID_Card] = useState('');
   const [pin, setPin] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [users, setUsers] = useState(usersData);
+  const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [qrCodeData, setQrCodeData] = useState('');
   const [qrCodeModalVisible, setQrCodeModalVisible] = useState(false)
   const [selectedUserForQr, setSelectedUserForQr] = useState(null)
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+
+  useEffect(() => {
+    const fetchDeptOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Department/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(dept => ({
+          label: dept.Name,
+          value: dept.Code,
+        }));
+
+        setDeptOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลDepartmentได้", err);
+      }
+    };
+
+    fetchDeptOptions();
+
+  }, []);
+
+    useEffect(() => {
+    const fetchTruckOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Truck/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(truck => ({
+          label: truck.Name,
+          value: truck.Code,
+        }));
+
+        setTruckOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลTruckได้", err);
+      }
+    };
+
+    fetchTruckOptions();
+
+  }, []);
+
+  useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: 'http://192.168.1.14:3000/api/Employee/page',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        withCredentials: true
+      };
+
+      const response = await axios.request(config);
+      const apiData = response.data?.data || [];
+      console.log("API Data:", apiData);
+      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+      const formatted = apiData.map((item, index) => ({
+        Code: item.Code || '',
+        Name: item.Name || '',
+        Dept_Code: item.Dep_Code || '',
+        Dept_Name: item.Dep_Name || '',
+        Truck_Code: item.Truck_Code || '',
+        Truck_Name: item.Truck_Name || '',
+        IDCard: item.IDCard || '',
+        PIN: item.PIN || '',
+        Username: item.Username || '',
+        Password: item.Password,
+        EDIT: '',
+      }));
+
+      console.log("formatted:", formatted);
+      setUsers(formatted);
+    } catch (error) {
+      console.error('API fetch error:', error);
+    }
+  };
+
+  fetchData();
+}, []);
 
   const handleImport = () => {
     const input = document.createElement("input");
@@ -70,11 +171,11 @@ const SmartTable = () => {
   };
   
   const columns = [
-    { header: 'CODE', key: 'CODE', width: 10 },
-    { header: 'NAME', key: 'NAME', width: 30 },
-    { header: 'DEPARTMENT', key: 'DEPARTMENT', width: 20 },
-    { header: 'TRUCK_NUM', key: 'TRUCK_NUM', width: 15 },
-    { header: 'ID_CARD', key: 'ID_CARD', width: 15 },
+    { header: 'CODE', key: 'Code', width: 10 },
+    { header: 'NAME', key: 'Name', width: 30 },
+    { header: 'DEPARTMENT', key: 'Dept_Name', width: 20 },
+    { header: 'TRUCK_NUM', key: 'Truck_Name', width: 15 },
+    { header: 'ID_CARD', key: 'IDCard', width: 15 },
   ]
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
@@ -84,12 +185,27 @@ const SmartTable = () => {
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+     setUsers(prevUsers => {
+      const filteredUsers = prevUsers.filter(user => user.Code !== userId);
+
+      // คำนวณจำนวนหน้าหลังลบ
+      const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
+
+      // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+      setCurrentPage((prevPage) => {
+        if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+          return prevPage - 1;
+        }
+        return prevPage;
+      });
+
+      return filteredUsers;
+    });
   };
 
   const openQrCodeModal = (user) => {
     setSelectedUserForQr(user)
-    setQrCodeData(user.CODE)
+    setQrCodeData(user.Code)
     setQrCodeModalVisible(true)
   }
 
@@ -98,6 +214,7 @@ const SmartTable = () => {
     setQrCodeModalVisible(false)
     setQrCodeData('')
   }
+  /*
 const getNextCode = () => {
   // หาค่า CODE ล่าสุดที่เป็นตัวเลข
   const lastCode = users
@@ -107,18 +224,19 @@ const getNextCode = () => {
 
   return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
 };
+*/
 
-const addOrUpdateData = () => {
+const addOrUpdateData = async () => {
   //if (!deptName.trim()) return;
   if (!empName.trim()) {
     alert("กรุณากรอกชื่อ");
     return;
   }
-  if (!empDept.trim()) {
+  if (!selectedDept.trim()) {
     alert("กรุณาเลือกแผนก");
     return;
   }
-  if (!truckNum.trim()) {
+  if (!selectedTruck.trim()) {
     alert("กรุณาเลือกรถ");
     return;
   }
@@ -144,46 +262,86 @@ const addOrUpdateData = () => {
   }
   
 
-  const newCode = empCode.trim() ? empCode : getNextCode();
+  //const newCode = empCode.trim() ? empCode : getNextCode();
   //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
   
-  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+  //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+
+  console.log(" ส่งข้อมูล:", {
+  Code: empCode,
+  Name: empName,
+  Dept_Code: selectedDept,
+  Dept_Name: deptOptions.find(b => b.value === selectedDept)?.label || '',
+  Truck_Code: selectedTruck,
+  Truck_Name: truckOptions.find(b => b.value === selectedTruck)?.label || '',
+  IDCard: ID_Card,
+  PIN: pin,
+  Username: username,
+  Password: password
+});
+  try {
+    const config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.168.1.14:3000/api/Employee',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+    },
+    data:{
+      Code: empCode,
+      Name: empName,
+      Dept_Code: selectedDept,
+      Truck_Code: selectedTruck,
+      IDCard: ID_Card,
+      PIN: pin,
+      Username: username,
+      Password: password
+    },
+    withCredentials: true
+  };
+  
+  const response = await axios.request(config);
+  const apiData = response.data?.data || {};
 
   const newUser = {
-    id: newId,
-    CODE: newCode,
-    NAME: empName,
-    DEPARTMENT: empDept,
-    TRUCK_NUM: truckNum,
-    ID_CARD: ID_Card,
-    PIN: pin,
-    USERNAME: username,
-    PASSWORD: password,
-    //DATE: newDate,
-    //EDIT_BY: 'Admin',
+    Code: apiData.Code,
+    Name: apiData.Name,
+    Dept_Code: selectedDept,
+    Dept_Name: deptOptions.find(b => b.value === selectedDept)?.label || '',
+    Truck_Code: selectedTruck,
+    Truck_Name: truckOptions.find(b => b.value === selectedTruck)?.label || '',
+    IDCard: apiData.IDCard,
+    PIN: apiData.PIN,
+    Username: apiData.Username,
+    Password: apiData.Password,
     EDIT: '',
   };
 
   setUsers(prevUsers => {
     if (isEditing) {
-      return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
     }
     return [...prevUsers, newUser];
   });
 
   closeModal();
+} catch (error) {
+    console.error("🔴 ERROR:", error.response?.data || error.message);
+    alert(error.response?.data?.Error?.message || "เกิดข้อผิดพลาดในการเพิ่มข้อมูล");
+  }
 };
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setEmpCode(user.CODE);
-    setEmpName(user.NAME);
-    setEmpDept(user.DEPARTMENT || '');
-    setTruckNum(user.TRUCK_NUM || '');
-    setID_Card(user.ID_CARD);
+    setEmpCode(user.Code);
+    setEmpName(user.Name);
+    setSelectedDept(user.Dept_Code || '');
+    setSelectedTruck(user.Truck_Code || '');
+    setID_Card(user.IDCard);
     setPin(user.PIN);
-    setUsername(user.USERNAME);
-    setPassword(user.PASSWORD);
+    setUsername(user.Username);
+    setPassword(user.Password);
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -194,8 +352,8 @@ const addOrUpdateData = () => {
     setVisible(false);
     setEmpCode('');
     setEmpName('');
-    setEmpDept('');
-    setTruckNum('');
+    setSelectedDept('');
+    setSelectedTruck('');
     setID_Card('');
     setPin('');
     setUsername('');
@@ -264,6 +422,10 @@ const addOrUpdateData = () => {
               openEditModal={openEditModal}
               onDelete={deleteUser}
               openQrCodeModal={openQrCodeModal}
+              key={users.length}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
             />
           </CCardBody>
         </CCard>
@@ -292,36 +454,25 @@ const addOrUpdateData = () => {
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
-              <CFormSelect value={empDept} onChange={(e) => setEmpDept(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกแผนก</option>
-                  <option value="คลังสินค้า">คลังสินค้า</option>
-                  <option value="ขนส่ง">ขนส่ง</option>
-                  <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
-                  <option value="ลานตู้">ลานตู้</option>
-                  <option value="ความปลอดภัย">ความปลอดภัย</option>
-                  <option value="โลจิสติกส์">โลจิสติกส์</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              <CFormSelect value={selectedDept} onChange={(e) => setSelectedDept(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>เลือกแผนก</option>
+                {deptOptions.map((dept) => (
+                <option key={dept.value} value={dept.value}>
+                  {dept.label}
+                </option>
+                ))}
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TRUCK_NUM :</CFormLabel>
-              <CFormSelect value={truckNum} onChange={(e) => setTruckNum(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกรถ</option>
-                  <option value="หก5461">หก5461</option>
-                  <option value="ฟห6546">ฟห6546</option>
-                  <option value="32ปป4687">32ปป4687</option>
-                  <option value="44ปด9874">44ปด9874</option>
-                  <option value="หท4621">หท4621</option>
-                  <option value="สท1354">สท1354</option>
-                  <option value="ทส4873">ทส4873</option>
-                  <option value="8อป3487">8อป3487</option>
-                  <option value="หก4798">หก4798</option>
-                  <option value="ผป4687">ผป4687</option>
-                  <option value="98ผป9845">98ผป9845</option>
-                  <option value="21ปท3246">21ปท3246</option>
-                  <option value="97กห3215">97กห3215</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              <CFormSelect value={selectedTruck} onChange={(e) => setSelectedTruck(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>เลือกรถ</option>
+                {truckOptions.map((truck) => (
+                <option key={truck.value} value={truck.value}>
+                  {truck.label}
+                </option>
+                ))}
               </CFormSelect>
             </div>
 

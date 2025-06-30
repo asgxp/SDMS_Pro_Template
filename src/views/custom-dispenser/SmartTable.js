@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect
@@ -6,7 +7,7 @@ import {
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilCheckAlt, cilPrint, cilX } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGasPump } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
@@ -20,39 +21,127 @@ const SmartTable = () => {
   const [visible, setVisible] = useState(false);
   const [dispCode, setDispCode] = useState('');
   const [dispName, setDispName] = useState('');
-  const [dispCtl, setDispCtl] = useState('');
-  const [users, setUsers] = useState(usersData);
+  const [controllerOptions, setControllerOptions] = useState([]);
+  const [selectedController, setSelectedController] = useState('');
+  const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+
+   useEffect(() => {
+    const fetchControllerOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Controller/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(ctl => ({
+          label: ctl.Name,
+          value: ctl.Code,
+        }));
+
+        setControllerOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลControllerได้", err);
+      }
+    };
+
+    fetchControllerOptions();
+
+  }, []);
+
+    useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: 'http://192.168.1.14:3000/api/Dispenser/page',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        withCredentials: true
+      };
+
+      const response = await axios.request(config);
+      const apiData = response.data?.data || [];
+      console.log("API Data:", apiData);
+      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+      const formatted = apiData.map((item, index) => ({
+        Code: item.Code || '',
+        Name: item.Name || '',
+        Update_Time: item.Update_Time ? new Date(item.Update_Time).toLocaleDateString('en-GB') : '',
+        Update_User: item.Update_User || '',
+        CTL_Code: item.CTL_Code || '',
+        CTL_Name: item.CTL_Name || '',
+        EDIT: '',
+      }));
+
+      console.log("formatted:", formatted);
+      setUsers(formatted);
+    } catch (error) {
+      console.error('API fetch error:', error);
+    }
+  };
+
+  fetchData();
+}, []);
 
   const columns = [
-    { header: 'CODE', key: 'CODE', width: 10 },
-    { header: 'DISPENSER', key: 'DISPENSER', width: 20 },
-    { header: 'DATE', key: 'DATE', width: 20 },
-    { header: 'EDIT_BY', key: 'EDIT_BY', width: 15 },
+    { header: 'CODE', key: 'Code', width: 10 },
+    { header: 'DISPENSER', key: 'Name', width: 20 },
+    { header: 'DATE', key: 'Update_Time', width: 20 },
+    { header: 'EDIT_BY', key: 'Update_User', width: 15 },
   ]
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
     const sheetName = document.querySelector('strong').innerText.trim();
-    exportStyledExcel(users, columns, fileName, sheetName);
+
+    // map users → แปลง Branch code เป็น name
+    const exportData = users.map(user => {
+      const CTL_Name = controllerOptions.find(b => b.value === user.CTL_Code)?.label || user.CTL_Code;
+      return {
+        ...user,
+        CTL_Name,
+      };
+    });
+    exportStyledExcel(exportData, columns, fileName, sheetName);
   }
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+   setUsers(prevUsers => {
+      const filteredUsers = prevUsers.filter(user => user.Code !== userId);
+
+      // คำนวณจำนวนหน้าหลังลบ
+      const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
+
+      // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+      setCurrentPage((prevPage) => {
+        if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+          return prevPage - 1;
+        }
+        return prevPage;
+      });
+
+      return filteredUsers;
+    });
   };
 
-  useEffect(() => {
-    // สามารถเพิ่ม logic สำหรับการโหลดข้อมูลจาก API หรือไฟล์ที่มีข้อมูลเก่ามาได้ที่นี่
-  }, []);
 
-
-  const addOrUpdateData = () => {
+  const addOrUpdateData = async () => {
     if (!dispCode.trim()) {
       alert("กรุณากรอก CODE");
       return;
     }
-    if (!dispCtl.trim()) {
+    if (!selectedController.trim()) {
       alert("กรุณาเลือก CTL");
       return;
     }
@@ -61,36 +150,60 @@ const SmartTable = () => {
       return;
     }
 
-    const newCode = dispCode.trim();
-    const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+    //const newCode = dispCode.trim();
+    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
   
-    const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
 
-    const newUser = {
-      id: newId,
-      CODE: newCode,
-      DISPENSER: dispName,
-      CTL_CODE: dispCtl,
-      DATE: newDate,
-      EDIT_BY: 'Admin',
-      EDIT: '',
-    };
+    const config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.168.1.14:3000/api/Dispenser',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+    },
+    data:{
+      Code:dispCode,
+      Name:dispName,
+      CTL_Code:selectedController
+    },
+    withCredentials: true
+  };
 
-    setUsers(prevUsers => {
-      if (isEditing) {
-        return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
-      }
-      return [...prevUsers, newUser];
-    });
+  const response = await axios.request(config);
+  const apiData = response.data?.data || {};
+  
+  console.log("addOrUpdateData:",apiData);
+  
 
-    closeModal();
+  const newUser = {
+    Code: apiData.Code,
+    Name: apiData.Name,
+    CTL_Code: selectedController,
+    CTL_Name: controllerOptions.find(b => b.value === selectedController)?.label || '',
+    Update_Time: new Date(apiData.Update_Time).toLocaleDateString('en-GB'),
+    Update_User: apiData.Update_User,
+    EDIT: '',
+  };
+
+
+  setUsers(prevUsers => {
+    if (isEditing) {
+      
+      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+    }
+    return [...prevUsers, newUser];
+  });
+
+  closeModal();
   };
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setDispCode(user.CODE);
-    setDispCtl(user.CTL_CODE || '');
-    setDispName(user.DISPENSER);
+    setDispCode(user.Code);
+    setDispName(user.Name);
+    setSelectedController(user.CTL_Code || '');
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -99,7 +212,7 @@ const SmartTable = () => {
   // ปิด modal
   const closeModal = () => {
     setVisible(false);
-    setDispCtl('');
+    setSelectedController('');
     setDispCode('');
     setDispName('');
     setIsEditing(false);
@@ -133,6 +246,10 @@ const SmartTable = () => {
               setUsersData={setUsers}
               openEditModal={openEditModal}
               onDelete={deleteUser}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              key={users.length}
             />
           </CCardBody>
         </CCard>
@@ -156,12 +273,13 @@ const SmartTable = () => {
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL CODE :</CFormLabel>
-              <CFormSelect value={dispCtl} onChange={(e) => setDispCtl(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled>เลือก CTL</option>
-                <option value="CTL01">CTL01</option>
-                <option value="CTL02">CTL02</option>
-                <option value="CTL03">CTL03</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>เลือก Controller</option>
+                {controllerOptions.map((controller) => (
+                <option key={controller.value} value={controller.value}>
+                  {controller.label}
+                </option>
+                ))}
               </CFormSelect>
             </div>
 

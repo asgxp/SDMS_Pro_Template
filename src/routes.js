@@ -230,7 +230,7 @@ const routes = [
   { path: '/custom-trucktype', name: 'TruckType Smart Table', element: <ProtectedRoute element={CUS_TruckType} permissionCode="VIPM_TruckType" /> },
   { path: '/custom-truck', name: 'Truck Smart Table', element: <ProtectedRoute element={CUS_Truck} permissionCode="VIPM_Truck" /> },
   { path: '/custom-trucktail', name: 'TruckTail Smart Table', element: <ProtectedRoute element={CUS_TruckTail} permissionCode="VIPM_TruckTail" /> },
-  { path: '/custom-asgctl', name: 'ASGCTL Smart Table', element: <ProtectedRoute element={CUS_ASGCTL} permissionCode="VIPS_PTS" /> },
+  { path: '/custom-asgctl', name: 'ASGCTL Smart Table', element: <ProtectedRoute element={CUS_ASGCTL} permissionCode="VIPS_Ctrl" /> },
   { path: '/custom-fueltype', name: 'FuelType Smart Table', element: <ProtectedRoute element={CUS_FuelType} permissionCode="VIPS_FuelGradeType" /> },
   { path: '/custom-fuelname', name: 'FuelName Smart Table', element: <ProtectedRoute element={CUS_FuelName} permissionCode="VIPS_FuelGrade" /> },
   { path: '/custom-tank', name: 'Tank Smart Table', element: <ProtectedRoute element={CUS_Tank} permissionCode="VIPS_Tank" /> },
