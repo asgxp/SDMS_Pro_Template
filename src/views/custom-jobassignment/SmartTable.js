@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
@@ -8,21 +9,31 @@ import {
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilCheckAlt , cilBriefcase } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { format, parse } from 'date-fns'
 import { th } from 'date-fns/locale'
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import { useSelector, useDispatch } from 'react-redux'
+
 
 
 const SmartTable = () => {
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [jobCode, setJobCode] = useState('');
-  const [route, setRoute] = useState('');
-  const [distance, setDistance] = useState('');
-  const [branch, setBranch] = useState('');
+  const [routeOptions, setRouteOptions] = useState('');
+  const [selectedRoute, setSelectedRoute] = useState('');
+  //const [distance, setDistance] = useState('');
+  const [branchOptions, setBranchOptions] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('');
   const [tank, setTank] = useState('');
-  const [fuel, setFuel] = useState('');
+  const [dispenser, setDispenser] = useState('');
+  //const [nozzle, setNozzle] = useState('');
+  const [nozzleOptions, setNozzleOptions] = useState('');
+  const [selectedNozzle, setSelectedNozzle] = useState('');
+  const [ctl, setCtl] = useState('');
+  const [name, setName] =useState('');
+  //const [fuel, setFuel] = useState('');
   const [dateStart, setDateStart] = useState('');
   const [dateEnd, setDateEnd] = useState('');
   const [notSpecific, setNotSpecific] = useState(false);
@@ -30,14 +41,209 @@ const SmartTable = () => {
   const [dose, setDose] = useState('');
   const [description, setDescription] = useState('')
   const [truckType, setTruckType] = useState('')
-  const [truckNum, setTruckNum] = useState('');
-  const [employee, setEmployee] = useState('');
-  const [department, setDepartment] = useState('');
+  const [truckOptions, setTruckOptions] = useState('');
+  const [selectedTruck, setSelectedTruck] = useState('');
+  const [employeeOptions, setEmployeeOptions] = useState('');
+  const [selectedEmployee, setSelectedEmployee] = useState('');
+  //const [departmentOptions, setDepartmentOptions] = useState('');
+  //const [selectedDepartment, setSelectedDepartment] = useState('');
+  //const [department, setDepartment] = useState('');
   const [miles, setMiles] = useState('');
   const [mode, setMode] = useState('');
-  const [users, setUsers] = useState(usersData);
+  const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+
+  const ApiBranch = useSelector((state) => state.ApiBranch)
+  
+  useEffect(() => {
+  
+      setBranchOptions([{ label: 'ALL', value: 'ALL' }, ...ApiBranch])
+  
+  }, [ApiBranch])
+
+    useEffect(() => {
+    const fetchEmployeeOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Employee/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(emp => ({
+          label: emp.Name,
+          value: emp.Code,
+          department_code: emp.Dept_Code,
+          department_name: emp.Dept_Name
+        }));
+
+        setEmployeeOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลEmployeeได้", err);
+      }
+    };
+
+    fetchEmployeeOptions();
+
+  }, []);
+
+    useEffect(() => {
+    const fetchTruckOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Truck/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(truck => ({
+          label: truck.Name,
+          value: truck.Code,
+          type_name: truck.TruckType_Name
+        }));
+
+        setTruckOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลTruckได้", err);
+      }
+    };
+
+    fetchTruckOptions();
+
+  }, []);
+
+    useEffect(() => {
+    const fetchRouteOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axios.get("http://192.168.1.14:3000/api/Route/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(route => ({
+          label: route.Name,
+          value: route.Code,
+          distance: route.Distance
+        }));
+
+        setRouteOptions(options);
+
+      } catch (err) {
+        console.error("ไม่สามารถดึงข้อมูลRouteได้", err);
+      }
+    };
+
+    fetchRouteOptions();
+
+  }, []);
+
+useEffect(() => {
+  const fetchNozzleOptions = async () => {
+    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+    try {
+      const response = await axios.get("http://192.168.1.14:3000/api/Nozzle/page", {
+        headers: { Authorization: `Bearer ${token}` },
+        withCredentials: true,
+      });
+
+      const rawNozzles = response.data.data;
+
+      // แปลงเป็นรูปแบบแยกตาม BRANCH พร้อม key เป็นตัวเลข
+      const groupedByBranch = {};
+
+      rawNozzles.forEach((nozzle) => {
+        const branch = nozzle.Branch_Code;
+
+        if (!groupedByBranch[branch]) {
+          groupedByBranch[branch] = {};
+        }
+
+        const key = Object.keys(groupedByBranch[branch]).length + 1;
+
+        groupedByBranch[branch][key] = {
+          CTL_Code: nozzle.CTL_Code,
+          Tank_Code: nozzle.Tank_Code,
+          Dispenser_Code: nozzle.Dispenser_Code,
+          Nozzle_Code: nozzle.Code,
+          label: `${nozzle.Tank_Name} - ${nozzle.Dispenser_Name} - ${nozzle.Name}`,
+        };
+      });
+
+      // setNozzleOptions เป็นข้อมูลแบบแยกตาม branch
+      setNozzleOptions(groupedByBranch);
+
+    } catch (err) {
+      console.error("ไม่สามารถดึงข้อมูล Nozzle ได้", err);
+    }
+  };
+
+  fetchNozzleOptions();
+}, []);
+
+  useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: 'http://192.168.1.14:3000/api/JobAssignment/page',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        withCredentials: true
+      };
+
+      const response = await axios.request(config);
+      const apiData = response.data?.data || [];
+      console.log("API Data:", apiData);
+      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+      const formatted = apiData.map((item, index) => ({
+        Code: item.Code,
+        Branch_Code: item.Branch_Code || '',
+        Branch_Name: item.Branch_Name || '',
+        Emp_Code: item.Emp_Code || '',
+        Emp_Name: item.Emp_Name || '',
+        Truck_Code: item.Truck_Code || '',
+        Truck_Name: item.Truck_Name || '',
+        Route_Code: item.Route_Code || '',
+        Route_Name: item.Route_Name || '',
+        WorkDate: item.WorkDate || '',
+        Dept_Code: item.Dept_Code || '',
+        Dept_Name: item.Dept_Name || '',
+        TruckType_Name: item.TruckType || '',
+        Distance: item.Distance || '',
+        FuelTimeFrom: item.FuelTimeFrom || '',
+        FuelTimeTo: item.FuelTimeTo || '',
+        OperationMode: item.OperationMode || '',
+        Dose: item.Dose || '',
+        MilesBefore: item.MilesBefore,
+        Description: item.Description,
+        EDIT: '',
+      }));
+
+      console.log("formatted:", formatted);
+      setUsers(formatted);
+    } catch (error) {
+      console.error('API fetch error:', error);
+    }
+  };
+
+  fetchData();
+}, []);
 
   const formatNumber = (value) => {
   const number = parseFloat(value);
@@ -47,7 +253,7 @@ const SmartTable = () => {
     maximumFractionDigits: 2,
   });
   };
-
+/*
   const branchList = [
     "ทุกสาขา",
     "สาขาปตท.สุขุมวิท",
@@ -62,10 +268,25 @@ const SmartTable = () => {
       if (b ==="ทุกสาขา") return 1;
       return a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })
     }); // เรียงลำดับตามตัวอักษร
-
+*/
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+    setUsers(prevUsers => {
+      const filteredUsers = prevUsers.filter(user => user.Code !== userId);
+
+      // คำนวณจำนวนหน้าหลังลบ
+      const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
+
+      // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+      setCurrentPage((prevPage) => {
+        if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+          return prevPage - 1;
+        }
+        return prevPage;
+      });
+
+      return filteredUsers;
+    });
   };
 
     /*useEffect(() => {
@@ -75,7 +296,7 @@ const SmartTable = () => {
         setVolume((parseFloat(amount) / parseFloat(price)).toFixed(2));
       }
     }, [price, volume, amount, mode]); */   
-
+/*
   const getNextCode = () => {
     // หาค่า CODE ล่าสุดที่เป็นตัวเลข
     const lastCode = users
@@ -85,9 +306,9 @@ const SmartTable = () => {
   
     return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
   };
-
-const addOrUpdateData = () => {
-  const newCode = jobCode.trim() ? jobCode : getNextCode();
+*/
+const addOrUpdateData = async () => {
+  //const newCode = jobCode.trim() ? jobCode : getNextCode();
 
   if (!selectedDate || !dateStart || !dateEnd || !branch || !tank || !truckType || !truckNum || !employee || !department || !mode || !dose) {
     alert('กรุณากรอกข้อมูลให้ครบถ้วน');
@@ -97,8 +318,42 @@ const addOrUpdateData = () => {
     alert('กรุณากรอกข้อมูลเป็นตัวเลข');
     return;
   }
+    const config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.168.1.14:3000/api/JobAssignment',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+    },
+    data:{
+        Code: jobCode,
+        Branch_Code: selectedBranch,
+        Emp_Code: selectedEmployee,
+        Truck_Code: selectedTruck,
+        Route_Code: selectedRoute.Code,
+        WorkDate: selectedDate,
+        Dept_Code: selectedEmployee.Dept_Code,
+        Distance: selectedRoute.Distance,
+        FuelTimeFrom: dateStart,
+        FuelTimeTo: dateEnd,
+        OperationMode: mode,
+        Dose: dose,
+        MilesBefore: miles,
+        Description: description,
+        CTL_Code: selectedNozzle.CTL_Code,
+        Tank_Code: selectedNozzle.Tank_Code,
+        Dispenser_Code: selectedNozzle.Dispenser_Code,
+        Nozzle_Code: selectedNozzle.Code,
+    },
+    withCredentials: true
+  };
 
-  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+  const response = await axios.request(config);
+  const apiData = response.data?.data || {};
+  
+  console.log("addOrUpdateData:",apiData);
+  //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
   const formatDateTime = (date) => {
     if (!date) return ''; // ตรวจสอบว่า date เป็นค่าที่ถูกต้องหรือไม่
 
@@ -122,57 +377,59 @@ const formatDate = (date) => {
   return`${year}/${month}/${day}`;
 };
   const newUser = {
-    id: newId,
-    CODE: newCode,
-    BRANCH: branch,
-    FUEL: fuel,
-    WORKDATE: formatDate(selectedDate),
-    START: formatDateTime(dateStart), 
-    END: formatDateTime(dateEnd),
-    DESCRIPTION: description,
-    TANK: tank,
-    MODE: mode,
-    DOSE: dose,
-    TRUCK_TYPE: truckType,
-    TRUCK_NUM: truckNum,
-    EMPLOYEE: employee,
-    DEPARTMENT: department,
-    ROUTE: route,
-    DISTANCE: distance,
-    MILES: miles,
-    EDIT: '',
+    Code: apiData.Code,
+    Branch_Code: selectedBranch,
+    Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+    Emp_Code: selectedEmployee,
+    Emp_Name: employeeOptions.find(b => b.value === selectedEmployee)?.label || '',
+    Truck_Code: selectedTruck,
+    Truck_Name: truckOptions.find(b => b.value === selectedTruck)?.label || '',
+    Route_Code: selectedRoute,
+    Route_Name: routeOptions.find(b => b.value === selectedRoute)?.label || '',
+    WorkDate: apiData.WorkDate,
+    Dept_Code: selectedEmployee.department_code,
+    Dept_Name: selectedEmployee.department_name,
+    Distance: selectedRoute.distance,
+    FuelTimeFrom: apiData.FuelTimeFrom,
+    FuelTimeTo: apiData.FuelTimeTo,
+    OperationMode: mode,
+    Dose: apiData.Dose,
+    MilesBefore: apiData.MilesBefore,
+    Description: apiData.Description,
+    Nozzle_Code: selectedNozzle.label,
   };
   
   setUsers(prevUsers => {
     if (isEditing) {
-      return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+      
+      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
     }
     return [...prevUsers, newUser];
   });
 
   closeModal();
 };
-
+/*
     const openAddModal = () => {
     setBranch('ทุกสาขา');
     setRoute('ไม่กำหนดเส้นทาง');
     setMode('Volume');
     setVisible(true);
-    }
+    }*/
     // เปิด modal แก้ไข
     const openEditModal = (user) => {
-    setJobCode(user.CODE);
-    setBranch(user.BRANCH || '')
-    setRoute(user.ROUTE || '')
-    setDistance(user.DISTANCE || '')
-    setTank(user.TANK || '');
-    setFuel(user.FUEL || '');
-    setSelectedDate(user.WORKDATE ? new Date(user.WORKDATE.replace(/,/g, 'T')) : '');
+    setJobCode(user.Code);
+    setSelectedBranch(user.Branch_Code || '')
+    setSelectedRoute(user.Route)
+    setDistance(user.distance)
+    setSelectedNozzle(user.TANK || '');
+    //setFuel(user.FUEL || '');
+    setSelectedDate(user.WorkDate ? new Date(user.WORKDATE.replace(/,/g, 'T')) : '');
     setDateStart(user.START ? new Date(user.START.replace(/,/g, 'T')) : '');
     setDateEnd(user.END? new Date(user.END.replace(/,/g, 'T')) : '')
-    setDose(user.DOSE);
+    setDose(user.Dose);
     setDescription(user.DESCRIPTION)
-    setMode(user.MODE || '');
+    setMode(user.Mo || '');
     setTruckType(user.TRUCK_TYPE || '');
     setTruckNum(user.TRUCK_NUM || '');
     setEmployee(user.EMPLOYEE || '');
@@ -191,7 +448,7 @@ const formatDate = (date) => {
     setRoute('')
     setDistance('')
     setTank('');
-    setFuel('');
+    //setFuel('');
     setSelectedDate('');
     setDateStart('');
     setDateEnd('')
@@ -243,6 +500,10 @@ const formatDate = (date) => {
               setUsersData={setUsers}
               openEditModal={openEditModal}
               onDelete={deleteUser}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              key={users.length}
             />
           </CCardBody>
         </CCard>
@@ -280,21 +541,13 @@ const formatDate = (date) => {
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>EMPLOYEE :</CFormLabel>
-              <CFormSelect value={employee} onChange={(e) => setEmployee(e.target.value)} style={{ width: '200px' }} >
-                <option value="" disabled>เลือกพนักงาน</option>
-                  <option value="สมชาย ใจดี">สมชาย ใจดี</option>
-                  <option value="สุภาพร มั่นคง">สุภาพร มั่นคง</option>
-                  <option value="วิชัย ศรีสุข">วิชัย ศรีสุข</option>
-                  <option value="จันทิมา พรหมมา">จันทิมา พรหมมา</option>
-                  <option value="เดชา กล้าหาญ">เดชา กล้าหาญ</option>
-                  <option value="นารีรัตน์ รุ่งเรือง">นารีรัตน์ รุ่งเรือง</option>
-                  <option value="เอกชัย ชัยชนะ">เอกชัย ชัยชนะ</option>
-                  <option value="บุษบา มาลี">บุษบา มาลี</option>
-                  <option value="ประวิทย์ สุขเกษม">ประวิทย์ สุขเกษม</option>
-                  <option value="อรัญญา จันทร์เพ็ญ">อรัญญา จันทร์เพ็ญ</option>
-                  <option value="สุรชัย พลอยงาม">สุรชัย พลอยงาม</option>
-                  <option value="วาสนา รัตนโกสินทร์">วาสนา รัตนโกสินทร์</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              <CFormSelect value={selectedEmployee} onChange={(e) => setSelectedEmployee(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>เลือก Employee</option>
+                {employeeOptions.map((emp) => (
+                <option key={emp.value} value={emp.value}>
+                  {emp.label}
+                </option>
+                ))}
               </CFormSelect>
               <CFormLabel style={{ width: '137px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
               <CFormSelect value={department} onChange={(e) => setDepartment(e.target.value)} style={{ width: '230px', marginRight: '-20px'  }} >
@@ -309,24 +562,16 @@ const formatDate = (date) => {
             
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>TRUCK_NUM :</CFormLabel>
-              <CFormSelect value={truckNum} onChange={(e) => setTruckNum(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }}>
-                <option value="" disabled>เลือกรถ</option>
-                  <option value="กด5498">กด5498</option>
-                  <option value="87ปห6548">87ปห6548</option>
-                  <option value="บป9451">บป9451</option>
-                  <option value="32หก3297">32หก3297</option>
-                  <option value="12กก1234">12กก1234</option>
-                  <option value="ขข5678">ขข5678</option>
-                  <option value="คค9012">คค9012</option>
-                  <option value="46งง3456">46งง3456</option>
-                  <option value="95จจ7890">95จจ7890</option>
-                  <option value="12ฉฉ1357">12ฉฉ1357</option>
-                  <option value="ชช2468">ชช2468</option>
-                  <option value="ซซ9135">ซซ9135</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              <CFormSelect value={selectedTruck} onChange={(e) => setSelectedTruck(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>เลือก Truck</option>
+                {truckOptions.map((truck) => (
+                <option key={truck.value} value={truck.value}>
+                  {truck.label}
+                </option>
+                ))}
               </CFormSelect>
               <CFormLabel style={{ width: '110px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>TRUCK_TYPE :</CFormLabel>
-              <CFormSelect value={truckType} onChange={(e) => setTruckType(e.target.value)} style={{ width: '238px', marginRight: '-20px'  }} disabled={true}>
+              <CFormInput value={truckType} onChange={(e) => setTruckType(e.target.value)} style={{ width: '238px', marginRight: '-20px'  }} disabled={true}>
                 <option value="" disabled>เลือกประเภทรถ</option>
                   <option value="รถบรรทุก10ล้อ">รถบรรทุก10ล้อ</option>
                   <option value="รถปิคอัพ">รถปิคอัพ</option>
@@ -334,29 +579,21 @@ const formatDate = (date) => {
                   <option value="รถกระบะ">รถกระบะ</option>
                   <option value="รถบรรทุก6ล้อ">รถบรรทุก6ล้อ</option>
                   {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
+              </CFormInput>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>ROUTE :</CFormLabel>
-              <CFormSelect value={route} onChange={(e) => setRoute(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }} >
-                <option value="" disabled>เลือกเส้นทาง</option>
-                  <option value="ไม่กำหนดเส้นทาง">ไม่กำหนดเส้นทาง</option>
-                  <option value="กรุงเทพมหานคร-นครพนม">กรุงเทพมหานคร-นครพนม</option>
-                  <option value="กรุงเทพมหานคร-ศรีสะเกษ">กรุงเทพมหานคร-ศรีสะเกษ</option>
-                  <option value="นนทบุรี-ชุมพร">นนทบุรี-ชุมพร</option>
-                  <option value="นนทบุรี-สระแก้ว">นนทบุรี-สระแก้ว</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              <CFormSelect value={selectedRoute} onChange={(e) => setSelectedRoute(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>เลือก Route</option>
+                {routeOptions.map((route) => (
+                <option key={route.value} value={route.value}>
+                  {route.label}
+                </option>
+                ))}
               </CFormSelect>
               <CFormLabel style={{ width: '90px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>DISTANCE :</CFormLabel>
-              <CFormSelect value={formatNumber(distance)} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }} disabled={true}> 
-                <option value="" disabled>ระยะทาง</option>
-                  <option value="0">0</option>
-                  <option value="730">730</option>
-                  <option value="60">60</option>
-                  <option value="200">200</option>
-                  <option value="130">130</option>
-              </CFormSelect>
+                <input type="text" value={selectedRoute.distance} readOnly />
               <CFormLabel style={{ width: '0px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>KM</CFormLabel>
             </div> 
 
@@ -384,10 +621,10 @@ const formatDate = (date) => {
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
             <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK :</CFormLabel>
-              <CFormSelect value={tank} onChange={(e) => setTank(e.target.value)} style={{ width: '452px', marginRight: '-20px'  }} disabled={branch === 'ทุกสาขา'}>
+              <CFormSelect value={tankKey} onChange={(e) => setTank(e.target.value)} style={{ width: '452px', marginRight: '-20px'  }} disabled={branch === 'ทุกสาขา'}>
                 <option value="" disabled>เลือก TANK</option>
-                  <option value="Tank01 - Dispenser01 - Nozzle#1">Tank01 - Dispenser01 - Nozzle#1</option>
-                  <option value="Tank01 - Dispenser01 - Nozzle#2">Tank01 - Dispenser01 - Nozzle#2</option>
+                  <option value="1">name</option>
+                  <option value="2">Tank01 - Dispenser01 - Nozzle#2</option>'
                   <option value="Tank01 - Dispenser02 - Nozzle#1">Tank01 - Dispenser02 - Nozzle#1</option>
                   <option value="Tank01 - Dispenser02 - Nozzle#2">Tank01 - Dispenser02 - Nozzle#2</option>
                   <option value="Tank02 - Dispenser01 - Nozzle#1">Tank02 - Dispenser01 - Nozzle#1</option>
