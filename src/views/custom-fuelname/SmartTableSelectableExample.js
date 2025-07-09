@@ -119,7 +119,7 @@ const handleEdit = async () => {
     const response = await axios.patch(
       `http://192.168.1.14:3000/api/FuelGrade/${userToEdit.Code}`,
       {
-        Code: fuelCode,
+        //Code: fuelCode,
         Name: fuelName,
         CTE: CTE,
         Description: description,
@@ -247,11 +247,11 @@ const openEditModal = (targetUser) => {
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>CODE :</CFormLabel>
-            <CFormInput type="text" value={fuelCode} onChange={(e) => setFuelCode(e.target.value)} style={{ width: '200px' }}/>
+            <CFormInput type="text" value={fuelCode} onChange={(e) => setFuelCode(e.target.value)} style={{ width: '200px' }} readOnly/>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>FUEL :</CFormLabel>
-            <CFormInput type="text" value={fuelName} onChange={(e) => setFuelName(e.target.value)} style={{ width: '200px' }}/>
+            <CFormInput type="text" value={fuelName} onChange={(e) => setFuelName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อน้ำมัน" />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>TYPE :</CFormLabel>
@@ -270,7 +270,7 @@ const openEditModal = (targetUser) => {
           </div>
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>DESCRIPTION :</CFormLabel>
-            <CFormTextarea value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }}/>
+            <CFormTextarea value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }}  placeholder="รายละเอียดน้ำมัน"/>
           </div>
           </CForm>
         </CModalBody>

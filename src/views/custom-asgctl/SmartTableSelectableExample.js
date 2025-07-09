@@ -108,10 +108,7 @@ useEffect(() => {
           withCredentials: true,
         });
 
-        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
-        const options = response.data.data
-
-        setControllerOptions(options);
+        setControllerOptions(response.data);
 
       } catch (err) {
         console.error("ไม่สามารถดึงข้อมูลประเภทControllerได้", err);
@@ -121,6 +118,16 @@ useEffect(() => {
     fetchControllerOptions();
 
   }, []);
+
+  useEffect(() => {
+  if (ctlMode === 'Comport') {
+    setSelectedController(''); // ล้างค่า CTL_ID
+  }
+  // ถ้าต้องการจะเคลียร์ comport เมื่อ ctlMode เป็น Websocket ก็ใส่เพิ่มได้เช่นกัน
+  if (ctlMode === 'WebSocket') {
+    setComport('');
+  }
+}, [ctlMode]);
 
 const handleEdit = async () => {
   //ส่วนทำค่า NULL ให้ CTLID และ Comport
@@ -132,11 +139,16 @@ const handleEdit = async () => {
   if (ctlMode === 'Comport') {
     newCtlID = 'NULL';
   }*/
+  const finalDeviceID = ctlMode === 'Comport' ? null : selectedController.trim() || null;
+  const comportNumberOnly = comport.replace(/\D/g, ''); // เอาเฉพาะเลข 0-9 ออกมา
+  const finalComport = ctlMode === 'WebSocket' ? null : (comportNumberOnly ? `com${comportNumberOnly}` : null);
   //ส่วน handle error
+  /*
   if (!ctlCode.trim()) {
     alert("กรุณากรอก CODE");
     return;
   }
+    */
   if (!ctlName.trim()) {
     alert("กรุณากรอกชื่อ Controller");
     return;
@@ -145,10 +157,12 @@ const handleEdit = async () => {
     alert("กรุณาเลือกสาขา");
     return;
   }
+  /*
   if (!selectedController.trim()) {
     alert("กรุณาเลือก CTL Mode");
     return;
   }
+    */
   if (!address.trim()) {
     alert("กรุณาระบุที่อยู่");
     return;
@@ -158,12 +172,12 @@ const handleEdit = async () => {
     const response = await axios.patch(
       `http://192.168.1.14:3000/api/Controller/${userToEdit.Code}`,
       {
-        Code: ctlCode,
+        //Code: ctlCode,
         Name: ctlName,
         Branch_Code: selectedBranch,
         ConnectMod: ctlMode,
-        DeviceId: selectedController,
-        ModComport: comport ? `com${comport}` : "",
+        DeviceID: finalDeviceID === '' ? false : finalDeviceID,
+        ModComport: finalComport,
         Address: address,
       },
       {
@@ -183,7 +197,7 @@ const handleEdit = async () => {
             ...user,
             Code: updatedItem.Code,
             Name: updatedItem.Name,
-            DeviceId: updatedItem.DeviceId,
+            DeviceID: updatedItem.DeviceID,
             ConnectMod: updatedItem.ConnectMod,
             ModComport: updatedItem.ModComport,
             Address: updatedItem.Address,
@@ -210,8 +224,10 @@ const openEditModal = (targetUser) => {
     setCtlName(targetUser.Name);
     setSelectedBranch(targetUser.Branch_Code || '');
     setCtlMode(targetUser.ConnectMod || '');
-    setSelectedController(targetUser.DeviceId === 'NULL' ? '':targetUser.DeviceId);
-    setComport(targetUser.ModComport === 'NULL' ? '':targetUser.ModComport);
+    setSelectedController(targetUser.DeviceID === null ? '':targetUser.DeviceID);
+    setComport(targetUser.ModComport && targetUser.ModComport.startsWith('com')
+        ? targetUser.ModComport.substring(3)
+        : (targetUser.ModComport || ''));
     setAddress(targetUser.Address);
     setEditModalOpen(true);
     } else {
@@ -238,7 +254,7 @@ const openEditModal = (targetUser) => {
     setUserToDelete(null);
   };
 
-  console.log('🔧 controllerOptions:', controllerOptions);
+  //console.log("usersData:", usersData);
 
   return (
     <CCardBody>
@@ -250,12 +266,12 @@ const openEditModal = (targetUser) => {
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
-          { key: 'CODE', label: 'CODE', _style: { width: '80px'} },
+          { key: 'Code', label: 'CODE', _style: { width: '80px'} },
           { key: 'Name', label: 'CONTROLLER', _style: { width: 'auto'} },
           { key: 'Branch_Name', label: 'BRANCH', _style: { width: 'auto'} },
-          { key: 'ConnectMod', label: 'CTL_MODE', _style: { width: '150px'} },
-          { key: 'DeviceId', label: 'CTL_ID', _style: { width: '130px'} },
-          { key: 'ModComport', label: 'COMPORT', _style: { width: '130px'} },
+          //{ key: 'ConnectMod', label: 'CTL_MODE', _style: { width: '150px'} },
+          { key: 'DeviceID', label: 'CTL_ID', _style: { width: '130px'} },
+          //{ key: 'ModComport', label: 'COMPORT', _style: { width: '130px'} },
           { key: 'Address', label: 'ADDRESS', _style: { width: '230px'} },
           { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
         ]}
@@ -270,6 +286,11 @@ const openEditModal = (targetUser) => {
         scopedColumns={{
           select: (item) => (
             <td></td>
+          ),
+          DeviceID: (item) => (
+            <td>
+              {item.DeviceID === null || item.DeviceID === '' ? '-' : item.DeviceID}
+            </td>
           ),
           EDIT: (item) => (
             <td>
@@ -297,7 +318,7 @@ const openEditModal = (targetUser) => {
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={ctlCode} onChange={(e) => setCtlCode(e.target.value)} style={{ width: '200px' }} />
+              <CFormInput type="text" value={ctlCode} onChange={(e) => setCtlCode(e.target.value)} style={{ width: '200px' }} readOnly/>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
@@ -322,7 +343,7 @@ const openEditModal = (targetUser) => {
               <CFormSelect value={ctlMode} onChange={(e) => setCtlMode(e.target.value)} style={{ width: '200px' }}>
               <option value="" disabled>เลือก CTL_Mode</option>
                 <option value="Comport">Comport</option>
-                <option value="Websocket">Websocket</option>
+                <option value="WebSocket">WebSocket</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
@@ -330,7 +351,7 @@ const openEditModal = (targetUser) => {
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL_ID :</CFormLabel>
               <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Comport'}>
-                <option value="" disabled={true}>เลือกCTL-ID</option>
+                <option value="" disabled={false}>เลือก CTL_ID</option>
                 {controllerOptions.map((item, index) => (
                 <option key={index} value={item}>
                   {item}
@@ -342,7 +363,7 @@ const openEditModal = (targetUser) => {
 
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMPORT :</CFormLabel>
-              <CFormInput type="text" value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} placeholder="กรอก COMPORT" disabled={ctlMode === 'Websocket'}/>
+              <CFormInput type="text" value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} placeholder="กรอก COMPORT" disabled={ctlMode === 'WebSocket'}/>
             </div>
 
           <div style={{ display: 'flex', alignItems: 'center' }}>

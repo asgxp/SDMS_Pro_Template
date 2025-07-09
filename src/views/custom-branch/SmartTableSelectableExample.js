@@ -163,7 +163,7 @@ if (isNaN(Number(expire))) {
     const response = await axios.patch(
       `http://192.168.1.14:3000/api/Branch/${userToEdit.Code}`,
       {
-        Code: branchCode,
+        //Code: branchCode,
         Name: branchName,
         Description: description,
         Address: address,
@@ -328,7 +328,7 @@ const openEditModal = (targetUser) => {
 
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={branchCode} onChange={(e) => setBranchCode(e.target.value)} style={{ width: '210px' }} placeholder="กรอกรหัสสาขา" />
+              <CFormInput type="text" value={branchCode} onChange={(e) => setBranchCode(e.target.value)} style={{ width: '210px' }} placeholder="กรอกรหัสสาขา" readOnly/>
               <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '-45px', fontWeight: '500' }}>BRANCH :</CFormLabel>
               <CFormInput type="text" value={branchName} onChange={(e) => setBranchName(e.target.value)} style={{ width: '210px' }} placeholder="กรอกชื่อสาขา" />
             </div> 

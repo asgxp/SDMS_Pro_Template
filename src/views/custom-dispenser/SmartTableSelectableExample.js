@@ -120,7 +120,7 @@ const handleEdit = async () => {
     const response = await axios.patch(
       `http://192.168.1.14:3000/api/Dispenser/${selectedController}/${userToEdit.Code}`,
       {
-        Code: dispCode,
+        //Code: dispCode,
         Name: dispName,
         CTL_Code: selectedController
       },
@@ -247,7 +247,7 @@ const openEditModal = (targetUser) => {
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-            <CFormInput type="text" value={dispCode} onChange={(e) => setDispCode(e.target.value)} style={{ width: '200px' }}/>
+            <CFormInput type="text" value={dispCode} onChange={(e) => setDispCode(e.target.value)} style={{ width: '200px' }} readOnly/>
           </div>
           <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL CODE :</CFormLabel>
@@ -262,7 +262,7 @@ const openEditModal = (targetUser) => {
           </div>
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DISPENSER :</CFormLabel>
-            <CFormInput type="text" value={dispName} onChange={(e) => setDispName(e.target.value)} style={{ width: '200px' }}/>
+            <CFormInput type="text" value={dispName} onChange={(e) => setDispName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อตู้จ่าย" />
           </div>
           </CForm>
         </CModalBody>

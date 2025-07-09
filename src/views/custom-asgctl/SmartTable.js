@@ -65,9 +65,9 @@ useEffect(() => {
 
         // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
         console.log("Dropdown data:", response.data);
-        const options = response.data.data
+        const options = response.data
 
-        setControllerOptions(options);
+        setControllerOptions(response.data);
 
       } catch (err) {
         console.error("ไม่สามารถดึงข้อมูลประเภทControllerได้", err);
@@ -103,7 +103,7 @@ useEffect(() => {
         Branch_Code: item.Branch_Code || '',
         Branch_Name: item.Branch_Name || '',
         ConnectMod: item.ConnectMod || '',
-        DeviceId: item.DeviceId || '',
+        DeviceID: item.DeviceID || '',
         ModComport: item.ModComport || '',
         Address: item.Address || '',
         Device: item.Device || '',
@@ -119,14 +119,23 @@ useEffect(() => {
   fetchData();
 }, []);
 
+  useEffect(() => {
+  if (ctlMode === 'Comport') {
+    setSelectedController(''); // ล้างค่า CTL_ID
+  }
+  // ถ้าต้องการจะเคลียร์ comport เมื่อ ctlMode เป็น Websocket ก็ใส่เพิ่มได้เช่นกัน
+  if (ctlMode === 'WebSocket') {
+    setComport('');
+  }
+}, [ctlMode]);
 
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'CONTROLLER', key: 'Name', width: 15 },
     { header: 'BRANCH', key: 'Branch_Name', width: 30 },
-    { header: 'CTL_MODE', key: 'ConnectMod', width: 15 },
-    { header: 'CTL_ID', key: 'DeviceId', width: 15 },
-    { header: 'COMPORT', key: 'ModComport', width: 15 },
+    //{ header: 'CTL_MODE', key: 'ConnectMod', width: 15 },
+    { header: 'CTL_ID', key: 'DeviceID', width: 15 },
+    //{ header: 'COMPORT', key: 'ModComport', width: 15 },
     { header: 'ADDRESS', key: 'Address', width: 30 },
   ]
   const handleExport = () => {
@@ -164,10 +173,6 @@ useEffect(() => {
     });
   };
 
-  useEffect(() => {
-    // สามารถเพิ่ม logic สำหรับการโหลดข้อมูลจาก API หรือไฟล์ที่มีข้อมูลเก่ามาได้ที่นี่
-  }, []);
-
   const addOrUpdateData = async () => {
     //ส่วนทำค่า NULL ใหเ PTSID และ Comport
     /*let newCtlID = ctlID.trim()
@@ -191,10 +196,12 @@ useEffect(() => {
       alert("กรุณาเลือกสาขา");
       return;
     }
+    /*
     if (!ctlMode.trim()) {
       alert("กรุณาเลือก CTL Mode");
       return;
     }
+      */
     if (!address.trim()) {
       alert("กรุณาระบุที่อยู่");
       return;
@@ -226,16 +233,18 @@ useEffect(() => {
     //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
   
     //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+  const finalDeviceID = ctlMode === 'Comport' ? null : selectedController.trim() || null;
+  const comportNumberOnly = comport.replace(/\D/g, ''); // เอาเฉพาะเลข 0-9 ออกมา
+  const finalComport = ctlMode === 'WebSocket' ? null : (comportNumberOnly ? `com${comportNumberOnly}` : null);
 
   console.log(" ส่งข้อมูล:", {
-  Code: ctlCode,
-  Name: ctlName,
-  Branch_Code: selectedBranch,
-  Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-  ConnectMod: ctlMode,
-  DeviceId: selectedController,
-  ModComport: comport ? `com${comport}` : "",
-  Address: address,
+      Code: ctlCode,
+      Name: ctlName,
+      Branch_Code: selectedBranch,
+      ConnectMod: ctlMode,
+      DeviceID: finalDeviceID === '' ? false : finalDeviceID,
+      ModComport: finalComport,
+      Address: address,
 });
   try {
     const config = {
@@ -251,8 +260,8 @@ useEffect(() => {
       Name: ctlName,
       Branch_Code: selectedBranch,
       ConnectMod: ctlMode,
-      DeviceId: selectedController,
-      ModComport: comport ? `com${comport}` : "",
+      DeviceID: finalDeviceID === '' ? false : finalDeviceID,
+      ModComport: finalComport,
       Address: address,
     },
     withCredentials: true
@@ -264,12 +273,12 @@ useEffect(() => {
   const newUser = {
     Code: apiData.Code,
     Name: apiData.Name,
-    Branch_Code: selectedBranch,
-    Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+    DeviceID: apiData.DeviceID,
     ConnectMod: apiData.ConnectMod,
-    DeviceId: selectedController,
     ModComport: apiData.ModComport,
     Address: apiData.Address,
+    Branch_Code: apiData.Branch_Code,
+    Branch_Name: branchOptions.find(b => b.value === apiData.Branch_Code)?.label || '',
     EDIT: '',
   };
 
@@ -297,9 +306,11 @@ useEffect(() => {
     setCtlCode(user.Code);
     setCtlName(user.Name);
     setSelectedBranch(user.Branch_Code || '');
-    setCtlMode(user.ConnectMod || 'Websocket');
-    setSelectedController(user.DeviceId === null || user.DeviceId === 'NULL' ? '' : user.DeviceId);
-    setComport(user.ModComport === null || user.ModComport === 'NULL' ? '':user.ModComport);
+    setCtlMode(user.ConnectMod || 'WebSocket');
+    setSelectedController(user.DeviceID === null ? '':user.DeviceID);
+    setComport(user.ModComport && user.ModComport.startsWith('com')
+        ? user.ModComport.substring(3)
+        : (user.ModComport || ''));
     setAddress(user.Address);
     setIsEditing(true);
     setEditingUser(user);
@@ -397,7 +408,7 @@ useEffect(() => {
               <CFormSelect value={ctlMode} onChange={(e) => setCtlMode(e.target.value)} style={{ width: '200px' }}>
               <option value="" disabled>เลือก CTL_Mode</option>
                 <option value="Comport">Comport</option>
-                <option value="Websocket">Websocket</option>
+                <option value="WebSocket">WebSocket</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
@@ -405,7 +416,7 @@ useEffect(() => {
             <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL_ID :</CFormLabel>
                 <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Comport'}>
-                  <option value="" disabled={true}>เลือกCTL-ID</option>
+                  <option value="" disabled={false}>เลือกCTL-ID</option>
                   {controllerOptions.map((item, index) => (
                   <option key={index} value={item}>
                     {item}
@@ -417,7 +428,7 @@ useEffect(() => {
 
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMPORT :</CFormLabel>
-              <CFormInput type="text" value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} placeholder="กรอก COMPORT" disabled={ctlMode === 'Websocket'}/>
+              <CFormInput type="text" value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} placeholder="กรอก COMPORT" disabled={ctlMode === 'WebSocket'}/>
             </div>
 
           <div style={{ display: 'flex', alignItems: 'center' }}>

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect} from '@coreui/react-pro';
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect , CCol} from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt, cilQrCode } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import { useSelector, useDispatch } from 'react-redux'
+import CMultiSelect from './MultiSelect';
 
 const SmartTableSelectableExample = ({ 
   usersData, 
@@ -24,11 +26,16 @@ const SmartTableSelectableExample = ({
   const [selectedDept, setSelectedDept] = useState('');
   const [truckOptions, setTruckOptions] = useState([]);
   const [selectedTruck, setSelectedTruck] = useState('');
+  const [branchOptions, setBranchOptions] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('');
+  const [fuelBranchOptions, setFuelBranchOptions] = useState([]);
+  const [selectedFuelBranch, setSelectedFuelBranch] = useState([]);
   const [ID_Card, setID_Card] = useState('');
   const [pin, setPin] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   
+
 /*
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
     setSelected(prevSelected => e.target.checked
@@ -78,6 +85,15 @@ const SmartTableSelectableExample = ({
     }
   }
   };
+
+  const ApiBranch = useSelector((state) => state.ApiBranch)
+  
+  useEffect(() => {
+  
+      setBranchOptions(ApiBranch)
+      setFuelBranchOptions(ApiBranch)
+  
+  }, [ApiBranch])
 
   useEffect(() => {
     const fetchDeptOptions = async () => {
@@ -134,6 +150,8 @@ const SmartTableSelectableExample = ({
   }, []);
 
 const handleEdit = async () => {
+  
+
   if (!empName.trim()) {
     alert("กรุณากรอกชื่อ");
     return;
@@ -142,43 +160,37 @@ const handleEdit = async () => {
     alert("กรุณาเลือกแผนก");
     return;
   }
-  if (!selectedTruck.trim()) {
-    alert("กรุณาเลือกรถ");
+  if (!selectedBranch.trim()) {
+    alert("กรุณาเลือกสาขา");
     return;
   }
-  if (!ID_Card.trim()) {
-    alert("กรุณากรอกID-CARD");
-    return;
-  }
-  if (!pin.trim()) {
-    alert("กรุณากรอก Pin");
-    return;
-  }
-  if (isNaN(pin)) {
+  if (pin.trim() && !/^\d+$/.test(pin)) {
     alert("กรุณากรอก Pin เป็นตัวเลขเท่านั้น");
     return;
   }
-  if (!username.trim()) {
-    alert("กรุณากรอก Username");
-    return;
-  }
-  if (!password.trim()) {
-    alert("กรุณากรอก Password");
-    return;
-  }
+
+  const finalFuelBranch =
+  selectedFuelBranch.length === 0
+    ? ['ALL']
+    : selectedFuelBranch.map(b => b.value); // ✅ แปลงให้เหลือเฉพาะ value
+
+  const finalTruckCode = selectedTruck?.trim() ? selectedTruck : "ALL";
+
   try {
     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
     const response = await axios.patch(
       `http://192.168.1.14:3000/api/Employee/${userToEdit.Code}`,
       {
-        Code: empCode,
+        //Code: empCode,
         Name: empName,
-        Dept_Code: selectedDept,
-        Truck_Code: selectedTruck,
+        Dep_Code: selectedDept,
+        Truck_Code: finalTruckCode,
+        Branch_Code: selectedBranch,
+        FuelingBranch: finalFuelBranch,
         IDCard: ID_Card,
-        PIN: pin,
+        PIN: pin.trim() === '' ? null : pin,
         Username: username,
-        Password: password
+        Password: password.trim() === '' ? null : password
       },
       {
         headers: {
@@ -199,10 +211,13 @@ const handleEdit = async () => {
             ...user,
             Code: updatedItem.Code,
             Name: updatedItem.Name,
-            Dept_Code: updatedItem.Dept_Code,
-            Dept_Name: deptOptions.find(b => b.value === updatedItem.Dept_Code)?.label || '',
-            Truck_Code: updatedItem.Truck_Code,
-            Truck_Name: truckOptions.find(b => b.value === updatedItem.Truck_Code)?.label || '',
+            Dep_Code: updatedItem.Dep_Code,
+            Dep_Name: deptOptions.find(b => b.value === updatedItem.Dep_Code)?.label || '',
+            Truck_Code: updatedItem.finalTruckCode,
+            Truck_Name: truckOptions.find(b => b.value === updatedItem.Truck_Code)?.label || 'ALL',
+            Branch_Code: updatedItem.Branch_Code,
+            Branch_Name: branchOptions.find(b => b.value === updatedItem.Branch_Code)?.label || '',
+            FuelingBranch: finalFuelBranch,
             IDCard: updatedItem.IDCard,
             PIN: updatedItem.PIN,
             Username: updatedItem.Username,
@@ -210,6 +225,8 @@ const handleEdit = async () => {
           }
         : user
     );
+  
+    
 
     setUsersData(updatedUsers);
     closeEditModal();
@@ -226,12 +243,32 @@ const openEditModal = (targetUser) => {
     setUserToEdit(targetUser);
     setEmpCode(targetUser.Code);
     setEmpName(targetUser.Name);
-    setSelectedDept(targetUser.Dept_Code || '');
+    setSelectedDept(targetUser.Dep_Code || '');
     setSelectedTruck(targetUser.Truck_Code || '');
+    setSelectedBranch(targetUser.Branch_Code || '');
+    let fuelBranchArray = [];
+  try {
+    if (Array.isArray(targetUser.FuelingBranch)) {
+      fuelBranchArray = targetUser.FuelingBranch.map(b => ({
+        label: fuelBranchOptions.find(opt => opt.value === b)?.label || b,
+        value: b,
+      }));
+    } else if (typeof targetUser.FuelingBranch === 'string' && targetUser.FuelingBranch.startsWith('[')) {
+      const parsed = JSON.parse(targetUser.FuelingBranch);
+      fuelBranchArray = parsed.map(b => ({
+        label: fuelBranchOptions.find(opt => opt.value === b)?.label || b,
+        value: b,
+      }));
+    }
+  } catch (error) {
+    console.error('Error parsing FuelingBranch:', error);
+  }  
+
+  setSelectedFuelBranch(fuelBranchArray);
     setID_Card(targetUser.IDCard);
-    setPin(targetUser.PIN);
+    setPin('');
     setUsername(targetUser.Username);
-    setPassword(targetUser.Password);
+    setPassword('');
     setEditModalOpen(true);
   } else {
     alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
@@ -269,7 +306,7 @@ const openEditModal = (targetUser) => {
           { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
           { key: 'Code', label: 'CODE', _style: { width: '85px' } },
           { key: 'Name', label: 'Name' },
-          { key: 'Dept_Name', label: 'DEPARTMENT' },
+          { key: 'Dep_Name', label: 'DEPARTMENT' },
           { key: 'Truck_Name', label: 'TRUCK_NUM', _style: { width: '150px' } },
           { key: 'IDCard', label: 'ID_CARD', _style: { width: '150px' } },
           { key: 'EDIT', label: 'EDIT', _style: { width: '150px' , flexShrink: 0},sorter: false, }
@@ -315,11 +352,11 @@ const openEditModal = (targetUser) => {
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE : </CFormLabel>
-            <CFormInput type="text" value={empCode} onChange={(e) => setEmpCode(e.target.value)} style={{ width: '200px' }}/>
+            <CFormInput type="text" value={empCode} onChange={(e) => setEmpCode(e.target.value)} style={{ width: '200px' }} readOnly/>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>NAME : </CFormLabel>
-            <CFormInput type="text" value={empName} onChange={(e) => setEmpName(e.target.value)} style={{ width: '200px' }}/>
+            <CFormInput type="text" value={empName} onChange={(e) => setEmpName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อ" />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
@@ -335,7 +372,7 @@ const openEditModal = (targetUser) => {
           <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TRUCK_NUM :</CFormLabel>
               <CFormSelect value={selectedTruck} onChange={(e) => setSelectedTruck(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>เลือกรถ</option>
+                <option value="" disabled={false}>เลือกรถ</option>
                 {truckOptions.map((truck) => (
                 <option key={truck.value} value={truck.value}>
                   {truck.label}
@@ -343,25 +380,50 @@ const openEditModal = (targetUser) => {
                 ))}
               </CFormSelect>
           </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+            <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
+              <option value="" disabled={true}>เลือกสาขา</option>
+              {branchOptions.map((branch) => (
+              <option key={branch.value} value={branch.value}>
+                {branch.label}
+              </option>
+              ))}
+            </CFormSelect>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>
+              FUEL BRANCH :
+            </CFormLabel>
+            <CCol style={{ width: '200px' }}>
+              <CMultiSelect              
+                options={fuelBranchOptions}
+                selectedValues={Object.values(selectedFuelBranch).map(item => item.value)}
+                onChange={setSelectedFuelBranch}
+              />
+            </CCol>
+          </div>
           
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ID CARD :</CFormLabel>
-            <CFormInput type="text" value={ID_Card} onChange={(e) => setID_Card(e.target.value)} style={{ width: '200px' }}/>
+            <CFormInput type="text" value={ID_Card} onChange={(e) => setID_Card(e.target.value)} style={{ width: '200px' }}placeholder="กรอกID-CARD" />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PIN :</CFormLabel>
-            <CFormInput type="text" value={pin} onChange={(e) => setPin(e.target.value)} style={{ width: '200px' }} />
+            <CFormInput type="text" value={pin} onChange={(e) => setPin(e.target.value)} style={{ width: '200px' }} placeholder="กรอก PIN ใหม่" />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>USERNAME :</CFormLabel>
-            <CFormInput type="text" value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: '200px' }} />
+            <CFormInput type="text" value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: '200px' }} placeholder="กรอก Username"/>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PASSWORD :</CFormLabel>
-            <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} />
+            <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} placeholder="กรอก Password ใหม่"/>
           </div>
           </CForm>
         </CModalBody>
