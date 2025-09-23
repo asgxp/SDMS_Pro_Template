@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
@@ -7,26 +8,32 @@ import {
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilIndustry, cilCheckAlt, cilPrint, cilInput } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
+import { useSelector, useDispatch } from 'react-redux'
 
 const SmartTable = () => {
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [compCode, setCompCode] = useState('');
   const [compName, setCompName] = useState('');
-  const [branch, setBranch] = useState('');
+  //const [branch, setBranch] = useState('');
+  const [branchOptions, setBranchOptions] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [taxid, setTaxID] = useState('');
-  const [users, setUsers] = useState(usersData);
+  const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
+  /*
   const branchList = [
     "สาขาปตท.สุขุมวิท",
     "สาขาบางจาก เพลินจิต",
@@ -36,24 +43,76 @@ const SmartTable = () => {
   ]
 
   branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
+*/
+
+  const ApiBranch = useSelector((state) => state.ApiBranch)
+
+  useEffect(() => {
+
+    setBranchOptions([{ label: 'ALL', value: 'ALL' }, ...ApiBranch])
+
+  }, [ApiBranch])
+
+  const handleGenerate = async (page = 1) => {
+    try {
+      const config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: `/api/Supplier/page?page=${page}&limit=1000`,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        withCredentials: true
+      };
+
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || [];
+      console.log("API Data:", apiData);
+
+      const formatted = apiData.map((item) => ({
+        Code: item.Code || '',
+        Name: item.Name || '',
+        Address: item.Address || '',
+        Phone: item.Phone || '',
+        Taxpayer: item.Taxpayer || '',
+        Branch_Code: item.Branch_Code || '',
+        Branch_Name: item.Branch_Name || '',
+        EDIT: '',
+      }));
+
+      setUsers(prev => [...prev, ...formatted]);
+
+      if (page < response.data.total_pages) {
+        await handleGenerate(page + 1);
+      }
+    } catch (error) {
+      console.error('Error loading paged data:', error);
+    }
+  };
+
+  useEffect(() => {
+    handleGenerate();  // เรียกใช้เมื่อตอน component mount
+  }, []);
+
 
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".xlsx,.xls"; // รับไฟล์ Excel
-  
+
     input.onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
-  
+
       const reader = new FileReader();
       reader.onload = (event) => {
         const data = new Uint8Array(event.target.result);
         const workbook = XLSX.read(data, { type: "array" });
-  
+
         const firstSheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[firstSheetName];
-  
+
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' }); // defval: '' ป้องกัน undefined
         // ตรวจสอบว่า jsonData มีโครงสร้างตรงกับ fields ที่ต้องการ
         const formattedData = jsonData.map((row, index) => ({
@@ -64,22 +123,22 @@ const SmartTable = () => {
           EDIT_BY: row.EDIT_BY || '',
           EDIT: '',
         }));
-  
+
         setUsers(formattedData);
       };
       reader.readAsArrayBuffer(file); // อ่านเป็น binary buffer
     };
-  
+
     input.click();
   };
-  
+
   const columns = [
-    { header: 'CODE', key: 'CODE', width: 10 },
-    { header: 'COMPANY', key: 'COMPANY', width: 35 },
-    { header: 'ADDRESS', key: 'ADDRESS', width: 30 },
-    { header: 'PHONE', key: 'PHONE', width: 20 },
-    { header: 'TAX_ID', key: 'TAX_ID', width: 20 },
-    { header: 'BRANCH', key: 'BRANCH', width: 30 },
+    { header: 'CODE', key: 'Code', width: 10 },
+    { header: 'COMPANY', key: 'Name', width: 35 },
+    { header: 'ADDRESS', key: 'Address', width: 30 },
+    { header: 'PHONE', key: 'Phone', width: 20 },
+    { header: 'TAX_ID', key: 'Taxpayer', width: 20 },
+    { header: 'BRANCH', key: 'Branch_Name', width: 30 },
   ]
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
@@ -89,65 +148,117 @@ const SmartTable = () => {
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+    setUsers(prevUsers => {
+      const filteredUsers = prevUsers.filter(user => user.Code !== userId);
+
+      // คำนวณจำนวนหน้าหลังลบ
+      const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
+
+      // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+      setCurrentPage((prevPage) => {
+        if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+          return prevPage - 1;
+        }
+        return prevPage;
+      });
+
+      return filteredUsers;
+    });
   };
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
 
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-};
-
-const addOrUpdateData = () => {
-  //if (!deptName.trim()) return;
-  if (!compName.trim()) {
-    alert("กรุณากรอกชื่อบริษัท");
-    return;
-  }
-  if (!branch.trim()) {
-    alert("กรุณาเลือกสาขา");
-    return;
-  }
-
-  const newCode = compCode.trim() ? compCode : getNextCode();
-  //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+  /*
+  const getNextCode = () => {
+    // หาค่า CODE ล่าสุดที่เป็นตัวเลข
+    const lastCode = users
+      .map(user => parseInt(user.CODE, 10))
+      .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
+      .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
   
-  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-
-  const newUser = {
-    id: newId,
-    CODE: newCode,
-    COMPANY: compName,
-    ADDRESS: address,
-    PHONE: phone,
-    TAX_ID: taxid,
-    //DATE: newDate,
-    //EDIT_BY: 'Admin',
-    BRANCH: branch,
-    EDIT: '',
+    return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
   };
-
-  setUsers(prevUsers => {
-    if (isEditing) {
-      return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+  */
+  const addOrUpdateData = async () => {
+    //if (!deptName.trim()) return;
+    if (!compName.trim()) {
+      alert("Please enter the company name");
+      return;
     }
-    return [...prevUsers, newUser];
-  });
+    if (!selectedBranch.trim()) {
+      alert("Please select a branch");
+      return;
+    }
 
-  closeModal();
-};
+    //const newCode = compCode.trim() ? compCode : getNextCode();
+    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+
+    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+
+    console.log(" ส่งข้อมูล:", {
+      Code: compCode,
+      Name: compName,
+      Address: address,
+      Phone: phone,
+      Taxpayer: taxid,
+      Branch_Code: selectedBranch,
+      //Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+    });
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/Supplier',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          Code: compCode,
+          Name: compName,
+          Address: address,
+          Phone: phone,
+          Taxpayer: taxid,
+          Branch_Code: selectedBranch,
+          //Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+        },
+        withCredentials: true
+      };
+
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
+
+      const newUser = {
+        Code: apiData.Code,
+        Name: apiData.Name,
+        Branch_Code: selectedBranch,
+        Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+        Address: apiData.Address,
+        Phone: apiData.Phone,
+        Taxpayer: apiData.Taxpayer,
+        EDIT: '',
+      };
+
+      setUsers(prevUsers => {
+        if (isEditing) {
+          return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
+
+      closeModal();
+    } catch (error) {
+      console.error("🔴 ERROR:", error.response?.data || error.message);
+      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+    }
+  };
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setCompCode(user.CODE);
-    setCompName(user.COMPANY);
-    setAddress(user.ADDRESS);
-    setPhone(user.PHONE);
-    setTaxID(user.TAX_ID);
-    setBranch(user.BRANCH || '');
+    setCompCode(user.Code);
+    setCompName(user.Name);
+    setAddress(user.Address);
+    setPhone(user.Phone);
+    setTaxID(user.Taxpayer);
+    setSelectedBranch(user.Branch_Code || '');
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -161,7 +272,7 @@ const addOrUpdateData = () => {
     setAddress('');
     setPhone('');
     setTaxID('');
-    setBranch('');
+    setSelectedBranch('');
     setIsEditing(false);
     setEditingUser(null);
   };
@@ -178,16 +289,16 @@ const addOrUpdateData = () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <CButton style={{ width: "110px" , backgroundColor: '#daa520' , color: 'white'  }} onClick={handleImport}><CIcon icon={cilInput}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px'}} />Import</CButton>{' '}
-                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+                <CButton style={{ width: "110px", backgroundColor: '#daa520', color: 'white' }} onClick={handleImport}><CIcon icon={cilInput} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Import</CButton>{' '}
+                <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               </div>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPM_Supplier?.includes('W')) {
                   setVisible(true);
                 } else {
-                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
-                  }   
-              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+                  alert('You do not have permission to add information.');
+                }
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -195,6 +306,10 @@ const addOrUpdateData = () => {
               setUsersData={setUsers}
               openEditModal={openEditModal}
               onDelete={deleteUser}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              key={users.length}
             />
           </CCardBody>
         </CCard>
@@ -212,35 +327,37 @@ const addOrUpdateData = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={compCode} onChange={(e) => setCompCode(e.target.value)} style={{ width: '200px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={compCode} onChange={(e) => setCompCode(e.target.value)} style={{ width: '200px' }} placeholder="Leave blank to auto-generate" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>COMPANY :</CFormLabel>
-              <CFormInput type="text" value={compName} onChange={(e) => setCompName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อบริษัท" />
-            </div> 
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ADDRESS :</CFormLabel>
-              <CFormTextarea type="text" value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '200px' }} placeholder="กรอกที่อยู่" />
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PHONE :</CFormLabel>
-              <CFormInput type="text" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเบอร์โทรศัพท์" />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>COMPANY :</CFormLabel>
+              <CFormInput type="text" value={compName} onChange={(e) => setCompName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Company Name" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TAX_ID :</CFormLabel>
-              <CFormInput type="text" value={taxid} onChange={(e) => setTaxID(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเลข Tax" />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ADDRESS :</CFormLabel>
+              <CFormTextarea type="text" value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '200px' }} placeholder="Enter Address" />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PHONE :</CFormLabel>
+              <CFormInput type="text" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '200px' }} placeholder="Enter Phone Number" />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TAX_ID :</CFormLabel>
+              <CFormInput type="text" value={taxid} onChange={(e) => setTaxID(e.target.value)} style={{ width: '200px' }} placeholder="Enter Tax Id" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกสาขา</option>
-                {branchList.map((branchName) => (
-                  <option key={branchName} value={branchName}>{branchName}</option>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>Select Branch</option>
+                {branchOptions.map((branch) => (
+                  <option key={branch.value} value={branch.value}>
+                    {branch.label}
+                  </option>
                 ))}
               </CFormSelect>
             </div>

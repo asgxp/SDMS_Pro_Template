@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios'
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
@@ -36,7 +36,7 @@ const SmartTable = () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
       try {
-        const response = await axios.get("http://192.168.1.14:3000/api/FuelGradeType/page", {
+        const response = await axiosInstance.get("/api/FuelGradeType/page", {
           headers: { Authorization: `Bearer ${token}` },
           withCredentials: true,
         });
@@ -50,7 +50,7 @@ const SmartTable = () => {
         setTypeOptions(options);
 
       } catch (err) {
-        console.error("ไม่สามารถดึงข้อมูลประเภทเชื้อเพลิงได้", err);
+        console.error("Unable to retrieve Fuel Type data", err);
       }
     };
 
@@ -59,42 +59,42 @@ const SmartTable = () => {
   }, []);
 
   useEffect(() => {
-  const fetchData = async () => {
-    try {
-      const config = {
-        method: 'get',
-        maxBodyLength: Infinity,
-        url: 'http://192.168.1.14:3000/api/FuelGrade/page',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-        },
-        withCredentials: true
-      };
+    const fetchData = async () => {
+      try {
+        const config = {
+          method: 'get',
+          maxBodyLength: Infinity,
+          url: '/api/FuelGrade/page',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+          },
+          withCredentials: true
+        };
 
-      const response = await axios.request(config);
-      const apiData = response.data?.data || [];
-      console.log("API Data:", apiData);
+        const response = await axiosInstance.request(config);
+        const apiData = response.data?.data || [];
+        console.log("API Data:", apiData);
 
-      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
-      const formatted = apiData.map((item, index) => ({
-        Code: item.Code || '',
-        Name: item.Name || '',
-        Description: item.Description || '',
-        FuelGradeType_Code: item.FuelGradeType_Code || '',
-        FuelGradeType_Name: item.FuelGradeType_Name || '',
-        CTE: item.CTE || '',
-        EDIT: '',
-      }));
+        // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+        const formatted = apiData.map((item, index) => ({
+          Code: item.Code || '',
+          Name: item.Name || '',
+          Description: item.Description || '',
+          FuelGradeType_Code: item.FuelGradeType_Code || '',
+          FuelGradeType_Name: item.FuelGradeType_Name || '',
+          CTE: item.CTE || '',
+          EDIT: '',
+        }));
 
-      setUsers(formatted);
-    } catch (error) {
-      console.error('API fetch error:', error);
-    }
-  };
+        setUsers(formatted);
+      } catch (error) {
+        console.error('API fetch error:', error);
+      }
+    };
 
-  fetchData();
-}, []);
+    fetchData();
+  }, []);
 
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
@@ -136,93 +136,102 @@ const SmartTable = () => {
     });
   };
 
-/*
-  const getNextCode = () => {
-    // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-    const lastCode = users
-      .map(user => parseInt(user.CODE, 10))
-      .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-      .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
-
-    return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-  };
-*/
+  /*
+    const getNextCode = () => {
+      // หาค่า CODE ล่าสุดที่เป็นตัวเลข
+      const lastCode = users
+        .map(user => parseInt(user.CODE, 10))
+        .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
+        .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
+  
+      return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
+    };
+  */
   const addOrUpdateData = async () => {
     if (!fuelCode.trim()) {
-      alert("กรุณากรอก CODE");
+      alert("Please enter the fuel code");
       return;
     }
     if (!fuelName.trim()) {
-      alert("กรุณากรอกชื่อน้ำมัน");
+      alert("Please enter the fuel name");
       return;
     }
     if (!selectedType.trim()) {
-      alert("กรุณาเลือกชนิดน้ำมัน");
+      alert("Please select the fuel type");
+      return;
+    }
+    if (CTE === '' || CTE === null) {
+      alert("Please enter the CTE value");
+      return;
+    }
+    if (CTE != null && String(CTE).trim() !== "" && isNaN(Number(CTE))) {
+      alert("CTE must be a number");
       return;
     }
     //const newCode = fuelCode.trim();
     //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-  
+
     //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
 
 
-  console.log(" ส่งข้อมูล:", {
-  Code: fuelCode,
-  Name: fuelName,
-  Description: description,
-  CTE: CTE,
-  FuelGradeType_Code: selectedType,
-  FuelGradeType_Name: typeOptions.find(b => b.value === selectedType)?.label || '',
-});
-  try {
-    const config = {
-    method: 'post',
-    maxBodyLength: Infinity,
-    url: 'http://192.168.1.14:3000/api/FuelGrade',
-    headers: { 
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-    },
-    data:{
-      Code:fuelCode,
-      Name:fuelName,
-      CTE:CTE,
-      Description:description,
-      FuelGradeType_Code: selectedType
-    },
-    withCredentials: true
-  };
-  
-  const response = await axios.request(config);
-  const apiData = response.data?.data || {};
+    console.log(" ส่งข้อมูล:", {
+      Code: fuelCode,
+      Name: fuelName,
+      Description: description,
+      CTE: CTE,
+      FuelGradeType_Code: selectedType,
+      FuelGradeType_Name: typeOptions.find(b => b.value === selectedType)?.label || '',
+    });
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/FuelGrade',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          Code: fuelCode,
+          Name: fuelName,
+          CTE: CTE,
+          Description: description,
+          Abbreviation: fuelName,
+          FuelGradeType_Code: selectedType
+        },
+        withCredentials: true
+      };
 
-  const newUser = {
-    Code: apiData.Code,
-    Name: apiData.Name,
-    CTE: apiData.CTE,
-    FuelGradeType_Code: selectedType,
-    FuelGradeType_Name: typeOptions.find(b => b.value === selectedType)?.label || '',
-    Description: apiData.Description,
-    EDIT: '',
-  };
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
 
-  setUsers(prevUsers => {
-    if (isEditing) {
-      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+      const newUser = {
+        Code: apiData.Code,
+        Name: apiData.Name,
+        CTE: apiData.CTE,
+        FuelGradeType_Code: selectedType,
+        FuelGradeType_Name: typeOptions.find(b => b.value === selectedType)?.label || '',
+        Description: apiData.Description,
+        EDIT: '',
+      };
+
+      setUsers(prevUsers => {
+        if (isEditing) {
+          return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
+
+      closeModal();
+    } catch (error) {
+      console.error("🔴 ERROR:", error.response?.data || error.message);
+      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
     }
-    return [...prevUsers, newUser];
-  });
-
-  closeModal();
-} catch (error) {
-    console.error("🔴 ERROR:", error.response?.data || error.message);
-    alert(error.response?.data?.Error?.message || "เกิดข้อผิดพลาดในการเพิ่มข้อมูล");
-  }
   };
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setFuelCode(user.Code);    
+    setFuelCode(user.Code);
     setFuelName(user.Name);
     setSelectedType(user.FuelGradeType_Code || '');
     setCTE(user.CTE);
@@ -250,20 +259,20 @@ const SmartTable = () => {
       <CCol xs={12}>
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <CIcon icon={cilDrop} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }}/>
+            <CIcon icon={cilDrop} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>FUEL LIST</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_FuelGrade?.includes('W')) {
                   setVisible(true);
                 } else {
-                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
-                  }   
-              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+                  alert('You do not have permission to add information.');
+                }
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -292,35 +301,35 @@ const SmartTable = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={fuelCode} onChange={(e) => setFuelCode(e.target.value)} style={{ width: '200px' }} placeholder="กรุณากรอก CODE" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={fuelCode} onChange={(e) => setFuelCode(e.target.value)} style={{ width: '200px' }} placeholder="Enter Code" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>FUEL :</CFormLabel>
-              <CFormInput type="text" value={fuelName} onChange={(e) => setFuelName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อน้ำมัน" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FUEL :</CFormLabel>
+              <CFormInput type="text" value={fuelName} onChange={(e) => setFuelName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Fuel Name" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>TYPE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TYPE :</CFormLabel>
               <CFormSelect value={selectedType} onChange={(e) => setSelectedType(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>เลือกประเภทเชื้อเพลิง</option>
+                <option value="" disabled={true}>Select Type</option>
                 {typeOptions.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
+                  <option key={type.value} value={type.value}>
+                    {type.label}
+                  </option>
                 ))}
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>CTE :</CFormLabel>
-              <CFormInput type="text" value={CTE} onChange={(e) => setCTE(e.target.value)} style={{ width: '200px' }} placeholder="กรอกค่า CTE" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CTE :</CFormLabel>
+              <CFormInput type="text" value={CTE} onChange={(e) => setCTE(e.target.value)} style={{ width: '200px' }} placeholder="Enter CTE value" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', fontWeight: '500'  }}>DESCRIPTION :</CFormLabel>
-              <CFormTextarea value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder="รายละเอียดน้ำมัน" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DESCRIPTION :</CFormLabel>
+              <CFormTextarea value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder="Enter Description" />
             </div>
 
           </CForm>

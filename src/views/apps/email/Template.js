@@ -22,7 +22,7 @@ import CIcon from '@coreui/icons-react'
 import { logo } from 'src/assets/brand/logo'
 import { sygnet } from 'src/assets/brand/sygnet'
 
-import { AppAside, AppFooter, AppHeader } from '../../../components'
+import {  AppFooter, AppHeader } from '../../../components'
 import {
   cilBookmark,
   cilInbox,
@@ -120,7 +120,7 @@ const EmailNav = ({ children }) => {
         </div>
         <AppFooter />
       </div>
-      <AppAside />
+      {/* <AppAside /> */}
     </>
   )
 }

@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CBadge,
   CCardBody,
@@ -19,67 +20,141 @@ import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons'
 import { useAuth } from '../../hooks/useAuth';
 
 const permissionModules = [
-  'PRICE',
-  'FUELLOAD',  
-  'STOCKADJUST', 
-  'JOBASSIGN', 
-  'MANUAL', 
-  'DEPARTMENT', 
-  'EMPLOYEE', 
-  'ROUTE', 
-  'SUPPLIER',
-  'TRUCKTYPE', 
-  'TRUCK', 
-  'TRUCKTAIL',
-  'STOCKREPORT', 
-  'CONSUMPTION', 
-  'FUELLEVEL',
-  'FUELLOAD_REPORT',
-  'USER', 
-  'LEVEL', 
-  'ASGCTL',
-  'FUELTYPE', 
-  'FUEL', 
-  'TANK', 
-  'DISPENSER', 
-  'NOZZLE',
-  'BRANCH',
-  'SYSTEM', 
+  'Setting_System',
+  'MA_LEVEL',
+  'MA_USER',
+  'VIPM_Branch',
+  'VIPM_Department',
+  'VIPM_Employee',
+  'VIPM_TruckType',
+  'VIPM_Truck',
+  'VIPM_TruckTail',
+  'VIPM_Route',
+  'VIPM_Supplier',
+  'VIPS_Ctrl',
+  'VIPS_FuelGradeType',
+  'VIPS_FuelGrade',
+  'VIPS_Tank',
+  'VIPS_Dispenser',
+  'VIPS_Nozzle',
+  'VIPT_UnitPrice',
+  'VIPT_Probe',
+  'VIPT_AdjustOil',
+  'VIPT_ReceivingOil',
+  'VIPT_JobAssignment',
+  'VIPT_JobFueling',
+  'VIPT_JobFueling_Manual',
+  'VIPT_JobFueling_Miles',
+  'VIPT_JobFueling_Cancel',
+  'VIPT_LOG'
 ]
+
+const disabledPermissions = {
+  W: ["Setting_System", "VIPT_Probe", "VIPT_LOG"],
+
+  E: ["VIPT_UnitPrice", "VIPT_Probe", "VIPT_AdjustOil", "VIPT_LOG"],
+
+  D: [
+    "Setting_System",
+    "VIPT_UnitPrice",
+    "VIPT_Probe",
+    "VIPT_AdjustOil",
+    "VIPT_JobFueling",
+    "VIPT_LOG"
+  ]
+}
 
 const permissionLetters = ['R', 'W', 'E', 'D']
 
-const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
-  const { user } = useAuth()
+const SmartTableSelectableExample = ({
+  usersData,
+  setUsersData,
+  currentPage,
+  setCurrentPage,
+  itemsPerPage, }) => {
   const [editModalOpen, setEditModalOpen] = useState(false)
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false)
-  const [userToDelete, setUserToDelete] = useState(null)
   const [userToEdit, setUserToEdit] = useState(null)
-  const [levelCode, setLevelCode] = useState('')
-  const [name, setName] = useState('')
-  const [permissions, setPermissions] = useState({})
+  const { user } = useAuth();
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [name, setName] = useState('');
+  const [levelId, setLevelId] = useState('');
+  const [permissions, setPermissions] = useState({});
+
+  const handleEdit = async () => {
+    if (!name.trim()) {
+      alert("Please enter the level name")
+      return
+    }
+    try {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+      const objectToPermission = (obj) =>
+        `${obj.R ? 'R' : '-'}${obj.W ? 'W' : '-'}${obj.E ? 'E' : '-'}${obj.D ? 'D' : '-'}`
+      const payload = {
+        Name: name,
+        ...permissionModules.reduce((acc, mod) => {
+          if (mod === 'VIPT_JobFueling_Miles' || mod === 'VIPT_JobFueling_Cancel') {
+            acc[mod] = 1   // fix ค่าเป็นตัวเลข 1
+          } else {
+            acc[mod] = objectToPermission(permissions[mod])
+          }
+          return acc
+        }, {})
+      }
+
+
+      const response = await axiosInstance.patch(`/api/Level/${userToEdit.id}`, payload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        withCredentials: true
+      });
+
+      const updatedItem = response.data?.data;
+
+      const updatedUsers = usersData.map(user =>
+        user.id === userToEdit.id
+          ? { ...user, id: updatedItem.id, Name: updatedItem.Name, ...updatedItem }
+          : user
+      );
+
+      setUsersData(updatedUsers);
+      closeEditModal();
+    } catch (error) {
+      console.error("Error updating level:", error);
+      alert("An error occurred while updating the information");
+    }
+  };
+
 
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.MA_LEVEL || '----'; // จาก useAuth()
 
     if (permission.includes('E')) {
-    setUserToEdit(targetUser)
-    setLevelCode(targetUser.CODE)
-    setName(targetUser.NAME)
+      setUserToEdit(targetUser)
+      const permissionToObject = (str = '----') => ({
+        R: str[0] === 'R',
+        W: str[1] === 'W',
+        E: str[2] === 'E',
+        D: str[3] === 'D',
+      });
 
+      // แปลง permission string เป็น object สำหรับ checkbox
+      const perms = {}
+      permissionModules.forEach((mod) => {
+        perms[mod] = permissionToObject(targetUser[mod] || '----');
+      })
 
-    // แปลง permission string เป็น object สำหรับ checkbox
-    const perms = {}
-    permissionModules.forEach((mod) => {
-      perms[mod] = targetUser[mod] || '----'
-    })
-    setPermissions(perms)
+      setPermissions(perms);
+      setName(targetUser.Name);
+      setLevelId(targetUser.id);
 
-    setEditModalOpen(true)
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
-  }
-    
+      setEditModalOpen(true)
+    } else {
+      alert("You do not have permission to edit this information");
+    }
+
   }
 
   const closeEditModal = () => {
@@ -90,10 +165,10 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
 
   const openDeleteModal = (id) => {
     if (user?.LEVEL?.MA_LEVEL?.includes('D')) {
-    setUserToDelete(id)
-    setDeleteModalOpen(true)
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+      setUserToDelete(id)
+      setDeleteModalOpen(true)
+    } else {
+      alert("You do not have permission to delete information.");
     }
   }
 
@@ -102,37 +177,68 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
     setUserToDelete(null)
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (userToDelete !== null) {
-      setUsersData((prevUsers) => prevUsers.filter((user) => user.id !== userToDelete))
-      closeDeleteModal()
+      try {
+        const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+        const config = {
+          method: 'delete',
+          maxBodyLength: Infinity,
+          url: `/api/Level/${userToDelete}`,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          withCredentials: true,
+        };
+
+        const response = await axiosInstance.request(config);
+
+        setUsersData((prevUsers) => {
+          const updatedUsers = prevUsers.filter(user => user.id !== userToDelete);
+
+          // คำนวณจำนวนหน้าทั้งหมด
+          const totalItems = updatedUsers.length;
+          const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+          // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
+          if (currentPage > totalPages) {
+            setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+          }
+
+          return updatedUsers;
+        });
+
+        closeDeleteModal();
+
+      } catch (error) {
+        console.error("Error deleting level:", error);
+        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+      }
     }
-  }
+  };
 
-  const handlePermissionChange = (module, index) => {
-    setPermissions((prev) => {
-      const chars = prev[module].split('')
-      chars[index] = chars[index] === permissionLetters[index] ? '-' : permissionLetters[index]
-      return { ...prev, [module]: chars.join('') }
+  const handlePermissionChange = (module, key) => {
+    setPermissions(prev => {
+      const updated = { ...prev[module] }
+
+      if (key === 'R') {
+        updated.R = !updated.R
+        if (!updated.R) {
+          updated.W = false
+          updated.E = false
+          updated.D = false
+        }
+      } else {
+        updated[key] = !updated[key]
+      }
+
+      return {
+        ...prev,
+        [module]: updated,
+      }
     })
-  }
-
-  const handleEdit = () => {
-    if (!userToEdit) return
-
-    const updatedUser = {
-      ...userToEdit,
-      CODE: levelCode,
-      NAME: name,
-    }
-
-    permissionModules.forEach((mod) => {
-      updatedUser[mod] = permissions[mod]
-    })
-
-    const updatedUsers = usersData.map((u) => (u.id === userToEdit.id ? updatedUser : u))
-    setUsersData(updatedUsers)
-    closeEditModal()
   }
 
   return (
@@ -140,22 +246,26 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
       <CSmartTable
         items={usersData}
         columns={[
-          { key: 'CODE', label: 'CODE', _style: { width: '100px' } },
-          { key: 'NAME', label: 'NAME' },
+          { key: 'id', label: 'id', _style: { width: '100px' } },
+          { key: 'Name', label: 'Name' },
           { key: 'EDIT', label: 'EDIT', _style: { width: '120px' }, sorter: false },
         ]}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         columnFilter
         columnSorter
-        pagination
+        pagination={{
+          activePage: currentPage,
+          onActivePageChange: setCurrentPage,
+          pages: Math.ceil(usersData.length / itemsPerPage),
+        }}
         scopedColumns={{
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
-                <CIcon icon={cilPencil} size="lg"/>
+                <CIcon icon={cilPencil} size="lg" />
               </CButton>
               <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.id)}>
-                <CIcon icon={cilTrash} size="lg"/>
+                <CIcon icon={cilTrash} size="lg" />
               </CButton>
             </td>
           ),
@@ -174,13 +284,13 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
         <CModalBody>
           <CForm>
             <div className="mb-3 d-flex align-items-center">
-              <CFormLabel className="me-2" style={{ width: '60px' , marginLeft: '20px'}}> CODE : </CFormLabel>
-              <CFormInput style={{ width: '100px' }} value={levelCode} onChange={(e) => setLevelCode(e.target.value)} />
+              <CFormLabel className="me-2" style={{ width: '60px', marginLeft: '20px' }}> id : </CFormLabel>
+              <CFormInput style={{ width: '100px' }} value={levelId} onChange={(e) => setLevelId(e.target.value)} readOnly />
             </div>
 
             <div className="mb-4 d-flex align-items-center">
-              <CFormLabel className="me-2" style={{ width: '60px' , marginLeft: '20px'}}> NAME : </CFormLabel>
-              <CFormInput style={{ width: '300px' }} value={name} onChange={(e) => setName(e.target.value)} />
+              <CFormLabel className="me-2" style={{ width: '60px', marginLeft: '20px' }}> NAME : </CFormLabel>
+              <CFormInput style={{ width: '300px' }} value={name} onChange={(e) => setName(e.target.value)} placeholder='Enter Role Name' />
             </div>
 
             <table className="table table-bordered text-center align-middle">
@@ -194,26 +304,32 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
                 </tr>
               </thead>
               <tbody>
-                {permissionModules.map((mod) => (
-                  <tr key={mod}>
-                    <td className="text-start">{mod}</td>
-                    {permissionLetters.map((letter, i) => (
-                      <td key={i}>
-                        <CFormCheck
-                          checked={permissions[mod]?.[i] === letter}
-                          onChange={() => handlePermissionChange(mod, i)}
-                          disabled={i !== 0 && permissions[mod]?.[0] !== 'R'}
-                          style={i !== 0 && permissions[mod]?.[0] !== 'R' ? { backgroundColor: '#e9ecef', pointerEvents: 'none', opacity: 0.8 } : {}}
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
+                {permissionModules
+                  .filter(mod => mod !== 'VIPT_JobFueling_Miles' && mod !== 'VIPT_JobFueling_Cancel')
+                  .map((mod) => (
+                    <tr key={mod}>
+                      <td className="text-start">{mod}</td>
+                      {permissionLetters.map((letter, i) => (
+                        <td key={i}>
+                          <CFormCheck
+                            checked={permissions[mod]?.[letter] || false}
+                            onChange={() => handlePermissionChange(mod, letter)}
+                            disabled={
+                              (letter !== 'R' && !permissions[mod]?.['R']) ||
+                              disabledPermissions[letter]?.includes(mod)
+                            }
+                          />
+
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
               </tbody>
+
             </table>
           </CForm>
         </CModalBody>
-      <CModalFooter>
+        <CModalFooter>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeEditModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
           </CButton>
@@ -224,16 +340,16 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
       </CModal>
 
       {/* Delete Modal */}
-    <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
-        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
-          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE USER PERMISSION</CModalTitle>
+      <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>DELETE USER PERMISSION</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
-                      <CIcon icon={cilX} size = "lg" />
-                    </CButton>
+            <CIcon icon={cilX} size="lg" />
+          </CButton>
         </CModalHeader>
-        <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
+        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>Are you sure you want to remove this record?</CModalBody>
         <CModalFooter>
-          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9' , color: '#dc3545'}}>
+          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }}>
             <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={handleDelete}>

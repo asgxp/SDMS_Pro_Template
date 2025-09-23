@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import axios from 'axios';
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
+import axiosInstance from '../../utils/axiosInstance'
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 
-const SmartTableSelectableExample = ({   usersData,
+const SmartTableSelectableExample = ({ usersData,
   setUsersData,
   currentPage,
   setCurrentPage,
@@ -21,8 +21,8 @@ const SmartTableSelectableExample = ({   usersData,
   const [nozzle, setNozzle] = useState(1);
   const [newJob, setNewJob] = useState(0);
   const [confirm, setConfirm] = useState(1);
-  const [cancel, setCancel] = useState(0);
-  const [system, setSystem] = useState('');
+  //const [cancel, setCancel] = useState(0);
+  //const [system, setSystem] = useState('');
   const [expire, setExpire] = useState('300');
   const [branchCode, setBranchCode] = useState('');
   const [branchName, setBranchName] = useState('');
@@ -43,16 +43,16 @@ const SmartTableSelectableExample = ({   usersData,
     { value: 1, label: "Allowed" },
   ];
 
-  const cancelOptions = [
+  /*const cancelOptions = [
     { value: 0, label: "Not-Allowed" },
     { value: 1, label: "Allowed" },
-  ];
+  ];*/
 
   const confirmOptions = [
-    { value: 1, label: "รถ" },
-    { value: 2, label: "คนขับ" },
-    { value: 3, label: "รถ-คนขับ" },
-    { value: 4, label: "คนขับ-รถ" }
+    { value: 1, label: "Truck" },
+    { value: 2, label: "Employee" },
+    { value: 3, label: "Truck-Employee" },
+    { value: 4, label: "Employee-Truck" }
   ];
 
   const newJobOptions = [
@@ -60,141 +60,140 @@ const SmartTableSelectableExample = ({   usersData,
     { value: 1, label: "Kiosk" },
   ];
   const nozzleOptions = [
-    { value: 0, label: "Admin" },
-    { value: 1, label: "Kiosk" },
+    { value: 0, label: "Not-Allowed" },
+    { value: 1, label: "Allowed" },
   ];
-/*
-  const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-    setSelected(prevSelected => e.target.checked
-      ? [...prevSelected, code]
-      : prevSelected.filter(itemCode => itemCode !== code)
-    );
+  /*
+    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
+      setSelected(prevSelected => e.target.checked
+        ? [...prevSelected, code]
+        : prevSelected.filter(itemCode => itemCode !== code)
+      );
+    };
+  */
+  const handleDelete = async () => {
+    if (userToDelete !== null) {
+      try {
+        const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+        const config = {
+          method: 'delete',
+          maxBodyLength: Infinity,
+          url: `/api/Branch/${userToDelete}`,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          withCredentials: true,
+        };
+
+        const response = await axiosInstance.request(config);
+
+        setUsersData((prevUsers) => {
+          const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
+
+          // คำนวณจำนวนหน้าทั้งหมด
+          const totalItems = updatedUsers.length;
+          const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+          // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
+          if (currentPage > totalPages) {
+            setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+          }
+
+          return updatedUsers;
+        });
+
+        closeDeleteModal();
+
+      } catch (error) {
+        console.error("Error deleting branch:", error);
+        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+      }
+    }
   };
-*/
-const handleDelete = async () => {
-   if (userToDelete !== null) {
+
+  const handleEdit = async () => {
+    // if (!branchCode.trim()) {
+    //   alert("Please enter the branch code.");
+    //   return;
+    // }
+    if (!branchName.trim()) {
+      alert("Please enter the branch name.");
+      return;
+    }
+    if (!description.trim()) {
+      alert("Please enter a description.");
+      return;
+    }
+    if (!address.trim()) {
+      alert("Please enter the address.");
+      return;
+    }
+    if (!receiptHead.trim()) {
+      alert("Please enter the receipt header.");
+      return;
+    }
+    if (!receiptEnd.trim()) {
+      alert("Please enter the receipt footer.");
+      return;
+    }
+    /*
+    if (!system || system.trim() === '') {
+      alert("Please select a system.");
+      return;
+    }
+    */
+    if (miles === null || miles === undefined || isNaN(miles)) {
+      alert("Please specify who records the mileage.");
+      return;
+    }
+    if (!expire || expire.trim() === '') {
+      alert("Please specify the expiration period.");
+      return;
+    }
+    if (isNaN(Number(expire))) {
+      alert("Expiration period must be a number.");
+      return;
+    }
+
     try {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-
-      const config = {
-        method: 'delete',
-        maxBodyLength: Infinity,
-        url: `http://192.168.1.14:3000/api/Branch/${userToDelete}`,
-        headers: { 
-          'Content-Type': 'application/json', 
-          Authorization: `Bearer ${token}`,
+      const response = await axiosInstance.patch(
+        `/api/Branch/${userToEdit.Code}`,
+        {
+          //Code: branchCode,
+          Name: branchName,
+          Description: description,
+          Address: address,
+          ReceiptHeader: receiptHead,
+          ReceiptEnd: receiptEnd,
+          Systems: 'SDMS',
+          NJAdminNozzle: nozzle,
+          NJAdminJobReset: reset,
+          Kiosk_NewJob: newJob,
+          Kiosk_ConfirmMod: confirm,
+          Kiosk_JobCancel: 1,
+          Server_CheckMiles: miles,
+          Server_JobExpire: expire
         },
-        withCredentials: true,
-      };
-
-      const response = await axios.request(config);
-
-      setUsersData((prevUsers) => {
-        const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
-
-        // คำนวณจำนวนหน้าทั้งหมด
-        const totalItems = updatedUsers.length;
-        const totalPages = Math.ceil(totalItems / itemsPerPage);
-
-        // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
-        if (currentPage > totalPages) {
-          setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          withCredentials: true
         }
+      );
 
-        return updatedUsers;
-      });
+      const updatedItem = response.data?.data;
 
-      closeDeleteModal();
+      console.log("👉 PATCH response:", response.data);
+      console.log("👉 updatedItem:", updatedItem);
 
-    } catch (error) {
-      console.error("Error deleting branch:", error);
-      alert(error?.response?.data?.Error?.message || "เกิดข้อผิดพลาดขณะลบข้อมูล");
-    }
-  }
-  };
-
-const handleEdit = async () => {
-if (!branchCode.trim()) {
-  alert("กรุณากรอกรหัสสาขา");
-  return;
-}
-
-if (!branchName.trim()) {
-  alert("กรุณากรอกชื่อสาขา");
-  return;
-}
-
-if (!description.trim()) {
-  alert("กรุณากรอกคำอธิบาย");
-  return;
-}
-
-if (!address.trim()) {
-  alert("กรุณากรอกที่อยู่");
-  return;
-}
-
-if (!system || system.trim() === '') {
-  alert("กรุณาเลือก System");
-  return;
-}
-
-// miles เป็น number
-// ตรวจสอบว่ามีค่าเป็น number และไม่ใช่ NaN
-if (miles === null || miles === undefined || isNaN(miles)) {
-  alert("กรุณาเลือกว่าบันทึกเลขไมล์โดยใคร");
-  return;
-}
-
-// expire เป็น string แต่ต้องเป็นเลข
-if (!expire || expire.trim() === '') {
-  alert("กรุณากำหนดระยะเวลาหมดอายุ");
-  return;
-}
-
-if (isNaN(Number(expire))) {
-  alert("กรุณากำหนดระยะเวลาหมดอายุเป็นตัวเลข");
-  return;
-}
-
-
-  try {
-    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-    const response = await axios.patch(
-      `http://192.168.1.14:3000/api/Branch/${userToEdit.Code}`,
-      {
-        //Code: branchCode,
-        Name: branchName,
-        Description: description,
-        Address: address,
-        ReceiptHeader: receiptHead,
-        ReceiptEnd: receiptEnd,
-        Systems: system,
-        NJAdminNozzle: nozzle,
-        NJAdminJobReset: reset,
-        Kiosk_NewJob: newJob,
-        Kiosk_ConfirmMod: confirm,
-        Kiosk_JobCancel: cancel,
-        Server_CheckMiles: miles,
-        Server_JobExpire: expire
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        withCredentials: true
-      }
-    );
-
-    const updatedItem = response.data?.data;
-
-    console.log("👉 PATCH response:", response.data);
-    console.log("👉 updatedItem:", updatedItem);
-
-    const updatedUsers = usersData.map(user =>
-      user.Code === userToEdit.Code
-        ? {
+      const updatedUsers = usersData.map(user =>
+        user.Code === userToEdit.Code
+          ? {
             ...user,
             Code: updatedItem.Code,
             Name: updatedItem.Name,
@@ -202,57 +201,57 @@ if (isNaN(Number(expire))) {
             Address: updatedItem.Address,
             ReceiptHeader: updatedItem.ReceiptHeader,
             ReceiptEnd: updatedItem.ReceiptEnd,
-            Systems: updatedItem.Systems,
+            //Systems: updatedItem.Systems,
             NJAdminNozzle: updatedItem.NJAdminNozzle,
             NJAdminJobReset: updatedItem.NJAdminJobReset,
             Kiosk_NewJob: updatedItem.Kiosk_NewJob,
             Kiosk_ConfirmMod: updatedItem.Kiosk_ConfirmMod,
-            Kiosk_JobCancel: updatedItem.Kiosk_JobCancel,
+            //Kiosk_JobCancel: updatedItem.Kiosk_JobCancel,
             Server_CheckMiles: updatedItem.Server_CheckMiles,
             Server_JobExpire: updatedItem.Server_JobExpire
           }
-        : user
-    );
+          : user
+      );
 
-    setUsersData(updatedUsers);
-    closeEditModal();
-  } catch (error) {
-    console.error("Error updating branch:", error);
-    alert("เกิดข้อผิดพลาดขณะอัปเดตข้อมูล");
-  }
-};
+      setUsersData(updatedUsers);
+      closeEditModal();
+    } catch (error) {
+      console.error("Error updating branch:", error);
+      alert("An error occurred while updating the information");
+    }
+  };
 
-const openEditModal = (targetUser) => {
-  const permission = user?.LEVEL?.VIPM_Branch || '----'; // จาก useAuth()
+  const openEditModal = (targetUser) => {
+    const permission = user?.LEVEL?.VIPM_Branch || '----'; // จาก useAuth()
 
-  if (permission.includes('E')) {
-    setUserToEdit(targetUser);
-    setBranchCode(targetUser.Code);
-    setBranchName(targetUser.Name);
-    setDescription(targetUser.Description);
-    setAddress(targetUser.Address);
-    setReceiptHead(targetUser.ReceiptHeader);
-    setReceiptEnd(targetUser.ReceiptEnd);
-    setSystem(targetUser.Systems ?? 'SDMS');
-    setNozzle(targetUser.NJAdminNozzle ?? 1);
-    setReset(targetUser.NJAdminJobReset ?? 0);
-    setNewJob(targetUser.Kiosk_NewJob ?? 0);
-    setConfirm(targetUser.Kiosk_ConfirmMod ?? 1);
-    setCancel(targetUser.Kiosk_JobCancel ?? 0);
-    setMiles(targetUser.Server_CheckMiles ?? 0);
-    setExpire(targetUser.Server_JobExpire ?? '300');
-    setEditModalOpen(true);
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
-  }
+    if (permission.includes('E')) {
+      setUserToEdit(targetUser);
+      setBranchCode(targetUser.Code);
+      setBranchName(targetUser.Name);
+      setDescription(targetUser.Description);
+      setAddress(targetUser.Address);
+      setReceiptHead(targetUser.ReceiptHeader);
+      setReceiptEnd(targetUser.ReceiptEnd);
+      //setSystem(targetUser.Systems ?? 'SDMS');
+      setNozzle(targetUser.NJAdminNozzle ?? 1);
+      setReset(targetUser.NJAdminJobReset ?? 0);
+      setNewJob(targetUser.Kiosk_NewJob ?? 0);
+      setConfirm(targetUser.Kiosk_ConfirmMod ?? 1);
+      //setCancel(targetUser.Kiosk_JobCancel ?? 0);
+      setMiles(targetUser.Server_CheckMiles ?? 0);
+      setExpire(targetUser.Server_JobExpire ?? '300');
+      setEditModalOpen(true);
+    } else {
+      alert("You do not have permission to edit this information");
+    }
   };
 
   const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPM_Branch?.includes('D')) {
-    setUserToDelete(Code);
-    setDeleteModalOpen(true);
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+      setUserToDelete(Code);
+      setDeleteModalOpen(true);
+    } else {
+      alert("You do not have permission to delete information.");
     }
   };
 
@@ -268,20 +267,20 @@ const openEditModal = (targetUser) => {
 
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}{/*
+      {/* แสดง CODE ที่ถูกเลือก */}{/*
        <div style={{ marginBottom: '20px', textAlign: 'left' }}>
         <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
       </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
-          { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
+          { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
           { key: 'Code', label: 'CODE', _style: { width: '80px' } },
-          { key: 'Name', label: 'NAME', _style: { width: 'auto' }},
-          { key: 'Description', label: 'DESCRIPTION', _style: { width: 'auto' }},
-          { key: 'Address', label: 'ADDRESS', _style: { width: 'auto' }},
-          { key: 'Systems', label: 'SYSTEM', _style: { width: '120px' }},
-          { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
+          { key: 'Name', label: 'NAME', _style: { width: 'auto' } },
+          { key: 'Description', label: 'DESCRIPTION', _style: { width: 'auto' } },
+          { key: 'Address', label: 'ADDRESS', _style: { width: 'auto' } },
+          //{ key: 'Systems', label: 'SYSTEM', _style: { width: '120px' }},
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
         columnFilter
@@ -326,62 +325,68 @@ const openEditModal = (targetUser) => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={branchCode} onChange={(e) => setBranchCode(e.target.value)} style={{ width: '210px' }} placeholder="กรอกรหัสสาขา" readOnly/>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '-45px', fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormInput type="text" value={branchName} onChange={(e) => setBranchName(e.target.value)} style={{ width: '210px' }} placeholder="กรอกชื่อสาขา" />
-            </div> 
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>DESCRIPTION :</CFormLabel>
-              <CFormTextarea type="text" value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '210px' }} placeholder="รายละเอียดสาขา" />
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '23px', fontWeight: '500' }}>RECEIPT_HEAD :</CFormLabel>
-              <CFormInput type="text" value={receiptHead} onChange={(e) => setReceiptHead(e.target.value)} style={{ width: '170px' }} placeholder="กรอกหัวใบเสร็จ" />
-            </div> 
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>ADDRESS :</CFormLabel>
-              <CFormTextarea type="text" value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '210px' }} placeholder="กรอกที่อยู่สาขา" />
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '14px', fontWeight: '500' }}>RECEIPT_END :</CFormLabel>
-              <CFormTextarea type="text" value={receiptEnd} onChange={(e) => setReceiptEnd(e.target.value)} style={{ width: '180px' }} placeholder="กรอกท้ายใบเสร็จ" />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '20px', fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={branchCode} onChange={(e) => setBranchCode(e.target.value)} style={{ width: '210px' }} placeholder="Enter Branch Code" readOnly />
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '-45px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormInput type="text" value={branchName} onChange={(e) => setBranchName(e.target.value)} style={{ width: '210px' }} placeholder="Enter Branch Name" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>CHANGE NOZZLE :</CFormLabel>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '20px', fontWeight: '500' }}>DESCRIPTION :</CFormLabel>
+              <CFormTextarea type="text" value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '210px' }} placeholder="Enter Branch Description" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '23px', fontWeight: '500' }}>RECEIPT_HEAD :</CFormLabel>
+              <CFormInput type="text" value={receiptHead} onChange={(e) => setReceiptHead(e.target.value)} style={{ width: '170px' }} placeholder="Enter Receipt_Head" />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '20px', fontWeight: '500' }}>ADDRESS :</CFormLabel>
+              <CFormTextarea type="text" value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '210px' }} placeholder="Enter Address" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '14px', fontWeight: '500' }}>RECEIPT_END :</CFormLabel>
+              <CFormTextarea type="text" value={receiptEnd} onChange={(e) => setReceiptEnd(e.target.value)} style={{ width: '180px' }} placeholder="Enter Receipt_End" />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '20px', fontWeight: '500' }}>CHANGE NOZZLE :</CFormLabel>
               <CFormSelect value={nozzle} onChange={(e) => setNozzle(Number(e.target.value))} style={{ width: '210px' }}>
-                <option value="" disabled>เลือกมือจ่าย</option>
-                  {nozzleOptions.map(opt => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
+                <option value="" disabled>Select Permission</option>
+                {nozzleOptions.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
               </CFormSelect>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', marginLeft: '-25px' , fontWeight: '500' }}>SYSTEM :</CFormLabel>
+              {/*<CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', marginLeft: '-25px' , fontWeight: '500' }}>SYSTEM :</CFormLabel>
               <CFormSelect value={system} onChange={(e) => setSystem(e.target.value)} style={{ width: '217px' }}>
                 <option value="" disabled>เลือกระบบที่ใช้</option>
                   <option value="SDMS">SDMS</option>
                   <option value="POS">POS</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              </CFormSelect>*/}
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '10px', fontWeight: '500' }}>CONFIRM MODE :</CFormLabel>
+              <CFormSelect value={confirm} onChange={(e) => setConfirm(Number(e.target.value))} style={{ width: '165px' }}>
+                <option value="" disabled>Card Tap Mode</option>
+                {confirmOptions.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
               </CFormSelect>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>CREATE NEWJOB :</CFormLabel>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '20px', fontWeight: '500' }}>CREATE NEWJOB :</CFormLabel>
               <CFormSelect value={newJob} onChange={(e) => setNewJob(Number(e.target.value))} style={{ width: '210px' }}>
-                <option value="" disabled>การสร้างงานใหม่</option>
-                  {newJobOptions.map(opt => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
+                <option value="" disabled>NewJob Option</option>
+                {newJobOptions.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
               </CFormSelect>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '-7px', fontWeight: '500' }}>JOB RESET :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '-7px', fontWeight: '500' }}>JOB RESET :</CFormLabel>
               <CFormSelect value={reset} onChange={(e) => setReset(Number(e.target.value))} style={{ width: '200px' }}>
-                <option value="" disabled>การแตะบัตรใหม่</option>
-                  {resetOptions.map(opt => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
+                <option value="" disabled>Card Tap Reset</option>
+                {resetOptions.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
               </CFormSelect>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
+            {/*<div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>FUELING CANCEL :</CFormLabel>
               <CFormSelect value={cancel} onChange={(e) => setCancel(Number(e.target.value))} style={{ width: '210px' }}>
                 <option value="" disabled>การยกเลิกการเติม</option>
@@ -390,26 +395,26 @@ const openEditModal = (targetUser) => {
                   ))}
               </CFormSelect>
               <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', marginLeft: '10px', fontWeight: '500' }}>CONFIRM MODE :</CFormLabel>
-              <CFormSelect value={confirm} onChange={(e) => setMiles(Number(e.target.value))} style={{ width: '165px' }}>
-                <option value="" disabled>การบันทึกไมล์</option>
+              <CFormSelect value={confirm} onChange={(e) => setConfirm(Number(e.target.value))} style={{ width: '165px' }}>
+                <option value="" disabled>เลือกรูปแบบแตะบัตร</option>
                   {confirmOptions.map(opt => (
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                   ))}
               </CFormSelect>    
-            </div>
+            </div>*/}
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px', fontWeight: '500' }}>CHECK MILES :</CFormLabel>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>CHECK MILES :</CFormLabel>
               <CFormSelect value={miles} onChange={(e) => setMiles(Number(e.target.value))} style={{ width: '210px' }}>
-                <option value="" disabled>การบันทึกไมล์</option>
-                  {milesOptions.map(opt => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
+                <option value="" disabled>Mileage Recording</option>
+                {milesOptions.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
               </CFormSelect>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '-2px', fontWeight: '500' }}>JOB EXPIRE :</CFormLabel>
-              <CFormInput type="text" value={expire} onChange={(e) => setExpire(e.target.value)} style={{ width: '70px' }} placeholder="กำหนดเวลาหมดอายุ" />
-              <CFormLabel style={{ width: '40px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '0px', fontWeight: '500' }}>SEC</CFormLabel>
-            </div> 
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '-2px', fontWeight: '500' }}>JOB EXPIRE :</CFormLabel>
+              <CFormInput type="text" value={expire} onChange={(e) => setExpire(e.target.value)} style={{ width: '70px' }} placeholder="Set Expiration Time" />
+              <CFormLabel style={{ width: '40px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '0px', fontWeight: '500' }}>SEC</CFormLabel>
+            </div>
 
           </CForm>
         </CModalBody>
@@ -424,15 +429,15 @@ const openEditModal = (targetUser) => {
       </CModal>
 
       <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
-        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
-          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE BRANCH</CModalTitle>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>DELETE BRANCH</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
-                      <CIcon icon={cilX} size = "lg" />
-                    </CButton>
+            <CIcon icon={cilX} size="lg" />
+          </CButton>
         </CModalHeader>
-        <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
+        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>Are you sure you want to remove this record?</CModalBody>
         <CModalFooter>
-          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9' , color: '#dc3545'}}>
+          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }}>
             <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={handleDelete}>

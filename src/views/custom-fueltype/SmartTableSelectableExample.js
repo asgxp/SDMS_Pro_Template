@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import axios from 'axios';
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect} from '@coreui/react-pro';
+import axiosInstance from '../../utils/axiosInstance'
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 
-const SmartTableSelectableExample = ({   
+const SmartTableSelectableExample = ({
   usersData,
   setUsersData,
   currentPage,
@@ -21,124 +21,124 @@ const SmartTableSelectableExample = ({
   const [fuelTypeName, setFuelTypeName] = useState('');
   //const [fuelName, setFuelName] = useState('');
   const [flamability, setFlamability] = useState('');
-/*
-  const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-    setSelected(prevSelected => e.target.checked
-      ? [...prevSelected, code]
-      : prevSelected.filter(itemCode => itemCode !== code)
-    );
-  };
-*/
+  /*
+    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
+      setSelected(prevSelected => e.target.checked
+        ? [...prevSelected, code]
+        : prevSelected.filter(itemCode => itemCode !== code)
+      );
+    };
+  */
   const handleDelete = async () => {
-   if (userToDelete !== null) {
+    if (userToDelete !== null) {
+      try {
+        const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+        const config = {
+          method: 'delete',
+          maxBodyLength: Infinity,
+          url: `/api/FuelGradeType/${userToDelete}`,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          withCredentials: true,
+        };
+
+        const response = await axiosInstance.request(config);
+
+        setUsersData((prevUsers) => {
+          const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
+
+          // คำนวณจำนวนหน้าทั้งหมด
+          const totalItems = updatedUsers.length;
+          const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+          // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
+          if (currentPage > totalPages) {
+            setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+          }
+
+          return updatedUsers;
+        });
+
+        closeDeleteModal();
+
+      } catch (error) {
+        console.log("userToDelete", userToDelete);
+        console.error("Error deleting fuelgradetype:", error);
+        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+      }
+    }
+  };
+
+  const handleEdit = async () => {
+    if (!fuelTypeCode.trim()) {
+      alert("Please enter the fueltype code");
+      return;
+    }
+    if (!fuelTypeName.trim()) {
+      alert("Please enter the fueltype name");
+      return;
+    }
+    if (!flamability.trim()) {
+      alert("Please select the flamability level");
+      return;
+    }
     try {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-
-      const config = {
-        method: 'delete',
-        maxBodyLength: Infinity,
-        url: `http://192.168.1.14:3000/api/FuelGradeType/${userToDelete}`,
-        headers: { 
-          'Content-Type': 'application/json', 
-          Authorization: `Bearer ${token}`,
+      const response = await axiosInstance.patch(
+        `/api/FuelGradeType/${userToEdit.Code}`,
+        {
+          //Code: fuelTypeCode,
+          Name: fuelTypeName,
+          Flam: flamability
         },
-        withCredentials: true,
-      };
-
-      const response = await axios.request(config);
-
-      setUsersData((prevUsers) => {
-        const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
-
-        // คำนวณจำนวนหน้าทั้งหมด
-        const totalItems = updatedUsers.length;
-        const totalPages = Math.ceil(totalItems / itemsPerPage);
-
-        // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
-        if (currentPage > totalPages) {
-          setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          withCredentials: true
         }
+      );
 
-        return updatedUsers;
-      });
+      const updatedItem = response.data?.data;
 
-      closeDeleteModal();
+      console.log("👉 PATCH response:", response.data);
+      console.log("👉 updatedItem:", updatedItem);
 
-    } catch (error) {
-      console.log("userToDelete", userToDelete);
-      console.error("Error deleting fuelgradetype:", error);
-      alert(error?.response?.data?.Error?.message || "เกิดข้อผิดพลาดขณะลบข้อมูล");
-    }
-  }
-  };
-
-const handleEdit = async () => {
-  if (!fuelTypeCode.trim()) {
-    alert("กรุณากรอก CODE");
-    return;
-  }
-  if (!fuelTypeName.trim()) {
-    alert("กรุณากรอกชนิดน้ำมัน");
-    return;
-  }
-  if (!flamability.trim()) {
-    alert("กรุณาเลือกระดับความไวไฟ");
-    return;
-  }
-  try {
-    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-    const response = await axios.patch(
-      `http://192.168.1.14:3000/api/FuelGradeType/${userToEdit.Code}`,
-      {
-        //Code: fuelTypeCode,
-        Name: fuelTypeName,
-        Flam: flamability
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        withCredentials: true
-      }
-    );
-
-    const updatedItem = response.data?.data;
-
-    console.log("👉 PATCH response:", response.data);
-    console.log("👉 updatedItem:", updatedItem);
-
-    const updatedUsers = usersData.map(user =>
-      user.Code === userToEdit.Code
-        ? {
+      const updatedUsers = usersData.map(user =>
+        user.Code === userToEdit.Code
+          ? {
             ...user,
             Code: updatedItem.Code,
             Name: updatedItem.Name,
             Flam: updatedItem.Flam,
           }
-        : user
-    );
+          : user
+      );
 
-    setUsersData(updatedUsers);
-    closeEditModal();
-  } catch (error) {
-    console.error("Error updating fuelgradetype:", error);
-    alert("เกิดข้อผิดพลาดขณะอัปเดตข้อมูล");
-  }
-};
+      setUsersData(updatedUsers);
+      closeEditModal();
+    } catch (error) {
+      console.error("Error updating fuelgradetype:", error);
+      alert("An error occurred while updating the information");
+    }
+  };
 
-const openEditModal = (targetUser) => {
-  const permission = user?.LEVEL?.VIPS_FuelGradeType || '----'; // จาก useAuth()
+  const openEditModal = (targetUser) => {
+    const permission = user?.LEVEL?.VIPS_FuelGradeType || '----'; // จาก useAuth()
 
-  if (permission.includes('E')) {
-    setUserToEdit(targetUser);
-    setFuelTypeCode(targetUser.Code);
-    setFuelTypeName(targetUser.Name);
-    setFlamability(targetUser.Flam || '');
-    setEditModalOpen(true);
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
-  }
+    if (permission.includes('E')) {
+      setUserToEdit(targetUser);
+      setFuelTypeCode(targetUser.Code);
+      setFuelTypeName(targetUser.Name);
+      setFlamability(targetUser.Flam || '');
+      setEditModalOpen(true);
+    } else {
+      alert("You do not have permission to edit this information");
+    }
   };
 
   const openDeleteModal = (Code) => {
@@ -146,7 +146,7 @@ const openEditModal = (targetUser) => {
       setUserToDelete(Code);
       setDeleteModalOpen(true);
     } else {
-      alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+      alert("You do not have permission to delete information.");
     }
   };
 
@@ -162,19 +162,19 @@ const openEditModal = (targetUser) => {
 
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}{/*
+      {/* แสดง CODE ที่ถูกเลือก */}{/*
        <div style={{ marginBottom: '20px', textAlign: 'left' }}>
         <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
       </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
-          { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
-          { key: 'Code', label: 'CODE', _style: { width: '80px'} },
-          { key: 'Name', label: 'TYPE', _style: { width: 'auto'} },
+          { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
+          { key: 'Code', label: 'CODE', _style: { width: '80px' } },
+          { key: 'Name', label: 'TYPE', _style: { width: 'auto' } },
           //{ key: 'FUELNAME', label: 'FUELNAME', _style: { width: 'auto'} },
-          { key: 'Flam', label: 'FLAMABILITY', _style: { width: 'auto'} },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
+          { key: 'Flam', label: 'FLAMABILITY', _style: { width: 'auto' } },
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
         columnFilter
@@ -212,29 +212,29 @@ const openEditModal = (targetUser) => {
         </CModalHeader>
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-            <CFormInput type="text" value={fuelTypeCode} onChange={(e) => setFuelTypeCode(e.target.value)} style={{ width: '200px' }} readOnly/>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TYPE :</CFormLabel>
-            <CFormInput type="text" value={fuelTypeName} onChange={(e) => setFuelTypeName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกประเภทน้ำมัน"/>
-          </div>
-          {/*<div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={fuelTypeCode} onChange={(e) => setFuelTypeCode(e.target.value)} style={{ width: '200px' }} readOnly />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TYPE :</CFormLabel>
+              <CFormInput type="text" value={fuelTypeName} onChange={(e) => setFuelTypeName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Fuel Type" />
+            </div>
+            {/*<div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
             <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUELTYPE :</CFormLabel>
             <CFormInput type="text" value={fuelName} onChange={(e) => setFuelName(e.target.value)} style={{ width: '200px' }}/>
           </div>*/}
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FLAMABILITY :</CFormLabel>
-            <CFormSelect value={flamability} onChange={(e) => setFlamability(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled>ระดับความไวไฟ</option>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FLAMABILITY :</CFormLabel>
+              <CFormSelect value={flamability} onChange={(e) => setFlamability(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled>Flamability</option>
                 <option value="-">-</option>
                 <option value="ไวไฟน้อย">ไวไฟน้อย</option>
                 <option value="ไวไฟปานกลาง">ไวไฟปานกลาง</option>
                 <option value="ไวไฟสูง">ไวไฟสูง</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-            </CFormSelect>
-          </div>
+              </CFormSelect>
+            </div>
           </CForm>
         </CModalBody>
         <CModalFooter>
@@ -248,15 +248,15 @@ const openEditModal = (targetUser) => {
       </CModal>
 
       <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
-        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
-          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE DISPENSER</CModalTitle>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>DELETE DISPENSER</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
-            <CIcon icon={cilX} size = "lg" />
+            <CIcon icon={cilX} size="lg" />
           </CButton>
         </CModalHeader>
-        <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
+        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>Are you sure you want to remove this record?</CModalBody>
         <CModalFooter>
-          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9' , color: '#dc3545'}}>
+          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }}>
             <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={handleDelete}>

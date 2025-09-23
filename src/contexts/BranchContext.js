@@ -6,7 +6,7 @@ const BranchContext = createContext();
 
 // 2. สร้าง Provider Component
 export const BranchProvider = ({ children }) => {
-  const [selectedBranch, setSelectedBranch] = useState('ทุกสาขา'); // กำหนดค่าเริ่มต้น
+  const [selectedBranch, setSelectedBranch] = useState('ALL'); // กำหนดค่าเริ่มต้น
 
   return (
     <BranchContext.Provider value={{ selectedBranch, setSelectedBranch }}>

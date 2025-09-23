@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect
@@ -26,41 +26,41 @@ const SmartTable = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
-  
+
 
   useEffect(() => {
-  const fetchData = async () => {
-    try {
-      const config = {
-        method: 'get',
-        maxBodyLength: Infinity,
-        url: 'http://192.168.1.14:3000/api/FuelGradeType/page',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-        },
-        withCredentials: true
-      };
+    const fetchData = async () => {
+      try {
+        const config = {
+          method: 'get',
+          maxBodyLength: Infinity,
+          url: '/api/FuelGradeType/page',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+          },
+          withCredentials: true
+        };
 
-      const response = await axios.request(config);
-      const apiData = response.data?.data || [];
+        const response = await axiosInstance.request(config);
+        const apiData = response.data?.data || [];
 
-      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
-      const formatted = apiData.map((item, index) => ({
-        Code: item.Code || '',                        
-        Name: item.Name || '',                        
-        Flam: item.Flam || '',                           
-        EDIT: '',
-      }));
+        // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+        const formatted = apiData.map((item, index) => ({
+          Code: item.Code || '',
+          Name: item.Name || '',
+          Flam: item.Flam || '',
+          EDIT: '',
+        }));
 
-      setUsers(formatted);
-    } catch (error) {
-      console.error('API fetch error:', error);
-    }
-  };
+        setUsers(formatted);
+      } catch (error) {
+        console.error('API fetch error:', error);
+      }
+    };
 
-  fetchData();
-}, []);
+    fetchData();
+  }, []);
 
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
@@ -94,19 +94,19 @@ const SmartTable = () => {
       return filteredUsers;
     });
   };
-/*
-  const addOpenModal = () => {
-    setFlamability('-');
-    setVisible(true)
-  }
-    */
+  /*
+    const addOpenModal = () => {
+      setFlamability('-');
+      setVisible(true)
+    }
+      */
   const addOrUpdateData = async () => {
     if (!fuelTypeCode.trim()) {
-      alert("กรุณากรอก CODE");
+      alert("Please enter the fueltype code");
       return;
     }
     if (!fuelTypeName.trim()) {
-      alert("กรุณากรอกประเภทน้ำมัน");
+      alert("Please enter the fueltype name");
       return;
     }
     /*
@@ -115,29 +115,29 @@ const SmartTable = () => {
       return;
     }*/
     if (!flamability.trim()) {
-      alert("กรุณาเลือกระดับความไวไฟ");
+      alert("Please select the flamability level");
       return;
     }
     const config = {
-    method: 'post',
-    maxBodyLength: Infinity,
-    url: 'http://192.168.1.14:3000/api/FuelGradeType',
-    headers: { 
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-    },
-    data:{
-      Code:fuelTypeCode,
-      Name:fuelTypeName,
-      Flam:flamability
-    },
-    withCredentials: true
-  };
+      method: 'post',
+      maxBodyLength: Infinity,
+      url: '/api/FuelGradeType',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+      },
+      data: {
+        Code: fuelTypeCode,
+        Name: fuelTypeName,
+        Flam: flamability
+      },
+      withCredentials: true
+    };
     //const newCode = fuelTypeCode.trim();
     //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-  
+
     //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-    const response = await axios.request(config);
+    const response = await axiosInstance.request(config);
     const apiData = response.data?.data || {};
 
     const newUser = {
@@ -147,16 +147,16 @@ const SmartTable = () => {
       EDIT: '',
     };
 
-  setUsers(prevUsers => {
-    if (isEditing) {
-      
-      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
-    }
-    return [...prevUsers, newUser];
-  });
+    setUsers(prevUsers => {
+      if (isEditing) {
 
-  closeModal();
-};
+        return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+      }
+      return [...prevUsers, newUser];
+    });
+
+    closeModal();
+  };
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
@@ -184,20 +184,20 @@ const SmartTable = () => {
       <CCol xs={12}>
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <CIcon icon={cilFilterSquare} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }}/>
+            <CIcon icon={cilFilterSquare} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>FUEL GROUP</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_FuelGradeType?.includes('W')) {
                   setVisible(true);
                 } else {
-                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
-                  }   
-              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+                  alert('You do not have permission to add information.');
+                }
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -226,13 +226,13 @@ const SmartTable = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={fuelTypeCode} onChange={(e) => setFuelTypeCode(e.target.value)} style={{ width: '200px' }} placeholder="กรุณากรอก CODE" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={fuelTypeCode} onChange={(e) => setFuelTypeCode(e.target.value)} style={{ width: '200px' }} placeholder="Enter Code" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TYPE :</CFormLabel>
-              <CFormInput type="text" value={fuelTypeName} onChange={(e) => setFuelTypeName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกประเภทน้ำมัน" />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TYPE :</CFormLabel>
+              <CFormInput type="text" value={fuelTypeName} onChange={(e) => setFuelTypeName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Fuel Type" />
             </div>
 
             {/*<div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
@@ -241,9 +241,9 @@ const SmartTable = () => {
             </div>*/}
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FLAMABILITY :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FLAMABILITY :</CFormLabel>
               <CFormSelect value={flamability} onChange={(e) => setFlamability(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled>ระดับความไวไฟ</option>
+                <option value="" disabled>Flamability</option>
                 <option value="-">-</option>
                 <option value="ไวไฟน้อย">ไวไฟน้อย</option>
                 <option value="ไวไฟปานกลาง">ไวไฟปานกลาง</option>

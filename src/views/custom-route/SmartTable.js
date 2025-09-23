@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios'
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
@@ -24,6 +24,7 @@ const SmartTable = () => {
   const [routeName, setRouteName] = useState('');
   const [distance, setDistance] = useState('');
   const [users, setUsers] = useState([]);
+  const [exportUsers, setExportUsers] = useState([]);
   const [branchOptions, setBranchOptions] = useState([]);
   const [selectedBranch, setSelectedBranch] = useState('');
   const [isEditing, setIsEditing] = useState(false);
@@ -31,68 +32,71 @@ const SmartTable = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
-const ApiBranch = useSelector((state) => state.ApiBranch)
+  const ApiBranch = useSelector((state) => state.ApiBranch)
 
-useEffect(() => {
+  useEffect(() => {
 
     setBranchOptions([{ label: 'ALL', value: 'ALL' }, ...ApiBranch])
 
-}, [ApiBranch])
+  }, [ApiBranch])
 
-  useEffect(() => {
-  const fetchData = async () => {
+  const handleGenerate = async (page = 1) => {
     try {
       const config = {
         method: 'get',
         maxBodyLength: Infinity,
-        url: 'http://192.168.1.14:3000/api/Route/page',
-        headers: { 
+        url: `/api/Route/page?page=${page}&limit=1000`,
+        headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
         },
         withCredentials: true
       };
 
-      const response = await axios.request(config);
+      const response = await axiosInstance.request(config);
       const apiData = response.data?.data || [];
       console.log("API Data:", apiData);
 
-      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
-      const formatted = apiData.map((item, index) => ({
+      const formatted = apiData.map((item) => ({
         Code: item.Code || '',
         Name: item.Name || '',
-        Distance: item.Distance || '',
+        Distance: item.Distance ?? 0.00,
         Branch_Code: item.Branch_Code || '',
         Branch_Name: item.Branch_Name || '',
         EDIT: '',
       }));
 
-      setUsers(formatted);
+      setUsers(prev => [...prev, ...formatted]);
+
+      if (page < response.data.total_pages) {
+        await handleGenerate(page + 1);
+      }
     } catch (error) {
-      console.error('API fetch error:', error);
+      console.error('Error loading paged data:', error);
     }
   };
 
-  fetchData();
-}, []);
+  useEffect(() => {
+    handleGenerate();  // เรียกใช้เมื่อตอน component mount
+  }, []);
 
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".xlsx,.xls"; // รับไฟล์ Excel
-  
+
     input.onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
-  
+
       const reader = new FileReader();
       reader.onload = (event) => {
         const data = new Uint8Array(event.target.result);
         const workbook = XLSX.read(data, { type: "array" });
-  
+
         const firstSheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[firstSheetName];
-  
+
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' }); // defval: '' ป้องกัน undefined
         // ตรวจสอบว่า jsonData มีโครงสร้างตรงกับ fields ที่ต้องการ
         const formattedData = jsonData.map((row, index) => ({
@@ -103,15 +107,15 @@ useEffect(() => {
           EDIT_BY: row.EDIT_BY || '',
           EDIT: '',
         }));
-  
+
         setUsers(formattedData);
       };
       reader.readAsArrayBuffer(file); // อ่านเป็น binary buffer
     };
-  
+
     input.click();
   };
-  
+
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'ROUTE', key: 'Name', width: 30 },
@@ -123,12 +127,9 @@ useEffect(() => {
     const sheetName = document.querySelector('strong').innerText.trim();
 
     // map users → แปลง Branch code เป็น name
-    const exportData = users.map(user => {
-      const Branch_Name = branchOptions.find(b => b.value === user.Branch_Code)?.label || user.Branch_Code;
-      return {
-        ...user,
-        Branch_Name,
-      };
+    const exportData = exportUsers.map(users => {
+      const { EDIT, ...user } = users;
+      return user;
     });
     exportStyledExcel(exportData, columns, fileName, sheetName);
   }
@@ -153,86 +154,88 @@ useEffect(() => {
     });
   };
 
-const addOrUpdateData = async () => {
-  //if (!deptName.trim()) return;
-  if (!routeName.trim()) {
-    alert("กรุณาระบุเส้นทาง");
-    return;
-  }
-  if (!selectedBranch.trim()) {
-    alert("กรุณาระบุสาขา");
-    return;
-  }
-  if (!distance.trim()){
-    alert("กรุณากรอกระยะทาง")
-  }
-  if (isNaN(distance)) {
-    alert("กรุณากรอกหมายเลขตรงช่องระยะทาง")
-    return;
-  }
-
-  console.log(" ส่งข้อมูล:", {
-  Code: routeCode,
-  Name: routeName,
-  Distance: distance,
-  Branch_Code: selectedBranch,
-  Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-});
-  try {
-    const config = {
-    method: 'post',
-    maxBodyLength: Infinity,
-    url: 'http://192.168.1.14:3000/api/Route',
-    headers: { 
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-    },
-    data:{
-      Code:routeCode,
-      Name:routeName,
-      Distance:distance,
-      Branch_Code: selectedBranch
-    },
-    withCredentials: true
-  };
-  
-  const response = await axios.request(config);
-  const apiData = response.data?.data || {};
-
-  const newUser = {
-    Code: apiData.Code,
-    Name: apiData.Name,
-    Branch_Code: selectedBranch,
-    Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-    Distance: apiData.Distance,
-    EDIT: '',
-  };
-
-  setUsers(prevUsers => {
-    if (isEditing) {
-      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+  const addOrUpdateData = async () => {
+    //if (!deptName.trim()) return;
+    if (!routeName.trim()) {
+      alert("Please enter the route name");
+      return;
     }
-    return [...prevUsers, newUser];
-  });
+    if (!selectedBranch.trim()) {
+      alert("Please select a branch");
+      return;
+    }
+    if (distance === '' || distance === null) {
+      alert("Please enter the distance");
+    }
+    if (isNaN(distance)) {
+      alert("Please enter a valid number for distance (number only)");
+      return;
+    }
 
-  closeModal();
-} catch (error) {
-    console.error("🔴 ERROR:", error.response?.data || error.message);
-    alert(error.response?.data?.Error?.message || "เกิดข้อผิดพลาดในการเพิ่มข้อมูล");
-  }
-};
+    console.log(" ส่งข้อมูล:", {
+      Code: routeCode,
+      Name: routeName,
+      Distance: distance,
+      Branch_Code: selectedBranch,
+      Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+    });
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/Route',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          Code: routeCode,
+          Name: routeName,
+          Distance: distance,
+          Branch_Code: selectedBranch
+        },
+        withCredentials: true
+      };
+
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
+
+      const newUser = {
+        Code: apiData.Code,
+        Name: apiData.Name,
+        Branch_Code: selectedBranch,
+        Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+        Distance: apiData.Distance,
+        EDIT: '',
+      };
+
+      setUsers(prevUsers => {
+        if (isEditing) {
+          return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
+
+      closeModal();
+    } catch (error) {
+      console.error("🔴 ERROR:", error.response?.data || error.message);
+      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+    }
+  };
 
   const openAddModal = () => {
     setDistance('0.00');
     setVisible(true);
   }
-    
+
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setRouteCode(user.Code);
     setRouteName(user.Name);
     setDistance(user.Distance);
-    setSelectedBranch(user.Branch_Code || '');
+
+    const isValidBranch = branchOptions.some(option => option.value === user.Branch_Code);
+    setSelectedBranch(isValidBranch ? user.Branch_Code : '');
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -243,7 +246,7 @@ const addOrUpdateData = async () => {
     setVisible(false);
     setRouteCode('');
     setRouteName('');
-    setSelectedBranch(''); 
+    setSelectedBranch('');
     setDistance('');
     setIsEditing(false);
     setEditingUser(null);
@@ -261,21 +264,22 @@ const addOrUpdateData = async () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <CButton style={{ width: "110px" , backgroundColor: '#daa520' , color: 'white'  }} onClick={handleImport}><CIcon icon={cilInput}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px'}} />Import</CButton>{' '}
-                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+                <CButton style={{ width: "110px", backgroundColor: '#daa520', color: 'white' }} onClick={handleImport}><CIcon icon={cilInput} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Import</CButton>{' '}
+                <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               </div>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPM_Route?.includes('W')) {
                   openAddModal();
                 } else {
-                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
-                  }   
-              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+                  alert('You do not have permission to add information.');
+                }
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}
               setUsersData={setUsers}
+              setExportUsers={setExportUsers}
               openEditModal={openEditModal}
               onDelete={deleteUser}
               currentPage={currentPage}
@@ -299,31 +303,31 @@ const addOrUpdateData = async () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '75px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={routeCode} onChange={(e) => setRouteCode(e.target.value)} style={{ width: '160px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
+              <CFormLabel style={{ width: '75px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={routeCode} onChange={(e) => setRouteCode(e.target.value)} style={{ width: '160px' }} placeholder="Leave blank to auto-generate" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '75px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ROUTE :</CFormLabel>
-              <CFormTextarea value={routeName} onChange={(e) => setRouteName(e.target.value)} style={{ width: '160px' }} placeholder="กรอกเส้นทาง" />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '75px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ROUTE :</CFormLabel>
+              <CFormTextarea value={routeName} onChange={(e) => setRouteName(e.target.value)} style={{ width: '160px' }} placeholder="Enter Route Name" />
             </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
-            <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled={true}>เลือกสาขา</option>
-              {branchOptions.map((branch) => (
-              <option key={branch.value} value={branch.value}>
-                {branch.label}
-              </option>
-              ))}
-            </CFormSelect>
-          </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>Select Branch</option>
+                {branchOptions.map((branch) => (
+                  <option key={branch.value} value={branch.value}>
+                    {branch.label}
+                  </option>
+                ))}
+              </CFormSelect>
+            </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DISTANCE :</CFormLabel>
-              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '160px' }} placeholder="กรอกระยะทาง" />
-              <CFormLabel style={{ width: '35px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>KM</CFormLabel>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DISTANCE :</CFormLabel>
+              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '160px' }} placeholder="Enter Distance(km)" />
+              <CFormLabel style={{ width: '35px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>KM</CFormLabel>
             </div>
           </CForm>
         </CModalBody>

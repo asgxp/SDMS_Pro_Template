@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import axios from 'axios'
+import axiosInstance from '../../../utils/axiosInstance'
 import { useNavigate } from 'react-router-dom'
 import logo from '../../../../src/assets/images/RedSDMS.png'
 import {
@@ -38,26 +38,28 @@ const Login = () => {
     let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'http://192.168.1.14:3000/api/login',
-      headers: { 
-        'Content-Type': 'application/json', 
+      url: '/api/login',
+      headers: {
+        'Content-Type': 'application/json',
       },
-      data : data,
+      data: data,
       withCredentials: true
     };
 
-    axios.request(config)
-    .then((response) => {
-      console.log(response);
-      localStorage.setItem('token', JSON.stringify(response.data.data))
-      localStorage.setItem('auth_token', JSON.stringify(response.data.data.tokenTx))
-      navigate('/dashboard')
-      return
-    })
-    .catch((error) => {
-      console.log(error);
-      setError(error.response.data.Error.message)
-    });
+    axiosInstance.request(config)
+      .then((response) => {
+        console.log(response);
+        console.log(response.data.data.ID);
+        localStorage.setItem('token', JSON.stringify(response.data.data))
+        localStorage.setItem('auth_token', JSON.stringify(response.data.data.token.accessToken))
+        localStorage.removeItem('logout') //ต้องมีบรรทัดนี้ เพื่อ logout ก่อน login
+        navigate('/dashboard')
+        return
+      })
+      .catch((error) => {
+        console.log(error);
+        setError(error.response.data.Error.message)
+      });
 
 
 
@@ -171,7 +173,7 @@ const Login = () => {
     } else {
       setCheckingAuth(false) // เสร็จสิ้นการตรวจสอบ แสดงหน้า Login ได้
     }
-  
+
     // ป้องกันการย้อนกลับไปหน้า login
     window.history.pushState(null, '', window.location.href)
     window.onpopstate = () => {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
@@ -21,7 +21,7 @@ import { useSelector, useDispatch } from 'react-redux'
 const SmartTable = () => {
   const todayNow = new Date();
   const todayMidnight = new Date();
-  todayMidnight.setHours(0,0,0,0)
+  todayMidnight.setHours(0, 0, 0, 0)
 
   const [exportStart, setExportStart] = useState(todayMidnight);
   const [exportEnd, setExportEnd] = useState(todayNow);
@@ -30,49 +30,71 @@ const SmartTable = () => {
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
 
-  const handleGenerate = async () => {
+  const ApiBranch = useSelector((state) => state.ApiBranch)
+
+  const formatNumber = (value) => {
+    const number = parseFloat(value);
+    if (isNaN(number)) return value;
+    return number.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  };
+
+  const handleGenerate = async (page = 1) => {
 
     try {
       const config = {
         method: 'get',
         maxBodyLength: Infinity,
-        url: `http://192.168.1.14:3000/api/JobFueling/page?page=1&limit=1000&TimeStart=${exportStart.toISOString()}&TimeEnd=${exportEnd.toISOString()}`,
-        headers: { 
+        url: `/api/JobFueling/page?InStatusConfirm=C,M&page=${page}&limit=1000&TimeStart=${exportStart.toISOString()}&TimeEnd=${exportEnd.toISOString()}`,
+        headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
         },
         withCredentials: true
       };
 
-      
-
-      const response = await axios.request(config);
+      const response = await axiosInstance.request(config);
       const apiData = response.data?.data || [];
-      console.log(response.data)
-      console.log("API Data:", apiData);
+      // console.log(response.data)
+      // console.log("API Data:", apiData);
       // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
       const formatted = apiData.map((item, index) => ({
         id: item.id,
         Branch_Name: item.Branch_Name || '',
         Emp_Name: item.Emp_Name || '',
         Truck_Name: item.Truck_Name || '',
+        Truck_Branch: ApiBranch.find(itemBranch => itemBranch.value === item.Truck_Branch)?.label || "",
         //Route_Name: item.Route_Name || '',
         StatusNew_Time: item.StatusNew_Time || '',
         Dep_Name: item.Dep_Name || '',
-        TruckType_Name: item.TruckType_Name || '',
+        //TruckType_Name: item.TruckType_Name || '',
+        Dose: item.Dose, //  เพิ่มตรงนี้
+        OperationMode: item.OperationMode, //  เพิ่มตรงนี้
         Route_Name: item.Route_Name || '',
         Price: item.Price,
         Volume: item.Volume,
         Amount: item.Amount,
         MilesBefore: item.MilesBefore,
+        MilesBehind: item.MilesBehind,
         Truck_KMPerLIT: item.Truck_KMPerLIT,
         EDIT: '',
       }));
-      console.log(apiData);
-      
 
-      console.log("formatted:", formatted);
-      setUsers(formatted);
+      if (page === 1) {
+        // ถ้าเป็นหน้าแรก ให้รีเซ็ต users
+        setUsers(formatted);
+      } else {
+        // ถ้าไม่ใช่หน้าแรก ให้เพิ่มข้อมูลใหม่เข้าไป
+        // const existingIds = new Set(users.map(user => user.id));
+        // const newUsers = formatted.filter(user => !existingIds.has(user.id));
+        setUsers(prevUsers => [...prevUsers, ...formatted]);
+      }
+
+      if (page < response.data.total_pages) {
+        await handleGenerate(page + 1); // ถ้ายังมีหน้าถัดไป ให้เรียก handleGenerate อีกครั้ง
+      }
     } catch (error) {
       console.error('API fetch error:', error);
     }
@@ -80,28 +102,93 @@ const SmartTable = () => {
 
   useEffect(() => {
 
-  handleGenerate();
-}, []);
+    handleGenerate();
+  }, []);
+
+  const calcOrderVolume = (item) => {
+    const dose = parseFloat(item.Dose);
+    const price = parseFloat(item.Price);
+    if (!isNaN(dose) && !isNaN(price)) {
+      if (item.OperationMode === 'Amount') {
+        return isNaN(dose / price) ? 'FullTank' : formatNumber(dose / price);
+      } else if (item.OperationMode === 'Volume') {
+        return isNaN(dose) ? 'FullTank' : formatNumber(dose);
+      }
+    }
+    return 'FullTank';
+  };
+
+  const calcOrderAmount = (item) => {
+    const dose = parseFloat(item.Dose);
+    const price = parseFloat(item.Price);
+    if (!isNaN(dose) && !isNaN(price)) {
+      if (item.OperationMode === 'Amount') {
+        return isNaN(dose) ? 'FullTank' : formatNumber(dose);
+      } else if (item.OperationMode === 'Volume') {
+        return isNaN(dose * price) ? 'FullTank' : formatNumber(dose * price);
+      }
+    }
+    return 'FullTank';
+  };
+
+  const calcMileage = (item) => {
+    return parseFloat(item.MilesBehind || 0) - parseFloat(item.MilesBefore || 0);
+  };
+
+  const calcMileageSafe = (item) => {
+    const before = parseFloat(item.MilesBefore);
+    const behind = parseFloat(item.MilesBehind);
+    if (isNaN(before) || isNaN(behind) || behind <= before || before <= 0 || behind <= 0) return '-';
+    return behind - before;
+  };
+
+  const calcFuelConsumption = (item) => {
+    const mileage = calcMileageSafe(item);
+    const volume = parseFloat(item.Volume);
+
+    if (mileage === '-' || isNaN(volume) || volume <= 0) {
+      return '-';
+    }
+
+    return formatNumber(mileage / volume);
+  };
+
+
+
+
   const columns = [
     { header: 'id', key: 'id', width: 25 },
     { header: 'DATE', key: 'StatusNew_Time', width: 25 },
     { header: 'STATION', key: 'Branch_Name', width: 30 },
-    { header: 'EMPLOYEE', key: 'Emp_Name', width: 25 },
-    { header: 'DEPARTMENT', key: 'Dep_Name', width: 20 },
+    { header: 'EMPLOYEE', key: 'Emp_Name', width: 30 },
+    { header: 'EMPLOYEE DEP.', key: 'Dep_Name', width: 20 },
     { header: 'TRUCK', key: 'Truck_Name', width: 15 },
-    { header: 'TYPE', key: 'TruckType_Name', width: 25 },
-    { header: 'MILES(KM)', key: 'MilesBefore', width: 15 },
-    { header: 'RATE(KM/L)', key: 'Truck_KMPerLIT', width: 15 },
-   // { header: 'ROUTE', key: 'Route_Name', width: 35 },
+    // { header: 'TRUCK OWNER', key: 'Dep_Name', width: 20 },
+    //{ header: 'TYPE', key: 'TruckType_Name', width: 25 },
+    { header: 'MILEAGE START(KM)', key: 'MilesBefore', width: 20 },
+    { header: 'MILEAGE END(KM)', key: 'MilesBehind', width: 20 },
+    { header: 'MILEAGE(KM)', key: 'calcMileage', width: 15 },
+    //{ header: 'RATE(KM/L)', key: 'Truck_KMPerLIT', width: 15 },
+    // { header: 'ROUTE', key: 'Route_Name', width: 35 },
     { header: 'PRICE(BAHT/L)', key: 'Price', width: 20 },
+    { header: 'ORDER TYPE', key: 'OperationMode', width: 15 },
+    {
+      header: 'ORDER VOLUME', key: 'OrderVolume', width: 20,
+    },
+    {
+      header: 'ORDER AMOUNT', key: 'OrderAmount', width: 20,
+    },
     { header: 'VOLUME(L)', key: 'Volume', width: 15 },
     { header: 'AMOUNT(BAHT)', key: 'Amount', width: 20 },
+    { header: 'FUEL CONSUMPTION', key: 'FuelConsumption', width: 20 },
   ]
+
+
   const handleExport = async () => {
     const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet(document.querySelector('strong').innerText.trim());
-  
+
     // แถวว่างบนสุด
     worksheet.addRow([
       `Start: ${exportStart ? format(new Date(exportStart), 'yyyy/MM/dd HH:mm:ss') : ''}`,
@@ -109,48 +196,50 @@ const SmartTable = () => {
     ]);
 
     // เพิ่มหัวตารางด้วย manual row
-    const headerRow = worksheet.addRow(columns.map(col => col.header));
+    worksheet.addRow(columns.map(col => col.header));
+
     worksheet.columns = columns.map(col => ({
       key: col.key,
       width: col.width
     }));
-  
+
     const start = exportStart ? new Date(exportStart) : null;
     const end = exportEnd ? new Date(exportEnd) : null;
-  
-    // ฟิลเตอร์ข้อมูลตามช่วงเวลา ถ้าไม่ได้เลือกให้ดึงทั้งหมด
+
+    // ฟิลเตอร์ข้อมูล
     const filteredUsers = users.filter(user => {
       if (!start || !end) return true;
-  
       const nowTime = new Date(user.StatusNew_Time);
-  
-      return (
-        (nowTime >= start && nowTime <= end)
-      );
+      return nowTime >= start && nowTime <= end;
     });
-  
-    [...filteredUsers].forEach(user => {
-      const price = Number(user.Price) || 0;
-      const volume = Number(user.Volume) || 0;
-      const amount = price * volume; // คำนวณ AMOUNT
-      
-      const row = worksheet.addRow([
-        user.id,
-        user.StatusNew_Time,
-        user.Branch_Name,
-        user.Emp_Name,
-        user.Dep_Name,
-        user.Truck_Name,
-        user.TruckType_Name,
-        user.MilesBefore,
-        user.Truck_KMPerLIT,
-       // user.Route_Name,
-        user.Price,
-        user.Volume,
-        amount.toFixed(2) // แสดง AMOUNT เป็นทศนิยม 2 ตำแหน่ง,
-      ]);
+
+    filteredUsers.forEach(user => {
+      const safeMileage = calcMileageSafe(user); // คำนวณแล้ว
+      worksheet.addRow({
+        id: user.id,
+        StatusNew_Time: user.StatusNew_Time ? format(new Date(user.StatusNew_Time), 'yyyy/MM/dd HH:mm:ss') : '',
+        Branch_Name: user.Branch_Name,
+        Emp_Name: user.Emp_Name,
+        Dep_Name: user.Dep_Name,
+        Truck_Name: user.Truck_Name,
+        // Dep_Name: user.Dep_Name,
+        MilesBefore: (parseFloat(user.MilesBefore) > 0) ? user.MilesBefore : '-',
+        MilesBehind: (parseFloat(user.MilesBehind) > 0) ? user.MilesBehind : '-',
+        calcMileage: safeMileage,
+        Price: user.Price,
+        OperationMode: user.OperationMode,
+        OrderVolume: calcOrderVolume(user),
+        OrderAmount: calcOrderAmount(user),
+        Volume: user.Volume?.toFixed(2),
+        Amount: user.Amount?.toFixed(2),
+        FuelConsumption:
+          safeMileage === '-' || !user.Volume || parseFloat(user.Volume) <= 0
+            ? '-'
+            : formatNumber(safeMileage / parseFloat(user.Volume)),
+      });
     });
-  
+
+    // Styling header
     worksheet.getRow(2).eachCell((cell) => {
       cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF225EC4' } };
@@ -162,7 +251,8 @@ const SmartTable = () => {
         right: { style: 'thin' },
       };
     });
-  
+
+    // Styling data rows
     worksheet.eachRow((row, rowNumber) => {
       if (rowNumber <= 2) return;
       row.eachCell((cell) => {
@@ -175,14 +265,14 @@ const SmartTable = () => {
         cell.alignment = { vertical: 'middle', horizontal: 'left' };
       });
     });
-  
+
     const buffer = await workbook.xlsx.writeBuffer();
     saveAs(new Blob([buffer]), fileName);
   };
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-      setUsers(prevUsers => {
+    setUsers(prevUsers => {
       const filteredUsers = prevUsers.filter(user => user.id !== userId);
 
       // คำนวณจำนวนหน้าหลังลบ
@@ -204,16 +294,16 @@ const SmartTable = () => {
   return (
     <CRow>
       <CCol xs={12}>
-        <CCard className="mb-4" style={{ width: '1800px', margin: 'auto' }}>
+        <CCard className="mb-4" style={{ width: '2150px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilFilter} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>FUEL COMSUMPTION REPORT</strong>
           </CCardHeader>
 
           <CCardBody>
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '30px' , marginTop: '10px'  , marginLeft: '-15px'}}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '30px' , fontWeight: '500' }}>DATE RANGE :</CFormLabel>
-              <CDateRangePicker 
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '30px', marginTop: '10px', marginLeft: '-15px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '30px', fontWeight: '500' }}>DATE RANGE :</CFormLabel>
+              <CDateRangePicker
                 startDate={exportStart}
                 endDate={exportEnd}
                 onStartDateChange={(date) => setExportStart(date)}
@@ -225,15 +315,15 @@ const SmartTable = () => {
                 locale="th-TH"
               />
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' , marginLeft: '40px' }}>
-              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
-              <CButton onClick={handleGenerate} style={{ backgroundColor: '#5856D6', width: '120px', marginLeft: '10px' }}
-            >
-              <span style={{ color: '#FF7F00' }}>✚</span>
-              <span className="always-white-text">Generate</span>
-            </CButton>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginLeft: '40px' }}>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton onClick={() => handleGenerate()} style={{ backgroundColor: '#5856D6', width: '120px', marginLeft: '10px' }}
+              >
+                <span style={{ color: '#FF7F00' }}>✚</span>
+                <span className="always-white-text">Generate</span>
+              </CButton>
 
-              {/*<CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span></CButton>*/}
+              {/*<CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span></CButton>*/}
             </div>
             <SmartTableSelectableExample
               usersData={users}
@@ -248,6 +338,6 @@ const SmartTable = () => {
 
     </CRow>
   );
-}; 
+};
 
 export default SmartTable;

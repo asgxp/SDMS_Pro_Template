@@ -1,10 +1,17 @@
-import React, { useState } from 'react';
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
+import React, { useState, useEffect } from 'react';
+import axiosInstance from '../../utils/axiosInstance'
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import { useSelector, useDispatch } from 'react-redux'
 
-const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+const SmartTableSelectableExample = ({
+  usersData,
+  setUsersData,
+  currentPage,
+  setCurrentPage,
+  itemsPerPage, }) => {
   const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -14,101 +21,347 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [nozzleCode, setNozzleCode] = useState('');
   const [nozzleName, setNozzleName] = useState('');
   const [ctlCode, setCtlCode] = useState('');
+  const [controllerOptions, setControllerOptions] = useState([]);
+  const [selectedController, setSelectedController] = useState(null);
   const [fillmode, setFillMode] = useState('');
   const [pump, setPump] = useState('');
   const [nozzat, setNozzAt] = useState('');
   const [authmode, setAuthMode] = useState('');
   const [tank, setTank] = useState('');
-  const [dispenser, setDispenser] = useState('');
-  
+  const [tankOptions, setTankOptions] = useState([]);
+  const [selectedTank, setSelectedTank] = useState('');
+  const [dispenser, setDispenser] = useState('')
+  const [selectedDispenserKey, setSelectedDispenserKey] = useState('');
+  const [dispenserOptions, setDispenserOptions] = useState({});
+  const [selectedDispenser, setSelectedDispenser] = useState(null);
 
-  const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-    setSelected(prevSelected => e.target.checked
-      ? [...prevSelected, code]
-      : prevSelected.filter(itemCode => itemCode !== code)
-    );
-  };
+  const handleControllerChange = async (ctl) => {
+    setSelectedController(ctl);
 
-  const handleDelete = () => {
-    if (userToDelete !== null) {
-      setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
-      closeDeleteModal();
+    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+    try {
+      // โหลด Dispenser ตาม CTL
+      const dispenserRes = await axiosInstance.get("/api/Dispenser/page", {
+        headers: { Authorization: `Bearer ${token}` },
+        withCredentials: true,
+      });
+
+      const rawDispensers = dispenserRes.data.data;
+      const filteredDispenser = rawDispensers.filter(d => d.CTL_Code === ctl.value);
+
+      const groupedDispenser = {};
+      filteredDispenser.forEach((disp, index) => {
+        groupedDispenser[index + 1] = {
+          Dispenser_Code: disp.Code,
+          label: disp.Name,
+        };
+      });
+
+      setDispenserOptions(prev => ({
+        ...prev,
+        [ctl.value]: groupedDispenser
+      }));
+      setSelectedDispenser(null);
+      setSelectedDispenserKey('');
+
+      // โหลด Tank และกรองเฉพาะที่ Branch ตรงกับ CTL
+      const tankRes = await axiosInstance.get("/api/Tank/page", {
+        headers: { Authorization: `Bearer ${token}` },
+        withCredentials: true,
+      });
+
+      const rawTanks = tankRes.data.data;
+      const filteredTanks = rawTanks
+        .filter(t => t.Branch_Code === ctl.Branch_Code)
+        .map(tank => ({
+          label: tank.Name,
+          value: tank.Code,
+        }));
+
+      setTankOptions(filteredTanks);
+      setSelectedTank(''); // reset tank
+    } catch (err) {
+      console.error("โหลดข้อมูล Controller/Dispenser/Tank ไม่ได้", err);
     }
   };
 
-const handleEdit = () => {
-  //ส่วน handle error
-  if (!nozzleCode.trim()) {
-    alert("กรุณากรอก CODE");
-    return;
-  }
-  if (!nozzleName.trim()) {
-    alert("กรุณากรอกชื่อหัวจ่าย");
-    return;
-  }
-  if (!ctlCode.trim()) {
-    alert("กรุณาเลือก CTL");
-    return;
-  }
-  if (!tank.trim()) {
-    alert("กรุณาเลือกแทงค์");
-    return;
-  }
-  if (!dispenser.trim()) {
-    alert("กรุณาเลือกตู้จ่าย");
-    return;
-  }
-  if (!fillmode.trim()) {
-    alert("กรุณาเลือก fill mode");
-    return;
-  }
-  if (!authmode.trim()) {
-    alert("กรุณาเลือก authorize mode");
-    return;
-  }
-  if (!pump.trim()) {
-    alert("กรุณาเลือกมือจ่าย");
-    return;
-  }
-  if (!nozzat.trim()) {
-    alert("กรุณาเลือกราคาที่ใช้");
-    return;
-  }
-  if (userToEdit !== null) {
-      const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, NAME: nozzleName, CODE: nozzleCode , TANK: tank , DISPENSER: dispenser , CTL_CODE: ctlCode , FILL_MODE: fillmode, AUTHORIZE_MODE: authmode , PUMP: pump , NOZZLE_AT: nozzat, } : user
+  /*
+    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
+      setSelected(prevSelected => e.target.checked
+        ? [...prevSelected, code]
+        : prevSelected.filter(itemCode => itemCode !== code)
       );
-      setUsersData(updatedUsers);
-      closeEditModal();
-  }
-};
+    };
+  */
+  const handleDelete = async () => {
+    if (userToDelete !== null) {
+      try {
+        const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+        const controllerCode = usersData.find(u => u.Code === userToDelete)?.CTL_Code;
 
-const openEditModal = (targetUser) => {
-  const permission = user?.LEVEL?.VIPS_Nozzle || '----'; // จาก useAuth()
+        const config = {
+          method: 'delete',
+          maxBodyLength: Infinity,
+          url: `/api/Nozzle/${controllerCode}/${userToDelete}`,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          withCredentials: true,
+        };
 
-  if (permission.includes('E')) {
-    setUserToEdit(targetUser);
-    setNozzleCode(targetUser.CODE);
-    setNozzleName(targetUser.NAME);
-    setCtlCode(targetUser.CTL_CODE || '');
-    setTank(targetUser.TANK);
-    setDispenser(targetUser.DISPENSER || '');
-    setFillMode(targetUser.FILL_MODE || '');
-    setAuthMode(targetUser.AUTHORIZE_MODE || '');
-    setPump(targetUser.PUMP === 'NULL' ? '':targetUser.PUMP);
-    setNozzAt(targetUser.NOZZLE_AT === 'NULL' ? '':targetUser.NOZZLE_AT);
-    setEditModalOpen(true);
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
-  }
+        const response = await axiosInstance.request(config);
+
+        setUsersData((prevUsers) => {
+          const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
+
+          // คำนวณจำนวนหน้าทั้งหมด
+          const totalItems = updatedUsers.length;
+          const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+          // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
+          if (currentPage > totalPages) {
+            setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+          }
+
+          return updatedUsers;
+        });
+
+        closeDeleteModal();
+
+      } catch (error) {
+        console.error("Error deleting nozzle:", error);
+        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+      }
+    }
   };
 
-  const openDeleteModal = (id) => {
+  useEffect(() => {
+    const fetchControllerOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axiosInstance.get("/api/Controller/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(ctl => ({
+          label: ctl.Name,
+          value: ctl.Code,
+          Branch_Code: ctl.Branch_Code,
+        }));
+
+        setControllerOptions(options);
+
+      } catch (err) {
+        console.error("Unable to retrieve Controller data", err);
+      }
+    };
+
+    fetchControllerOptions();
+
+  }, []);
+
+  useEffect(() => {
+    const fetchTankOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axiosInstance.get("/api/Tank/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(tank => ({
+          label: tank.Name,
+          value: tank.Code,
+        }));
+
+        setTankOptions(options);
+
+      } catch (err) {
+        console.error("Unable to retrieve Tank data", err);
+      }
+    };
+
+    fetchTankOptions();
+
+  }, []);
+
+  useEffect(() => {
+    const fetchDispenserOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axiosInstance.get("/api/Dispenser/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        const rawDispensers = response.data.data;
+
+        const groupedByController = {};
+
+        rawDispensers.forEach((disp) => {
+          const controller = disp.CTL_Code;
+
+          if (!groupedByController[controller]) {
+            groupedByController[controller] = [];
+          }
+
+          const key = Object.keys(groupedByController[controller]).length + 1;
+
+          groupedByController[controller][key] = {
+            Dispenser_Code: disp.Code,
+            label: disp.Name,
+          };
+        })
+
+        setDispenserOptions(groupedByController);
+
+      } catch (err) {
+        console.error("Unable to retrieveDispenserได้", err);
+      }
+    };
+
+    fetchDispenserOptions();
+
+  }, []);
+
+  const handleEdit = async () => {
+    //ส่วน handle error
+    /*if (!nozzleCode.trim()) {
+      alert("กรุณากรอก CODE");
+      return;
+    }*/
+    // if (!nozzleCode.trim()) {
+    //   alert("Please enter the nozzle code.");
+    //   return;
+    // }
+    if (!nozzleName.trim()) {
+      alert("Please enter the nozzle name.");
+      return;
+    }
+    if (!selectedController || !selectedController.value?.trim()) {
+      alert("Please select a CTL.");
+      return;
+    }
+    if (!selectedTank?.trim()) {
+      alert("Please select a tank.");
+      return;
+    }
+    if (!selectedDispenser || !selectedDispenser.Dispenser_Code?.trim()) {
+      alert("Please select a dispenser.");
+      return;
+    }
+    if (!fillmode?.trim()) {
+      alert("Please select a fill mode.");
+      return;
+    }
+    if (!authmode?.trim()) {
+      alert("Please select an authorize mode.");
+      return;
+    }
+    if (pump === '' || pump === null) {
+      alert("Please select a fueling handle.");
+      return;
+    }
+    if (nozzat === '' || nozzat === null) {
+      alert("Please select a price setting.");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+      const response = await axiosInstance.patch(
+        `/api/Nozzle/${selectedController?.value}/${userToEdit.Code}`,
+        {
+          //Code: nozzleCode,
+          Name: nozzleName,
+          Tank_Code: selectedTank,
+          //CTL_Code: selectedController.value,
+          Dispenser_Code: selectedDispenser?.Dispenser_Code,
+          PumpId: parseInt(pump),
+          UseNozzleAt: parseInt(nozzat),
+          FillMode: fillmode,
+          AuthorizeMode: authmode,
+          MaxDose: 6,
+          DPPrice: 2,
+          DPVolume: 2,
+          DPAmount: 2,
+          DPTotalVolume: 2,
+          DPTotalAmount: 2,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          withCredentials: true
+        }
+      );
+
+      const updatedItem = response.data?.data;
+
+      const updatedUsers = usersData.map(user =>
+        user.Code === userToEdit.Code
+          ? {
+            ...user,
+            Code: updatedItem.Code,
+            Name: updatedItem.Name,
+            Tank_Code: selectedTank,
+            Tank_Name: tankOptions.find(b => b.value === selectedTank)?.label || '',
+            CTL_Code: updatedItem.CTL_Code,
+            CTL_Name: selectedController?.label || '',
+            Dispenser_Code: updatedItem.Dispenser_Code,
+            Dispenser_Name: selectedDispenser?.label || '',
+            PumpId: updatedItem.PumpId,
+            UseNozzleAt: updatedItem.UseNozzleAt,
+            FillMode: updatedItem.FillMode,
+            AuthorizeMode: updatedItem.AuthorizeMode,
+          }
+          : user
+      );
+
+      setUsersData(updatedUsers);
+      closeEditModal();
+    } catch (error) {
+      console.error("Error updating nozzle:", error);
+      alert("An error occurred while updating the information");
+    }
+  };
+
+  const openEditModal = (targetUser) => {
+    const permission = user?.LEVEL?.VIPS_Nozzle || '----'; // จาก useAuth()
+
+    if (permission.includes('E')) {
+      setUserToEdit(targetUser);
+      setNozzleCode(targetUser.Code);
+      setNozzleName(targetUser.Name);
+      const ctlObj = controllerOptions.find(c => c.value === targetUser.CTL_Code);
+      setSelectedController(ctlObj || '');
+      setSelectedTank(targetUser.Tank_Code || '');
+      setSelectedDispenser(Object.values(dispenserOptions[targetUser.CTL_Code] || {}).find(r => r.Dispenser_Code === targetUser.Dispenser_Code));
+      setFillMode(targetUser.Fill_Mode || 'System');
+      setAuthMode(targetUser.AuthorizeMode || 'AUTO');
+      setPump(targetUser.PumpId ?? 1);
+      setNozzAt(targetUser.UseNozzleAt ?? 1);
+      setEditModalOpen(true);
+    } else {
+      alert("You do not have permission to edit this information");
+    }
+  };
+
+  const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPS_Nozzle?.includes('D')) {
-    setUserToDelete(id);
-    setDeleteModalOpen(true);
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+      setUserToDelete(Code);
+      setDeleteModalOpen(true);
+    } else {
+      alert("You do not have permission to delete information.");
     }
   };
 
@@ -124,36 +377,35 @@ const openEditModal = (targetUser) => {
 
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}{/*
+      {/* แสดง CODE ที่ถูกเลือก */}{/*
        <div style={{ marginBottom: '20px', textAlign: 'left' }}>
         <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
       </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
-          { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
-          { key: 'CODE', label: 'CODE', _style: { width: '80px'} },
-          { key: 'NAME', label: 'NAME', _style: { width: 'auto'} },
-          { key: 'CTL_CODE', label: 'CTL_CODE', _style: { width: '120px'} },
-          { key: 'TANK', label: 'TANK', _style: { width: 'auto'} },
-          { key: 'FILL_MODE', label: 'FILL MODE', _style: { width: '120px'} },
-          { key: 'AUTHORIZE_MODE', label: 'AUTHORIZE MODE', _style: { width: '120px'} },
-          { key: 'PUMP', label: 'PUMP', _style: { width: '100px'} },
-          { key: 'NOZZLE_AT', label: 'NOZZLE AT', _style: { width: '90px'} },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
+          { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
+          { key: 'Code', label: 'CODE', _style: { width: '80px' } },
+          { key: 'Name', label: 'NAME', _style: { width: 'auto' } },
+          { key: 'CTL_Name', label: 'CTL_NAME', _style: { width: '120px' } },
+          { key: 'Tank_Name', label: 'TANK', _style: { width: 'auto' } },
+          { key: 'FillMode', label: 'FILL MODE', _style: { width: '120px' } },
+          { key: 'AuthorizeMode', label: 'AUTHORIZE MODE', _style: { width: '120px' } },
+          { key: 'PumpId', label: 'PUMP', _style: { width: '100px' } },
+          { key: 'UseNozzleAt', label: 'NOZZLE AT', _style: { width: '90px' } },
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         columnFilter
         columnSorter
-        pagination
+        pagination={{
+          activePage: currentPage,
+          onActivePageChange: setCurrentPage,
+          pages: Math.ceil(usersData.length / itemsPerPage),
+        }}
         scopedColumns={{
           select: (item) => (
-            <td>{/*
-              <CFormCheck
-                id={`checkbox${item.id}`}
-                checked={selected.includes(item.CODE)}
-                onChange={(e) => check(e, item.CODE)}
-              />*/}
+            <td>
             </td>
           ),
           EDIT: (item) => (
@@ -161,7 +413,7 @@ const openEditModal = (targetUser) => {
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
               </CButton>
-              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.id)}>
+              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.Code)}>
                 <CIcon icon={cilTrash} size="lg" />
               </CButton>
             </td>
@@ -180,77 +432,84 @@ const openEditModal = (targetUser) => {
         </CModalHeader>
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-            <CFormInput type="text" value={nozzleCode} onChange={(e) => setNozzleCode(e.target.value)} style={{ width: '200px' }}/>
-          </div>
-         
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>NAME :</CFormLabel>
-            <CFormInput type="text" value={nozzleName} onChange={(e) => setNozzleName(e.target.value)} style={{ width: '240px' }}/>
-          </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={nozzleCode} onChange={(e) => setNozzleCode(e.target.value)} style={{ width: '200px' }} readOnly placeholder="Enter Nozzle Code" />
+            </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL Code :</CFormLabel>
-              <CFormSelect value={ctlCode} onChange={(e) => setCtlCode(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled>เลือก CTL</option>
-                <option value='CTL01'>CTL01</option>
-                <option value='CTL02'>CTL02</option>
-                <option value='CTL03'>CTL03</option>
-                <option value='CTL04'>CTL04</option>
-                <option value='CTL05'>CTL05</option>
-                <option value='CTL06'>CTL06</option>
-                <option value='CTL07'>CTL07</option>
-                <option value='CTL08'>CTL08</option>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>NAME :</CFormLabel>
+              <CFormInput type="text" value={nozzleName} onChange={(e) => setNozzleName(e.target.value)} style={{ width: '240px' }} placeholder="Enter Nozzle Name" />
+            </div>
 
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CTL Code :</CFormLabel>
+              <CFormSelect
+                style={{ width: '200px' }}
+                value={selectedController?.value || ''}
+                onChange={(e) => {
+                  const selectedCtl = controllerOptions.find(opt => opt.value === e.target.value);
+                  if (selectedCtl) {
+                    handleControllerChange(selectedCtl); // ดึง dispenser ตาม CTL
+                  }
+                }}
+              >
+                <option value="" disabled>Select Controller</option>
+                {controllerOptions.map((ctl) => (
+                  <option key={ctl.value} value={ctl.value}>{ctl.label}</option>
+                ))}
+              </CFormSelect>
+
+
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TANK :</CFormLabel>
+              <CFormSelect value={selectedTank} onChange={(e) => setSelectedTank(e.target.value)} style={{ width: '240px' }}>
+                <option value="" disabled={true}>Select Tank</option>
+                {tankOptions.map((tank) => (
+                  <option key={tank.value} value={tank.value}>
+                    {tank.label}
+                  </option>
+                ))}
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK :</CFormLabel>
-              <CFormSelect value={tank} onChange={(e) => setTank(e.target.value)} style={{ width: '240px' }}>
-              <option value="" disabled>เลือกแทงค์</option>
-                <option value='แทงค์น้ำมันเบนซิน 95'>แทงค์น้ำมันเบนซิน 95</option>
-                <option value='แทงค์น้ำมันดีเซล'>แทงค์น้ำมันดีเซล</option>
-                <option value='แทงค์น้ำมันแก๊สโซฮอล์ 91'>แทงค์น้ำมันแก๊สโซฮอล์ 91</option>
-                <option value='แทงค์น้ำมันเบนซิน 91'>แทงค์น้ำมันเบนซิน 91</option>
-                <option value='แทงค์น้ำมัน E85'>แทงค์น้ำมัน E85</option>
-                <option value='แทงค์น้ำมันแก๊สโซฮอล์ E20'>แทงค์น้ำมันแก๊สโซฮอล์ E20</option>
-                <option value='แทงค์น้ำมันเบนซิน 95 สำรอง'>แทงค์น้ำมันเบนซิน 95 สำรอง</option>
-                <option value='แทงค์น้ำมันแก๊สโซฮอล์ 95'>แทงค์น้ำมันแก๊สโซฮอล์ 95</option>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DISPENSER :</CFormLabel>
+              <CFormSelect
+                style={{ width: '200px' }}
+                value={selectedDispenserKey || ''}
+                onChange={(e) => {
+                  const selected = dispenserOptions[selectedController?.value]?.[e.target.value];
+                  setSelectedDispenser(selected);
+                  setSelectedDispenserKey(e.target.value);
+                }}
+              >
+                <option value="" disabled>Select Dispenser</option>
+                {Object.entries(dispenserOptions[selectedController?.value] || {}).map(([key, dispenser]) => (
+                  <option key={key} value={key}>
+                    {dispenser.label}
+                  </option>
+                ))}
               </CFormSelect>
+
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DISPENSER :</CFormLabel>
-              <CFormSelect value={dispenser} onChange={(e) => setDispenser(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled>เลือกตู้จ่าย</option>
-                <option value='DISPENSER#1'>DISPENSER#1</option>
-                <option value='DISPENSER#2'>DISPENSER#2</option>
-                <option value='DISPENSER#3'>DISPENSER#3</option>
-                <option value='DISPENSER#4'>DISPENSER#4</option>
-                <option value='DISPENSER#5'>DISPENSER#5</option>
-                <option value='DISPENSER#6'>DISPENSER#6</option>
-                <option value='DISPENSER#7'>DISPENSER#7</option>
-                <option value='DISPENSER#8'>DISPENSER#8</option>
-              </CFormSelect>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FILL_MODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FILL_MODE :</CFormLabel>
               <CFormSelect value={fillmode} onChange={(e) => setFillMode(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled>เลือก FILL_MODE</option>
-                <option value="VOLUME">VOLUME</option>
-                <option value="AMOUNT">AMOUNT</option>
-                <option value="SYSTEM">SYSTEM</option>
+                <option value="" disabled>Select FILL_MODE</option>
+                <option value="Volume">VOLUME</option>
+                <option value="Amount">AMOUNT</option>
+                <option value="System">SYSTEM</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>AUTH_MODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>AUTH_MODE :</CFormLabel>
               <CFormSelect value={authmode} onChange={(e) => setAuthMode(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled>เลือก AUTH_MODE</option>
+                <option value="" disabled>Select AUTH_MODE</option>
                 <option value="IDLE">IDLE</option>
                 <option value="AUTO">AUTO</option>
                 <option value="NOZZLE">NOZZLE</option>
@@ -258,10 +517,10 @@ const openEditModal = (targetUser) => {
               </CFormSelect>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PUMP_ID :</CFormLabel>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PUMP_ID :</CFormLabel>
               <CFormSelect value={pump} onChange={(e) => setPump(e.target.value)} style={{ width: '200px' }} >
-              <option value="" disabled>เลือก PumpId</option>
+                <option value="" disabled>Select PumpID</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="3">3</option>
@@ -280,20 +539,22 @@ const openEditModal = (targetUser) => {
                 <option value="16">16</option>
               </CFormSelect>
             </div>
-          
 
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>NOZZLE_AT :</CFormLabel>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>NOZZLE_AT :</CFormLabel>
               <CFormSelect value={nozzat} onChange={(e) => setNozzAt(e.target.value)} style={{ width: '200px' }} >
-              <option value="" disabled>Nozzle-At</option>
+                <option value="" disabled>Select Nozzle-At</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="3">3</option>
                 <option value="4">4</option>
                 <option value="5">5</option>
-                <option value="6">6</option>  
+                <option value="6">6</option>
               </CFormSelect>
             </div>
+
+
           </CForm>
         </CModalBody>
         <CModalFooter>
@@ -307,15 +568,15 @@ const openEditModal = (targetUser) => {
       </CModal>
 
       <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
-        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
-          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE NOZZLE</CModalTitle>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>DELETE NOZZLE</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
-            <CIcon icon={cilX} size = "lg" />
+            <CIcon icon={cilX} size="lg" />
           </CButton>
         </CModalHeader>
-        <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
+        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>Are you sure you want to remove this record?</CModalBody>
         <CModalFooter>
-          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9' , color: '#dc3545'}}>
+          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }}>
             <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={handleDelete}>

@@ -1,129 +1,319 @@
+// export default AppHeaderDropdownNotif
 import React, { useEffect, useState } from 'react'
+import axiosInstance from '../../utils/axiosInstance'
+import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import {
-  CBadge,
-  CDropdown,
-  CDropdownHeader,
-  CDropdownItem,
-  CDropdownMenu,
-  CDropdownToggle,
+    CBadge,
+    CDropdown,
+    CDropdownHeader,
+    CDropdownItem,
+    CDropdownMenu,
+    CDropdownToggle,
+    CModal,
+    CModalHeader,
+    CModalTitle,
+    CModalBody,
+    CModalFooter,
+    CButton,
+    CForm,
+    CFormInput,
+    CFormLabel
 } from '@coreui/react-pro'
 import CIcon from '@coreui/icons-react'
-import { cilBell } from '@coreui/icons'
+import { cilBell, cilX } from '@coreui/icons'
 
 // ดึงข้อมูลจำลอง
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+import usersData from './_data'
 
 const AppHeaderDropdownNotif = () => {
-  const { t } = useTranslation()
-  const [alerts, setAlerts] = useState([])
 
-  // ฟังก์ชันเช็กว่ามี Alert หรือ Alarm
-  const checkAlerts = () => {
-    const newAlerts = usersData.filter(item => {
-      const oilLevel = parseFloat(item.OILL)
-      const waterLevel = parseFloat(item.WATERL)
-      const highAlarm = parseFloat(item.HIGHALARM)
-      const highAlert = parseFloat(item.HIGHALERT)
-      const lowAlarm = parseFloat(item.LOWALARM)
-      const waterHighAlarm = parseFloat(item.WHIGHALARM)
+    const { t } = useTranslation()
+    const [alerts, setAlerts] = useState([])
 
-      // กรองเฉพาะกรณีที่มีการเตือน
-      return (
-        oilLevel >= highAlarm || // น้ำมันถึง High Alarm
-        oilLevel >= highAlert || // น้ำมันถึง High Alert
-        oilLevel <= lowAlarm ||  // น้ำมันต่ำกว่า Low Alarm
-        waterLevel >= waterHighAlarm // น้ำสูงถึง Water High Alarm
-      )
-    }).map(item => {
-      const oilLevel = parseFloat(item.OILL)
-      const waterLevel = parseFloat(item.WATERL)
-      const highAlarm = parseFloat(item.HIGHALARM)
-      const highAlert = parseFloat(item.HIGHALERT)
-      const lowAlarm = parseFloat(item.LOWALARM)
-      const waterHighAlarm = parseFloat(item.WHIGHALARM)
 
-      const alertMessages = []
-      const showOil = oilLevel >= highAlarm || oilLevel >= highAlert || oilLevel <= lowAlarm 
-      const showWater = waterLevel >= waterHighAlarm
 
-      // แสดงข้อความเตือนเฉพาะน้ำมันถ้ามี
-      if (showOil) {
-        if (oilLevel >= highAlarm) {
-          alertMessages.push('High Alarm (Oil)');
-        } else if (oilLevel >= highAlert) {
-          alertMessages.push('High Alert (Oil)');
+    const ApiAlerts = useSelector((state) => state.Alerts)
+
+    const checkAlerts = (data) => {
+        if (!data || data.length === 0) {
+            setAlerts([])
+            return
         }
-      
-        if (oilLevel <= lowAlarm) {
-          alertMessages.push('Low Alarm (Oil)');
+        // ApiAlerts
+        const newAlerts = data
+            .map(item => {
+                if (item.alert === 'Tank') {
+                    const alertMessages = []
+
+                    if (item.StatusOilwarn === 4) {
+                        alertMessages.push('- Low Alert (Oil)')
+                    } else if (item.StatusOilwarn === 3) {
+                        alertMessages.push('- High Alert (Oil)')
+                    } else if (item.StatusOilwarn === 2) {
+                        alertMessages.push('- High Alarm (Oil)')
+                    }
+
+                    if (item.StatusWaterwarn === 2) {
+                        alertMessages.push('- High Alarm (Water)')
+                    }
+
+                    return {
+                        alert: 'Tank',
+                        BRANCH: item.Branch_Name || 'Branch not specified',
+                        TANK: ['OFFLINE', 'NO CONTROLLER CONNECTION', 'NO Probe'].includes(item.ProbeStatus)
+                            ? ['OFFLINE', 'NO CONTROLLER CONNECTION'].includes(item.ProbeStatus)
+                                ? 'TANK: ' + (item.Tank_Name || 'Tank not specified') + ' (' + 'OFFLINE' + ')'
+                                : 'TANK: ' + (item.Tank_Name || 'Tank not specified') + ' (' + 'MANUAL' + ')'
+                            : 'TANK: ' + (item.Tank_Name || 'Tank not specified'),
+                        alertMessages: alertMessages,
+                        StatusOilwarn: item.StatusOilwarn,
+                        StatusWaterwarn: item.StatusWaterwarn,
+                        OILL: item.ProbeStatus === "NO Probe" ? item.SystemVolume : item.OilL || '',
+                        WATERL: item.WaterL || '',
+                    }
+                } else {
+                    return {
+                        alert: 'Approve',
+                        BRANCH: 'Branch: ' + item.Branch_Name,
+                        emp: 'Driver: ' + item.Emp_Name,
+                        truck: 'TruckNum: ' + item.Truck_Name,
+                        alertMessages: [],
+                        Emp_Name: item.Emp_Name,
+                        Truck_Name: item.Truck_Name,
+                        ProbeStatus: item.ProbeStatus,
+                        OilL: item.OilL || '',
+                        SystemVolume: item.SystemVolume,
+                        Miles: item.Miles,
+                        Tank_Name: item.Tank_Name,
+                        FuelGrade_Name: item.FuelGrade_Name,
+                        Dispenser_Name: item.Dispenser_Name,
+                        Nozzles_Name: item.Nozzles_Name,
+                        OperationMode: item.OperationMode,
+                        Price: item.Price,
+                        Dose: item.Dose,
+                        ID: item.ID
+                    }
+                }
+
+            })
+            .filter(item => item !== null)
+
+
+        setAlerts(newAlerts.slice(0, 20))
+    }
+
+    useEffect(() => {
+        checkAlerts(ApiAlerts)
+    }, [ApiAlerts])
+
+    const addOrUpdateData = async () => {
+        console.log(' Save button clicked'); // ตรวจว่า function ถูกเรียกหรือไม่*/
+        try {
+            const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+            const response = await axiosInstance.patch(
+                `/api/JobFueling/AdminConfirm`,
+                {
+                    ID: selectedAlert?.ID,
+                    Confirm: "true"
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    withCredentials: true
+                }
+            );
+            setVisibleModal(false);
+        } catch (error) {
+            console.log("ID", selectedAlert?.ID)
+            console.error("Comfirm Error:", error);
+            alert("An error occurred while confirming the job");
         }
-      }
+    };
 
-      // แสดงข้อความเตือนเฉพาะน้ำถ้ามี
-      if (showWater) {
-        if (waterLevel >= waterHighAlarm) alertMessages.push('High Alarm (Water)')
-      }
-
-      // กำหนดให้แสดงผลเฉพาะค่าว่ามีการเตือนหรือไม่
-      if (alertMessages.length > 0) {
-        return { 
-          ...item, 
-          alertMessages: alertMessages.join(', ')  // แสดงสถานะที่เตือน
+    const cancelData = async () => {
+        console.log(' Cancel button clicked'); // ตรวจว่า function ถูกเรียกหรือไม่*/
+        try {
+            const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+            const response = await axiosInstance.patch(
+                `/api/JobFueling/AdminConfirm`,
+                {
+                    ID: selectedAlert?.ID,
+                    Confirm: "false"
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    withCredentials: true
+                }
+            );
+            setVisibleModal(false);
+        } catch (error) {
+            console.log("ID", selectedAlert?.ID)
+            console.error("Cancel Error:", error);
+            alert("An error occurred while cancelling the job");
         }
-      }
-      return null
-    }).filter(item => item !== null) // กรองเอาเฉพาะที่มีการเตือน
-    setAlerts(newAlerts.slice(0, 20))
-  }
+    };
 
-  useEffect(() => {
-    checkAlerts() // เรียกทันทีรอบแรก
+    const [visibleModal, setVisibleModal] = useState(false)
+    const [selectedAlert, setSelectedAlert] = useState(null)
 
-    const interval = setInterval(() => {
-      checkAlerts()
-    }, 60000) // 60,000ms = 1 นาที
 
-    return () => clearInterval(interval) // ล้าง interval ตอน unmount
-  }, [])
+    return (
+        <>
+            <CDropdown variant="nav-item" alignment="end">
+                <CDropdownToggle caret={false}>
+                    <CIcon icon={cilBell} size="lg" className="my-1 mx-2" />
+                    {alerts.length > 0 && (
+                        <CBadge
+                            shape="rounded-pill"
+                            color="danger-gradient"
+                            className="position-absolute top-0 end-0"
+                        >
+                            {alerts.length}
+                        </CBadge>
+                    )}
+                </CDropdownToggle>
+                <CDropdownMenu className="pt-0" placement="bottom-end" style={{ minWidth: '300px', maxHeight: '400px', overflowY: 'auto' }}>
+                    <CDropdownHeader className="bg-body-secondary text-body-secondary fw-semibold rounded-top mb-2">
+                        {t('notificationsCounter', { counter: alerts.length })}
+                    </CDropdownHeader>
+                    {alerts.map((item, index) => (
+                        <CDropdownItem
+                            key={index}
+                            onClick={() => {
+                                console.log("Clicked alert:", item)
+                                if (item.alert === 'Approve') {
 
-  return (
-    <CDropdown variant="nav-item" alignment="end">
-      <CDropdownToggle caret={false}>
-        <CIcon icon={cilBell} size="lg" className="my-1 mx-2" />
-        {alerts.length > 0 && (
-          <CBadge
-            shape="rounded-pill"
-            color="danger-gradient"
-            className="position-absolute top-0 end-0"
-          >
-            {alerts.length}
-          </CBadge>
-        )}
-      </CDropdownToggle>
-      <CDropdownMenu className="pt-0"  style={{ maxHeight: '300px', overflowY: 'auto' }}>
-        <CDropdownHeader className="bg-body-secondary text-body-secondary fw-semibold rounded-top mb-2">
-          {t('notificationsCounter', { counter: alerts.length })}
-        </CDropdownHeader>
-        {alerts.length > 0 ? (
-          alerts.map((item, index) => (
-            <CDropdownItem key={index}>
-              🚨 {item.BRANCH} - {item.TANK} 
-              {item.alertMessages && (
-                <div>{item.alertMessages}</div> // แสดงข้อความเตือนที่กรองมาแล้ว
-              )}
-              {item.alertMessages.includes('Oil') && ` (OIL: ${item.OILL}L)`} {/* แสดงน้ำมันถ้ามีเตือน */}
-              {item.alertMessages.includes('Water') && ` (WATER: ${item.WATERL}L)`} {/* แสดงน้ำถ้ามีเตือน */}
-            </CDropdownItem>
-          ))
-        ) : (
-          <CDropdownItem className="text-center text-muted">
-            {t('noNewNotifications')}
-          </CDropdownItem>
-        )}
-      </CDropdownMenu>
-    </CDropdown>
-  )
+                                    setSelectedAlert(item)
+                                    setVisibleModal(true)
+                                }
+                            }}
+                        >
+                            {item.alert === 'Approve' ? '🚨' : '⚠️'}{item.BRANCH}
+                            {item.emp && <div >{item.emp}</div>}
+                            {item.truck && <div >{item.truck}</div>}
+                            {item.TANK && <div >{item.TANK}</div>}
+
+                            {item.alertMessages.map((Messagesitem, Messagesindex) => {
+                                return <div key={Messagesindex}>{Messagesitem}</div>
+                            })}
+                            {item.StatusOilwarn > 1 ? <div>{`(OIL: ${item.OILL}L)`}</div> : ''}
+                            {item.StatusWaterwarn > 1 ? <div>{` (WATER: ${item.WATERL}L)`}</div> : ''}
+                            <hr />
+                        </CDropdownItem>
+                    ))}
+
+                </CDropdownMenu>
+            </CDropdown>
+
+            <CModal visible={visibleModal} onClose={() => setVisibleModal(false)} size='lg'>
+                <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
+                    <CModalTitle style={{ fontSize: '17px', flex: 1 }}>FUELING APPROVE</CModalTitle>
+                    <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={() => setVisibleModal(false)}>
+                        <CIcon icon={cilX} style={{ fontSize: '17px' }} />
+                    </CButton>
+                </CModalHeader>
+                <CModalBody>
+                    <CForm>
+                        <div className="row row-cols-1 row-cols-lg-2 g-3">
+                            {/* NAME */}
+                            <div className="col">
+                                <div className="d-flex align-items-center mb-2">
+                                    <CFormLabel style={{ width: '180px', fontWeight: 500, marginBottom: 0 }}>NAME :</CFormLabel>
+                                    <CFormInput value={selectedAlert?.Emp_Name || ''} readOnly className="w-100" />
+                                </div>
+                            </div>
+
+                            {/* TRUCK */}
+                            <div className="col">
+                                <div className="d-flex align-items-center mb-2">
+                                    <CFormLabel style={{ width: '180px', fontWeight: 500, marginBottom: 0 }}>TRUCK :</CFormLabel>
+                                    <CFormInput value={selectedAlert?.Truck_Name || ''} readOnly className="w-100" />
+                                </div>
+                            </div>
+
+                            {/* ORDER VOLUME */}
+                            <div className="col">
+                                <div className="d-flex align-items-center mb-2">
+                                    <CFormLabel style={{ width: '180px', fontWeight: 500, marginBottom: 0 }}>ORDER VOL(L) :</CFormLabel>
+                                    <CFormInput
+                                        value={selectedAlert?.OperationMode !== 'FullTank'
+                                            ? selectedAlert?.OperationMode === 'Volume'
+                                                ? selectedAlert?.Dose ?? ''
+                                                : (selectedAlert?.Dose ?? 0) / (selectedAlert?.Price ?? 1).toFixed(2)
+                                            : "FullTank"
+                                        }
+                                        // value={selectedAlert?.Dose ?? ''}
+                                        readOnly
+                                        className="w-100"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* MILEAGE */}
+                            <div className="col">
+                                <div className="d-flex align-items-center mb-2">
+                                    <CFormLabel style={{ width: '180px', fontWeight: 500, marginBottom: 0 }}>MILEAGE :</CFormLabel>
+                                    <CFormInput value={selectedAlert?.Miles || ''} readOnly className="w-100" />
+
+                                </div>
+                            </div>
+
+                            {/* TANK */}
+                            <div className="col">
+                                <div className="d-flex align-items-center mb-2">
+                                    <CFormLabel style={{ width: '180px', fontWeight: 500, marginBottom: 0 }}>TANK :</CFormLabel>
+                                    <CFormInput value={selectedAlert?.Tank_Name || ''} readOnly className="w-100" />
+                                    {/* "TANK 1: ดีเซล" */}
+                                </div>
+                            </div>
+
+                            {/* FUEL */}
+                            <div className="col">
+                                <div className="d-flex align-items-center mb-2">
+                                    <CFormLabel style={{ width: '180px', fontWeight: 500, marginBottom: 0 }}>FUEL :</CFormLabel>
+                                    <CFormInput value={selectedAlert?.FuelGrade_Name || ''} readOnly className="w-100" />
+                                </div>
+                            </div>
+
+                            {/* DISP./NOZZ. */}
+                            <div className="col">
+                                <div className="d-flex align-items-center mb-2">
+                                    <CFormLabel style={{ width: '180px', fontWeight: 500, marginBottom: 0 }}>DISP./NOZZ. :</CFormLabel>
+                                    <CFormInput value={selectedAlert?.Dispenser_Name + '/' + selectedAlert?.Nozzles_Name || ''} readOnly className="w-100" />
+                                </div>
+                            </div>
+
+                            {/* OIL LEVEL */}
+                            <div className="col">
+                                <div className="d-flex align-items-center mb-2">
+                                    <CFormLabel style={{ width: '180px', fontWeight: 500, marginBottom: 0 }}>OIL LEVEL(L) :</CFormLabel>
+                                    <CFormInput
+                                        value={(selectedAlert?.ProbeStatus === 'NO Probe' ? selectedAlert?.SystemVolume : selectedAlert?.OilL)
+                                        }
+                                        readOnly
+                                        className="w-100"
+                                    />
+
+                                </div>
+                            </div>
+                        </div>
+                    </CForm>
+
+                </CModalBody>
+                <CModalFooter>
+                    <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={cancelData}>Cancel</CButton>
+                    <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>Confirm</CButton>
+                </CModalFooter>
+            </CModal >
+        </>
+    )
 }
 
 export default AppHeaderDropdownNotif
+

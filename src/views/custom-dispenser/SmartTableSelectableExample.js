@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect} from '@coreui/react-pro';
+import axiosInstance from '../../utils/axiosInstance'
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 
-const SmartTableSelectableExample = ({   
+const SmartTableSelectableExample = ({
   usersData,
   setUsersData,
   currentPage,
@@ -32,53 +32,53 @@ const SmartTableSelectableExample = ({
 */
 
   const handleDelete = async () => {
-   if (userToDelete !== null) {
-    try {
-      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+    if (userToDelete !== null) {
+      try {
+        const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
-      const config = {
-        method: 'delete',
-        maxBodyLength: Infinity,
-        url: `http://192.168.1.14:3000/api/Dispenser/${selectedController}/${userToDelete}`,
-        headers: { 
-          'Content-Type': 'application/json', 
-          Authorization: `Bearer ${token}`,
-        },
-        withCredentials: true,
-      };
+        const config = {
+          method: 'delete',
+          maxBodyLength: Infinity,
+          url: `/api/Dispenser/${selectedController}/${userToDelete}`,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          withCredentials: true,
+        };
 
-      const response = await axios.request(config);
+        const response = await axiosInstance.request(config);
 
-      setUsersData((prevUsers) => {
-        const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
+        setUsersData((prevUsers) => {
+          const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
 
-        // คำนวณจำนวนหน้าทั้งหมด
-        const totalItems = updatedUsers.length;
-        const totalPages = Math.ceil(totalItems / itemsPerPage);
+          // คำนวณจำนวนหน้าทั้งหมด
+          const totalItems = updatedUsers.length;
+          const totalPages = Math.ceil(totalItems / itemsPerPage);
 
-        // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
-        if (currentPage > totalPages) {
-          setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
-        }
+          // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
+          if (currentPage > totalPages) {
+            setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+          }
 
-        return updatedUsers;
-      });
+          return updatedUsers;
+        });
 
-      closeDeleteModal();
+        closeDeleteModal();
 
-    } catch (error) {
-      console.error("Error deleting dispenser:", error);
-      alert(error?.response?.data?.Error?.message || "เกิดข้อผิดพลาดขณะลบข้อมูล");
+      } catch (error) {
+        console.error("Error deleting dispenser:", error);
+        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+      }
     }
-  }
   };
 
-    useEffect(() => {
+  useEffect(() => {
     const fetchControllerOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
       try {
-        const response = await axios.get("http://192.168.1.14:3000/api/Controller/page", {
+        const response = await axiosInstance.get("/api/Controller/page", {
           headers: { Authorization: `Bearer ${token}` },
           withCredentials: true,
         });
@@ -92,7 +92,7 @@ const SmartTableSelectableExample = ({
         setControllerOptions(options);
 
       } catch (err) {
-        console.error("ไม่สามารถดึงข้อมูลControllerได้", err);
+        console.error("Unable to retrieve Controller data", err);
       }
     };
 
@@ -100,46 +100,46 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
-const handleEdit = async () => {
-  //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-  if (!dispCode.trim()) {
-    alert("กรุณากรอก CODE");
-    return;
-  }
-  if (!selectedController.trim()) {
-    alert("กรุณาเลือก CTL");
-    return;
-  }
-  if (!dispName.trim()) {
-    alert("กรุณากรอกชื่อตู้จ่าย");
-    return;
-  }
-  
-  try {
-    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-    const response = await axios.patch(
-      `http://192.168.1.14:3000/api/Dispenser/${selectedController}/${userToEdit.Code}`,
-      {
-        //Code: dispCode,
-        Name: dispName,
-        CTL_Code: selectedController
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
+  const handleEdit = async () => {
+    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+    // if (!dispCode.trim()) {
+    //   alert("Please enter the dispenser code.");
+    //   return;
+    // }
+    if (!selectedController.trim()) {
+      alert("Please select a controller.");
+      return;
+    }
+    if (!dispName.trim()) {
+      alert("Please enter the dispenser name.");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+      const response = await axiosInstance.patch(
+        `/api/Dispenser/${selectedController}/${userToEdit.Code}`,
+        {
+          //Code: dispCode,
+          Name: dispName,
+          CTL_Code: selectedController
         },
-        withCredentials: true
-      }
-    );
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          withCredentials: true
+        }
+      );
 
       console.log("PATCH response:", response.data);
 
-    const updatedItem = response.data?.data;
+      const updatedItem = response.data?.data;
 
-    const updatedUsers = usersData.map(user =>
-      user.Code === userToEdit.Code
-        ? {
+      const updatedUsers = usersData.map(user =>
+        user.Code === userToEdit.Code
+          ? {
             ...user,
             Code: updatedItem.Code,
             Name: updatedItem.Name,
@@ -148,38 +148,38 @@ const handleEdit = async () => {
             Update_Time: updatedItem.Update_Time ? new Date(updatedItem.Update_Time).toLocaleDateString('en-GB') : '',
             Update_User: updatedItem.Update_User
           }
-        : user
-    );
+          : user
+      );
 
-    setUsersData(updatedUsers);
-    closeEditModal();
-  } catch (error) {
-    console.error("Error updating dispenser:", error);
-    alert("เกิดข้อผิดพลาดขณะอัปเดตข้อมูล");
-  }
-};
+      setUsersData(updatedUsers);
+      closeEditModal();
+    } catch (error) {
+      console.error("Error updating dispenser:", error);
+      alert("An error occurred while updating the information");
+    }
+  };
 
-const openEditModal = (targetUser) => {
-  const permission = user?.LEVEL?.VIPS_Dispenser || '----'; // จาก useAuth()
+  const openEditModal = (targetUser) => {
+    const permission = user?.LEVEL?.VIPS_Dispenser || '----'; // จาก useAuth()
 
-  if (permission.includes('E')) {
-    setUserToEdit(targetUser);
-    setDispCode(targetUser.Code);
-    setDispName(targetUser.Name);
-    setSelectedController(targetUser.CTL_Code || '');
-    setEditModalOpen(true);
-    
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
-  }
+    if (permission.includes('E')) {
+      setUserToEdit(targetUser);
+      setDispCode(targetUser.Code);
+      setDispName(targetUser.Name);
+      setSelectedController(targetUser.CTL_Code || '');
+      setEditModalOpen(true);
+
+    } else {
+      alert("You do not have permission to edit this information");
+    }
   };
 
   const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPS_Dispenser?.includes('D')) {
-    setUserToDelete(Code);
-    setDeleteModalOpen(true);
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+      setUserToDelete(Code);
+      setDeleteModalOpen(true);
+    } else {
+      alert("You do not have permission to delete information.");
     }
   };
 
@@ -195,19 +195,19 @@ const openEditModal = (targetUser) => {
 
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}{/*
+      {/* แสดง CODE ที่ถูกเลือก */}{/*
        <div style={{ marginBottom: '20px', textAlign: 'left' }}>
         <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
       </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
-          { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
-          { key: 'Code', label: 'CODE', _style: { width: '80px'} },
-          { key: 'Name', label: 'DISPENSER', _style: { width: '150px'} },
-          { key: 'Update_Time', label: 'DATE', _style: { width: '150px'} },
-          { key: 'Update_User', label: 'EDIT_BY', _style: { width: '130px'} },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
+          { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
+          { key: 'Code', label: 'CODE', _style: { width: '80px' } },
+          { key: 'Name', label: 'DISPENSER', _style: { width: '150px' } },
+          { key: 'Update_Time', label: 'DATE', _style: { width: '150px' } },
+          { key: 'Update_User', label: 'EDIT_BY', _style: { width: '130px' } },
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
         columnFilter
@@ -245,25 +245,27 @@ const openEditModal = (targetUser) => {
         </CModalHeader>
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-            <CFormInput type="text" value={dispCode} onChange={(e) => setDispCode(e.target.value)} style={{ width: '200px' }} readOnly/>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL CODE :</CFormLabel>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={dispCode} onChange={(e) => setDispCode(e.target.value)} style={{ width: '200px' }} readOnly placeholder="Enter Dispenser Code" />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CTL CODE :</CFormLabel>
               <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>เลือก Controller</option>
+                <option value="" disabled={true}>Select Controller</option>
                 {controllerOptions.map((controller) => (
-                <option key={controller.value} value={controller.value}>
-                  {controller.label}
-                </option>
+                  <option key={controller.value} value={controller.value}>
+                    {controller.label}
+                  </option>
                 ))}
               </CFormSelect>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DISPENSER :</CFormLabel>
-            <CFormInput type="text" value={dispName} onChange={(e) => setDispName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อตู้จ่าย" />
-          </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DISPENSER :</CFormLabel>
+              <CFormInput type="text" value={dispName} onChange={(e) => setDispName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Dispenser Name" />
+            </div>
           </CForm>
         </CModalBody>
         <CModalFooter>
@@ -277,15 +279,15 @@ const openEditModal = (targetUser) => {
       </CModal>
 
       <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
-        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
-          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE DISPENSER</CModalTitle>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>DELETE DISPENSER</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
-            <CIcon icon={cilX} size = "lg" />
+            <CIcon icon={cilX} size="lg" />
           </CButton>
         </CModalHeader>
-        <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
+        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>Are you sure you want to remove this record?</CModalBody>
         <CModalFooter>
-          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9' , color: '#dc3545'}}>
+          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }}>
             <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={handleDelete}>

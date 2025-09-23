@@ -235,7 +235,7 @@ const routes = [
   { path: '/custom-fuelname', name: 'FuelName Smart Table', element: <ProtectedRoute element={CUS_FuelName} permissionCode="VIPS_FuelGrade" /> },
   { path: '/custom-tank', name: 'Tank Smart Table', element: <ProtectedRoute element={CUS_Tank} permissionCode="VIPS_Tank" /> },
   { path: '/custom-nozzle', name: 'Nozzle Smart Table', element: <ProtectedRoute element={CUS_Nozzle} permissionCode="VIPS_Nozzle" /> },
-  { path: '/custom-user', name: 'User Smart Table', element: <ProtectedRoute element={CUS_User} permissionCode="MA_USER" />},
+  { path: '/custom-user', name: 'User Smart Table', element: <ProtectedRoute element={CUS_User} permissionCode="MA_USER" /> },
   { path: '/custom-branch', name: 'Branch Smart Table', element: <ProtectedRoute element={CUS_Branch} permissionCode="VIPM_Branch" /> },
   { path: '/custom-price', name: 'Price Smart Table', element: <ProtectedRoute element={CUS_Price} permissionCode="VIPT_UnitPrice" /> },
   { path: '/custom-stockadjustment', name: 'StockAdjustment Smart Table', element: <ProtectedRoute element={CUS_StockAdjustment} permissionCode="VIPT_AdjustOil" /> },
@@ -243,13 +243,13 @@ const routes = [
   { path: '/custom-consumption', name: 'Consumption Smart Table', element: <ProtectedRoute element={CUS_Consumption} permissionCode="VIPT_JobFueling" /> },
   { path: '/custom-fuelloading', name: 'Fuelloading Smart Table', element: <ProtectedRoute element={CUS_Fuelloading} permissionCode="VIPT_ReceivingOil" /> },
   { path: '/custom-fuelreport', name: 'Fuelreport Smart Table', element: <ProtectedRoute element={CUS_Fuelreport} permissionCode="VIPT_ReceivingOil" /> },
-  { path: '/custom-manual', name: 'Manual Smart Table', element: <ProtectedRoute element={CUS_Manual} permissionCode="VIPT_JobAssignment" /> },
+  { path: '/custom-manual', name: 'Manual Smart Table', element: <ProtectedRoute element={CUS_Manual} permissionCode="VIPT_JobFueling_Manual" /> },
   { path: '/custom-setting', name: 'Setting Smart Table', element: <ProtectedRoute element={CUS_Setting} permissionCode="Setting_System" /> },
   { path: '/custom-jobassignment', name: 'JobAssignment Smart Table', element: <ProtectedRoute element={CUS_JobAssignment} permissionCode="VIPT_JobAssignment" /> },
   { path: '/custom-level', name: 'Level Smart Table', element: <ProtectedRoute element={CUS_Level} permissionCode="MA_LEVEL" /> },
   { path: '/custom-fuellevel', name: 'FuelLevel Smart Table', element: <ProtectedRoute element={CUS_FuelLevel} permissionCode="VIPT_Probe" /> },
-  { path: '/custom-realtime', name: 'Realtime Smart Table', element: <CUS_Realtime/> },
-  { path: '/custom-profile', name: 'Profile Smart Table', element: <CUS_Profile/> },
+  { path: '/custom-realtime', name: 'Realtime Smart Table', element: <CUS_Realtime /> },
+  { path: '/custom-profile', name: 'Profile Smart Table', element: <CUS_Profile /> },
 ]
 
 export default routes

@@ -1,4 +1,4 @@
-import AppAside from './AppAside'
+// import AppAside from './AppAside'
 import AppBreadcrumb from './AppBreadcrumb'
 import AppContent from './AppContent'
 import AppFooter from './AppFooter'
@@ -11,7 +11,7 @@ import DocsLink from './DocsLink'
 import ProBadge from './ProBadge'
 
 export {
-  AppAside,
+  // AppAside,
   AppBreadcrumb,
   AppContent,
   AppFooter,

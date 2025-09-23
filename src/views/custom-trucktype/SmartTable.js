@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios'
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect
@@ -26,55 +26,55 @@ const SmartTable = () => {
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
   useEffect(() => {
-  const fetchData = async () => {
-    try {
-      const config = {
-        method: 'get',
-        maxBodyLength: Infinity,
-        url: 'http://192.168.1.14:3000/api/TruckType/page',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-        },
-        withCredentials: true
-      };
+    const fetchData = async () => {
+      try {
+        const config = {
+          method: 'get',
+          maxBodyLength: Infinity,
+          url: '/api/TruckType/page',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+          },
+          withCredentials: true
+        };
 
-      const response = await axios.request(config);
-      const apiData = response.data?.data || [];
+        const response = await axiosInstance.request(config);
+        const apiData = response.data?.data || [];
 
-      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
-      const formatted = apiData.map((item, index) => ({
-        Code: item.Code || '',
-        Name: item.Name || '',
-        EDIT: '',
-      }));
+        // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+        const formatted = apiData.map((item, index) => ({
+          Code: item.Code || '',
+          Name: item.Name || '',
+          EDIT: '',
+        }));
 
-      setUsers(formatted);
-    } catch (error) {
-      console.error('API fetch error:', error);
-    }
-  };
+        setUsers(formatted);
+      } catch (error) {
+        console.error('API fetch error:', error);
+      }
+    };
 
-  fetchData();
-}, []);
+    fetchData();
+  }, []);
 
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".xlsx,.xls"; // รับไฟล์ Excel
-  
+
     input.onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
-  
+
       const reader = new FileReader();
       reader.onload = (event) => {
         const data = new Uint8Array(event.target.result);
         const workbook = XLSX.read(data, { type: "array" });
-  
+
         const firstSheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[firstSheetName];
-  
+
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' }); // defval: '' ป้องกัน undefined
         // ตรวจสอบว่า jsonData มีโครงสร้างตรงกับ fields ที่ต้องการ
         const formattedData = jsonData.map((row, index) => ({
@@ -85,15 +85,15 @@ const SmartTable = () => {
           EDIT_BY: row.EDIT_BY || '',
           EDIT: '',
         }));
-  
+
         setUsers(formattedData);
       };
       reader.readAsArrayBuffer(file); // อ่านเป็น binary buffer
     };
-  
+
     input.click();
   };
-  
+
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'TYPE', key: 'Name', width: 20 },
@@ -134,48 +134,48 @@ const getNextCode = () => {
   return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
 };
 */
-const addOrUpdateData = async () => {
-  //if (!deptName.trim()) return;
-  if (!trucktypeName.trim()) {
-    alert("กรุณากำหนดชนิดรถ");
-    return;
-  }
-  
-  const config = {
-    method: 'post',
-    maxBodyLength: Infinity,
-    url: 'http://192.168.1.14:3000/api/TruckType',
-    headers: { 
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-    },
-    data:{
-      Code:trucktypeCode,
-      Name:trucktypeName
-    },
-    withCredentials: true
-  };
-
-  const response = await axios.request(config);
-  const apiData = response.data?.data || {};
-  
-
-  const newUser = {
-    Code: apiData.Code,
-    Name: apiData.Name,
-    EDIT: '',
-  };
-
-  setUsers(prevUsers => {
-    if (isEditing) {
-      
-      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+  const addOrUpdateData = async () => {
+    //if (!deptName.trim()) return;
+    if (!trucktypeName.trim()) {
+      alert("Please Enter the Truck Type");
+      return;
     }
-    return [...prevUsers, newUser];
-  });
 
-  closeModal();
-};
+    const config = {
+      method: 'post',
+      maxBodyLength: Infinity,
+      url: '/api/TruckType',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+      },
+      data: {
+        Code: trucktypeCode,
+        Name: trucktypeName
+      },
+      withCredentials: true
+    };
+
+    const response = await axiosInstance.request(config);
+    const apiData = response.data?.data || {};
+
+
+    const newUser = {
+      Code: apiData.Code,
+      Name: apiData.Name,
+      EDIT: '',
+    };
+
+    setUsers(prevUsers => {
+      if (isEditing) {
+
+        return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+      }
+      return [...prevUsers, newUser];
+    });
+
+    closeModal();
+  };
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
@@ -207,16 +207,16 @@ const addOrUpdateData = async () => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <CButton style={{ width: "110px" , backgroundColor: '#daa520' , color: 'white'  }} onClick={handleImport}><CIcon icon={cilInput}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px'}} />Import</CButton>{' '}
-                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+                <CButton style={{ width: "110px", backgroundColor: '#daa520', color: 'white' }} onClick={handleImport}><CIcon icon={cilInput} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Import</CButton>{' '}
+                <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               </div>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPM_TruckType?.includes('W')) {
                   setVisible(true);
                 } else {
-                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
-                  }   
-              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+                  alert('You do not have permission to add information.');
+                }
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -245,13 +245,13 @@ const addOrUpdateData = async () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={trucktypeCode} onChange={(e) => setTruckTypeCode(e.target.value)} style={{ width: '200px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={trucktypeCode} onChange={(e) => setTruckTypeCode(e.target.value)} style={{ width: '200px' }} placeholder="Leave blank to auto-generate" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TYPE :</CFormLabel>
-              <CFormInput type="text" value={trucktypeName} onChange={(e) => setTruckTypeName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อประเภทรถ" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TYPE :</CFormLabel>
+              <CFormInput type="text" value={trucktypeName} onChange={(e) => setTruckTypeName(e.target.value)} style={{ width: '200px' }} placeholder="Enter truck type name" />
             </div>
 
           </CForm>

@@ -1,28 +1,46 @@
 import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux'
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea, CDateRangePicker, CTimePicker 
+  CFormTextarea, CDateRangePicker, CTimePicker
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilCheckAlt, cilPaintBucket } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+import { cilX, cilCheckAlt, cilPaintBucket, cilPrint } from '@coreui/icons';
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { faLessThanEqual } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import { format, parse } from 'date-fns';
+import { format, max, parse } from 'date-fns';
+import { exportStyledExcel } from '../../utils/exportExcel'
+import ExcelJS from 'exceljs';
+import { saveAs } from 'file-saver';
 
 
 const SmartTable = () => {
+  const todayNow = new Date();
+  const todayMidnight = new Date();
+  todayMidnight.setHours(0, 0, 0, 0)
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
-  const [loadCode, setLoadCode] = useState('');
-  const [branch, setBranch] = useState('');
-  const [tank, setTank] = useState('');
-  const [fuel, setFuel] = useState('');
-  const [supplier, setSupplier] = useState('');
+  const [loadId, setLoadId] = useState('');
+  //const [branch, setBranch] = useState('');
+  const [branchOptions, setBranchOptions] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState(null);
+  //const [tank, setTank] = useState('');
+  const [tankOptions, setTankOptions] = useState([]);
+  const [selectedTank, setSelectedTank] = useState(null);
+  //const [fuel, setFuel] = useState('');
+  const [fuelOptions, setFuelOptions] = useState([]);
+  const [selectedFuel, setSelectedFuel] = useState(null);
+  //const [supplier, setSupplier] = useState('');
+  const [supplierOptions, setSupplierOptions] = useState([]);
+  const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [dateStart, setDateStart] = useState('');
   const [dateEnd, setDateEnd] = useState('');
+  const [exportStart, setExportStart] = useState(todayMidnight);
+  const [exportEnd, setExportEnd] = useState(todayNow);
   const [volume, setVolume] = useState('');
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('')
@@ -30,39 +48,244 @@ const SmartTable = () => {
   const [volEnd, setVolEnd] = useState('')
   const [actualVol, setActualVol] = useState('');
   const [diff, setDiff] = useState('');
-  const [users, setUsers] = useState(usersData);
+  const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
   const formatNumber = (value) => {
-  const number = parseFloat(value);
-  if (isNaN(number)) return value;
-  return number.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+    const number = parseFloat(value);
+    if (isNaN(number)) return value;
+    return number.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   };
 
-  const branchList = [
-    "สาขาปตท.สุขุมวิท",
-    "สาขาบางจาก เพลินจิต",
-    "สาขาเชลล์ สีลม",
-    "สาขาเอสโซ่ พระราม9",
-    "สาขาคาลเท็กซ์ เจริญกรุง",
+  const columns = [
+    //{ header: 'CODE', key: 'Code', width: 25 },
+    { header: 'DATE START', key: 'TimeStart', width: 25 },
+    { header: 'DATE END', key: 'TimeEnd', width: 25 },
+    { header: 'BRANCH', key: 'Branch_Name', width: 30 },
+    { header: 'TANK', key: 'Tank_Name', width: 30 },
+    { header: 'SUPPLIER', key: 'Supplier_Name', width: 30 },
+    { header: 'VOL START(L)', key: 'VolumeStart', width: 20 },
+    { header: 'VOL END(L)', key: 'VolumeEnd', width: 15 },
+    { header: 'ACTUAL VOL(L)', key: 'RefuelingVolume', width: 20 },
+    { header: 'ORDER VOL(L)', key: 'Volume', width: 20 },
+    { header: 'DIFF(L)', key: 'DiffVolume', width: 15 },
   ]
 
-  branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
 
-  // ฟังก์ชันลบข้อมูล
+  const ApiBranch = useSelector((state) => state.ApiBranch)
+
+  useEffect(() => {
+
+    setBranchOptions(ApiBranch)
+
+  }, [ApiBranch])
+
+  const handleBranchChange = async (branch) => {
+    setSelectedBranch(branch);
+    setSelectedTank(null);
+    setSelectedFuel(null);
+    setSelectedSupplier(null);
+    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+    try {
+      const tankRes = await axiosInstance.get("/api/Tank/page", {
+        headers: { Authorization: `Bearer ${token}` },
+        withCredentials: true,
+      });
+
+      const supplierRes = await axiosInstance.get("/api/Supplier/page", {
+        headers: { Authorization: `Bearer ${token}` },
+        withCredentials: true,
+      });
+
+      const filteredTank = tankRes.data.data.filter(tank => tank.Branch_Code === branch.value);
+
+      // map dropdown
+      const tankOptions = filteredTank.map(tank => ({
+        label: tank.Name,
+        value: tank.Code,
+        FuelGrade_Code: tank.FuelGrade_Code,
+        FuelGrade_Name: tank.FuelGrade_Name,
+      }));
+
+      const allSuppliers = supplierRes.data.data;
+
+      const filteredSupplier = allSuppliers.filter(supplier =>
+        supplier.Branch_Code === branch.value || supplier.Branch_Code === 'ALL'
+      );
+
+      const supplierOptions = filteredSupplier.map(supplier => ({
+        label: supplier.Name,
+        value: supplier.Code
+      }))
+
+      setTankOptions(tankOptions);
+      setSupplierOptions(supplierOptions);
+    } catch (error) {
+      console.error("Error loading tanks or suppliers:", error);
+    }
+  };
+
+  const handleTankChange = (e) => {
+    const selectedTankCode = e.target.value;
+    setSelectedTank(selectedTankCode);
+
+    const selected = tankOptions.find(t => t.value === selectedTankCode);
+    if (selected) {
+      setSelectedFuel({
+        label: selected.FuelGrade_Name,
+        value: selected.FuelGrade_Code,
+      });
+    } else {
+      setSelectedFuel(null);
+    }
+  };
+
+  const handleGenerate = async (page = 1) => {
+    try {
+      const config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: `/api/ReceivingOil/page?page=${page}&limit=1000&`,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        withCredentials: true
+      };
+
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || [];
+
+      const formatted = apiData.map((item) => ({
+        id: item.id || '',
+        Branch_Code: item.Branch_Code || '',
+        Branch_Name: item.Branch_Name || '',
+        Tank_Code: item.Tank_Code || '',
+        Tank_Name: item.Tank_Name || '',
+        FuelGrade_Code: item.FuelGrade_Code || '',
+        FuelGrade_Name: item.FuelGrade_Name || '',
+        Supplier_Code: item.Supplier_Code || '',
+        Supplier_Name: item.Supplier_Name || '',
+        Volume: item.Volume ?? null,
+        Price: item.Price ?? null,
+        VolumeStart: item.VolumeStart ?? null,
+        VolumeEnd: item.VolumeEnd ?? null,
+        TimeStart: item.TimeStart || '',
+        TimeEnd: item.TimeEnd || '',
+        RefuelingVolume: item.RefuelingVolume ?? null,
+        DiffVolume: item.DiffVolume ?? null,
+        Description: item.Description || '',
+        EDIT: '',
+      }));
+
+      setUsers(prev => [...prev, ...formatted]);
+
+      if (page < response.data.total_pages) {
+        await handleGenerate(page + 1);
+      }
+    } catch (error) {
+      console.error('Error loading paged data:', error);
+    }
+  };
+
+  useEffect(() => {
+    handleGenerate();  // เรียกใช้เมื่อตอน component mount
+  }, []);
+
+
+  const formatDateTime = (date) => {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  };
+
+  const fetchVolumeFromProbe = async (branchCode, tankCode, time) => {
+    if (!branchCode || !tankCode || !time) return -9999;
+
+    const formattedTime = formatDateTime(time);
+    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+    try {
+      const res = await axiosInstance.get(`/api/Probe/page`, {
+        params: {
+          Branch_Code: branchCode,
+          Tank_Code: tankCode,
+          Time: formattedTime, // หรือเปลี่ยนเป็น TimeFrom / TimeTo แล้วให้ backend between
+          ReceivingOil: 'Y'
+        },
+        headers: { Authorization: `Bearer ${token}` },
+        withCredentials: true,
+      });
+      console.log("fetchVolumeFromProbe params:", {
+        branchCode,
+        tankCode,
+        formattedTime
+      });
+
+      console.log("fetchVolumeFromProbe response:", res.data);
+
+      return res.data?.data?.[0]?.OilL ?? -9999;
+
+    } catch (err) {
+      console.error("fetchVolumeFromProbe error:", err);
+      return -9999;
+    }
+  };
+
+
+  useEffect(() => {
+    const fetchBothVolumes = async () => {
+      const startVol = await fetchVolumeFromProbe(selectedBranch?.value, selectedTank, dateStart);
+      const endVol = await fetchVolumeFromProbe(selectedBranch?.value, selectedTank, dateEnd);
+
+      setVolStart(startVol);
+      setVolEnd(endVol);
+    };
+
+    if (selectedBranch && selectedTank && dateStart && dateEnd) {
+      fetchBothVolumes();
+    }
+  }, [selectedBranch, selectedTank, dateStart, dateEnd]);
+
+
+
+
+  const handleExport = () => {
+    const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
+    const sheetName = document.querySelector('strong').innerText.trim();
+    exportStyledExcel(users, columns, fileName, sheetName);
+  }
+
   const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+    setUsers(prevUsers => {
+      const filteredUsers = prevUsers.filter(user => user.id !== userId);
+
+      // คำนวณจำนวนหน้าหลังลบ
+      const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
+
+      // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+      setCurrentPage((prevPage) => {
+        if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+          return prevPage - 1;
+        }
+        return prevPage;
+      });
+
+      return filteredUsers;
+    });
   };
 
   useEffect(() => {
     if (volStart && volEnd && !isNaN(volStart) && !isNaN(volEnd)) {
       const calculatedActualVol = parseFloat(volEnd) - parseFloat(volStart);
       setActualVol(calculatedActualVol.toFixed(2)); // คำนวณ actual_vol และปรับเป็นทศนิยม 2 ตำแหน่ง
-  
+
       if (volume && !isNaN(volume)) {
         const calculatedDiff = parseFloat(volume) - calculatedActualVol;
         setDiff(calculatedDiff.toFixed(2)); // คำนวณ diff แล้วอัปเดตค่า
@@ -73,129 +296,220 @@ const SmartTable = () => {
       setActualVol('');
       setDiff('');
     }
-  }, [volStart, volEnd, volume]); 
-  const getNextCode = () => {
-    // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-    const lastCode = users
-      .map(user => parseInt(user.CODE, 10))
-      .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-      .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
-  
-    return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-  };
+  }, [volStart, volEnd, volume]);
 
-const addOrUpdateData = () => {
-  const newCode = loadCode.trim() ? loadCode : getNextCode();
+  const addOrUpdateData = async () => {
+    //const newCode = loadCode.trim() ? loadCode : getNextCode();
 
-  if (!tank.trim()) {
-    alert("กรุณาเลือกแทงค์");
-    return;
-  }
-  if (!supplier.trim()) {
-    alert("กรุณาเลือก Supplier");
-    return;
-  }
-  if (!volume.trim()) {
-    alert("กรุณากรอกปริมาณน้ำมันที่ลง");
-    return;
-  }
-  if (isNaN(volume)) {
-    alert("กรุณากรอกปริมาณน้ำมันเป็นตัวเลข");
-    return;
-  }
-  if (!price.trim()) {
-    alert("กรุณากรอกราคาน้ำมัน");
-    return;
-  }
-  if (isNaN(price)) {
-    alert("กรุณากรอกราคาน้ำมันเป็นตัวเลข");
-    return;
-  }
-
-  const actualVol = parseFloat(volEnd) - parseFloat(volStart) 
-  const diff = parseFloat(volume) - parseFloat(actualVol) 
-  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-  const formatDateTime = (date) => {
-    if (!date) return ''; // ตรวจสอบว่า date เป็นค่าที่ถูกต้องหรือไม่
-
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0'); // เดือนเริ่มต้นที่ 0
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0'); 
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const seconds = String(date.getSeconds()).padStart(2, '0');
-
-    return`${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
-};
-  const newUser = {
-    id: newId,
-    CODE: newCode,
-    BRANCH: branch,
-    TANK: tank,
-    FUEL: fuel,
-    SUPPLIER: supplier,
-    START: formatDateTime(dateStart), 
-    END: formatDateTime(dateEnd),
-    VOLUME: volume,
-    PRICE: price,
-    DESCRIPTION: description,
-    VOL_START: volStart,
-    VOL_END: volEnd,
-    ACTUAL_VOL: actualVol,
-    DIFF_VOL: diff,
-    EDIT: '',
-  };
-  
-  setUsers(prevUsers => {
-    if (isEditing) {
-      return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+    if (!selectedBranch) {
+      alert("Please select a branch.");
+      return;
     }
-    return [...prevUsers, newUser];
-  });
+    if (!selectedTank) {
+      alert("Please select a tank.");
+      return;
+    }
+    if (!selectedSupplier || !selectedSupplier.value || !selectedSupplier.value.trim()) {
+      alert("Please select a supplier.");
+      return;
+    }
+    if (volume === '' || volume === null) {
+      alert("Please enter the fuel volume.");
+      return;
+    }
+    if (isNaN(volume)) {
+      alert("Please enter the fuel volume in numbers only.");
+      return;
+    }
+    if (price === '' || price === null) {
+      alert("Please enter the fuel price.");
+      return;
+    }
+    if (isNaN(price)) {
+      alert("Please enter the fuel price in numbers only.");
+      return;
+    }
+    if (!dateStart || !dateEnd) {
+      alert("Please select a date range.");
+      return;
+    }
 
-  closeModal();
-};
+
+    // if (!selectedBranch) {
+    //   alert("กรุณาSelect Branch");
+    //   return;
+    // }
+    // if (!selectedTank) {
+    //   alert("กรุณาSelect Tank");
+    //   return;
+    // }
+    // if (!selectedSupplier || !selectedSupplier.value || !selectedSupplier.value.trim()) {
+    //   alert("กรุณาเลือก Supplier");
+    //   return;
+    // }
+    // if (volume === '' || volume === null) {
+    //   alert("กรุณากรอกปริมาณน้ำมันที่ลง");
+    //   return;
+    // }
+    // if (isNaN(volume)) {
+    //   alert("กรุณากรอกปริมาณน้ำมันเป็นตัวเลข");
+    //   return;
+    // }
+    // if (price === '' || price === null) {
+    //   alert("กรุณากรอกราคาน้ำมัน");
+    //   return;
+    // }
+    // if (isNaN(price)) {
+    //   alert("กรุณากรอกราคาน้ำมันเป็นตัวเลข");
+    //   return;
+    // }
+    // if (!dateStart || !dateEnd) {
+    //   alert("กรุณาเลือกช่วงเวลา");
+    //   return;
+    // }
+
+    const actualVol = parseFloat(volEnd) - parseFloat(volStart)
+    const diff = parseFloat(volume) - parseFloat(actualVol)
+    const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+    const formatDateForApi = (date) => {
+      if (!date) return ''; // ตรวจสอบว่า date เป็นค่าที่ถูกต้องหรือไม่
+
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0'); // เดือนเริ่มต้นที่ 0
+      const day = String(date.getDate()).padStart(2, '0');
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      const seconds = String(date.getSeconds()).padStart(2, '0');
+
+      return `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
+    };
+
+    const tankObj = tankOptions.find(t => t.value === selectedTank); // selectedTank คือ string
+    console.log(" ส่งข้อมูล:", {
+      id: loadId,
+      Branch_Code: selectedBranch?.value,
+      Tank_Code: selectedTank,
+      Supplier_Code: selectedSupplier?.value,
+      FuelGrade_Code: tankObj?.FuelGrade_Code,
+      TimeStart: formatDateForApi(dateStart),
+      TimeEnd: formatDateForApi(dateEnd),
+      VolumeStart: volStart ?? null,
+      VolumeEnd: volEnd ?? null,
+      Volume: volume,
+      Price: price,
+      RefuelingVolume: actualVol,
+      DiffVolume: diff,
+      Description: description,
+    });
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/ReceivingOil',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          id: loadId,
+          Branch_Code: selectedBranch?.value,
+          Tank_Code: selectedTank,
+          Supplier_Code: selectedSupplier?.value,
+          FuelGrade_Code: tankObj?.FuelGrade_Code,
+          TimeStart: formatDateForApi(dateStart),
+          TimeEnd: formatDateForApi(dateEnd),
+          VolumeStart: volStart ?? null,
+          VolumeEnd: volEnd ?? null,
+          Volume: volume,
+          Price: price,
+          RefuelingVolume: actualVol,
+          DiffVolume: diff,
+          Description: description,
+        },
+        withCredentials: true
+      };
+
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
+
+      const newUser = {
+        id: apiData.id,
+        Branch_Code: apiData.Branch_Code,
+        Branch_Name: branchOptions.find(b => b.value === apiData.Branch_Code)?.label || '',
+        Tank_Code: apiData.Tank_Code,
+        Tank_Name: tankOptions.find(tank => tank.value === apiData.Tank_Code)?.label || '',
+        Supplier_Code: apiData.Supplier_Code,
+        Supplier_Name: supplierOptions.find(sup => sup.value === apiData.Supplier_Code)?.label || '',
+        FuelGrade_Code: apiData.FuelGrade_Code,
+        FuelGrade_Name: fuelOptions.find(d => d.value === apiData.FuelGrade_Code)?.label || '',
+        VolumeStart: apiData.VolumeStart ?? null,
+        VolumeEnd: apiData.VolumeEnd ?? null,
+        TimeStart: apiData.TimeStart,
+        TimeEnd: apiData.TimeEnd,
+        Volume: apiData.Volume ?? null,
+        Price: apiData.Price ?? null,
+        Description: apiData.Description ?? '',
+        RefuelingVolume: apiData.RefuelingVolume ?? null,
+        DiffVolume: apiData.DiffVolume ?? null,
+        EDIT: '',
+      };
+
+      setUsers(prevUsers => {
+        if (isEditing) {
+          return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
+
+      closeModal();
+    } catch (error) {
+      console.error(" ERROR:", error.response?.data || error.message);
+      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+    }
+  };
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setLoadCode(user.CODE);
-    setBranch(user.BRANCH || '')
-    setTank(user.TANK || '');
-    setFuel(user.FUEL);
-    setSupplier(user.SUPPLIER || '');
-    setDateStart(user.START ? new Date(user.START.replace(/,/g, 'T')) : '');
-    setDateEnd(user.END? new Date(user.END.replace(/,/g, 'T')) : '')
-    setVolume(user.VOLUME);
-    setPrice(user.PRICE)
-    setDescription(user.DESCRIPTION)
-    setVolStart(user.VOL_START)
-    setVolEnd(user.VOL_END)
-    setActualVol(user.ACTUAL_VOL);
-    setDiff(user.DIFF_VOL);
+    setLoadId(user.id);
+    setSelectedBranch(user.Branch_Code || '');
+    setSelectedTank(user.Tank_Code || '');
+    setSelectedFuel(user.FuelGrade_Code || '');
+    setSelectedSupplier(user.Supplier || '');
+    setDateStart(user.TimeStart ? parseApiDateTime(user.TimeStart) : '');
+    setDateEnd(user.TimeEnd ? parseApiDateTime(user.TimeEnd) : '');
+    setVolume(user.Volume != null ? String(user.Volume) : '');
+    setPrice(user.Price != null ? String(user.Price) : '');
+    setDescription(user.Description ?? '');
+    setVolStart(user.VolumeStart ?? '');
+    setVolEnd(user.VolumeEnd ?? '');
+    setActualVol(user.RefuelingVolume ?? '');
+    setDiff(user.DiffVolume ?? '');
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
   };
 
+
   // ปิด modal
   const closeModal = () => {
     setVisible(false);
-    setLoadCode('');
-    setBranch('')
-    setTank('');
-    setFuel('');
-    setSupplier('');
+    setLoadId('');
+    setSelectedBranch('');
+    setSelectedTank('');
+    setSelectedFuel('');
+    setSelectedSupplier('');
     setDateStart('');
-    setDateEnd('')
+    setDateEnd('');
     setVolume('');
-    setPrice('')
-    setDescription('')
-    setVolStart('')
-    setVolEnd('')
+    setPrice('');
+    setDescription('');
+    setVolStart('');
+    setVolEnd('');
     setActualVol('');
     setDiff('');
     setIsEditing(false);
     setEditingUser(null);
   };
+
 
   return (
     <CRow>
@@ -207,14 +521,15 @@ const addOrUpdateData = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPT_ReceivingOil?.includes('W')) {
                   setVisible(true);
                 } else {
-                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
-                  }   
-              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+                  alert('You do not have permission to add information.');
+                }//คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -222,6 +537,10 @@ const addOrUpdateData = () => {
               setUsersData={setUsers}
               openEditModal={openEditModal}
               onDelete={deleteUser}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              key={users.length}
             />
           </CCardBody>
         </CCard>
@@ -239,66 +558,70 @@ const addOrUpdateData = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกสาขา</option>
-                {branchList.map((branchName) => (
-                  <option key={branchName} value={branchName}>{branchName}</option>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormSelect
+                style={{ width: '200px' }}
+                value={selectedBranch?.value || ''}
+                onChange={(e) => {
+                  const selectedBranch = branchOptions.find(opt => opt.value === e.target.value);
+                  if (selectedBranch) {
+                    handleBranchChange(selectedBranch); // ดึง dispenser ตาม CTL
+                  }
+                }}
+              >
+                <option value="" disabled>Select Branch</option>
+                {branchOptions.map((branch) => (
+                  <option key={branch.value} value={branch.value}>{branch.label}</option>
                 ))}
               </CFormSelect>
-              <CFormLabel style={{ width: '88px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK :</CFormLabel>
-              <CFormSelect value={tank} onChange={(e) => setTank(e.target.value)} style={{ width: '280px', marginRight: '-20px'  }} disabled={!branch}>
-                <option value="" disabled>เลือก TANK</option>
-                  <option value="แทงค์น้ำมันเบนซิน 95">แทงค์น้ำมันเบนซิน 95</option>
-                  <option value="แทงค์น้ำมันดีเซล">แทงค์น้ำมันดีเซล</option>
-                  <option value="แทงค์น้ำมันแก๊สโซฮอล์ 91">แทงค์น้ำมันแก๊สโซฮอล์ 91</option>
-                  <option value="แทงค์น้ำมันเบนซิน 91">แทงค์น้ำมันเบนซิน 91</option>
-                  <option value="แทงค์น้ำมัน E85">แทงค์น้ำมัน E85</option>
-                  <option value="แทงค์น้ำมันแก๊สโซฮอล์ E20">แทงค์น้ำมันแก๊สโซฮอล์ E20</option>
-                  <option value="แทงค์น้ำมันแก๊สโซฮอล์ 95">แทงค์น้ำมันแก๊สโซฮอล์ 95</option>
-                  <option value="แทงค์น้ำมัน E20">แทงค์น้ำมัน E20</option>
-                  <option value="แทงค์น้ำมันดีเซล B20">แทงค์น้ำมันดีเซล B20</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              <CFormLabel style={{ width: '68px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TANK :</CFormLabel>
+              <CFormSelect value={selectedTank || ''} onChange={handleTankChange} style={{ width: '278px', marginLeft: '0px' }} disabled={!selectedBranch} placeholder='Select Tank'>
+                <option value="" disabled={true}>Select Tank</option>
+                {tankOptions.map((tank) => (
+                  <option key={tank.value} value={tank.value}>
+                    {tank.label}
+                  </option>
+                ))}
               </CFormSelect>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>SUPPLIER :</CFormLabel>
-              <CFormSelect value={supplier} onChange={(e) => setSupplier(e.target.value)} style={{ width: '200px', marginRight: '-20px'  }}>
-                <option value="" disabled>เลือก Supplier</option>
-                  <option value="บริษัท เอ บี ซี จำกัด">บริษัท เอ บี ซี จำกัด</option>
-                  <option value="บริษัท ไทยรุ่งเรือง">บริษัท ไทยรุ่งเรือง</option>
-                  <option value="บริษัท xyz Ltd.">บริษัท xyz Ltd.</option>
-                  <option value="หจก. สมชายค้าไม้">หจก. สมชายค้าไม้</option>
-                  <option value="บริษัท รุ่งอรุณ จำกัด">บริษัท รุ่งอรุณ จำกัด</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>SUPPLIER :</CFormLabel>
+              <CFormSelect
+                value={selectedSupplier?.value || ''}
+                onChange={(e) => {
+                  const supplier = supplierOptions.find(opt => opt.value === e.target.value);
+                  setSelectedSupplier(supplier || null);
+                }}
+                style={{ width: '200px', marginRight: '-20px' }}
+              >
+                <option value="" disabled>Select Supplier</option>
+                {supplierOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
               </CFormSelect>
-              <CFormLabel style={{ width: '85px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL :</CFormLabel>
-              <CFormSelect value={fuel} onChange={(e) => setFuel(e.target.value)} style={{ width: '285px', marginRight: '-20px'  }} disabled={true}>
-                <option value="" disabled>เลือกน้ำมัน</option>
-                  <option value="น้ำมันเบนซิน 95">น้ำมันเบนซิน 95</option>
-                  <option value="น้ำมันดีเซล">น้ำมันดีเซล</option>
-                  <option value="น้ำมันแก๊สโซฮอล์ 91">น้ำมันแก๊สโซฮอล์ 91</option>
-                  <option value="น้ำมันเบนซิน 91">น้ำมันเบนซิน 91</option>
-                  <option value="น้ำมัน E85">น้ำมัน E85</option>
-                  <option value="น้ำมันแก๊สโซฮอล์ E20">น้ำมันแก๊สโซฮอล์ E20</option>
-                  <option value="น้ำมันแก๊สโซฮอล์ 95">น้ำมันแก๊สโซฮอล์ 95</option>
-                  <option value="น้ำมัน E20">น้ำมัน E20</option>
-                  <option value="น้ำมันดีเซล B20">น้ำมันดีเซล B20</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-            </div> 
+              <CFormLabel style={{ width: '85px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FUEL :</CFormLabel>
+              <CFormInput
+                placeholder='Fuel from selected tank'
+                disabled={true}
+                style={{ width: '278px', marginLeft: "0px" }}
+                value={selectedFuel?.label || ''}
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>VOLUME (L) :</CFormLabel>
-              <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px', marginRight: '-40px' }} placeholder="ปริมาณการลงน้ำมัน"/>
-              <CFormLabel style={{ width: '167px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PRICE (BAHT) :</CFormLabel>
-              <CFormInput type="text" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '220px' }}  placeholder="ราคาการลงน้ำมัน" />
+              />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '40px' , fontWeight: '500' }}>DATE RANGE :</CFormLabel>
-              <CDateRangePicker 
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>VOLUME (L) :</CFormLabel>
+              <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px', marginRight: '-40px' }} placeholder="Enter fuel volume" />
+              <CFormLabel style={{ width: '167px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PRICE (BAHT) :</CFormLabel>
+              <CFormInput type="text" value={price ?? ''} onChange={(e) => setPrice(e.target.value)} style={{ width: '220px' }} placeholder="Enter fuel price" />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>DATE RANGE :</CFormLabel>
+              <CDateRangePicker
                 startDate={dateStart}
                 endDate={dateEnd}
                 onStartDateChange={(date) => setDateStart(date)}
@@ -311,25 +634,24 @@ const addOrUpdateData = () => {
               />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '10px' , fontWeight: '500' }}>VOL_START (L) :</CFormLabel>
-              <CFormInput type="text" value={formatNumber(volStart)} onChange={(e) => setVolStart(e.target.value)} style={{ width: '200px', marginRight: '15px' }} placeholder="ปริมาณน้ำมันก่อนลง" disabled={true}/> {/*faLessThanEqual*/}
-              <CFormLabel style={{ width: '100px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>VOL_END (L) :</CFormLabel>
-              <CFormInput type="text" value={formatNumber(volEnd)} onChange={(e) => setVolEnd(e.target.value)} style={{ width: '230px' }} placeholder="ปริมาณน้ำมันหลังลง" disabled={true}/>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '150px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '10px', fontWeight: '500' }}>VOL_START (L) :</CFormLabel>
+              <CFormInput type="text" value={volStart < 0 ? 'N/A' : formatNumber(volStart)} onChange={(e) => setVolStart(e.target.value)} style={{ width: '200px', marginRight: '15px' }} placeholder="Starting fuel volume" disabled={true} /> {/*faLessThanEqual*/}
+              <CFormLabel style={{ width: '100px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>VOL_END (L) :</CFormLabel>
+              <CFormInput type="text" value={volEnd < 0 ? 'N/A' : formatNumber(volEnd)} onChange={(e) => setVolEnd(e.target.value)} style={{ width: '230px' }} placeholder="Ending fuel volume" disabled={true} />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ACTUAL_VOL (L) :</CFormLabel>
-              <CFormInput type="text" value={formatNumber(actualVol)} onChange={(e) => setActualVol(e.target.value)} style={{ width: '200px' }} placeholder="ปริมาณน้ำมันที่ลงจริง" disabled={true}/>
-              <CFormLabel style={{ width: '117px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DIFF_VOL (L) :</CFormLabel>
-              <CFormInput type="text" value={formatNumber(diff)} onChange={(e) => setDiff(e.target.value)} style={{ width: '230px' }} placeholder="น้ำมันที่สูญหาย" disabled={true}/>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ACTUAL_VOL (L) :</CFormLabel>
+              <CFormInput type="text" value={formatNumber(actualVol)} onChange={(e) => setActualVol(e.target.value)} style={{ width: '200px' }} placeholder="Actual fuel volume" disabled={true} />
+              <CFormLabel style={{ width: '117px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DIFF_VOL (L) :</CFormLabel>
+              <CFormInput type="text" value={formatNumber(diff)} onChange={(e) => setDiff(e.target.value)} style={{ width: '230px' }} placeholder="Lost fuel volume" disabled={true} />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DESCRIPTION :</CFormLabel>
-              <CFormTextarea value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder="กรอกหมายเหตุ"/>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DESCRIPTION :</CFormLabel>
+              <CFormTextarea value={description ?? ''} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder="Enter remarks" />
             </div>
-
 
           </CForm>
         </CModalBody>

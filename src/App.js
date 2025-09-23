@@ -11,6 +11,7 @@ import './scss/examples.scss'
 import ProtectedRouteAuth from './views/pages/protectedRouteAuth/protectedRouteAuth'
 import LogoutListener from './LogoutListener'
 
+
 // เพิ่มตรงนี้
 /*import axios from 'axios'
 axios.interceptors.request.use(
@@ -71,15 +72,15 @@ const App = () => {
         {/* Include LogoutListener here to listen for localStorage changes */}
         <LogoutListener />
         <Routes>
-        {/*Assign login as first page*/}
-        <Route exact path="/" name="Login Page" element={<Login/>} />
+          {/*Assign login as first page*/}
+          <Route exact path="/" name="Login Page" element={<Login />} />
 
           <Route exact path="/login" name="Login Page" element={<Login />} />
           <Route exact path="/register" name="Register Page" element={<Register />} />
           <Route exact path="/404" name="Page 404" element={<Page404 />} />
           <Route exact path="/500" name="Page 500" element={<Page500 />} />
 
-          <Route element={<ProtectedRouteAuth/>}>
+          <Route element={<ProtectedRouteAuth />}>
             <Route path="/apps/email/*" name="Email App" element={<EmailApp />} />
             <Route path="*" name="Home" element={<DefaultLayout />} />
           </Route>

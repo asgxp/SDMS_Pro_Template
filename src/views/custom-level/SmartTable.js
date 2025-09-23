@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal,
   CModalHeader, CModalTitle, CModalBody, CModalFooter, CForm,
@@ -7,100 +8,168 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilX, cilCheckAlt, cilLowVision } from '@coreui/icons'
 import SmartTableSelectableExample from './SmartTableSelectableExample'
-import usersData from './_data' // ใช้ data.js ใหม่ที่ใช้ permission string
+//import usersData from './_data' // ใช้ data.js ใหม่ที่ใช้ permission string
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 
 const moduleNames = [
-  'PRICE',
-  'FUELLOAD',  
-  'STOCKADJUST', 
-  'JOBASSIGN', 
-  'MANUAL', 
-  'DEPARTMENT', 
-  'EMPLOYEE', 
-  'ROUTE', 
-  'SUPPLIER',
-  'TRUCKTYPE', 
-  'TRUCK', 
-  'TRUCKTAIL',
-  'STOCKREPORT', 
-  'CONSUMPTION', 
-  'FUELLEVEL',
-  'FUELLOAD_REPORT',
-  'USER', 
-  'LEVEL', 
-  'ASGCTL',
-  'FUELTYPE', 
-  'FUEL', 
-  'TANK', 
-  'DISPENSER', 
-  'NOZZLE',
-  'BRANCH',
-  'SYSTEM', 
+  'Setting_System',
+  'MA_LEVEL',
+  'MA_USER',
+  'VIPM_Branch',
+  'VIPM_Department',
+  'VIPM_Employee',
+  'VIPM_TruckType',
+  'VIPM_Truck',
+  'VIPM_TruckTail',
+  'VIPM_Route',
+  'VIPM_Supplier',
+  'VIPS_Ctrl',
+  'VIPS_FuelGradeType',
+  'VIPS_FuelGrade',
+  'VIPS_Tank',
+  'VIPS_Dispenser',
+  'VIPS_Nozzle',
+  'VIPT_UnitPrice',
+  'VIPT_Probe',
+  'VIPT_AdjustOil',
+  'VIPT_ReceivingOil',
+  'VIPT_JobAssignment',
+  'VIPT_JobFueling',
+  'VIPT_JobFueling_Manual',
+  'VIPT_JobFueling_Miles',
+  'VIPT_JobFueling_Cancel',
+  'VIPT_LOG'
 ]
 
-const permissionToObject = (str) => ({
+const disabledPermissions = {
+  W: ["Setting_System", "VIPT_Probe", "VIPT_LOG"],
+
+  E: ["VIPT_UnitPrice", "VIPT_Probe", "VIPT_AdjustOil", "VIPT_LOG"],
+
+  D: [
+    "Setting_System",
+    "VIPT_UnitPrice",
+    "VIPT_Probe",
+    "VIPT_AdjustOil",
+    "VIPT_JobFueling",
+    "VIPT_LOG"
+  ]
+}
+
+
+const permissionToObject = (str = '----') => ({
   R: str[0] === 'R',
   W: str[1] === 'W',
   E: str[2] === 'E',
   D: str[3] === 'D',
 })
 
-const objectToPermission = (obj) => 
+const mapApiToFormData = (apiUser, permissionModules) => {
+  return {
+    id: apiUser.id || '',
+    Name: apiUser.Name || '',
+    permissions: permissionModules.reduce((acc, mod) => {
+      // ถ้า API ไม่มี field ของ module นี้ ให้ default '----'
+      const val = apiUser[mod] || '----'
+      acc[mod] = permissionToObject(val)
+      return acc
+    }, {})
+  }
+}
+
+const objectToPermission = (obj) =>
   `${obj.R ? 'R' : '-'}${obj.W ? 'W' : '-'}${obj.E ? 'E' : '-'}${obj.D ? 'D' : '-'}`
 
 const SmartTable = () => {
   const { user } = useAuth()
   const [visible, setVisible] = useState(false)
-  const [users, setUsers] = useState(usersData)
+  const [users, setUsers] = useState([])
   const [editingUser, setEditingUser] = useState(null)
   const [isEditing, setIsEditing] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
   const [formData, setFormData] = useState({
-    CODE: '',
-    NAME: '',
+    id: '',
+    Name: '',
     permissions: moduleNames.reduce((acc, name) => {
       acc[name] = { R: false, W: false, E: false, D: false }
       return acc
     }, {})
   })
 
-  const handlePermissionChange = (module, key) => {
-    setFormData(prev => ({
-      ...prev,
-      permissions: {
-        ...prev.permissions,
-        [module]: {
-          ...prev.permissions[module],
-          [key]: !prev.permissions[module][key],
-        }
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await axiosInstance.get('/api/Level/page', {
+          headers: {
+            'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, ''),
+          },
+          withCredentials: true,
+        })
+
+        const apiData = response.data?.data || []
+        console.log("apiData", apiData)
+
+
+        setUsers(apiData)
+      } catch (err) {
+        console.error(err)
+        alert('Failed to fetch data from API')
       }
-    }))
+    }
+
+    fetchData()
+  }, [])
+
+
+  const handlePermissionChange = (module, key) => {
+    setFormData(prev => {
+      const updated = { ...prev.permissions[module] }
+
+      if (key === 'R') {
+        // toggle ค่า R
+        updated.R = !updated.R
+        // ถ้า R ถูกเอาออก → ล้าง W/E/D
+        if (!updated.R) {
+          updated.W = false
+          updated.E = false
+          updated.D = false
+        }
+      } else {
+        // toggle ค่าอื่น (W/E/D)
+        updated[key] = !updated[key]
+      }
+
+      return {
+        ...prev,
+        permissions: {
+          ...prev.permissions,
+          [module]: updated,
+        },
+      }
+    })
   }
+
 
   const openAddModal = () => {
     setFormData({
-      CODE: getNextCode(),
-      NAME: '',
+      id: '',
+      Name: '',
       permissions: moduleNames.reduce((acc, name) => {
         acc[name] = { R: false, W: false, E: false, D: false }
         return acc
       }, {})
     })
     setEditingUser(null)
+    setIsEditing(false)
     setVisible(true)
   }
 
   const openEditModal = (user) => {
-    const permissions = {}
-    moduleNames.forEach(name => {
-      permissions[name] = permissionToObject(user[name] || '----')
-    })
-    setFormData({
-      CODE: user.CODE,
-      NAME: user.NAME,
-      permissions,
-    })
+    const formData = mapApiToFormData(user, moduleNames)
+    setFormData(formData)
     setEditingUser(user)
+    setIsEditing(true)
     setVisible(true)
   }
 
@@ -109,34 +178,79 @@ const SmartTable = () => {
     setEditingUser(null)
   }
 
-  const getNextCode = () => {
-    const lastCode = users
-      .map(u => parseInt(u.CODE))
-      .filter(n => !isNaN(n))
-      .sort((a, b) => b - a)[0] || 0
-    return (lastCode + 1).toString().padStart(3, '0')
-  }
+  // const getNextCode = () => {
+  //   const lastCode = users
+  //     .map(u => parseInt(u.CODE))
+  //     .filter(n => !isNaN(n))
+  //     .sort((a, b) => b - a)[0] || 0
+  //   return (lastCode + 1).toString().padStart(3, '0')
+  // }
 
-  
-
-  const addOrUpdateData = () => {
-    const newUser = {
-      id: editingUser ? editingUser.id : (Math.max(...users.map(u => u.id)) + 1),
-      CODE: formData.CODE,
-      NAME: formData.NAME,
+  const addOrUpdateData = async () => {
+    if (!formData.Name.trim()) {
+      alert("Please enter the level name")
+      return
     }
-    moduleNames.forEach(name => {
-      newUser[name] = objectToPermission(formData.permissions[name])
-    })
 
-    const updatedUsers = editingUser
-      ? users.map(u => (u.id === editingUser.id ? newUser : u))
-      : [...users, newUser]
+    // แปลง permissions เป็น string
+    const basePayload = {
+      Name: formData.Name,
+      ...moduleNames.reduce((acc, mod) => {
+        if (mod === 'VIPT_JobFueling_Miles' || mod === 'VIPT_JobFueling_Cancel') {
+          acc[mod] = 1   // fix เป็นเลข 1
+        } else {
+          acc[mod] = objectToPermission(formData.permissions[mod])
+        }
+        return acc
+      }, {})
+    }
 
-    setUsers(updatedUsers)
-    closeModal()
+    // แยกกรณี add / edit
+    const payload = isEditing
+      ? { id: editingUser.id, ...basePayload }  // edit ส่ง id
+      : basePayload
+
+    try {
+      const config = {
+        method: 'post', // หรือ 'put' ขึ้นกับ API
+        url: '/api/Level',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: payload,
+        withCredentials: true
+      }
+
+      const response = await axiosInstance.request(config)
+      const apiData = response.data?.data || {}
+
+      // แปลงข้อมูลกลับเป็น object สำหรับ table
+      const newUser = {
+        id: apiData.id || payload.id,
+        Name: apiData.Name || payload.Name,
+        ...moduleNames.reduce((acc, mod) => {
+          acc[mod] = apiData[mod] || payload[mod]   // เก็บ string 'RW--'
+          return acc
+        }, {}),
+        permissions: moduleNames.reduce((acc, mod) => {
+          acc[mod] = permissionToObject(apiData[mod] || payload[mod])
+          return acc
+        }, {})
+      }
+
+
+      setUsers(prev => editingUser
+        ? prev.map(u => u.id === editingUser.id ? newUser : u)
+        : [...prev, newUser]
+      )
+
+      closeModal()
+    } catch (err) {
+      console.error(err)
+      alert(err.response?.data?.Error?.message || 'Failed to save data')
+    }
   }
-
   const deleteUser = (id) => {
     setUsers(users.filter(u => u.id !== id))
   }
@@ -151,20 +265,23 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
               <CButton onClick={() => {
                 if (user?.LEVEL?.MA_LEVEL?.includes('W')) {
                   openAddModal();
                 } else {
-                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
-                  }   
-              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+                  alert('You do not have permission to add information.');
+                }
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
               usersData={users}
               setUsersData={setUsers}
-              openEditModal={openEditModal}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              onEdit={openEditModal}     //  ส่ง callback จาก SmartTable
               onDelete={deleteUser}
             />
           </CCardBody>
@@ -181,14 +298,14 @@ const SmartTable = () => {
 
         <CModalBody>
           <CForm className="d-flex flex-column gap-3">
-            <div className="mb-3 d-flex align-items-center">
-              <CFormLabel className="me-2" style={{ width: '60px' , marginLeft: '20px'}}> CODE : </CFormLabel>
-              <CFormInput style={{ width: '100px' }} value={formData.CODE} onChange={(e) => setFormData({ ...formData, CODE: e.target.value })}/>
-            </div>
+            {/* <div className="mb-3 d-flex align-items-center">
+              <CFormLabel className="me-2" style={{ width: '60px', marginLeft: '20px' }}> id : </CFormLabel>
+              <CFormInput style={{ width: '200px' }} value={formData.id} onChange={(e) => setFormData({ ...formData, id: e.target.value })} disabled placeholder='Leave blank to auto-generate' />
+            </div> */}
 
             <div className="mb-4 d-flex align-items-center">
-              <CFormLabel className="me-2" style={{ width: '60px' , marginLeft: '20px'}}> NAME : </CFormLabel>
-              <CFormInput style={{ width: '300px' }} value={formData.NAME} onChange={(e) => setFormData({ ...formData, NAME: e.target.value })}/>
+              <CFormLabel className="me-2" style={{ width: '60px', marginLeft: '20px' }}> NAME : </CFormLabel>
+              <CFormInput style={{ width: '300px' }} value={formData.Name} onChange={(e) => setFormData({ ...formData, Name: e.target.value })} placeholder='Enter Role Name' />
             </div>
 
             <table className="table table-bordered text-center align-middle">
@@ -201,23 +318,29 @@ const SmartTable = () => {
                   <th>Delete</th>
                 </tr>
               </thead>
-            <tbody>
-              {moduleNames.map((mod) => (
-                <tr key={mod}>
-                  <td className="text-start">{mod}</td>
-                    {['R', 'W', 'E', 'D'].map((perm) => (
-                  <td key={perm}>
-                    <CFormCheck
-                      checked={formData.permissions[mod][perm]}
-                      onChange={() => handlePermissionChange(mod, perm)}
-                      disabled={perm !== 'R' && !formData.permissions[mod]['R']}
-                      style={perm !== 'R' && !formData.permissions[mod]['R'] ? { backgroundColor: '#e9ecef', pointerEvents: 'none', opacity: 0.8, borderRadius: '5px', padding: '5px' } : {}}
-                    />
-                  </td>
-                    ))}
-                </tr>
-              ))}
-            </tbody>
+              <tbody>
+                {moduleNames
+                  .filter(mod => mod !== 'VIPT_JobFueling_Miles' && mod !== 'VIPT_JobFueling_Cancel')
+                  .map(mod => (
+                    <tr key={mod}>
+                      <td>{mod}</td>
+                      {['R', 'W', 'E', 'D'].map(key => (
+                        <td key={key}>
+                          <CFormCheck
+                            checked={formData.permissions[mod][key]}
+                            onChange={() => handlePermissionChange(mod, key)}
+                            disabled={
+                              (key !== 'R' && !formData.permissions[mod]['R']) ||
+                              disabledPermissions[key]?.includes(mod)
+                            }
+                          />
+
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+              </tbody>
+
             </table>
           </CForm>
         </CModalBody>

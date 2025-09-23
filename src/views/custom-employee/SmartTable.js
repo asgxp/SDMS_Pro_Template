@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import axiosInstance from '../../utils/axiosInstance'
 import { useRef, useCallback } from 'react';
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
@@ -45,11 +45,12 @@ const SmartTable = () => {
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
   const ApiBranch = useSelector((state) => state.ApiBranch)
-  
+
   useEffect(() => {
-  
-      setBranchOptions(ApiBranch)
-      setFuelBranchOptions(ApiBranch)
+
+    setBranchOptions(ApiBranch)
+    setFuelBranchOptions(ApiBranch)
+    console.log("ApiBranch from Redux:", ApiBranch);
   }, [ApiBranch])
 
   useEffect(() => {
@@ -57,7 +58,7 @@ const SmartTable = () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
       try {
-        const response = await axios.get("http://192.168.1.14:3000/api/Department/page", {
+        const response = await axiosInstance.get("/api/Department/page", {
           headers: { Authorization: `Bearer ${token}` },
           withCredentials: true,
         });
@@ -71,7 +72,7 @@ const SmartTable = () => {
         setDeptOptions(options);
 
       } catch (err) {
-        console.error("ไม่สามารถดึงข้อมูลDepartmentได้", err);
+        console.error("Unable to retrieve Department data", err);
       }
     };
 
@@ -79,12 +80,12 @@ const SmartTable = () => {
 
   }, []);
 
-    useEffect(() => {
+  useEffect(() => {
     const fetchTruckOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
       try {
-        const response = await axios.get("http://192.168.1.14:3000/api/Truck/page", {
+        const response = await axiosInstance.get("/api/Truck/page", {
           headers: { Authorization: `Bearer ${token}` },
           withCredentials: true,
         });
@@ -93,12 +94,12 @@ const SmartTable = () => {
         const options = response.data.data.map(truck => ({
           label: truck.Name,
           value: truck.Code,
-  }));
+        }));
 
         setTruckOptions(options);
 
       } catch (err) {
-        console.error("ไม่สามารถดึงข้อมูลTruckได้", err);
+        console.error("Unable to retrieve Truck data", err);
       }
     };
 
@@ -106,25 +107,24 @@ const SmartTable = () => {
 
   }, []);
 
-  useEffect(() => {
-  const fetchData = async () => {
+  const handleGenerate = async (page = 1) => {
     try {
       const config = {
         method: 'get',
         maxBodyLength: Infinity,
-        url: 'http://192.168.1.14:3000/api/Employee/page',
-        headers: { 
+        url: `/api/Employee/page?page=${page}&limit=1000`,
+        headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
         },
         withCredentials: true
       };
 
-      const response = await axios.request(config);
+      const response = await axiosInstance.request(config);
       const apiData = response.data?.data || [];
       console.log("API Data:", apiData);
-      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
-      const formatted = apiData.map((item, index) => ({
+
+      const formatted = apiData.map((item) => ({
         Code: item.Code || '',
         Name: item.Name || '',
         Dep_Code: item.Dep_Code || '',
@@ -141,33 +141,37 @@ const SmartTable = () => {
         EDIT: '',
       }));
 
-      console.log("formatted:", formatted);
-      setUsers(formatted);
+      setUsers(prev => [...prev, ...formatted]);
+
+      if (page < response.data.total_pages) {
+        await handleGenerate(page + 1);
+      }
     } catch (error) {
-      console.error('API fetch error:', error);
+      console.error('Error loading paged data:', error);
     }
   };
 
-  fetchData();
-}, []);
+  useEffect(() => {
+    handleGenerate();  // เรียกใช้เมื่อตอน component mount
+  }, []);
 
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".xlsx,.xls"; // รับไฟล์ Excel
-  
+
     input.onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
-  
+
       const reader = new FileReader();
       reader.onload = (event) => {
         const data = new Uint8Array(event.target.result);
         const workbook = XLSX.read(data, { type: "array" });
-  
+
         const firstSheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[firstSheetName];
-  
+
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' }); // defval: '' ป้องกัน undefined
         // ตรวจสอบว่า jsonData มีโครงสร้างตรงกับ fields ที่ต้องการ
         const formattedData = jsonData.map((row, index) => ({
@@ -178,15 +182,15 @@ const SmartTable = () => {
           EDIT_BY: row.EDIT_BY || '',
           EDIT: '',
         }));
-  
+
         setUsers(formattedData);
       };
       reader.readAsArrayBuffer(file); // อ่านเป็น binary buffer
     };
-  
+
     input.click();
   };
-  
+
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'NAME', key: 'Name', width: 30 },
@@ -202,7 +206,7 @@ const SmartTable = () => {
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-     setUsers(prevUsers => {
+    setUsers(prevUsers => {
       const filteredUsers = prevUsers.filter(user => user.Code !== userId);
 
       // คำนวณจำนวนหน้าหลังลบ
@@ -222,7 +226,7 @@ const SmartTable = () => {
 
   const openQrCodeModal = (user) => {
     setSelectedUserForQr(user)
-    setQrCodeData(user.Name)
+    setQrCodeData(user.Code)
     setQrCodeModalVisible(true)
   }
 
@@ -243,141 +247,142 @@ const getNextCode = () => {
 };
 */
 
-const addOrUpdateData = async () => {
-  //if (!deptName.trim()) return;
-  if (!empName.trim()) {
-    alert("กรุณากรอกชื่อ");
-    return;
-  }
-  if (!selectedDept.trim()) {
-    alert("กรุณาเลือกแผนก");
-    return;
-  }
-  /*
-  if (!selectedTruck.trim()) {
-    alert("กรุณาเลือกรถ");
-    return;
-  }
+  const addOrUpdateData = async () => {
+    //if (!deptName.trim()) return;
+    if (!empName.trim()) {
+      alert("Please enter the employee name");
+      return;
+    }
+    if (!selectedDept.trim()) {
+      alert("Please select a department");
+      return;
+    }
+    /*
+    if (!selectedTruck.trim()) {
+      alert("กรุณาเลือกรถ");
+      return;
+    }
+      */
+    if (!selectedBranch.trim()) {
+      alert("Please select a branch");
+      return;
+    }
+    /*
+    if (!ID_Card.trim()) {
+      alert("กรุณากรอกID-CARD");
+      return;
+    }
+    if (!pin.trim()) {
+      alert("กรุณากรอก Pin");
+      return;
+    }
     */
-  if (!selectedBranch.trim()) {
-    alert("กรุณาเลือกสาขา");
-    return;
-  }
-  /*
-  if (!ID_Card.trim()) {
-    alert("กรุณากรอกID-CARD");
-    return;
-  }
-  if (!pin.trim()) {
-    alert("กรุณากรอก Pin");
-    return;
-  }
-  */
-  if (pin.trim() && !/^\d+$/.test(pin)) {
-    alert("กรุณากรอก Pin เป็นตัวเลขเท่านั้น");
-    return;
-  }
-  /*
-  if (!username.trim()) {
-    alert("กรุณากรอก Username");
-    return;
-  }
-  if (!password.trim()) {
-    alert("กรุณากรอก Password");
-    return;
-  }
-    */
-  
-  const finalFuelBranch =
-  selectedFuelBranch.length === 0
-    ? ['ALL']
-    : selectedFuelBranch.map(b => b.value); // ✅ แปลงให้เหลือเฉพาะ value
+    if (pin.trim() && !/^\d+$/.test(pin)) {
+      alert("Please enter a valid PIN (numbers only)");
+      return;
+    }
+    /*
+    if (!username.trim()) {
+      alert("กรุณากรอก Username");
+      return;
+    }
+    if (!password.trim()) {
+      alert("กรุณากรอก Password");
+      return;
+    }
+      */
 
-  const finalTruckCode = selectedTruck?.trim() ? selectedTruck : "ALL";
-  //const newCode = empCode.trim() ? empCode : getNextCode();
-  //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-  
-  //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+    const finalFuelBranch =
+      selectedFuelBranch.length === 0
+        ? ['ALL']
+        : selectedFuelBranch.map(b => b.value); // แปลงให้เหลือเฉพาะ value
 
-  console.log(" ส่งข้อมูล:", {
-  Code: empCode,
-  Name: empName,
-  Dep_Code: selectedDept,
-  Dep_Name: deptOptions.find(b => b.value === selectedDept)?.label || '',
-  Truck_Code: finalTruckCode,
-  Truck_Name: truckOptions.find(b => b.value === selectedTruck)?.label || '',
-  Branch_Code: selectedBranch,
-  Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-  FuelingBranch: finalFuelBranch,
-  IDCard: ID_Card,
-  PIN: pin,
-  Username: username,
-  Password: password
-});
-  try {
-    const config = {
-    method: 'post',
-    maxBodyLength: Infinity,
-    url: 'http://192.168.1.14:3000/api/Employee',
-    headers: { 
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-    },
-    data:{
+    const finalTruckCode = selectedTruck?.trim() ? selectedTruck : "ALL";
+    //const newCode = empCode.trim() ? empCode : getNextCode();
+    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+
+    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+
+    console.log(" ส่งข้อมูล:", {
       Code: empCode,
       Name: empName,
       Dep_Code: selectedDept,
+      Dep_Name: deptOptions.find(b => b.value === selectedDept)?.label || '',
       Truck_Code: finalTruckCode,
+      Truck_Name: truckOptions.find(b => b.value === selectedTruck)?.label || '',
       Branch_Code: selectedBranch,
+      Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
       FuelingBranch: finalFuelBranch,
       IDCard: ID_Card,
-      PIN: pin.trim() === '' ? null : pin,
+      PIN: pin,
       Username: username,
-      Password: password.trim() === '' ? null : password,
-    },
-    withCredentials: true
-  };
-  
-  const response = await axios.request(config);
-  const apiData = response.data?.data || {};
+      Password: password,
+      selectedValues: selectedFuelBranch,
+    });
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/Employee',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          Code: empCode,
+          Name: empName,
+          Dep_Code: selectedDept,
+          Truck_Code: finalTruckCode,
+          Branch_Code: selectedBranch,
+          FuelingBranch: finalFuelBranch,
+          IDCard: ID_Card,
+          PIN: pin.trim() === '' ? null : pin,
+          Username: username,
+          Password: password.trim() === '' ? null : password,
+        },
+        withCredentials: true
+      };
 
-  const newUser = {
-    Code: apiData.Code,
-    Name: apiData.Name,
-    Dep_Code: selectedDept,
-    Dep_Name: deptOptions.find(b => b.value === selectedDept)?.label || '',
-    Truck_Code: finalTruckCode,
-    Truck_Name: truckOptions.find(b => b.value === selectedTruck)?.label || '',
-    Branch_Code: selectedBranch,
-    Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-    FuelingBranch: finalFuelBranch,
-    IDCard: apiData.IDCard,
-    PIN: apiData.PIN,
-    Username: apiData.Username,
-    Password: apiData.Password,
-    EDIT: '',
-  };
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
 
-  setUsers(prevUsers => {
-    if (isEditing) {
-      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+      const newUser = {
+        Code: apiData.Code,
+        Name: apiData.Name,
+        Dep_Code: selectedDept,
+        Dep_Name: deptOptions.find(b => b.value === selectedDept)?.label || '',
+        Truck_Code: finalTruckCode,
+        Truck_Name: truckOptions.find(b => b.value === selectedTruck)?.label || 'ALL',
+        Branch_Code: selectedBranch,
+        Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+        FuelingBranch: finalFuelBranch,
+        IDCard: apiData.IDCard,
+        PIN: apiData.PIN,
+        Username: apiData.Username,
+        Password: apiData.Password,
+        EDIT: '',
+      };
+
+      setUsers(prevUsers => {
+        if (isEditing) {
+          return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
+
+      closeModal();
+    } catch (error) {
+      console.error("🔴 ERROR:", error.response?.data || error.message);
+      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
     }
-    return [...prevUsers, newUser];
-  });
-
-  closeModal();
-} catch (error) {
-    console.error("🔴 ERROR:", error.response?.data || error.message);
-    alert(error.response?.data?.Error?.message || "เกิดข้อผิดพลาดในการเพิ่มข้อมูล");
-  }
-};
+  };
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setEmpCode(user.Code);
     setEmpName(user.Name);
     setSelectedDept(user.Dep_Code || '');
-    setSelectedTruck(user.Truck_Code || '');
+    setSelectedTruck(user.Truck_Code || 'ALL');
     setSelectedBranch(user.Branch_Code || '');
     setSelectedFuelBranch(user.FuelingBranch || []);
     setID_Card(user.IDCard);
@@ -388,7 +393,7 @@ const addOrUpdateData = async () => {
     setEditingUser(user);
     setVisible(true);
     console.log("เปิด modal แก้ไขสำหรับ:", user);
-    
+
   };
 
   // ปิด modal
@@ -409,40 +414,40 @@ const addOrUpdateData = async () => {
   };
   const qrCodeRef = useRef(null);
 
-const handleDownloadQRCode = useCallback(() => {
-  if (!qrCodeData) return;
+  const handleDownloadQRCode = useCallback(() => {
+    if (!qrCodeData) return;
 
-  const svg = qrCodeRef.current.querySelector("svg");
-  const xml = new XMLSerializer().serializeToString(svg);
-  const svg64 = window.btoa(unescape(encodeURIComponent(xml))); 
-  const imgSrc = `data:image/svg+xml;base64,${svg64}`;
+    const svg = qrCodeRef.current.querySelector("svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    const svg64 = window.btoa(unescape(encodeURIComponent(xml)));
+    const imgSrc = `data:image/svg+xml;base64,${svg64}`;
 
-  const img = new Image();
-  img.crossOrigin = "anonymous"; 
-  img.src = imgSrc;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = imgSrc;
 
-  img.onload = () => {
-    const scale = 5;
-    const canvas = document.createElement("canvas");
-    canvas.width = img.width * scale;
-    canvas.height = img.height * scale;
+    img.onload = () => {
+      const scale = 5;
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
 
-    const context = canvas.getContext("2d");
-    context.scale(scale, scale);
-    context.drawImage(img, 0, 0);
+      const context = canvas.getContext("2d");
+      context.scale(scale, scale);
+      context.drawImage(img, 0, 0);
 
-    const link = document.createElement("a");
-    link.download = `${selectedUserForQr?.Name || "qr-code"}.png`;
-    link.href = canvas.toDataURL("image/png", 1.0);
-    link.click();
-  };
+      const link = document.createElement("a");
+      link.download = `${selectedUserForQr?.Name || "qr-code"}.png`;
+      link.href = canvas.toDataURL("image/png", 1.0);
+      link.click();
+    };
 
-  img.onerror = (e) => {
-    console.error("⚠️ Error loading image from SVG base64:", e);
-  };
-}, [qrCodeData]);
+    img.onerror = (e) => {
+      console.error("⚠️ Error loading image from SVG base64:", e);
+    };
+  }, [qrCodeData]);
 
-  
+
   return (
     <CRow>
       <CCol xs={12}>
@@ -455,16 +460,16 @@ const handleDownloadQRCode = useCallback(() => {
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <CButton style={{ width: "110px" , backgroundColor: '#daa520' , color: 'white'  }} onClick={handleImport}><CIcon icon={cilInput}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px'}} />Import</CButton>{' '}
-                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+                <CButton style={{ width: "110px", backgroundColor: '#daa520', color: 'white' }} onClick={handleImport}><CIcon icon={cilInput} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Import</CButton>{' '}
+                <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               </div>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPM_Employee?.includes('W')) {
                   setVisible(true);
                 } else {
-                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
-                  }   
-              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+                  alert('You do not have permission to add information.');
+                }
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -494,47 +499,65 @@ const handleDownloadQRCode = useCallback(() => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={empCode} onChange={(e) => setEmpCode(e.target.value)} style={{ width: '200px' }} placeholder="เว้นว่างให้ระบบสร้าง" />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>NAME :</CFormLabel>
-              <CFormInput type="text" value={empName} onChange={(e) => setEmpName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อ" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={empCode} onChange={(e) => setEmpCode(e.target.value)} style={{ width: '200px' }} placeholder="Leave blank to auto-generate" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>NAME :</CFormLabel>
+              <CFormInput type="text" value={empName} onChange={(e) => setEmpName(e.target.value)} style={{ width: '200px' }} placeholder="Enter employee name" />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
               <CFormSelect value={selectedDept} onChange={(e) => setSelectedDept(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>เลือกแผนก</option>
+                <option value="" disabled={true}>Select Department</option>
                 {deptOptions.map((dept) => (
-                <option key={dept.value} value={dept.value}>
-                  {dept.label}
-                </option>
+                  <option key={dept.value} value={dept.value}>
+                    {dept.label}
+                  </option>
                 ))}
               </CFormSelect>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TRUCK_NUM :</CFormLabel>
+            {/* <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TRUCK_NUM :</CFormLabel>
               <CFormSelect value={selectedTruck} onChange={(e) => setSelectedTruck(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={false}>เลือกรถ</option>
+                <option value="" disabled={false}>Select Truck</option>
                 {truckOptions.map((truck) => (
-                <option key={truck.value} value={truck.value}>
-                  {truck.label}
-                </option>
+                  <option key={truck.value} value={truck.value}>
+                    {truck.label}
+                  </option>
                 ))}
               </CFormSelect>
+            </div> */}
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TRUCK_NUM :</CFormLabel>
+              <div style={{ width: "200px" }}>
+                <CMultiSelect
+                  options={truckOptions}
+                  value={selectedTruck ? [truckOptions.find(o => o.value === selectedTruck)] : []}
+                  onChange={(selectedOptions) => setSelectedTruck(selectedOptions[0]?.value || '')}
+                  multiple={false}
+                  className="truck-select"
+                  optionsStyle="text"
+                  optionsMaxHeight={250}
+                  selectionType="text"
+                  search={true}
+                  style={{ color: 'black' }}
+                />
+              </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
               <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>เลือกสาขา</option>
+                <option value="" disabled={true}>Select Branch</option>
                 {branchOptions.map((branch) => (
-                <option key={branch.value} value={branch.value}>
-                  {branch.label}
-                </option>
+                  <option key={branch.value} value={branch.value}>
+                    {branch.label}
+                  </option>
                 ))}
               </CFormSelect>
             </div>
@@ -552,24 +575,24 @@ const handleDownloadQRCode = useCallback(() => {
               </CCol>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>ID CARD :</CFormLabel>
-              <CFormInput type="text" value={ID_Card} onChange={(e) => setID_Card(e.target.value)} style={{ width: '200px' }} placeholder="กรอกID-CARD" />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ID CARD :</CFormLabel>
+              <CFormInput type="text" value={ID_Card} onChange={(e) => setID_Card(e.target.value)} style={{ width: '200px' }} placeholder="Enter ID-CARD" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PIN :</CFormLabel>
-              <CFormInput type="text" value={pin} onChange={(e) => setPin(e.target.value)} style={{ width: '200px' }} placeholder="กรอก PIN" />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PIN :</CFormLabel>
+              <CFormInput type="text" value={pin} onChange={(e) => setPin(e.target.value)} style={{ width: '200px' }} placeholder="Enter pin" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>USERNAME :</CFormLabel>
-              <CFormInput type="text" value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: '200px' }} placeholder="กรอก Username" />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>USERNAME :</CFormLabel>
+              <CFormInput type="text" value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: '200px' }} placeholder="Enter username" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PASSWORD :</CFormLabel>
-              <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} placeholder="กรอก Password" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PASSWORD :</CFormLabel>
+              <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} placeholder="Enter password" />
             </div>
           </CForm>
         </CModalBody>
@@ -585,20 +608,20 @@ const handleDownloadQRCode = useCallback(() => {
       </CModal>
       {/* MODAL - QR code */}
       <CModal visible={qrCodeModalVisible} onClose={closeQrCodeModal} size="lg" >
-        <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white' , padding: '10px 10px', display: 'flex', alignItems: 'center'}} className = "position-relative">
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{selectedUserForQr ? `QR Code  (${selectedUserForQr.Name})` : 'QR Code'}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeQrCodeModal}>
-            <CIcon icon={cilX} style={{ fontSize: '17px'}} />
+            <CIcon icon={cilX} style={{ fontSize: '17px' }} />
           </CButton>
         </CModalHeader>
-        <CModalBody style={{ display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
-        <div ref={qrCodeRef} style={{ position: 'relative' }}>
-          {qrCodeData && <QRCodeSVG className='QRCode' value={qrCodeData} style={{ width: '30vw', height: '30vw' }} />}
-        </div>
+        <CModalBody style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <div ref={qrCodeRef} style={{ position: 'relative' }}>
+            {qrCodeData && <QRCodeSVG className='QRCode' value={qrCodeData} style={{ width: '30vw', height: '30vw' }} />}
+          </div>
 
-        <div style={{ position: 'absolute', bottom: '10px', right: '10px', display: 'flex', gap: '10px' }}>
-          <CIcon icon={cilCloudDownload} onClick={handleDownloadQRCode} style={{ width: '25px', height: '25px' , cursor: 'pointer'}}/> {/* ไอคอนดาวน์โหลด */}
-        </div>
+          <div style={{ position: 'absolute', bottom: '10px', right: '10px', display: 'flex', gap: '10px' }}>
+            <CIcon icon={cilCloudDownload} onClick={handleDownloadQRCode} style={{ width: '25px', height: '25px', cursor: 'pointer' }} /> {/* ไอคอนดาวน์โหลด */}
+          </div>
         </CModalBody>
       </CModal>
     </CRow>

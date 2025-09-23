@@ -1,8 +1,8 @@
-import React, { Suspense,useEffect } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import React, { Suspense, useEffect, useRef } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { CContainer, CSpinner } from '@coreui/react-pro'
 import { useSelector, useDispatch } from 'react-redux'
-import axios from 'axios'
+import axiosInstance from '../utils/axiosInstance'
 
 // routes config
 import routes from '../routes'
@@ -16,29 +16,30 @@ const AppContent = () => {
     const fetchBranchOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
       try {
-        const response = await axios.get("http://192.168.1.14:3000/api/Branch/page", {
+        const response = await axiosInstance.get("/api/Branch/page", {
           headers: { Authorization: `Bearer ${token}` },
           withCredentials: true,
         });
-        
+
         const options = response.data.data.map(branch => ({
           label: branch.Name,
           value: branch.Code
         }));
-  
+
         dispatch({ type: 'set', ApiBranch: options })
-  
+
       } catch (err) {
-        console.error("ไม่สามารถดึงข้อมูลสาขาได้", err);
+        console.error("Unable to retrieve Branch data", err);
       }
     };
-  
+
     fetchBranchOptions(); // เรียกแค่ถ้ายังไม่เคยโหลด
-    
+
   }, []);
 
   return (
-    <CContainer lg className="px-4">
+    // <CContainer lg className="px-4" ></CContainer>
+    <div className="px-4" >
       <Suspense fallback={<CSpinner color="primary" />}>
         <Routes>
           {routes.map((route, idx) => {
@@ -57,7 +58,7 @@ const AppContent = () => {
           <Route path="/" element={<Navigate to="dashboard" replace />} />
         </Routes>
       </Suspense>
-    </CContainer>
+    </div>
   )
 }
 

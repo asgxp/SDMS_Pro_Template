@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
@@ -7,126 +8,314 @@ import {
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilIndustry, cilCheckAlt, cilUser } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import { useSelector, useDispatch } from 'react-redux'
 
 const SmartTable = () => {
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
-  const [userCode, setUserCode] = useState('');
   const [userName, setUserName] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [branch, setBranch] = useState('');
+  const [branchOptions, setBranchOptions] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('');
+  const [departmentOptions, setDepartmentOptions] = useState([]);
+  const [selectedDepartment, setSelectedDepartment] = useState('');
+  const [levelOptions, setLevelOptions] = useState([]);
+  const [selectedLevel, setSelectedLevel] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [dept, setDept] = useState('');
-  const [level, setLevel] = useState('');
-  const [users, setUsers] = useState(usersData);
+  const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
-  const branchList = [
-    "ทุกสาขา",
-    "สาขาปตท.สุขุมวิท",
-    "สาขาบางจาก เพลินจิต",
-    "สาขาเชลล์ สีลม",
-    "สาขาเอสโซ่ พระราม9",
-    "สาขาคาลเท็กซ์ เจริญกรุง",
-  ]
+  const ApiBranch = useSelector((state) => state.ApiBranch)
 
-  branchList.sort((a, b) => 
-    { if (a ==="ทุกสาขา") return -1; 
-      if (b ==="ทุกสาขา") return 1;
-      return a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })
-    }); // เรียงลำดับตามตัวอักษร
+  useEffect(() => {
+
+    setBranchOptions([{ label: 'ALL', value: 'ALL' }, ...ApiBranch])
+
+  }, [ApiBranch])
+
+
+  useEffect(() => {
+    const fetchDepartmentOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axiosInstance.get("/api/Department/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(dep => ({
+          label: dep.Name,
+          value: dep.Code,
+        }));
+
+        setDepartmentOptions(options);
+
+      } catch (err) {
+        console.error("Unable to retrieve Department data", err);
+      }
+    };
+
+    fetchDepartmentOptions();
+
+  }, []);
+
+  useEffect(() => {
+    const fetchLevelOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axiosInstance.get("/api/Level/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(level => ({
+          label: level.Name,
+          value: level.id,
+        }));
+
+        setLevelOptions(options);
+
+      } catch (err) {
+        console.error("Unable to retrieve Level data", err);
+      }
+    };
+
+    fetchLevelOptions();
+
+  }, []);
+
+
+  const handleGenerate = async (page = 1) => {
+    try {
+      const config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: `/api/USER/page?page=${page}&limit=1000`,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        withCredentials: true
+      };
+
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || [];
+      console.log("API Data:", apiData);
+
+      const formatted = apiData.map((item) => ({
+        Username: item.Username || '',
+        Password: item.Password || '',
+        Name: item.Name || '',
+        Email: item.Email || '',
+        PhoneNo: item.PhoneNo || '',
+        Branch_Code: item.Branch_Code || '',
+        Branch_Name: item.Branch_Name || '',
+        Dep_Code: item.Dep_Code || '',
+        Dep_Name: item.Dep_Name || '',
+        Level_Id: item.Level_Id ?? 1,
+        Level_Name: item.Level_Name || '',
+        EDIT: '',
+      }));
+
+      setUsers(prev => [...prev, ...formatted]);
+
+      if (page < response.data.total_pages) {
+        await handleGenerate(page + 1);
+      }
+    } catch (error) {
+      console.error('Error loading paged data:', error);
+    }
+  };
+
+  useEffect(() => {
+    handleGenerate();  // เรียกใช้เมื่อตอน component mount
+  }, []);
+
+  // const branchList = [
+  //   "ALL",
+  //   "สาขาปตท.สุขุมวิท",
+  //   "สาขาบางจาก เพลินจิต",
+  //   "สาขาเชลล์ สีลม",
+  //   "สาขาเอสโซ่ พระราม9",
+  //   "สาขาคาลเท็กซ์ เจริญกรุง",
+  // ]
+
+  // branchList.sort((a, b) => {
+  //   if (a === "ALL") return -1;
+  //   if (b === "ALL") return 1;
+  //   return a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })
+  // }); // เรียงลำดับตามตัวอักษร
 
   // ฟังก์ชันลบข้อมูล
-  const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+  const deleteUser = (userName) => {
+    setUsers(prevUsers => {
+      const filteredUsers = prevUsers.filter(user => user.Username !== userName);
+
+      // คำนวณจำนวนหน้าหลังลบ
+      const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
+
+      // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+      setCurrentPage((prevPage) => {
+        if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+          return prevPage - 1;
+        }
+        return prevPage;
+      });
+
+      return filteredUsers;
+    });
   };
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
+  // const getNextCode = () => {
+  //   // หาค่า CODE ล่าสุดที่เป็นตัวเลข
+  //   const lastCode = users
+  //     .map(user => parseInt(user.CODE, 10))
+  //     .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
+  //     .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
 
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-};
+  //   return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
+  // };
 
-const addOrUpdateData = () => {
-  //if (!deptName.trim()) return;
-  if (!userName.trim()) {
-    alert("กรุณากรอก Username");
-    return;
-  }
-  if (!password.trim()) {
-    alert("กรุณากรอก Password");
-    return;
-  }
-  if (!name.trim()) {
-    alert("กรุณากรอกชื่อ");
-    return;
-  }
-  if (!branch.trim()) {
-    alert("กรุณาเลือกสาขา");
-    return;
-  }
-  if (!dept.trim()) {
-    alert("กรุณาเลือกแผนก");
-    return;
-  }
-  if (!level.trim()) {
-    alert("กรุณาเลือกระดับการเข้าถึง");
-    return;
-  }
+  const addOrUpdateData = async () => {
+    //if (!deptName.trim()) return;
+    // if (!userName.trim()) {
+    //   alert("Please enter username");
+    //   return;
+    // }
+    // if (!password.trim()) {
+    //   alert("Please enter password");
+    //   return;
+    // }
+    // if (!name.trim()) {
+    //   alert("Please enter name");
+    //   return;
+    // }
+    // if (!branch.trim()) {
+    //   alert("Please select a branch");
+    //   return;
+    // }
+    // if (!dept.trim()) {
+    //   alert("Please select a department");
+    //   return;
+    // }
+    // if (!level.trim()) {
+    //   alert("Please select an access level");
+    //   return;
+    // }
 
-  const newCode = userCode.trim() ? userCode : getNextCode();
-  //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-  
-  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-
-  const newUser = {
-    id: newId,
-    CODE: newCode,
-    USERNAME: userName,
-    PASSWORD: password,
-    NAME: name,
-    BRANCH: branch,
-    EMAIL: email,
-    PHONE: phone,
-    DEPARTMENT: dept,
-    LEVEL: level,
-    EDIT: '',
-  };
-
-  setUsers(prevUsers => {
-    if (isEditing) {
-      return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+    if (!userName) {
+      alert('Please enter Username.');
+      return;
     }
-    return [...prevUsers, newUser];
-  });
+    if (!password) {
+      alert('Please enter Password.');
+      return;
+    }
+    if (!name) {
+      alert('Please enter Name.');
+      return;
+    }
+    if (!selectedBranch) {
+      alert('Please select a Branch.');
+      return;
+    }
+    if (!selectedDepartment) {
+      alert('Please select a Department.');
+      return;
+    }
+    if (!selectedLevel) {
+      alert('Please select a Level.');
+      return;
+    }
 
-  closeModal();
-};
+    console.log(" ส่งข้อมูล:", {
+      Username: userName,
+      Name: name,
+      Password: password,
+      PhoneNo: phone,
+      Email: email,
+      Branch_Code: selectedBranch,
+      Dep_Code: selectedDepartment,
+      Level_Id: selectedLevel
+      //Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+    });
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/USER',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          Username: userName,
+          Name: name,
+          Password: password,
+          PhoneNo: phone,
+          Email: email,
+          Branch_Code: selectedBranch,
+          Dep_Code: selectedDepartment,
+          Level_Id: selectedLevel
+        },
+        withCredentials: true
+      };
 
-  // ใช้กำหนดค่า default เมื่อมรการกดเพิ่ม Modal
-  const openAddModal = () => {
-    setLevel('1');
-    setVisible(true);
-  }
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
+
+      console.log(" Response Data:", apiData);
+      console.log(levelOptions, selectedLevel)
+
+      const newUser = {
+        Username: apiData.Username,
+        Password: apiData.Password,
+        Name: apiData.Name,
+        Branch_Code: selectedBranch,
+        Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+        Dep_Code: selectedDepartment,
+        Dep_Name: departmentOptions.find(b => b.value === selectedDepartment)?.label || '',
+        Email: apiData.Email,
+        PhoneNo: apiData.PhoneNo,
+        Level_Id: selectedLevel,
+        Level_Name: levelOptions.find(b => b.value === selectedLevel)?.label || '',
+        EDIT: '',
+      };
+
+      setUsers(prevUsers => {
+        if (isEditing) {
+          return prevUsers.map(user => (user.Username === editingUser.Username ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
+
+      closeModal();
+    } catch (error) {
+      console.error("🔴 ERROR:", error.response?.data || error.message);
+      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+    }
+  };
+
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
-    setUserCode(user.CODE);
-    setUserName(user.USERNAME);
-    setPassword(user.PASSWORD);
-    setName(user.NAME)
-    setBranch(user.BRANCH || '');
-    setEmail(user.EMAIL);
-    setPhone(user.PHONE);
-    setDept(user.DEPARTMENT || '');
-    setLevel(user.LEVEL || '');
+    setUserName(user.Username);
+    setPassword(user.Password);
+    setName(user.Name)
+    setSelectedBranch(user.Branch_Code || '');
+    setEmail(user.Email);
+    setPhone(user.PhoneNo);
+    setSelectedDepartment(user.Dep_Code || '');
+    setSelectedLevel(user.Level_Id ?? '');
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -135,15 +324,14 @@ const addOrUpdateData = () => {
   // ปิด modal
   const closeModal = () => {
     setVisible(false);
-    setUserCode('');
     setUserName('');
     setPassword('');
     setName('')
-    setBranch('');
+    setSelectedBranch('');
     setEmail('');
     setPhone('');
-    setDept('');
-    setLevel('');
+    setSelectedDepartment('');
+    setSelectedLevel('');
     setIsEditing(false);
     setEditingUser(null);
   };
@@ -163,9 +351,9 @@ const addOrUpdateData = () => {
                 if (user?.LEVEL?.MA_USER?.includes('W')) {
                   setVisible(true);
                 } else {
-                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
-                  }   
-              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+                  alert('You do not have permission to add information.');
+                }
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -173,6 +361,9 @@ const addOrUpdateData = () => {
               setUsersData={setUsers}
               openEditModal={openEditModal}
               onDelete={deleteUser}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
             />
           </CCardBody>
         </CCard>
@@ -190,65 +381,64 @@ const addOrUpdateData = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>USERNAME :</CFormLabel>
-              <CFormInput type="text" value={userName} onChange={(e) => setUserName(e.target.value)} style={{ width: '200px' }} placeholder="กรอก Username" />
-            </div> 
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>USERNAME :</CFormLabel>
+              <CFormInput type="text" value={userName} onChange={(e) => setUserName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Username" />
+            </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PASSWORD :</CFormLabel>
-              <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} placeholder="กรอก Password" />
-            </div> 
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PASSWORD :</CFormLabel>
+              <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} placeholder="Enter Password" />
+            </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>NAME :</CFormLabel>
-              <CFormInput type="text" value={name} onChange={(e) => setName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อ" />
-            </div> 
-     
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกสาขา</option>
-                {branchList.map((branchName) => (
-                  <option key={branchName} value={branchName}>{branchName}</option>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>NAME :</CFormLabel>
+              <CFormInput type="text" value={name} onChange={(e) => setName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Name" />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>Select Branch</option>
+                {branchOptions.map((branch) => (
+                  <option key={branch.value} value={branch.value}>
+                    {branch.label}
+                  </option>
                 ))}
               </CFormSelect>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>EMAIL :</CFormLabel>
-              <CFormInput type="text" value={email} onChange={(e) => setEmail(e.target.value)} style={{ width: '200px' }} placeholder="กรอก Email" />
-            </div> 
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PHONE :</CFormLabel>
-              <CFormInput type="text" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '200px' }} placeholder="กรอกเบอร์โทรศัพท์" />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>EMAIL :</CFormLabel>
+              <CFormInput type="text" value={email} onChange={(e) => setEmail(e.target.value)} style={{ width: '200px' }} placeholder="Enter Email" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
-              <CFormSelect value={dept} onChange={(e) => setDept(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกแผนก</option>
-                  <option value="คลังสินค้า">คลังสินค้า</option>
-                  <option value="ขนส่ง">ขนส่ง</option>
-                  <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
-                  <option value="ลานตู้">ลานตู้</option>
-                  <option value="ความปลอดภัย">ความปลอดภัย</option>
-                  <option value="โลจิสติกส์">โลจิสติกส์</option>
-                  <option value="ทุกแผนก">ทุกแผนก</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PHONE :</CFormLabel>
+              <CFormInput type="text" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '200px' }} placeholder="Enter Phone Number" />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
+              <CFormSelect value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>Select Department</option>
+                {departmentOptions.map((department) => (
+                  <option key={department.value} value={department.value}>
+                    {department.label}
+                  </option>
+                ))}
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>LEVEL :</CFormLabel>
-              <CFormSelect value={level} onChange={(e) => setLevel(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>Access Level</option>
-                  <option value="Admin">Admin</option>
-                  <option value="Technician">Technician</option>
-                  <option value="SuperUser">SuperUser</option>
-                  <option value="User">User</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>LEVEL :</CFormLabel>
+              <CFormSelect value={selectedLevel} onChange={(e) => setSelectedLevel(parseInt(e.target.value, 10))} style={{ width: '200px' }}>
+                <option value="" disabled={true}>Select Level</option>
+                {levelOptions.map((level) => (
+                  <option key={level.value} value={level.value}>
+                    {level.label}
+                  </option>
+                ))}
               </CFormSelect>
             </div>
 

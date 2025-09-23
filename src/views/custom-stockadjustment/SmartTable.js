@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import axiosInstance from '../../utils/axiosInstance'
+import { useSelector } from 'react-redux'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
@@ -6,18 +8,24 @@ import {
 } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilCheckAlt, cilBeaker } from '@coreui/icons';
-import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
+//import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 
 
 const SmartTable = () => {
   const { user } = useAuth();
   const [visible, setVisible] = useState(true);
-  const [stockCode, setStockCode] = useState('');
-  const [branch, setBranch] = useState('');
-  const [tank, setTank] = useState('');
+  const [stockId, setStockId] = useState('');
+  //const [branch, setBranch] = useState('');
+  const [branchOptions, setBranchOptions] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState(null);
+  //const [tank, setTank] = useState('');
+  const [tankOptions, setTankOptions] = useState([]);
+  const [selectedTank, setSelectedTank] = useState(null);
   const [description, setDescription] = useState('');
-  const [fuel, setFuel] = useState('');
+  //const [fuel, setFuel] = useState('');
+  const [fuelOptions, setFuelOptions] = useState([]);
+  const [selectedFuel, setSelectedFuel] = useState(null);
   const [fuelBefore, setFuelBefore] = useState('');
   const [fuelCurrent, setFuelCurrent] = useState('');
   const [variant, setVariant] = useState('');
@@ -27,130 +35,297 @@ const SmartTable = () => {
   const [editingUser, setEditingUser] = useState(null);
 
   const formatNumber = (value) => {
-  const number = parseFloat(value);
-  if (isNaN(number)) return value;
-  return number.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+    const number = parseFloat(value);
+    if (isNaN(number)) return value;
+    return number.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   };
-
-  const branchList = [
-    "สาขาปตท.สุขุมวิท",
-    "สาขาบางจาก เพลินจิต",
-    "สาขาเชลล์ สีลม",
-    "สาขาเอสโซ่ พระราม9",
-    "สาขาคาลเท็กซ์ เจริญกรุง",
-  ]
-
-  branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-
+  /*
+    const branchList = [
+      "สาขาปตท.สุขุมวิท",
+      "สาขาบางจาก เพลินจิต",
+      "สาขาเชลล์ สีลม",
+      "สาขาเอสโซ่ พระราม9",
+      "สาขาคาลเท็กซ์ เจริญกรุง",
+    ]
+  
+    branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
+  */
   // ฟังก์ชันลบข้อมูล
-  const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
+
+  const ApiBranch = useSelector((state) => state.ApiBranch)
+
+  useEffect(() => {
+
+    setBranchOptions(ApiBranch)
+
+  }, [ApiBranch])
+
+  const handleBranchChange = async (branch) => {
+    setSelectedBranch(branch);
+    setSelectedTank(null);
+    setSelectedFuel(null);
+    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+    try {
+      const tankRes = await axiosInstance.get("/api/Tank/page", {
+        headers: { Authorization: `Bearer ${token}` },
+        withCredentials: true,
+      });
+
+      const filteredTank = tankRes.data.data.filter(tank => tank.Branch_Code === branch.value);
+
+      // map dropdown
+      const tankOptions = filteredTank.map(tank => ({
+        label: tank.Name,
+        value: tank.Code,
+        FuelGrade_Code: tank.FuelGrade_Code,
+        FuelGrade_Name: tank.FuelGrade_Name,
+        FuelNow: tank.SystemVolume
+      }));
+
+      setTankOptions(tankOptions);
+    } catch (error) {
+      console.error("Error loading tanks:", error);
+    }
   };
 
-    useEffect(() => {
-      if (fuelBefore && fuelCurrent && !isNaN(fuelBefore) && !isNaN(fuelCurrent)) {
-        const calculatedVariant = parseFloat(fuelCurrent) - parseFloat(fuelBefore);
-        setVariant(calculatedVariant.toFixed(2)); 
-      } else {
-        setVariant('');
+  const handleTankChange = (e) => {
+    const selectedTankCode = e.target.value;
+    setSelectedTank(selectedTankCode);
+
+    const selected = tankOptions.find(t => t.value === selectedTankCode);
+    if (selected) {
+      setSelectedFuel({
+        label: selected.FuelGrade_Name,
+        value: selected.FuelGrade_Code,
+      });
+      setFuelBefore(selected.FuelNow ?? '');
+    } else {
+      setSelectedFuel(null);
+      setFuelBefore('');
+    }
+  };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const config = {
+          method: 'get',
+          maxBodyLength: Infinity,
+          url: '/api/AdjustOil/page',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+          },
+          withCredentials: true
+        };
+
+        const response = await axiosInstance.request(config);
+        const apiData = response.data?.data || [];
+        console.log("API Data:", apiData);
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+        const formatted = apiData.map((item, index) => ({
+          id: item.id || '',
+          Branch_Code: item.Branch_Code || '',
+          Branch_Name: item.Branch_Name || '',
+          Tank_Code: item.Tank_Code || '',
+          Tank_Name: item.Tank_Name || '',
+          FuelGrade_Code: item.FuelGrade_Code || '',
+          FuelGrade_Name: item.FuelGrade_Name || '',
+          FuelNow: item.FuelNow ?? 0,
+          FuelActual: item.FuelActual ?? 0,
+          Fueldiff: item.Fueldiff ?? 0,
+          Description: item.Description || '',
+          EDIT: '',
+        }));
+
+        setUsers(formatted);
+      } catch (error) {
+        console.error('API fetch error:', error);
       }
-    }, [fuelBefore, fuelCurrent]); 
+    };
 
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
-
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-};
-
-const addOrUpdateData = () => {
-  if(!branch.trim()){
-    alert("กรุณาเลือกสาขา")
-    return;
-  }
-  if(!tank.trim()){
-    alert("กรุณาเลือกแทงค์")
-    return;
-  }
-  if(!fuelCurrent.trim()){
-    alert("กรุณากรอกปริมาณน้ำมันปัจจุบันในถัง")
-    return;
-  }
-  if(isNaN(fuelCurrent)){
-    alert("กรุณากรอกปริมาณน้ำมันเป็นตัวเลข")
-    return;
-  }
-  const newCode = stockCode.trim() ? stockCode : getNextCode();
-  //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+    fetchData();
+  }, []);
+  /*
+    const deleteUser = (userId) => {
+      setUsers(prevUsers => {
+        const filteredUsers = prevUsers.filter(user => user.id !== userId);
   
-  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-
+        // คำนวณจำนวนหน้าหลังลบ
+        const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
   
-  const newUser = {
+        // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
+        setCurrentPage((prevPage) => {
+          if (prevPage > totalPagesAfterDelete && prevPage > 1) {
+            return prevPage - 1;
+          }
+          return prevPage;
+        });
+  
+        return filteredUsers;
+      });
+    };
+  */
+  useEffect(() => {
+    const before = parseFloat(fuelBefore);
+    const current = parseFloat(fuelCurrent);
 
-    id: newId,
-    CODE: newCode,
-    BRANCH: branch,
-    TANK: tank,
-    FUEL: fuel,
-    DESCRIPTION: description,
-    FUEL_BEFORE: fuelBefore,
-    CURRENT_FUEL: fuelCurrent,
-    VARIANT: variant,
-    EDIT_BY: editBy,
+    if (!isNaN(before) && !isNaN(current)) {
+      const calculatedVariant = current - before;
+      setVariant(calculatedVariant.toFixed(2));
+    } else {
+      setVariant('');
+    }
+  }, [fuelBefore, fuelCurrent]);
+
+  /*
+    const getNextCode = () => {
+      // หาค่า CODE ล่าสุดที่เป็นตัวเลข
+      const lastCode = users
+        .map(user => parseInt(user.CODE, 10))
+        .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
+        .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
+  
+      return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
+    };
+  */
+  const addOrUpdateData = async () => {
+    if (!selectedBranch?.value?.trim()) {
+      alert("Please select a branch")
+      return;
+    }
+    if (!selectedTank?.trim()) {
+      alert("Please select a tank")
+      return;
+    }
+    /*
+    if (!fuelCurrent.trim()) {
+      alert("กรุณากรอกปริมาณน้ำมันปัจจุบันในถัง")
+      return;
+    }
+    if (isNaN(fuelCurrent)) {
+      alert("กรุณากรอกปริมาณน้ำมันเป็นตัวเลข")
+      return;
+    }
+    */
+    //const newCode = stockCode.trim() ? stockCode : getNextCode();
+    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+
+    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+    const tankObj = tankOptions.find(t => t.value === selectedTank);
+    console.log(" ส่งข้อมูล:", {
+      //id: loadId,
+      Branch_Code: selectedBranch?.value,
+      Tank_Code: selectedTank,
+      FuelGrade_Code: tankObj?.FuelGrade_Code,
+      FuelNow: parseFloat(fuelBefore) || 0,
+      FuelActual: parseFloat(fuelCurrent) || 0,
+      Fueldiff: parseFloat(variant) || 0,
+      Description: description,
+    });
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/AdjustOil',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          //id: loadId,
+          Branch_Code: selectedBranch?.value,
+          Tank_Code: selectedTank,
+          FuelGrade_Code: tankObj?.FuelGrade_Code,
+          FuelNow: parseFloat(fuelBefore) || 0,
+          FuelActual: parseFloat(fuelCurrent) || 0,
+          Fueldiff: parseFloat(variant) || 0,
+          Description: description,
+        },
+        withCredentials: true
+      };
+
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
+
+      const newUser = {
+        id: apiData.id,
+        Branch_Code: apiData.Branch_Code,
+        Branch_Name: branchOptions.find(b => b.value === apiData.Branch_Code)?.label || '',
+        Tank_Code: apiData.Tank_Code,
+        Tank_Name: tankOptions.find(tank => tank.value === apiData.Tank_Code)?.label || '',
+        FuelGrade_Code: apiData.FuelGrade_Code,
+        FuelGrade_Name: fuelOptions.find(d => d.value === apiData.FuelGrade_Code)?.label || '',
+        FuelNow: apiData.FuelNow ?? null,
+        FuelActual: apiData.FuelActual ?? null,
+        Description: apiData.Description ?? '',
+        Fueldiff: apiData.Fueldiff ?? null,
+        EDIT: '',
+      };
+
+      setUsers(prevUsers => {
+        if (isEditing) {
+          return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
+
+      closeModal();
+    } catch (error) {
+      console.error("🔴 ERROR:", error.response?.data || error.message);
+      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+    }
+    /*
+        setUsers(prevUsers => [...prevUsers, newUser]); //เก็บข้อมูลลงใน users
+        alert('ข้อมูลถูกเตรียมพร้อมสำหรับการส่งไปยัง API');
+        closeModal();
+        // ล้างค่าในฟอร์มหลังจากบันทึก (ถ้าต้องการ)
+        setStockId('');
+        setSelectedBranch('');
+        setSelectedTank('');
+        setSelectedFuel('');
+        setDescription('');
+        setFuelBefore('');
+        setFuelCurrent('');
+        setVariant('');
+        setEditBy('');
+    */
   };
-
-  setUsers(prevUsers => [...prevUsers, newUser]); //เก็บข้อมูลลงใน users
-  alert('ข้อมูลถูกเตรียมพร้อมสำหรับการส่งไปยัง API');
-  closeModal();
-    // ล้างค่าในฟอร์มหลังจากบันทึก (ถ้าต้องการ)
-    setStockCode('');
-    setBranch('');
-    setTank('');
-    setFuel('');
-    setDescription('');
-    setFuelBefore('');
-    setFuelCurrent('');
-    setVariant('');
-    setEditBy('');
-    
-};
-
-  // เปิด modal แก้ไข
-  const openEditModal = (user) => {
-    setStockCode(user.CODE);
-    setBranch(user.BRANCH || '');
-    setTank(user.TANK || '');
-    setFuel(user.FUEL || '');
-    setDescription(user.DESCRIPTION);
-    setFuelBefore(user.FUEL_BEFORE);
-    setFuelCurrent(user.CURRENT_FUEL);
-    setVariant(user.VARIANT);
-    setEditBy(user.EDIT_BY);
-    setIsEditing(true);
-    setEditingUser(user);
-    setVisible(true);
-  };
-
+  /*
+    // เปิด modal แก้ไข
+    const openEditModal = (user) => {
+      setStockId(user.id);
+      setBranch(user.BRANCH || '');
+      setTank(user.TANK || '');
+      setFuel(user.FUEL || '');
+      setDescription(user.DESCRIPTION);
+      setFuelBefore(user.FUEL_BEFORE);
+      setFuelCurrent(user.CURRENT_FUEL);
+      setVariant(user.VARIANT);
+      setEditBy(user.EDIT_BY);
+      setIsEditing(true);
+      setEditingUser(user);
+      setVisible(true);
+    };
+  */
   // ปิด modal
   const closeModal = () => {
     setVisible(false);
-    setStockCode('');
-    setBranch('');
-    setTank('');
-    setFuel('');
+    setStockId('');
+    setSelectedBranch('');
+    setSelectedTank('');
+    setSelectedFuel('');
     setDescription('');
     setFuelBefore('');
     setFuelCurrent('');
     setVariant('');
     setEditBy('');
-    
+
     setIsEditing(false);
     setEditingUser(null);
   };
@@ -165,104 +340,106 @@ const addOrUpdateData = () => {
           </CCardHeader>
 
           <CCardBody>
-          <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+            <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
 
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '155px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกสาขา</option>
-                {branchList.map((branchName) => (
-                  <option key={branchName} value={branchName}>{branchName}</option>
-                ))}
-              </CFormSelect>
-            </div>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+                <CFormLabel style={{ width: '115px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+                <CFormSelect
+                  style={{ width: '200px' }}
+                  value={selectedBranch?.value || ''}
+                  onChange={(e) => {
+                    const selectedBranch = branchOptions.find(opt => opt.value === e.target.value);
+                    if (selectedBranch) {
+                      handleBranchChange(selectedBranch); // ดึง dispenser ตาม CTL
+                    }
+                  }}
+                >
+                  <option value="" disabled>Select Branch</option>
+                  {branchOptions.map((branch) => (
+                    <option key={branch.value} value={branch.value}>{branch.label}</option>
+                  ))}
+                </CFormSelect>
+              </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '155px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>TANK :</CFormLabel>
-              <CFormSelect value={tank} onChange={(e) => setTank(e.target.value)} style={{ width: '240px' }} disabled={!branch}>
-              <option value="" disabled>เลือกแทงค์</option>
-                <option value='แทงค์น้ำมันเบนซิน 95'>แทงค์น้ำมันเบนซิน 95</option>
-                <option value='แทงค์น้ำมันดีเซล'>แทงค์น้ำมันดีเซล</option>
-                <option value='แทงค์น้ำมันแก๊สโซฮอล์ 91'>แทงค์น้ำมันแก๊สโซฮอล์ 91</option>
-                <option value='แทงค์น้ำมันเบนซิน 91'>แทงค์น้ำมันเบนซิน 91</option>
-                <option value='แทงค์น้ำมัน E85'>แทงค์น้ำมัน E85</option>
-                <option value='แทงค์น้ำมันแก๊สโซฮอล์ E20'>แทงค์น้ำมันแก๊สโซฮอล์ E20</option>
-                <option value='แทงค์น้ำมันเบนซิน 95 สำรอง'>แทงค์น้ำมันเบนซิน 95 สำรอง</option>
-                <option value='แทงค์น้ำมันแก๊สโซฮอล์ 95'>แทงค์น้ำมันแก๊สโซฮอล์ 95</option>
-              </CFormSelect>
-            </div>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+                <CFormLabel style={{ width: '155px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TANK :</CFormLabel>
+                <CFormSelect value={selectedTank || ''} onChange={handleTankChange} style={{ width: '240px', marginLeft: '0px' }} disabled={!selectedBranch} placeholder='Select Tank'>
+                  <option value="" disabled={true}>Select Tank</option>
+                  {tankOptions.map((tank) => (
+                    <option key={tank.value} value={tank.value}>
+                      {tank.label}
+                    </option>
+                  ))}
+                </CFormSelect>
+              </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL :</CFormLabel>
-              <CFormSelect value={fuel} onChange={(e) => setFuel(e.target.value)} style={{ width: '200px' }} disabled={true}>
-                <option value="" disabled>น้ำมันตามแทงค์</option>
-                  <option value="เบนซิน 91">เบนซิน 91</option>
-                  <option value="เบนซิน 95">เบนซิน 95</option>
-                  <option value="ดีเซล B7">ดีเซล B7</option>
-                  <option value="แก๊ซโซฮอล์ E20">แก๊ซโซฮอล์ E20</option>
-                  <option value="แก๊ซโซฮอล์ 95">แก๊ซโซฮอล์ 95</option>
-                  <option value="ดีเซล Premium">ดีเซล Premium</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DESCRIPTION :</CFormLabel>
-              <CFormTextarea type="text" value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder="กรอกรายละเอียด" />
-            </div>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+                <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FUEL :</CFormLabel>
+                <CFormInput
+                  placeholder='Fuel from selected tank'
+                  disabled={true}
+                  style={{ width: '200px', marginLeft: "0px" }}
+                  value={selectedFuel?.label || ''}
+                />
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+                <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DESCRIPTION :</CFormLabel>
+                <CFormTextarea type="text" value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder="Enter details" />
+              </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL_BEFORE :</CFormLabel>
-              <CFormInput type="text" value={formatNumber(fuelBefore)} onChange={(e) => setFuelBefore(e.target.value)} style={{ width: '200px' }} placeholder="น้ำมันก่อนเติม" disabled={true}/>
-              <CFormLabel style={{ width: '20px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>L</CFormLabel>
-            </div>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+                <CFormLabel style={{ width: '150px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FUEL_BEFORE :</CFormLabel>
+                <CFormInput type="text" value={formatNumber(fuelBefore)} onChange={(e) => setFuelBefore(e.target.value)} style={{ width: '200px' }} placeholder="Fuel before refueling" disabled={true} />
+                <CFormLabel style={{ width: '20px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>L</CFormLabel>
+              </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CURRENT FUEL :</CFormLabel>
-              <CFormInput type="text" value={fuelCurrent} onChange={(e) => setFuelCurrent(e.target.value)} style={{ width: '200px' }} placeholder="น้ำมันปัจจุบัน" />
-              <CFormLabel style={{ width: '20px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>L</CFormLabel>
-            </div>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+                <CFormLabel style={{ width: '150px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CURRENT FUEL :</CFormLabel>
+                <CFormInput type="text" value={fuelCurrent} onChange={(e) => setFuelCurrent(e.target.value)} style={{ width: '200px' }} placeholder="Current fuel level" />
+                <CFormLabel style={{ width: '20px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>L</CFormLabel>
+              </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>VARIANT :</CFormLabel>
-              <CFormInput type="text" value={formatNumber(variant)} onChange={(e) => setVariant(e.target.value)} style={{ width: '200px' }} placeholder="ค่าแตกต่าง" disabled={true}/>
-              <CFormLabel style={{ width: '20px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>L</CFormLabel>
-            </div>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+                <CFormLabel style={{ width: '150px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>VARIANT :</CFormLabel>
+                <CFormInput type="text" value={formatNumber(variant)} onChange={(e) => setVariant(e.target.value)} style={{ width: '200px' }} placeholder="Difference" disabled={true} />
+                <CFormLabel style={{ width: '20px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>L</CFormLabel>
+              </div>
 
-          </CForm>
-          <CModalFooter className="d-flex justify-content-end" style={{ marginTop: '20px'}}> 
-          <CButton style={{ backgroundColor: '#dc3545', color: 'white' ,marginRight: '10px'}} onClick={closeModal}>
-            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px'}} />
-          </CButton>
-          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={() => {
+            </CForm>
+            <CModalFooter className="d-flex justify-content-end" style={{ marginTop: '20px' }}>
+              <CButton style={{ backgroundColor: '#dc3545', color: 'white', marginRight: '10px' }} onClick={closeModal}>
+                <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
+              </CButton>
+              <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={() => {
                 if (user?.LEVEL?.VIPT_AdjustOil?.includes('W')) {
                   addOrUpdateData();
                 } else {
-                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
-                  }   
+                  alert('You do not have permission to add information.');
+                }
               }}>
-            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-          </CButton>
-          </CModalFooter>
+                <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+              </CButton>
+            </CModalFooter>
           </CCardBody>
         </CCard>
       </CCol>
 
-      {/* แสดงข้อมูลที่ถูกเก็บมา */}
+      {/* แสดงข้อมูลที่ถูกเก็บมา
       {users.length > 0 && (
-        <CCol xs ={12} className="mt-3">
+        <CCol xs={12} className="mt-3">
           <h5>ข้อมูลที่เตรียมพร้อมสำหรับการส่ง API:</h5>
           <ul className="list-group">
             {users.map((item, index) => (
               <li key={item.id} className="list-group-item d-flex justify-content-between align-items-center">
                 <div>
-                  <span className="fw-bold">รหัส:</span> {item.CODE} |  <span className="fw-bold">สาขา:</span> {item.BRANCH} | <span className="fw-bold">แทงค์:</span> {item.TANK} | <span className="fw-bold">เชื้อเพลิง:</span> {item.FUEL}
+                  <span className="fw-bold">รหัส:</span> {item.id} |  <span className="fw-bold">สาขา:</span> {item.Branch_Name} | <span className="fw-bold">แทงค์:</span> {item.Tank_Name} | <span className="fw-bold">เชื้อเพลิง:</span> {item.FuelGrade_Name}
                 </div>
-                {/*อาจมีปุ่มสำหรับแก้ไขหรือลบข้อมูลที่เตรียมไว้*/}
+
               </li>
             ))}
           </ul>
         </CCol>
-      )}
+      )}*/}
     </CRow>
   );
 };

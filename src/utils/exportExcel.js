@@ -5,7 +5,6 @@ export const exportStyledExcel = async (data, columns, filename = 'export.xlsx',
   const workbook = new ExcelJS.Workbook()
   const worksheet = workbook.addWorksheet(sheetName)
 
-  // กำหนดหัวตารางแบบ dynamic
   worksheet.columns = columns
   /*
 worksheet.columns = columns.map(col => {
@@ -57,7 +56,6 @@ worksheet.columns = columns.map(col => {
     })
   })
 
-  // ดาวน์โหลดไฟล์
   const buffer = await workbook.xlsx.writeBuffer()
   saveAs(new Blob([buffer]), filename)
 }

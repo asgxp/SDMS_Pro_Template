@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect} from '@coreui/react-pro';
+import axiosInstance from '../../utils/axiosInstance'
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
 
-const SmartTableSelectableExample = ({   
+const SmartTableSelectableExample = ({
   usersData,
   setUsersData,
+  setExportUsers,
   currentPage,
   setCurrentPage,
   itemsPerPage, }) => {
@@ -23,112 +24,112 @@ const SmartTableSelectableExample = ({
   const [selectedBranch, setSelectedBranch] = useState('');
   const [branchOptions, setBranchOptions] = useState([]);
   const [distance, setDistance] = useState('');
-  
+
   const formatNumber = (value) => {
-  const number = parseFloat(value);
-  if (isNaN(number)) return value;
-  return number.toLocaleString('en-US', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  });
-};
-
-  const handleDelete = async () => {
-   if (userToDelete !== null) {
-    try {
-      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-
-      const config = {
-        method: 'delete',
-        maxBodyLength: Infinity,
-        url: `http://192.168.1.14:3000/api/Route/${userToDelete}`,
-        headers: { 
-          'Content-Type': 'application/json', 
-          Authorization: `Bearer ${token}`,
-        },
-        withCredentials: true,
-      };
-
-      const response = await axios.request(config);
-
-      setUsersData((prevUsers) => {
-        const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
-
-        // คำนวณจำนวนหน้าทั้งหมด
-        const totalItems = updatedUsers.length;
-        const totalPages = Math.ceil(totalItems / itemsPerPage);
-
-        // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
-        if (currentPage > totalPages) {
-          setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
-        }
-
-        return updatedUsers;
-      });
-
-      closeDeleteModal();
-
-    } catch (error) {
-      console.error("Error deleting route:", error);
-      alert(error?.response?.data?.Error?.message || "เกิดข้อผิดพลาดขณะลบข้อมูล");
-    }
-  }
+    const number = parseFloat(value);
+    if (isNaN(number)) return value;
+    return number.toLocaleString('en-US', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    });
   };
 
-const ApiBranch = useSelector((state) => state.ApiBranch)
+  const handleDelete = async () => {
+    if (userToDelete !== null) {
+      try {
+        const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
-useEffect(() => {
+        const config = {
+          method: 'delete',
+          maxBodyLength: Infinity,
+          url: `/api/Route/${userToDelete}`,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          withCredentials: true,
+        };
+
+        const response = await axiosInstance.request(config);
+
+        setUsersData((prevUsers) => {
+          const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
+
+          // คำนวณจำนวนหน้าทั้งหมด
+          const totalItems = updatedUsers.length;
+          const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+          // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
+          if (currentPage > totalPages) {
+            setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+          }
+
+          return updatedUsers;
+        });
+
+        closeDeleteModal();
+
+      } catch (error) {
+        console.error("Error deleting route:", error);
+        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+      }
+    }
+  };
+
+  const ApiBranch = useSelector((state) => state.ApiBranch)
+
+  useEffect(() => {
 
     setBranchOptions([{ label: 'ALL', value: 'ALL' }, ...ApiBranch])
 
-}, [ApiBranch])
+  }, [ApiBranch])
 
 
 
 
-const handleEdit = async () => {
-  console.log("UsersData:", user.Distance);
- /* if (!routeCode.trim()) {
-    alert("กรุณาระบุรหัสที่ต้องการแก้ไข");
-    return;
-  }
-  if (!routeName.trim()) {
-    alert("กรุณาระบุเส้นทาง");
-    return;
-  }
-  if (!distance.trim()) {
-    alert("กรุณากรอกระยะทาง");
-    return;
-  }
-  if (isNaN(distance)) {
-    alert("กรุณากรอกหมายเลขตรงช่องระยะทาง")
-    return;
-  }
-*/
-  try {
-    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-    const response = await axios.patch(
-      `http://192.168.1.14:3000/api/Route/${userToEdit.Code}`,
-      {
-        Code: routeCode,
-        Name: routeName,
-        Distance: distance,
-        Branch_Code: selectedBranch
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
+  const handleEdit = async () => {
+    console.log("UsersData:", user.Distance);
+    /*    if (!routeCode.trim()) {
+          alert("กรุณาระบุรหัสที่ต้องการแก้ไข");
+          return;
+        }*/
+    if (!routeName.trim()) {
+      alert("Please enter the route name");
+      return;
+    }
+    if (distance === '' || distance === null) {
+      alert("Please enter the distance");
+      return;
+    }
+    if (isNaN(distance)) {
+      alert("Please enter a valid number for distance (number only)");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+      const response = await axiosInstance.patch(
+        `/api/Route/${userToEdit.Code}`,
+        {
+          //Code: routeCode,
+          Name: routeName,
+          Distance: distance,
+          Branch_Code: selectedBranch
         },
-        withCredentials: true
-      }
-    );
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          withCredentials: true
+        }
+      );
 
-    const updatedItem = response.data?.data;
+      const updatedItem = response.data?.data;
 
-    const updatedUsers = usersData.map(user =>
-      user.Code === userToEdit.Code
-        ? {
+      const updatedUsers = usersData.map(user =>
+        user.Code === userToEdit.Code
+          ? {
             ...user,
             Code: updatedItem.Code,
             Name: updatedItem.Name,
@@ -136,38 +137,41 @@ const handleEdit = async () => {
             Branch_Code: updatedItem.Branch_Code,
             Branch_Name: branchOptions.find(b => b.value === updatedItem.Branch_Code)?.label || ''
           }
-        : user
-    );
+          : user
+      );
 
-    setUsersData(updatedUsers);
-    closeEditModal();
-  } catch (error) {
-    console.error("Error updating route:", error);
-    alert("เกิดข้อผิดพลาดขณะอัปเดตข้อมูล");
-  }
-};
+      setUsersData(updatedUsers);
+      closeEditModal();
+    } catch (error) {
+      console.error("Error updating route:", error);
+      console.error("Error Branch:", Branch_Code);
+      alert("An error occurred while updating the information");
+    }
+  };
 
-const openEditModal = (targetUser) => {
-  const permission = user?.LEVEL?.VIPM_Route || '----'; // จาก useAuth()
+  const openEditModal = (targetUser) => {
+    const permission = user?.LEVEL?.VIPM_Route || '----'; // จาก useAuth()
 
-  if (permission.includes('E')) {
-    setUserToEdit(targetUser);
-    setRouteCode(targetUser.Code);
-    setRouteName(targetUser.Name);
-    setDistance(targetUser.Distance);
-    setSelectedBranch(targetUser.Branch_Code || '');
-    setEditModalOpen(true);
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
-  }
+    if (permission.includes('E')) {
+      setUserToEdit(targetUser);
+      setRouteCode(targetUser.Code);
+      setRouteName(targetUser.Name);
+      setDistance(targetUser.Distance);
+
+      const isValidBranch = branchOptions.some(option => option.value === targetUser.Branch_Code);
+      setSelectedBranch(isValidBranch ? targetUser.Branch_Code : '');
+      setEditModalOpen(true);
+    } else {
+      alert("You do not have permission to edit this information");
+    }
   };
 
   const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPM_Route?.includes('D')) {
-    setUserToDelete(Code);
-    setDeleteModalOpen(true);
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+      setUserToDelete(Code);
+      setDeleteModalOpen(true);
+    } else {
+      alert("You do not have permission to delete information.");
     }
   };
 
@@ -183,19 +187,19 @@ const openEditModal = (targetUser) => {
 
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}{/*
+      {/* แสดง CODE ที่ถูกเลือก */}{/*
        <div style={{ marginBottom: '20px', textAlign: 'left' }}>
         <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
       </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
-          { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
-          { key: 'Code', label: 'CODE', _style: { width: '100px'}},
+          { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
+          { key: 'Code', label: 'CODE', _style: { width: '100px' } },
           { key: 'Name', label: 'ROUTE' },
           { key: 'Branch_Name', label: 'BRANCH' },
-          { key: 'Distance', label: 'DISTANCE (KM)', _style: { width: '100px'}},
-          { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
+          { key: 'Distance', label: 'DISTANCE (KM)', _style: { width: '100px' } },
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
         columnFilter
@@ -205,6 +209,15 @@ const openEditModal = (targetUser) => {
           onActivePageChange: setCurrentPage,
           pages: Math.ceil(usersData.length / itemsPerPage),
         }}
+        onFilteredItemsChange={(items) => {
+          console.log('onFilteredItemsChange:')
+          console.table(items)
+          setExportUsers(items);
+        }}
+        // onSelectedItemsChange={(items) => {
+        //   console.log('onSelectedItemsChange')
+        //   console.table(items)
+        // }}
         scopedColumns={{
           select: (item) => (
             <td></td>
@@ -234,29 +247,29 @@ const openEditModal = (targetUser) => {
         </CModalHeader>
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE : </CFormLabel>
-            <CFormInput type="text" value={routeCode} onChange={(e) => setRouteCode(e.target.value)} style={{ width: '200px' }}/>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ROUTE : </CFormLabel>
-            <CFormInput type="text" value={routeName} onChange={(e) => setRouteName(e.target.value)} style={{ width: '200px' }}/>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
-            <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
-              <option value="" disabled={true}>เลือกสาขา</option>
-              {branchOptions.map((branch) => (
-              <option key={branch.value} value={branch.value}>
-                {branch.label}
-              </option>
-              ))}
-            </CFormSelect>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DISTANCE :</CFormLabel>
-            <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px' }}/>
-          </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE : </CFormLabel>
+              <CFormInput type="text" value={routeCode} onChange={(e) => setRouteCode(e.target.value)} style={{ width: '200px' }} readOnly placeholder='Leave blank to auto-generate' />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ROUTE : </CFormLabel>
+              <CFormInput type="text" value={routeName} onChange={(e) => setRouteName(e.target.value)} style={{ width: '200px' }} placeholder='Enter Route Name' />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>Select Branch</option>
+                {branchOptions.map((branch) => (
+                  <option key={branch.value} value={branch.value}>
+                    {branch.label}
+                  </option>
+                ))}
+              </CFormSelect>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DISTANCE :</CFormLabel>
+              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '200px' }} placeholder='Enter Distance(km)' />
+            </div>
           </CForm>
         </CModalBody>
         <CModalFooter>
@@ -270,15 +283,15 @@ const openEditModal = (targetUser) => {
       </CModal>
 
       <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
-        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
-          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE ROUTE</CModalTitle>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>DELETE ROUTE</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
-            <CIcon icon={cilX} size = "lg" />
+            <CIcon icon={cilX} size="lg" />
           </CButton>
         </CModalHeader>
-        <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
+        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>Are you sure you want to remove this record?</CModalBody>
         <CModalFooter>
-          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9' , color: '#dc3545'}}>
+          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }}>
             <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={handleDelete}>

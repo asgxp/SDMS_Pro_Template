@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios'
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect
@@ -29,12 +29,12 @@ const SmartTable = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
-   useEffect(() => {
+  useEffect(() => {
     const fetchControllerOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
       try {
-        const response = await axios.get("http://192.168.1.14:3000/api/Controller/page", {
+        const response = await axiosInstance.get("/api/Controller/page", {
           headers: { Authorization: `Bearer ${token}` },
           withCredentials: true,
         });
@@ -48,7 +48,7 @@ const SmartTable = () => {
         setControllerOptions(options);
 
       } catch (err) {
-        console.error("ไม่สามารถดึงข้อมูลControllerได้", err);
+        console.error("Unable to retrieve Controller data", err);
       }
     };
 
@@ -56,43 +56,43 @@ const SmartTable = () => {
 
   }, []);
 
-    useEffect(() => {
-  const fetchData = async () => {
-    try {
-      const config = {
-        method: 'get',
-        maxBodyLength: Infinity,
-        url: 'http://192.168.1.14:3000/api/Dispenser/page',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-        },
-        withCredentials: true
-      };
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const config = {
+          method: 'get',
+          maxBodyLength: Infinity,
+          url: '/api/Dispenser/page',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+          },
+          withCredentials: true
+        };
 
-      const response = await axios.request(config);
-      const apiData = response.data?.data || [];
-      console.log("API Data:", apiData);
-      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
-      const formatted = apiData.map((item, index) => ({
-        Code: item.Code || '',
-        Name: item.Name || '',
-        Update_Time: item.Update_Time ? new Date(item.Update_Time).toLocaleDateString('en-GB') : '',
-        Update_User: item.Update_User || '',
-        CTL_Code: item.CTL_Code || '',
-        CTL_Name: item.CTL_Name || '',
-        EDIT: '',
-      }));
+        const response = await axiosInstance.request(config);
+        const apiData = response.data?.data || [];
+        console.log("API Data:", apiData);
+        // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
+        const formatted = apiData.map((item, index) => ({
+          Code: item.Code || '',
+          Name: item.Name || '',
+          Update_Time: item.Update_Time ? new Date(item.Update_Time).toLocaleDateString('en-GB') : '',
+          Update_User: item.Update_User || '',
+          CTL_Code: item.CTL_Code || '',
+          CTL_Name: item.CTL_Name || '',
+          EDIT: '',
+        }));
 
-      console.log("formatted:", formatted);
-      setUsers(formatted);
-    } catch (error) {
-      console.error('API fetch error:', error);
-    }
-  };
+        console.log("formatted:", formatted);
+        setUsers(formatted);
+      } catch (error) {
+        console.error('API fetch error:', error);
+      }
+    };
 
-  fetchData();
-}, []);
+    fetchData();
+  }, []);
 
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
@@ -117,7 +117,7 @@ const SmartTable = () => {
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
-   setUsers(prevUsers => {
+    setUsers(prevUsers => {
       const filteredUsers = prevUsers.filter(user => user.Code !== userId);
 
       // คำนวณจำนวนหน้าหลังลบ
@@ -138,65 +138,65 @@ const SmartTable = () => {
 
   const addOrUpdateData = async () => {
     if (!dispCode.trim()) {
-      alert("กรุณากรอก CODE");
+      alert("Please enter the dispenser code.");
       return;
     }
     if (!selectedController.trim()) {
-      alert("กรุณาเลือก CTL");
+      alert("Please select a controller.");
       return;
     }
     if (!dispName.trim()) {
-      alert("กรุณากรอกชื่อตู้จ่าย");
+      alert("Please enter the dispenser name.");
       return;
     }
 
     //const newCode = dispCode.trim();
     //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-  
+
     //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
 
     const config = {
-    method: 'post',
-    maxBodyLength: Infinity,
-    url: 'http://192.168.1.14:3000/api/Dispenser',
-    headers: { 
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-    },
-    data:{
-      Code:dispCode,
-      Name:dispName,
-      CTL_Code:selectedController
-    },
-    withCredentials: true
-  };
+      method: 'post',
+      maxBodyLength: Infinity,
+      url: '/api/Dispenser',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+      },
+      data: {
+        Code: dispCode,
+        Name: dispName,
+        CTL_Code: selectedController
+      },
+      withCredentials: true
+    };
 
-  const response = await axios.request(config);
-  const apiData = response.data?.data || {};
-  
-  console.log("addOrUpdateData:",apiData);
-  
+    const response = await axiosInstance.request(config);
+    const apiData = response.data?.data || {};
 
-  const newUser = {
-    Code: apiData.Code,
-    Name: apiData.Name,
-    CTL_Code: selectedController,
-    CTL_Name: controllerOptions.find(b => b.value === selectedController)?.label || '',
-    Update_Time: new Date(apiData.Update_Time).toLocaleDateString('en-GB'),
-    Update_User: apiData.Update_User,
-    EDIT: '',
-  };
+    console.log("addOrUpdateData:", apiData);
 
 
-  setUsers(prevUsers => {
-    if (isEditing) {
-      
-      return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
-    }
-    return [...prevUsers, newUser];
-  });
+    const newUser = {
+      Code: apiData.Code,
+      Name: apiData.Name,
+      CTL_Code: selectedController,
+      CTL_Name: controllerOptions.find(b => b.value === selectedController)?.label || '',
+      Update_Time: new Date(apiData.Update_Time).toLocaleDateString('en-GB'),
+      Update_User: apiData.Update_User,
+      EDIT: '',
+    };
 
-  closeModal();
+
+    setUsers(prevUsers => {
+      if (isEditing) {
+
+        return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+      }
+      return [...prevUsers, newUser];
+    });
+
+    closeModal();
   };
 
   // เปิด modal แก้ไข
@@ -225,20 +225,20 @@ const SmartTable = () => {
       <CCol xs={12}>
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <FontAwesomeIcon icon={faGasPump} className="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }}/>
+            <FontAwesomeIcon icon={faGasPump} className="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>DISPENSER</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_Dispenser?.includes('W')) {
                   setVisible(true);
                 } else {
-                  alert('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล');
-                  }   
-              }}  style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">เพิ่มข้อมูล</span>
+                  alert('You do not have permission to add information.');
+                }
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -267,25 +267,25 @@ const SmartTable = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={dispCode} onChange={(e) => setDispCode(e.target.value)} style={{ width: '200px' }} placeholder="กรุณากรอก CODE" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
+              <CFormInput type="text" value={dispCode} onChange={(e) => setDispCode(e.target.value)} style={{ width: '200px' }} placeholder="Enter Dispenser Code" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>CTL CODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CTL CODE :</CFormLabel>
               <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>เลือก Controller</option>
+                <option value="" disabled={true}>Select Controller</option>
                 {controllerOptions.map((controller) => (
-                <option key={controller.value} value={controller.value}>
-                  {controller.label}
-                </option>
+                  <option key={controller.value} value={controller.value}>
+                    {controller.label}
+                  </option>
                 ))}
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DISPENSER :</CFormLabel>
-              <CFormInput type="text" value={dispName} onChange={(e) => setDispName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อตู้จ่าย" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DISPENSER :</CFormLabel>
+              <CFormInput type="text" value={dispName} onChange={(e) => setDispName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Dispenser Name" />
             </div>
           </CForm>
         </CModalBody>

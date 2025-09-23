@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
@@ -11,84 +12,82 @@ import { useAuth } from '../../hooks/useAuth';
 
 
 const SmartTable = () => {
+
+  const JobIDNewOptions = [
+    { value: 0, label: "Do not prefix with branch code" },
+    { value: 1, label: "Prefix with branch code" },
+  ];
+
+  const JobIDNewYearOptions = [
+    { value: 0, label: "Do not prefix with year digits" },
+    { value: 1, label: "Prefix with year digits" },
+  ];
+
   const { user } = useAuth();
   const [visible, setVisible] = useState(true);
-  const [systemCode, setSystemCode] = useState('');
-  const [branchCode, setBranchCode] = useState('0');
-  const [newyearCode, setNewyearCode] = useState('1');
+  const [systemData, setSystemData] = useState(null);
+  const [jobNew, setJobNew] = useState(1);
+  const [jobNewYear, setJobNewYear] = useState(0);
   const [versions, setVersions] = useState('');
   const [editBy, setEditBy] = useState('')
   const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
 
-  // ฟังก์ชันลบข้อมูล
-  const deleteUser = (userId) => {
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));  // ใช้ setUsers เพื่อลบข้อมูล
-  };
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await axiosInstance.get('/api/Setting_System/1', {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+          },
+          withCredentials: true
+        });
 
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-};
+        const apiData = response.data;
+        console.log("API Data:", apiData);
 
-const addOrUpdateData = () => {
-  const newCode = systemCode.trim() ? systemCode : getNextCode();
-  //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-  
-  const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+        if (apiData) {
+          setJobNew(apiData.JobIDNew ?? 1);
+          setJobNewYear(apiData.JobIDNewYear ?? 0);
+          setVersions(apiData.VersionDB || '');
+          setSystemData(apiData);
+        }
+      } catch (error) {
+        console.error('API fetch error:', error);
+      }
+    };
 
-
-
-  const newUser = {
-
-    id: newId,
-    CODE: newCode,
-    BRANCH_CODE: branchCode,
-    NEWYEAR_CODE: newyearCode,
-    VERSIONS: versions,
-    EDIT_BY: editBy,
-  };
-
-  setUsers(prevUsers => [...prevUsers, newUser]); //เก็บข้อมูลลงใน users
-  alert('ข้อมูลถูกเตรียมพร้อมสำหรับการส่งไปยัง API');
-  closeModal();
-    // ล้างค่าในฟอร์มหลังจากบันทึก (ถ้าต้องการ)
-    setSystemCode('');
-    setBranchCode('');
-    setNewyearCode('');
-    setVersions('');
-    setEditBy('');
-    
-};
+    fetchData();
+  }, []);
 
 
-  // เปิด modal แก้ไข
-  const openEditModal = (user) => {
-    setSystemCode(user.CODE);
-    setBranchCode(user.BRANCH_CODE || '');
-    setNewyearCode(user.NEWYEAR_CODE || '');
-    setVersions(user.VERSIONS);
-    setEditBy(user.EDIT_BY);
-    setIsEditing(true);
-    setEditingUser(user);
-    setVisible(true);
-  };
+  const addOrUpdateData = async () => {
+    const config = {
+      method: 'patch',
+      url: '/api/Setting_System/1',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+      },
+      data: {
+        //id: systemData?.id,
+        JobIDNew: jobNew,
+        JobIDNewYear: jobNewYear,
+        //VersionDB: versions,
+      },
+      withCredentials: true
+    };
 
-  // ปิด modal
-  const closeModal = () => {
-    setVisible(false);
-    setSystemCode('');
-    setBranchCode('');
-    setNewyearCode('');
-    setVersions('');
-    setEditBy('');
-    setIsEditing(false);
-    setEditingUser(null);
+    try {
+      const response = await axiosInstance.request(config);
+      console.log("Save Response:", response.data);
+      alert("Settings saved successfully!");
+    } catch (error) {
+      console.error("Save error:", error);
+      alert("Failed to save settings.");
+    }
   };
 
 
@@ -102,66 +101,49 @@ const addOrUpdateData = () => {
           </CCardHeader>
 
           <CCardBody>
-          <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+            <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
 
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px', marginTop: '30px' }}>
-              <CFormLabel style={{ width: '190px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL PREFIX (BRANCH) :</CFormLabel>
-              <CFormSelect value={branchCode} onChange={(e) => setBranchCode(e.target.value)} style={{ width: '230px' }}>
-                <option value="" disabled>เลือกคำขึ้นรหัสด้วยสาขา</option>
-                  <option value="0">ไม่ขึ้นต้นด้วยรหัสสาขา</option>
-                  <option value="1">ขึ้นต้นด้วยรหัสสาขา</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-            </div>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px', marginTop: '30px' }}>
+                <CFormLabel style={{ width: '190px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FUEL PREFIX (BRANCH) :</CFormLabel>
+                <CFormSelect value={jobNew} onChange={(e) => setJobNew(Number(e.target.value))} style={{ width: '265px' }}>
+                  <option value="" disabled>Select branch code prefix option</option>
+                  {JobIDNewOptions.map(opt => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </CFormSelect>
+              </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '190px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUEL PREFIX (YEAR) :</CFormLabel>
-              <CFormSelect value={newyearCode} onChange={(e) => setNewyearCode(e.target.value)} style={{ width: '230px' }}>
-                <option value="" disabled>เลือกคำขึ้นรหัสด้วยปี</option>
-                  <option value="0">ไม่ขึ้นต้นด้วยเลขท้ายปี</option>
-                  <option value="1">ขึ้นต้นด้วยเลขท้ายปี</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
-              </CFormSelect>
-            </div>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+                <CFormLabel style={{ width: '190px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FUEL PREFIX (YEAR) :</CFormLabel>
+                <CFormSelect value={jobNewYear} onChange={(e) => setJobNewYear(Number(e.target.value))} style={{ width: '265px' }}>
+                  <option value="" disabled>Select year code prefix option</option>
+                  {JobIDNewYearOptions.map(opt => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </CFormSelect>
+              </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '100px', marginBottom: '0' , textAlign: 'center', marginRight: '0px' , fontWeight: '500' }}>VERSIONS :</CFormLabel>
-              <CFormInput type="text" value="1.0.0" onChange={(e) => setVersions(e.target.value)} style={{ width: '90px' , marginLeft: '0px' }} placeholder='กรอกเวอร์ชัน' disabled={true}/>
-            </div>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+                <CFormLabel style={{ width: '100px', marginBottom: '0', textAlign: 'center', marginRight: '0px', fontWeight: '500' }}>VERSIONS :</CFormLabel>
+                <CFormInput type="text" value={versions} onChange={(e) => setVersions(e.target.value)} style={{ width: '90px', marginLeft: '0px' }} placeholder='Enter Version' readOnly />
+              </div>
 
-     
-          </CForm>
-          <CModalFooter className="d-flex justify-content-end" style={{ marginTop: '20px'}}> 
-          <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={() => {
+
+            </CForm>
+            <CModalFooter className="d-flex justify-content-end" style={{ marginTop: '20px' }}>
+              <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={() => {
                 if (user?.LEVEL?.Setting_System?.includes('E')) {
                   addOrUpdateData();
                 } else {
-                  alert('คุณไม่มีสิทธิ์แก้ไขข้อมูล');
-                  }   
+                  alert('You do not have permission to edit this information');
+                }
               }}>
-            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-          </CButton>
-          </CModalFooter>
+                <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+              </CButton>
+            </CModalFooter>
           </CCardBody>
         </CCard>
       </CCol>
-
-      {/* แสดงข้อมูลที่ถูกเก็บมา */}
-      {users.length > 0 && (
-        <CCol xs ={12} className="mt-3">
-          <h5>ข้อมูลที่เตรียมพร้อมสำหรับการส่ง API:</h5>
-          <ul className="list-group">
-            {users.map((item, index) => (
-              <li key={item.id} className="list-group-item d-flex justify-content-between align-items-center">
-                <div>
-                  <span className="fw-bold">รหัส:</span> {item.CODE} |  <span className="fw-bold">การจัดเรียง:</span> {item.BRANCH_CODE} | <span className="fw-bold">รูปแบบ Job ปีใหม่:</span> {item.NEWYEAR_CODE}
-                </div>
-                {/*อาจมีปุ่มสำหรับแก้ไขหรือลบข้อมูลที่เตรียมไว้*/}
-              </li>
-            ))}
-          </ul>
-        </CCol>
-      )}
     </CRow>
   );
 };

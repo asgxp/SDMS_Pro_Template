@@ -1,122 +1,291 @@
-import React, { useState } from 'react';
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea} from '@coreui/react-pro';
+import React, { useState, useEffect } from 'react';
+import axiosInstance from '../../utils/axiosInstance'
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import { useSelector, useDispatch } from 'react-redux'
 
-const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+const SmartTableSelectableExample = ({
+  usersData,
+  setUsersData,
+  currentPage,
+  setCurrentPage,
+  itemsPerPage, }) => {
   const { user } = useAuth(); // ใช้ useAuth() เพื่อดึงข้อมูลผู้ใช้
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
   const [userToEdit, setUserToEdit] = useState(null);
-  const [userCode, setUserCode] = useState('');
   const [userName, setUserName] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [branch, setBranch] = useState('');
+  const [branchOptions, setBranchOptions] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('');
+  const [departmentOptions, setDepartmentOptions] = useState([]);
+  const [selectedDepartment, setSelectedDepartment] = useState('');
+  const [levelOptions, setLevelOptions] = useState([]);
+  const [selectedLevel, setSelectedLevel] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [dept, setDept] = useState('');
-  const [level, setLevel] = useState('1');
 
-  const branchList = [
-    "ทุกสาขา",
-    "สาขาปตท.สุขุมวิท",
-    "สาขาบางจาก เพลินจิต",
-    "สาขาเชลล์ สีลม",
-    "สาขาเอสโซ่ พระราม9",
-    "สาขาคาลเท็กซ์ เจริญกรุง",
-  ]
+  const ApiBranch = useSelector((state) => state.ApiBranch)
 
-  branchList.sort((a, b) => 
-    { if (a ==="ทุกสาขา") return -1; 
-      if (b ==="ทุกสาขา") return 1;
-      return a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })
-    }); // เรียงลำดับตามตัวอักษร
+  useEffect(() => {
 
-  const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-    setSelected(prevSelected => e.target.checked
-      ? [...prevSelected, code]
-      : prevSelected.filter(itemCode => itemCode !== code)
-    );
-  };
+    setBranchOptions([{ label: 'ALL', value: 'ALL' }, ...ApiBranch])
 
-  const handleDelete = () => {
-    if (userToDelete !== null) {
-      setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
-      closeDeleteModal();
+  }, [ApiBranch])
+
+  useEffect(() => {
+    const fetchDepartmentOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axiosInstance.get("/api/Department/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(dep => ({
+          label: dep.Name,
+          value: dep.Code,
+        }));
+
+        setDepartmentOptions(options);
+
+      } catch (err) {
+        console.error("Unable to retrieve Department data", err);
+      }
+    };
+
+    fetchDepartmentOptions();
+
+  }, []);
+
+  useEffect(() => {
+    const fetchLevelOptions = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+      try {
+        const response = await axiosInstance.get("/api/Level/page", {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
+        });
+
+        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+        const options = response.data.data.map(level => ({
+          label: level.Name,
+          value: level.id,
+        }));
+
+        setLevelOptions(options);
+
+      } catch (err) {
+        console.error("Unable to retrieve Level data", err);
+      }
+    };
+
+    fetchLevelOptions();
+
+  }, []);
+
+  const handleEdit = async () => {
+
+    // if (!userName.trim()) {
+    //   alert("Please enter username");
+    //   return;
+    // }
+    // if (!password.trim()) {
+    //   alert("Please enter password");
+    //   return;
+    // }
+    // if (!name.trim()) {
+    //   alert("Please enter name");
+    //   return;
+    // }
+    // if (!branch.trim()) {
+    //   alert("Please select a branch");
+    //   return;
+    // }
+    // if (!dept.trim()) {
+    //   alert("Please select a department");
+    //   return;
+    // }
+    // if (!level.trim()) {
+    //   alert("Please select an access level");
+    //   return;
+    // }
+    if (!userName) {
+      alert('Please enter Username.');
+      return;
+    }
+    if (!password) {
+      alert('Please enter Password.');
+      return;
+    }
+    if (!name) {
+      alert('Please enter Name.');
+      return;
+    }
+    if (!selectedBranch) {
+      alert('Please select a Branch.');
+      return;
+    }
+    if (!selectedDepartment) {
+      alert('Please select a Department.');
+      return;
+    }
+    if (!selectedLevel) {
+      alert('Please select a Level.');
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+      const response = await axiosInstance.patch(
+        `/api/USER/${userToEdit.Username}`,
+        {
+          // Username: userName,
+          Name: name,
+          Password: password,
+          PhoneNo: phone,
+          Email: email,
+          Branch_Code: selectedBranch,
+          Dep_Code: selectedDepartment,
+          Level_Id: parseInt(selectedLevel)
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          withCredentials: true
+        }
+      );
+
+      const updatedItem = response.data?.data;
+      // console.error("No updated item from API", updatedItem);
+
+      const updatedUsers = usersData.map(user =>
+        user.Username === userToEdit.Username
+          ? {
+            ...user,
+            Username: updatedItem.Username,
+            Password: updatedItem.Password,
+            Name: updatedItem.Name,
+            Branch_Code: selectedBranch,
+            Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
+            Dep_Code: selectedDepartment,
+            Dep_Name: updatedItem.Dep_Name,
+            Email: updatedItem.Email,
+            PhoneNo: updatedItem.PhoneNo,
+            Level_Id: parseInt(selectedLevel),
+            Level_Name: levelOptions.find(l => l.value === parseInt(selectedLevel))?.label || ''
+          }
+          : user
+      );
+
+      setUsersData(updatedUsers);
+      closeEditModal();
+      console.log("Editing updatedUsers:", updatedUsers);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      alert("An error occurred while updating the information");
     }
   };
 
-const handleEdit = () => {
-  if (!userName.trim()) {
-    alert("กรุณากรอก Username");
-    return;
-  }
-  if (!password.trim()) {
-    alert("กรุณากรอก Password");
-    return;
-  }
-  if (!name.trim()) {
-    alert("กรุณากรอกชื่อ");
-    return;
-  }
-  if (!branch.trim()) {
-    alert("กรุณาเลือกสาขา");
-    return;
-  }
-  if (!dept.trim()) {
-    alert("กรุณาเลือกแผนก");
-    return;
-  }
-  if (!level.trim()) {
-    alert("กรุณาเลือกระดับการเข้าถึง");
-    return;
-  }
+  // const branchList = [
+  //   "ALL",
+  //   "สาขาปตท.สุขุมวิท",
+  //   "สาขาบางจาก เพลินจิต",
+  //   "สาขาเชลล์ สีลม",
+  //   "สาขาเอสโซ่ พระราม9",
+  //   "สาขาคาลเท็กซ์ เจริญกรุง",
+  // ]
 
-  if (userToEdit !== null) {
-      const updatedUsers = usersData.map(user =>
-          user.CODE === userToEdit.CODE ? { ...user, USERNAME: userName, CODE: userCode , PASSWORD: password,
-            NAME: name,
-            BRANCH: branch,
-            EMAIL: email,
-            PHONE: phone,
-            DEPARTMENT: dept,
-            LEVEL: level } : user
-      );
-      setUsersData(updatedUsers);
-      closeEditModal();
-  }
-};
+  // branchList.sort((a, b) => {
+  //   if (a === "ALL") return -1;
+  //   if (b === "ALL") return 1;
+  //   return a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })
+  // }); // เรียงลำดับตามตัวอักษร
 
-const openEditModal = (targetUser) => {
-  const permission = user?.LEVEL?.MA_USER || '----'; // จาก useAuth()
+  // const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
+  //   setSelected(prevSelected => e.target.checked
+  //     ? [...prevSelected, code]
+  //     : prevSelected.filter(itemCode => itemCode !== code)
+  //   );
+  // };
 
-  if (permission.includes('E')) {
-    setUserToEdit(targetUser);
-    setUserCode(targetUser.CODE);
-    setUserName(targetUser.USERNAME);
-    setPassword(targetUser.PASSWORD);
-    setName(targetUser.NAME)
-    setBranch(targetUser.BRANCH || '');
-    setEmail(targetUser.EMAIL);
-    setPhone(targetUser.PHONE);
-    setDept(targetUser.DEPARTMENT || '');
-    setLevel(targetUser.LEVEL || '');
-    setEditModalOpen(true);
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล");
-  }
+  const handleDelete = async () => {
+    if (userToDelete !== null) {
+      try {
+        const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+        const config = {
+          method: 'delete',
+          maxBodyLength: Infinity,
+          url: `/api/USER/${userToDelete}`,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          withCredentials: true,
+        };
+
+        const response = await axiosInstance.request(config);
+
+        setUsersData((prevUsers) => {
+          const updatedUsers = prevUsers.filter(user => user.Username !== userToDelete);
+
+          // คำนวณจำนวนหน้าทั้งหมด
+          const totalItems = updatedUsers.length;
+          const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+          // ตรวจสอบว่าหน้าปัจจุบันเกินจำนวนหน้าที่ควรมีไหม
+          if (currentPage > totalPages) {
+            setCurrentPage((prev) => Math.max(prev - 1, 1)); // ย้อนกลับทีละหน้า ถ้ามี
+          }
+
+          return updatedUsers;
+        });
+
+        closeDeleteModal();
+
+      } catch (error) {
+        console.error("Error deleting user:", error);
+        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+      }
+    }
   };
 
-  const openDeleteModal = (id) => {
+  const openEditModal = (targetUser) => {
+    const permission = user?.LEVEL?.MA_USER || '----'; // จาก useAuth()
+
+    if (permission.includes('E')) {
+      setUserToEdit(targetUser);
+      setUserName(targetUser.Username);
+      setPassword(targetUser.Password);
+      setName(targetUser.Name)
+      setSelectedBranch(targetUser.Branch_Code || '');
+      setEmail(targetUser.Email);
+      setPhone(targetUser.PhoneNo);
+      setSelectedDepartment(targetUser.Dep_Code || '');
+      setSelectedLevel(targetUser.Level_Id ?? '');
+      setEditModalOpen(true);
+    } else {
+      alert("You do not have permission to edit this information");
+    }
+  };
+
+  const openDeleteModal = (Username) => {
     if (user?.LEVEL?.MA_USER?.includes('D')) {
-    setUserToDelete(id);
-    setDeleteModalOpen(true);
-  } else {
-    alert("คุณไม่มีสิทธิ์ในการลบข้อมูล");
+      setUserToDelete(Username);
+      setDeleteModalOpen(true);
+    } else {
+      alert("You do not have permission to delete information.");
     }
   };
 
@@ -132,44 +301,39 @@ const openEditModal = (targetUser) => {
 
   return (
     <CCardBody>
-       {/* แสดง CODE ที่ถูกเลือก */}{/*
+      {/* แสดง CODE ที่ถูกเลือก */}{/*
        <div style={{ marginBottom: '20px', textAlign: 'left' }}>
         <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
       </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
-          { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
-          { key: 'CODE', label: 'CODE', _style: { width: '80px' } },
-          { key: 'USERNAME', label: 'USERNAME', _style: { width: '150px' }},
-          { key: 'NAME', label: 'NAME', _style: { width: '150px' }},
-          { key: 'BRANCH', label: 'BRANCH', _style: { width: 'auto' }},
-          { key: 'EMAIL', label: 'EMAIL', _style: { width: 'auto' }},
-          { key: 'PHONE', label: 'PHONE', _style: { width: '120px' }},
-          { key: 'DEPARTMENT', label: 'DEPARTMENT', _style: { width: '145px' }},
-          { key: 'LEVEL', label: 'LEVEL', _style: { width: '90px' } },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '100px' , flexShrink: 0},sorter: false, }
+          { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
+          { key: 'Username', label: 'USERNAME', _style: { width: '150px' } },
+          { key: 'Name', label: 'NAME', _style: { width: '150px' } },
+          { key: 'Branch_Name', label: 'BRANCH', _style: { width: 'auto' } },
+          { key: 'Email', label: 'EMAIL', _style: { width: 'auto' } },
+          { key: 'PhoneNo', label: 'PHONE', _style: { width: '120px' } },
+          { key: 'Dep_Name', label: 'DEPARTMENT', _style: { width: '145px' } },
+          { key: 'Level_Name', label: 'LEVEL', _style: { width: '90px' } },
+          { key: 'EDIT', label: 'EDIT', _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
-        itemsPerPage={10}
+        itemsPerPage={itemsPerPage}
         columnFilter
         columnSorter
-        pagination
+        pagination={{
+          activePage: currentPage,
+          onActivePageChange: setCurrentPage,
+          pages: Math.ceil(usersData.length / itemsPerPage),
+        }}
         scopedColumns={{
-          select: (item) => (
-            <td>{/*
-              <CFormCheck
-                id={`checkbox${item.id}`}
-                checked={selected.includes(item.CODE)}
-                onChange={(e) => check(e, item.CODE)}
-              />*/}
-            </td>
-          ),
+          select: (item) => <td></td>,
           EDIT: (item) => (
             <td>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
               </CButton>
-              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.id)}>
+              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.Username)}>
                 <CIcon icon={cilTrash} size="lg" />
               </CButton>
             </td>
@@ -189,67 +353,72 @@ const openEditModal = (targetUser) => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>USERNAME :</CFormLabel>
-              <CFormInput type="text" value={userName} onChange={(e) => setUserName(e.target.value)} style={{ width: '200px' }} />
-            </div> 
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>USERNAME :</CFormLabel>
+              <CFormInput type="text" value={userName} onChange={(e) => setUserName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Username" />
+            </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PASSWORD :</CFormLabel>
-              <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} />
-            </div> 
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PASSWORD :</CFormLabel>
+              <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} placeholder="Enter Password" />
+            </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>NAME :</CFormLabel>
-              <CFormInput type="text" value={name} onChange={(e) => setName(e.target.value)} style={{ width: '200px' }} />
-            </div> 
-     
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormSelect value={branch} onChange={(e) => setBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกสาขา</option>
-                {branchList.map((branchName) => (
-                  <option key={branchName} value={branchName}>{branchName}</option>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>NAME :</CFormLabel>
+              <CFormInput type="text" value={name} onChange={(e) => setName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Name" />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>Select Branch</option>
+                {branchOptions.map((branch) => (
+                  <option key={branch.value} value={branch.value}>
+                    {branch.label}
+                  </option>
                 ))}
               </CFormSelect>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>EMAIL :</CFormLabel>
-              <CFormInput type="text" value={email} onChange={(e) => setEmail(e.target.value)} style={{ width: '200px' }} />
-            </div> 
-
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>PHONE :</CFormLabel>
-              <CFormInput type="text" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '200px' }} />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>EMAIL :</CFormLabel>
+              <CFormInput type="text" value={email} onChange={(e) => setEmail(e.target.value)} style={{ width: '200px' }} placeholder="Enter Email" />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
-              <CFormSelect value={dept} onChange={(e) => setDept(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>เลือกแผนก</option>
-                  <option value="คลังสินค้า">คลังสินค้า</option>
-                  <option value="ขนส่ง">ขนส่ง</option>
-                  <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
-                  <option value="ลานตู้">ลานตู้</option>
-                  <option value="ความปลอดภัย">ความปลอดภัย</option>
-                  <option value="โลจิสติกส์">โลจิสติกส์</option>
-                  <option value="ทุกแผนก">ทุกแผนก</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PHONE :</CFormLabel>
+              <CFormInput type="text" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '200px' }} placeholder="Enter Phone Number" />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
+              <CFormSelect value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} style={{ width: '200px' }}>
+                <option value="" disabled={true}>Select Department</option>
+                {departmentOptions.map((department) => (
+                  <option key={department.value} value={department.value}>
+                    {department.label}
+                  </option>
+                ))}
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>LEVEL :</CFormLabel>
-              <CFormSelect value={level} onChange={(e) => setLevel(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>Access Level</option>
-                  <option value="Admin">Admin</option>
-                  <option value="Technician">Technician</option>
-                  <option value="SuperUser">SuperUser</option>
-                  <option value="User">User</option>
-                  {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>LEVEL :</CFormLabel>
+              <CFormSelect
+                value={selectedLevel}
+                onChange={(e) => setSelectedLevel(e.target.value)}
+                style={{ width: '200px' }}
+              >
+                <option value="" disabled>Select Level</option>
+                {levelOptions.map((level) => (
+                  <option key={level.value} value={level.value}>
+                    {level.label}
+                  </option>
+                ))}
               </CFormSelect>
+
             </div>
+
           </CForm>
         </CModalBody>
         <CModalFooter>
@@ -263,15 +432,15 @@ const openEditModal = (targetUser) => {
       </CModal>
 
       <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
-        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white',height:'42px' }} className="position-relative">
-          <CModalTitle style={{fontSize:'17px', flex: 1}}>DELETE USER</CModalTitle>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>DELETE USER</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
-                      <CIcon icon={cilX} size = "lg" />
-                    </CButton>
+            <CIcon icon={cilX} size="lg" />
+          </CButton>
         </CModalHeader>
-        <CModalBody style={{paddingTop:'30px',paddingBottom:'30px'}}>Are you sure you want to remove this record?</CModalBody>
+        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>Are you sure you want to remove this record?</CModalBody>
         <CModalFooter>
-          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9' , color: '#dc3545'}}>
+          <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }}>
             <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={handleDelete}>
