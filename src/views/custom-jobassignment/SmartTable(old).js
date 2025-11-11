@@ -201,7 +201,7 @@ const SmartTable = () => {
                 const config = {
                     method: 'get',
                     maxBodyLength: Infinity,
-                    url: '/api/JobAssignment/page?StatusConfirm=0',
+                    url: '/api/JobAssignment/page?JobStatus=0',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')

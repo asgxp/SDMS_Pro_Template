@@ -8,7 +8,7 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilIndustry, cilCheckAlt, cilBeaker, cilFilter, cilPrint } from '@coreui/icons';
+import { cilX, cilIndustry, cilCheckAlt, cilBeaker, cilFilter, cilPrint, cilClipboard } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
@@ -41,13 +41,43 @@ const SmartTable = () => {
     });
   };
 
+  // useEffect(() => {
+  //   const fetchEmployeeOptions = async () => {
+  //     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+  //     try {
+  //       const response = await axiosInstance.get("/api/Employee/page", {
+  //         headers: { Authorization: `Bearer ${token}` },
+  //         withCredentials: true,
+  //       });
+
+  //       // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
+  //       const options = response.data.data.map(emp => ({
+  //         label: emp.Name,
+  //         value: emp.Code,
+  //         branch_code: emp.Branch_Code,
+  //         branch_name: emp.Branch_Name,
+  //       }));
+
+  //       setEmployeeOptions(options);
+
+  //     } catch (err) {
+  //       console.error("Unable to retrieve Employee data", err);
+  //     }
+  //   };
+
+  //   fetchEmployeeOptions();
+
+  // }, []);
+
   const handleGenerate = async (page = 1) => {
+    console.log('page (raw) =', page)
 
     try {
       const config = {
         method: 'get',
         maxBodyLength: Infinity,
-        url: `/api/JobFueling/page?InStatusConfirm=C,M&page=${page}&limit=1000&TimeStart=${exportStart.toISOString()}&TimeEnd=${exportEnd.toISOString()}`,
+        url: `/api/JobFueling/page?InJobStatus=C,M&page=${page}&limit=1000&TimeStart=${exportStart.toISOString()}&TimeEnd=${exportEnd.toISOString()}`,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
@@ -57,30 +87,46 @@ const SmartTable = () => {
 
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || [];
+      console.log('Raw API data:', apiData);
+
       // console.log(response.data)
       // console.log("API Data:", apiData);
       // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
-      const formatted = apiData.map((item, index) => ({
-        id: item.id,
-        Branch_Name: item.Branch_Name || '',
-        Emp_Name: item.Emp_Name || '',
-        Truck_Name: item.Truck_Name || '',
-        Truck_Branch: ApiBranch.find(itemBranch => itemBranch.value === item.Truck_Branch)?.label || "",
-        //Route_Name: item.Route_Name || '',
-        StatusNew_Time: item.StatusNew_Time || '',
-        Dep_Name: item.Dep_Name || '',
-        //TruckType_Name: item.TruckType_Name || '',
-        Dose: item.Dose, //  เพิ่มตรงนี้
-        OperationMode: item.OperationMode, //  เพิ่มตรงนี้
-        Route_Name: item.Route_Name || '',
-        Price: item.Price,
-        Volume: item.Volume,
-        Amount: item.Amount,
-        MilesBefore: item.MilesBefore,
-        MilesBehind: item.MilesBehind,
-        Truck_KMPerLIT: item.Truck_KMPerLIT,
-        EDIT: '',
-      }));
+      const formatted = apiData.map((item, index) => {
+        const data = {
+          id: item.id,
+          Branch_Name: item.Branch_Name || '',
+          Emp_Name: item.Emp_Name || '',
+          Emp_Branch: ApiBranch.find(itemBranch => itemBranch.value === item.Emp_Branch)?.label || "",
+          Truck_Name: item.Truck_Name || '',
+          Truck_Branch: ApiBranch.find(itemBranch => itemBranch.value === item.Truck_Branch)?.label || "",
+          //Route_Name: item.Route_Name || '',
+          StatusNew_Time: item.StatusNew_Time || '',
+          Dep_Name: item.Dep_Name || '',
+          TruckType_Name: item.TruckType_Name || '',
+          Dose: item.Dose, //  เพิ่มตรงนี้
+          OperationMode: item.OperationMode, //  เพิ่มตรงนี้
+          Route_Name: item.Route_Name || '',
+          Price: item.Price,
+          Volume: item.Volume,
+          Amount: item.Amount,
+          MilesBefore: item.MilesBefore,
+          MilesBehind: item.MilesBehind,
+          Truck_KMPerLIT: item.Truck_KMPerLIT,
+          Description: item.Description,
+          JobStatus: item.JobStatus || '',
+          EDIT: '',
+        }
+
+        if (item.JobStatus && item.JobStatus === 'M') {
+          // data._props = { color: 'primary', align: 'middle' }
+        }
+        return data
+
+      }
+      );
+      console.log('Raw API data:', apiData);
+      console.log("Fetching formatted:", formatted);
 
       if (page === 1) {
         // ถ้าเป็นหน้าแรก ให้รีเซ็ต users
@@ -157,14 +203,15 @@ const SmartTable = () => {
 
 
   const columns = [
-    { header: 'id', key: 'id', width: 25 },
+    // { header: 'id', key: 'id', width: 25 },
     { header: 'DATE', key: 'StatusNew_Time', width: 25 },
-    { header: 'STATION', key: 'Branch_Name', width: 30 },
+    { header: 'GAS STATION', key: 'Branch_Name', width: 30 },
     { header: 'EMPLOYEE', key: 'Emp_Name', width: 30 },
-    { header: 'EMPLOYEE DEP.', key: 'Dep_Name', width: 20 },
+    { header: 'BRANCH', key: 'Emp_Branch', width: 30 },
+    { header: 'DEPARTMENT', key: 'Dep_Name', width: 20 },
     { header: 'TRUCK', key: 'Truck_Name', width: 15 },
-    // { header: 'TRUCK OWNER', key: 'Dep_Name', width: 20 },
-    //{ header: 'TYPE', key: 'TruckType_Name', width: 25 },
+    { header: 'TRUCK OWNER', key: 'Truck_Branch', width: 20 },
+    { header: 'TYPE', key: 'TruckType_Name', width: 25 },
     { header: 'MILEAGE START(KM)', key: 'MilesBefore', width: 20 },
     { header: 'MILEAGE END(KM)', key: 'MilesBehind', width: 20 },
     { header: 'MILEAGE(KM)', key: 'calcMileage', width: 15 },
@@ -181,6 +228,7 @@ const SmartTable = () => {
     { header: 'VOLUME(L)', key: 'Volume', width: 15 },
     { header: 'AMOUNT(BAHT)', key: 'Amount', width: 20 },
     { header: 'FUEL CONSUMPTION', key: 'FuelConsumption', width: 20 },
+    { header: 'DESCRIPTION', key: 'Description', width: 20 },
   ]
 
 
@@ -220,9 +268,11 @@ const SmartTable = () => {
         StatusNew_Time: user.StatusNew_Time ? format(new Date(user.StatusNew_Time), 'yyyy/MM/dd HH:mm:ss') : '',
         Branch_Name: user.Branch_Name,
         Emp_Name: user.Emp_Name,
+        Emp_Branch: user.Emp_Branch,
         Dep_Name: user.Dep_Name,
         Truck_Name: user.Truck_Name,
-        // Dep_Name: user.Dep_Name,
+        Truck_Branch: user.Truck_Branch,
+        TruckType_Name: user.TruckType_Name,
         MilesBefore: (parseFloat(user.MilesBefore) > 0) ? user.MilesBefore : '-',
         MilesBehind: (parseFloat(user.MilesBehind) > 0) ? user.MilesBehind : '-',
         calcMileage: safeMileage,
@@ -236,6 +286,7 @@ const SmartTable = () => {
           safeMileage === '-' || !user.Volume || parseFloat(user.Volume) <= 0
             ? '-'
             : formatNumber(safeMileage / parseFloat(user.Volume)),
+        Description: user.Description
       });
     });
 
@@ -294,7 +345,7 @@ const SmartTable = () => {
   return (
     <CRow>
       <CCol xs={12}>
-        <CCard className="mb-4" style={{ width: '2150px', margin: 'auto' }}>
+        <CCard className="mb-4" style={{ width: '2700px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilFilter} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
             <strong>FUEL COMSUMPTION REPORT</strong>
@@ -317,9 +368,9 @@ const SmartTable = () => {
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginLeft: '40px' }}>
               <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
-              <CButton onClick={() => handleGenerate()} style={{ backgroundColor: '#5856D6', width: '120px', marginLeft: '10px' }}
+              <CButton onClick={() => handleGenerate()} style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', color: 'white' }}
               >
-                <span style={{ color: '#FF7F00' }}>✚</span>
+                <CIcon icon={cilClipboard} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />
                 <span className="always-white-text">Generate</span>
               </CButton>
 

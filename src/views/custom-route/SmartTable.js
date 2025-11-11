@@ -15,6 +15,7 @@ import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2'
 
 
 const SmartTable = () => {
@@ -31,6 +32,8 @@ const SmartTable = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+  const [visibleConfirmImport, setVisibleConfirmImport] = useState(false)
+  const [selectedFile, setSelectedFile] = useState(null)
 
   const ApiBranch = useSelector((state) => state.ApiBranch)
 
@@ -83,42 +86,146 @@ const SmartTable = () => {
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = ".xlsx,.xls"; // รับไฟล์ Excel
+    input.accept = ".xlsx,.xls";
 
     input.onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const data = new Uint8Array(event.target.result);
-        const workbook = XLSX.read(data, { type: "array" });
-
-        const firstSheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[firstSheetName];
-
-        const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' }); // defval: '' ป้องกัน undefined
-        // ตรวจสอบว่า jsonData มีโครงสร้างตรงกับ fields ที่ต้องการ
-        const formattedData = jsonData.map((row, index) => ({
-          id: index,
-          CODE: row.CODE || '',
-          DEPARTMENT: row.DEPARTMENT || '',
-          DATE: row.DATE || '',
-          EDIT_BY: row.EDIT_BY || '',
-          EDIT: '',
-        }));
-
-        setUsers(formattedData);
-      };
-      reader.readAsArrayBuffer(file); // อ่านเป็น binary buffer
+      setSelectedFile(file)
+      setVisibleConfirmImport(true) // 👈 เปิด modal ยืนยันก่อน import
     };
 
     input.click();
   };
 
+  const confirmImport = async () => {
+    if (!selectedFile) return;
+    setVisibleConfirmImport(false);
+
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const data = new Uint8Array(event.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+      const formattedData = jsonData.map((row, index) => ({
+        id: index,
+        Code: row['CODE'] || '',
+        Name: row['ROUTE'] || '',
+        Branch_Code: row['BRANCH CODE'] || '',
+        Branch_Name: row['BRANCH'] || '',
+        Distance: row['DISTANCE(KM)'] || 0,
+      }));
+
+      setUsers(formattedData);
+
+      // ✅ ส่ง API ทีละ 100 records
+      const chunkSize = 100;
+      const totalChunks = Math.ceil(formattedData.length / chunkSize);
+      const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
+
+      try {
+        for (let i = 0; i < formattedData.length; i += chunkSize) {
+          const chunk = formattedData.slice(i, i + chunkSize);
+          const chunkNumber = Math.floor(i / chunkSize) + 1;
+
+          console.log(`Uploading chunk ${chunkNumber}/${totalChunks} (${chunk.length} records)`);
+
+          await axiosInstance.post('/api/Route/file', chunk, {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+            },
+            withCredentials: true,
+          });
+
+          console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
+        }
+
+        alert('✅ Import completed successfully!');
+      } catch (err) {
+        console.error('Error saving imported data:', err?.response?.data || err?.message || err);
+        alert(`❌ Error saving imported data: ${err?.response?.data || err?.message || err}`);
+      }
+    };
+
+    reader.readAsArrayBuffer(selectedFile);
+  };
+
+  // const handleImport = () => {
+  //   const input = document.createElement("input");
+  //   input.type = "file";
+  //   input.accept = ".xlsx,.xls";
+
+  //   input.onchange = (e) => {
+  //     const file = e.target.files[0];
+  //     if (!file) return;
+
+  //     const reader = new FileReader();
+  //     reader.onload = async (event) => {
+  //       const data = new Uint8Array(event.target.result);
+  //       const workbook = XLSX.read(data, { type: "array" });
+
+  //       const firstSheetName = workbook.SheetNames[0];
+  //       const worksheet = workbook.Sheets[firstSheetName];
+
+  //       const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+  //       const formattedData = jsonData.map((row, index) => ({
+  //         id: index,
+  //         Code: row['CODE'] || '',
+  //         Name: row['ROUTE'] || '',
+  //         Branch_Code: row['BRANCH CODE'] || '',
+  //         Branch_Name: row['BRANCH'] || '',
+  //         Distance: row['DISTANCE(KM)'] || 0,
+  //       }));
+
+  //       setUsers(formattedData);
+  //       //  ส่ง API ทีละ 100 records
+  //       const chunkSize = 100;
+  //       const totalChunks = Math.ceil(formattedData.length / chunkSize);
+  //       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
+
+  //       try {
+  //         for (let i = 0; i < formattedData.length; i += chunkSize) {
+  //           const chunk = formattedData.slice(i, i + chunkSize);
+  //           const chunkNumber = Math.floor(i / chunkSize) + 1;
+
+  //           console.log(`Uploading chunk ${chunkNumber}/${totalChunks} (${chunk.length} records)`);
+
+  //           await axiosInstance.post('/api/Route/file', chunk, {
+  //             headers: {
+  //               'Content-Type': 'application/json',
+  //               'Authorization': `Bearer ${token}`,
+  //             },
+  //             withCredentials: true,
+  //           });
+
+  //           console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
+  //         }
+
+  //         alert('✅ Import completed successfully!');
+  //       } catch (err) {
+  //         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
+  //         alert(`❌ Error saving imported data: ${err?.response?.data || err?.message || err}`);
+  //       }
+  //     };
+
+  //     reader.readAsArrayBuffer(file);
+  //   };
+
+  //   input.click();
+  // };
+
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'ROUTE', key: 'Name', width: 30 },
+    { header: 'BRANCH CODE', key: 'Branch_Code', width: 30 },
     { header: 'BRANCH', key: 'Branch_Name', width: 30 },
     { header: 'DISTANCE(KM)', key: 'Distance', width: 15 },
   ]
@@ -217,9 +324,18 @@ const SmartTable = () => {
       });
 
       closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
   };
 
@@ -262,20 +378,19 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div>
-                <CButton style={{ width: "110px", backgroundColor: '#daa520', color: 'white' }} onClick={handleImport}><CIcon icon={cilInput} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Import</CButton>{' '}
-                <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
-              </div>
-              <CButton onClick={() => {
+            <div>
+              <CButton style={{ width: "110px", backgroundColor: '#daa520', color: 'white' }} onClick={handleImport}><CIcon icon={cilInput} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Import</CButton>{' '}
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>{' '}
+              <CButton style={{ backgroundColor: '#5856D6' }} onClick={() => {
                 if (user?.LEVEL?.VIPM_Route?.includes('W')) {
                   openAddModal();
                 } else {
                   alert('You do not have permission to add information.');
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
+              }}><span style={{ fontSize: '17px', color: '#FF7F00' }} >✚</span> <span className="always-white-text">Route</span>
               </CButton>
             </div>
+
             <SmartTableSelectableExample
               usersData={users}
               setUsersData={setUsers}
@@ -337,6 +452,28 @@ const SmartTable = () => {
             <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
           </CButton>
           <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={addOrUpdateData}>
+            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+          </CButton>
+        </CModalFooter>
+      </CModal>
+      <CModal visible={visibleConfirmImport} onClose={() => setVisibleConfirmImport(false)}>
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>CONFIRM IMPORT</CModalTitle>
+          <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={() => setVisibleConfirmImport(false)}>
+            <CIcon icon={cilX} size="lg" />
+          </CButton>
+        </CModalHeader>
+        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>
+          <p><strong>Please confirm that this is the file you want to import.</strong></p>
+          <p><strong>{selectedFile?.name}</strong></p>
+          <p>This action will remove all existing records and replace them with the data from the selected file.</p>
+          <p>Are you sure you want to continue?</p>
+        </CModalBody>
+        <CModalFooter>
+          <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }} onClick={() => setVisibleConfirmImport(false)}>
+            <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+          </CButton>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={confirmImport}>
             <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
         </CModalFooter>

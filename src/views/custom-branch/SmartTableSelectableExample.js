@@ -4,6 +4,8 @@ import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import { useDispatch } from 'react-redux';
+import Swal from 'sweetalert2';
 
 const SmartTableSelectableExample = ({ usersData,
   setUsersData,
@@ -30,6 +32,7 @@ const SmartTableSelectableExample = ({ usersData,
   const [address, setAddress] = useState('');
   const [receiptHead, setReceiptHead] = useState('');
   const [receiptEnd, setReceiptEnd] = useState('');
+  const dispatch = useDispatch();
 
   const milesOptions = [
     { value: 0, label: "No-need" },
@@ -105,7 +108,12 @@ const SmartTableSelectableExample = ({ usersData,
         });
 
         closeDeleteModal();
-
+        Swal.fire({
+          icon: "success",
+          title: "Data deleted successfully",
+          showConfirmButton: false,
+          timer: 1800
+        });
       } catch (error) {
         console.error("Error deleting branch:", error);
         alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
@@ -126,10 +134,10 @@ const SmartTableSelectableExample = ({ usersData,
       alert("Please enter a description.");
       return;
     }
-    if (!address.trim()) {
-      alert("Please enter the address.");
-      return;
-    }
+    // if (!address.trim()) {
+    //   alert("Please enter the address.");
+    //   return;
+    // }
     if (!receiptHead.trim()) {
       alert("Please enter the receipt header.");
       return;
@@ -214,10 +222,24 @@ const SmartTableSelectableExample = ({ usersData,
       );
 
       setUsersData(updatedUsers);
+      dispatch({
+        type: 'SET_REFRESH',
+        branchCode: branchCode,
+        check_miles: miles,
+      });
+      console.log(" Dispatch CheckMiles after edit:", branchCode, miles);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error updating branch:", error);
-      alert("An error occurred while updating the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
   };
 

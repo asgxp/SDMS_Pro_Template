@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux'
 import axiosInstance from '../../utils/axiosInstance'
 import {
@@ -8,7 +8,7 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilCheckAlt, cilPaintBucket, cilPrint } from '@coreui/icons';
+import { cilX, cilCheckAlt, cilPaintBucket, cilPrint, cilClipboard } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { faLessThanEqual } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
@@ -16,6 +16,7 @@ import { format, max, parse } from 'date-fns';
 import { exportStyledExcel } from '../../utils/exportExcel'
 import ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
+import Swal from 'sweetalert2';
 
 
 const SmartTable = () => {
@@ -41,6 +42,8 @@ const SmartTable = () => {
   const [dateEnd, setDateEnd] = useState('');
   const [exportStart, setExportStart] = useState(todayMidnight);
   const [exportEnd, setExportEnd] = useState(todayNow);
+  const [genStart, setGenStart] = useState(todayMidnight);
+  const [genEnd, setGenEnd] = useState(todayNow);
   const [volume, setVolume] = useState('');
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('')
@@ -65,16 +68,17 @@ const SmartTable = () => {
 
   const columns = [
     //{ header: 'CODE', key: 'Code', width: 25 },
-    { header: 'DATE START', key: 'TimeStart', width: 25 },
-    { header: 'DATE END', key: 'TimeEnd', width: 25 },
-    { header: 'BRANCH', key: 'Branch_Name', width: 30 },
-    { header: 'TANK', key: 'Tank_Name', width: 30 },
-    { header: 'SUPPLIER', key: 'Supplier_Name', width: 30 },
-    { header: 'VOL START(L)', key: 'VolumeStart', width: 20 },
-    { header: 'VOL END(L)', key: 'VolumeEnd', width: 15 },
-    { header: 'ACTUAL VOL(L)', key: 'RefuelingVolume', width: 20 },
-    { header: 'ORDER VOL(L)', key: 'Volume', width: 20 },
-    { header: 'DIFF(L)', key: 'DiffVolume', width: 15 },
+    { header: 'Branch Name', key: 'Branch_Name', width: 25 },
+    { header: 'Tank Name', key: 'Tank_Name', width: 25 },
+    { header: 'Supplier', key: 'Supplier_Name', width: 25 },
+    { header: 'Description', key: 'Description', width: 30 },
+    { header: 'Start Time', key: 'TimeStart', width: 22 },
+    { header: 'End Time', key: 'TimeEnd', width: 22 },
+    { header: 'Volume Start', key: 'VolumeStart', width: 15 },
+    { header: 'Volume End', key: 'VolumeEnd', width: 15 },
+    { header: 'Actual Volume', key: 'ActualVol', width: 15 },
+    { header: 'Ordered Volume', key: 'Volume', width: 15 },
+    { header: 'Diff', key: 'Diff', width: 12 },
   ]
 
 
@@ -127,6 +131,17 @@ const SmartTable = () => {
 
       setTankOptions(tankOptions);
       setSupplierOptions(supplierOptions);
+      if (tankOptions.length === 1) {
+        const onlyTank = tankOptions[0]
+        setSelectedTank(onlyTank.value)
+        setSelectedFuel({
+          label: onlyTank.FuelGrade_Name,
+          value: onlyTank.FuelGrade_Code,
+        })
+      }
+
+      // ถ้ามี supplier เดียว auto-select
+      if (supplierOptions.length === 1) setSelectedSupplier(supplierOptions[0])
     } catch (error) {
       console.error("Error loading tanks or suppliers:", error);
     }
@@ -147,12 +162,155 @@ const SmartTable = () => {
     }
   };
 
-  const handleGenerate = async (page = 1) => {
+  const handleExport = async () => {
+    // const title = document.querySelector('strong').innerText.trim()
+    const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet(document.querySelector('strong').innerText.trim());
+
+    //  แถวแรก: แสดงช่วงเวลา export
+    worksheet.addRow([
+      `Start: ${exportStart ? format(new Date(exportStart), 'yyyy/MM/dd HH:mm:ss') : ''}`,
+      `End: ${exportEnd ? format(new Date(exportEnd), 'yyyy/MM/dd HH:mm:ss') : ''}`,
+    ])
+
+    //  หัวตาราง
+    // const columns = [
+    // { header: 'Branch Name', key: 'Branch_Name', width: 25 },
+    // { header: 'Tank Name', key: 'Tank_Name', width: 25 },
+    // { header: 'Supplier', key: 'Supplier_Name', width: 25 },
+    // { header: 'Description', key: 'Description', width: 30 },
+    // { header: 'Start Time', key: 'TimeStart', width: 22 },
+    // { header: 'End Time', key: 'TimeEnd', width: 22 },
+    // { header: 'Volume Start', key: 'VolumeStart', width: 15 },
+    // { header: 'Volume End', key: 'VolumeEnd', width: 15 },
+    // { header: 'Actual Volume', key: 'ActualVol', width: 15 },
+    // { header: 'Ordered Volume', key: 'Volume', width: 15 },
+    // { header: 'Diff', key: 'Diff', width: 12 },
+    // ]
+    worksheet.addRow(columns.map(col => col.header));
+
+    worksheet.columns = columns.map(col => ({
+      key: col.key,
+      width: col.width
+    }));
+    //const headerRow = worksheet.addRow(columns.map(col => col.header))
+
+    //  ฟิลเตอร์ข้อมูลตามช่วงเวลา
+    const start = exportStart ? new Date(exportStart) : null
+    const end = exportEnd ? new Date(exportEnd) : null
+
+    const filteredUsers = users.filter(user => {
+      if (!start || !end) return true
+      const startTime = new Date(user.TimeStart)
+      const endTime = new Date(user.TimeEnd)
+      return (
+        (startTime >= start && startTime <= end) ||
+        (endTime >= start && endTime <= end)
+      )
+    })
+
+    //  สร้างข้อมูล export
+    filteredUsers.forEach(user => {
+      const fuelBefore = Number(user.VolumeStart) || 0
+      const currentFuel = Number(user.VolumeEnd) || 0
+      const orderFuel = Number(user.Volume) || 0
+      const actual = currentFuel - fuelBefore
+      const diff = actual - orderFuel
+
+      const row = worksheet.addRow({
+        Branch_Name: user.Branch_Name,
+        Tank_Name: user.Tank_Name,
+        Supplier_Name: user.Supplier_Name,
+        Description: user.Description,
+        TimeStart: user.TimeStart,
+        TimeEnd: user.TimeEnd,
+        VolumeStart: fuelBefore,
+        VolumeEnd: currentFuel,
+        ActualVol: actual.toFixed(2),
+        Volume: orderFuel,
+        Diff: diff.toFixed(2),
+      })
+
+      //  สีของ Diff (เขียว/แดง)
+      const diffCell = row.getCell('Diff')
+      diffCell.font = { color: { argb: diff >= 0 ? '008000' : 'FF0000' } }
+    })
+
+    //  สไตล์หัวตาราง
+    worksheet.getRow(2).eachCell(cell => {
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF225EC4' } }
+      cell.alignment = { horizontal: 'center', vertical: 'middle' }
+      cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' },
+      }
+    })
+
+    //  เส้นขอบทุก cell
+    worksheet.eachRow((row, rowNumber) => {
+      if (rowNumber <= 2) return // ข้ามแถว Start/End + Header
+      row.eachCell(cell => {
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' },
+        }
+        cell.alignment = { vertical: 'middle', horizontal: 'left' }
+      })
+    })
+    worksheet.eachRow((row, rowNumber) => {
+      if (rowNumber <= 2) return;
+      row.eachCell((cell) => {
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' },
+        };
+        cell.alignment = { vertical: 'middle', horizontal: 'left' };
+      });
+    });
+    //  บันทึกไฟล์
+    const buffer = await workbook.xlsx.writeBuffer()
+    saveAs(new Blob([buffer]), fileName)
+  }
+
+  const autoSelectIfSingle = useCallback(() => {
+    if (branchOptions.length === 1) {
+      const onlyBranch = branchOptions[0]
+      setSelectedBranch(onlyBranch)
+      handleBranchChange(onlyBranch)
+    }
+  }, [branchOptions, handleBranchChange])
+
+
+
+  const handleGenerate = async (pageInput) => {
+    let pageNum;
+    if (typeof pageInput === 'object' && pageInput?.nativeEvent) {
+      // ถูกเรียกจาก event → เริ่มที่ page 1
+      pageNum = 1;
+    } else {
+      pageNum = Number(pageInput) || 1;
+    }
+
+    console.log('handleGenerate → pageNum =', pageNum);
+
+    if (!exportStart || !exportEnd) {
+      alert("Please select a date range before generating data.");
+      return;
+    }
     try {
       const config = {
         method: 'get',
         maxBodyLength: Infinity,
-        url: `/api/ReceivingOil/page?page=${page}&limit=1000&`,
+        // url: `/api/ReceivingOil/page?page=${page}&limit=1000&`,
+        url: `/api/ReceivingOil/page?page=${pageNum}&limit=1000&TimeStart=${exportStart.toISOString()}&TimeEnd=${exportEnd.toISOString()}`,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
@@ -163,33 +321,51 @@ const SmartTable = () => {
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || [];
 
-      const formatted = apiData.map((item) => ({
-        id: item.id || '',
-        Branch_Code: item.Branch_Code || '',
-        Branch_Name: item.Branch_Name || '',
-        Tank_Code: item.Tank_Code || '',
-        Tank_Name: item.Tank_Name || '',
-        FuelGrade_Code: item.FuelGrade_Code || '',
-        FuelGrade_Name: item.FuelGrade_Name || '',
-        Supplier_Code: item.Supplier_Code || '',
-        Supplier_Name: item.Supplier_Name || '',
-        Volume: item.Volume ?? null,
-        Price: item.Price ?? null,
-        VolumeStart: item.VolumeStart ?? null,
-        VolumeEnd: item.VolumeEnd ?? null,
-        TimeStart: item.TimeStart || '',
-        TimeEnd: item.TimeEnd || '',
-        RefuelingVolume: item.RefuelingVolume ?? null,
-        DiffVolume: item.DiffVolume ?? null,
-        Description: item.Description || '',
-        EDIT: '',
-      }));
+      const formatted = apiData.map((item) => {
+        const volumeStart = item.Start_OilL ?? 0;
+        const volumeEnd = item.End_OilL ?? 0;
+        const orderVolume = item.Volume ?? 0;
 
-      setUsers(prev => [...prev, ...formatted]);
+        const actualVol = volumeEnd - volumeStart;          // ACTUAL VOL
+        const diff = actualVol - orderVolume;              // DIFF
 
-      if (page < response.data.total_pages) {
-        await handleGenerate(page + 1);
+        return {
+          id: item.id || '',
+          Branch_Code: item.Branch_Code || '',
+          Branch_Name: item.Branch_Name || '',
+          Tank_Code: item.Tank_Code || '',
+          Tank_Name: item.Tank_Name || '',
+          FuelGrade_Code: item.FuelGrade_Code || '',
+          FuelGrade_Name: item.FuelGrade_Name || '',
+          Supplier_Code: item.Supplier_Code || '',
+          Supplier_Name: item.Supplier_Name || '',
+          Volume: orderVolume,
+          Price: item.Price ?? null,
+          VolumeStart: volumeStart,
+          VolumeEnd: volumeEnd,
+          ActualVol: actualVol,    // เพิ่มค่า
+          Diff: diff,              // เพิ่มค่า
+          TimeStart: item.TimeStart || '',
+          TimeEnd: item.TimeEnd || '',
+          RefuelingVolume: item.RefuelingVolume ?? null,
+          DiffVolume: item.DiffVolume ?? null,
+          Description: item.Description || '',
+          EDIT: '',
+        };
+      });
+
+
+      if (pageNum === 1) {
+        setUsers(formatted); // ล้างข้อมูลเก่าถ้ามาจากหน้าแรก
+      } else {
+        setUsers(prev => [...prev, ...formatted]);
       }
+
+      // Recursive fetch ถ้ามีหลายหน้า
+      if (pageNum < response.data.total_pages) {
+        await handleGenerate(pageNum + 1);
+      }
+
     } catch (error) {
       console.error('Error loading paged data:', error);
     }
@@ -246,6 +422,8 @@ const SmartTable = () => {
 
       setVolStart(startVol);
       setVolEnd(endVol);
+      console.log("Fetched startVol:", { startVol })
+      console.log("Fetched endVol:", { endVol })
     };
 
     if (selectedBranch && selectedTank && dateStart && dateEnd) {
@@ -253,14 +431,112 @@ const SmartTable = () => {
     }
   }, [selectedBranch, selectedTank, dateStart, dateEnd]);
 
+  // const handleExport = async () => {
+  //   const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
+  //   const workbook = new ExcelJS.Workbook();
+  //   const worksheet = workbook.addWorksheet(document.querySelector('strong').innerText.trim());
+
+  //   // เพิ่มหัวตารางด้วย manual row
+  //   worksheet.addRow(columns.map(col => col.header));
+  //   worksheet.columns = columns.map(col => ({
+  //     key: col.key,
+  //     width: col.width
+  //   }));
 
 
+  //   users.forEach(user => {
+  //     const fuelBefore = Number(user.VolumeStart) || 0;
+  //     const currentFuel = Number(user.VolumeEnd) || 0;
+  //     const actual = fuelBefore - currentFuel;
+  //     const orderFuel = Number(user.Volume) || 0;
+  //     const diffRaw = actual - orderFuel;
+  //     const diff = Math.abs(diffRaw)
 
-  const handleExport = () => {
-    const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
-    const sheetName = document.querySelector('strong').innerText.trim();
-    exportStyledExcel(users, columns, fileName, sheetName);
-  }
+
+  //     const row = worksheet.addRow([
+  //       user.id,
+  //       user.Branch_Name,
+  //       user.Tank_Name,
+  //       user.Supplier_Name,
+  //       user.Description,
+  //       user.TimeStart,
+  //       user.TimeEnd,
+  //       user.VolumeStart,
+  //       user.VolumeEnd,
+  //       actual,
+  //       orderFuel,
+  //       diff
+  //     ]);
+
+  //     const diffCell = row.getCell(8);
+  //     diffCell.font = {
+  //       color: { argb: diffRaw >= 0 ? 'FF0000' : '008000' }
+  //     }
+  //   });
+
+  //   worksheet.getRow(2).eachCell((cell) => {
+  //     cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+  //     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF225EC4' } };
+  //     cell.alignment = { horizontal: 'center' };
+  //     cell.border = {
+  //       top: { style: 'thin' },
+  //       left: { style: 'thin' },
+  //       bottom: { style: 'thin' },
+  //       right: { style: 'thin' },
+  //     };
+  //   });
+
+  //   worksheet.eachRow((row, rowNumber) => {
+  //     if (rowNumber <= 1) return;
+  //     row.eachCell((cell) => {
+  //       cell.border = {
+  //         top: { style: 'thin' },
+  //         left: { style: 'thin' },
+  //         bottom: { style: 'thin' },
+  //         right: { style: 'thin' },
+  //       };
+  //       cell.alignment = { vertical: 'middle', horizontal: 'left' };
+  //     });
+  //   });
+
+  //   const buffer = await workbook.xlsx.writeBuffer();
+  //   saveAs(new Blob([buffer]), fileName);
+  // };
+
+  // const handleExport = () => {
+  //   const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
+  //   const sheetName = document.querySelector('strong').innerText.trim();
+  //   exportStyledExcel(users, columns, fileName, sheetName);
+  // }
+  // const handleExport = () => {
+  //   const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
+  //   const sheetName = document.querySelector('strong').innerText.trim();
+
+  //   const exportData = users.map(user => {
+  //     const fuelBefore = Number(user.VolumeStart) || 0;
+  //     const currentFuel = Number(user.VolumeEnd) || 0;
+  //     const orderFuel = Number(user.Volume) || 0;
+
+  //     const actual = currentFuel - fuelBefore;
+  //     const diff = actual - orderFuel;
+
+  //     return {
+  //       Branch_Name: user.Branch_Name,
+  //       Tank_Name: user.Tank_Name,
+  //       Supplier_Name: user.Supplier_Name,
+  //       Description: user.Description,
+  //       TimeStart: user.TimeStart,
+  //       TimeEnd: user.TimeEnd,
+  //       VolumeStart: fuelBefore,
+  //       VolumeEnd: currentFuel,
+  //       ActualVol: actual,
+  //       Volume: orderFuel,
+  //       Diff: diff
+  //     };
+  //   });
+
+  //   exportStyledExcel(exportData, columns, fileName, sheetName);
+  // };
 
   const deleteUser = (userId) => {
     setUsers(prevUsers => {
@@ -309,10 +585,10 @@ const SmartTable = () => {
       alert("Please select a tank.");
       return;
     }
-    if (!selectedSupplier || !selectedSupplier.value || !selectedSupplier.value.trim()) {
-      alert("Please select a supplier.");
-      return;
-    }
+    // if (!selectedSupplier || !selectedSupplier.value || !selectedSupplier.value.trim()) {
+    //   alert("Please select a supplier.");
+    //   return;
+    // }
     if (volume === '' || volume === null) {
       alert("Please enter the fuel volume.");
       return;
@@ -321,14 +597,14 @@ const SmartTable = () => {
       alert("Please enter the fuel volume in numbers only.");
       return;
     }
-    if (price === '' || price === null) {
-      alert("Please enter the fuel price.");
-      return;
-    }
-    if (isNaN(price)) {
-      alert("Please enter the fuel price in numbers only.");
-      return;
-    }
+    // if (price === '' || price === null) {
+    //   alert("Please enter the fuel price.");
+    //   return;
+    // }
+    // if (isNaN(price)) {
+    //   alert("Please enter the fuel price in numbers only.");
+    //   return;
+    // }
     if (!dateStart || !dateEnd) {
       alert("Please select a date range.");
       return;
@@ -371,18 +647,18 @@ const SmartTable = () => {
     const actualVol = parseFloat(volEnd) - parseFloat(volStart)
     const diff = parseFloat(volume) - parseFloat(actualVol)
     const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-    const formatDateForApi = (date) => {
-      if (!date) return ''; // ตรวจสอบว่า date เป็นค่าที่ถูกต้องหรือไม่
+    // const formatDateForApi = (date) => {
+    //   if (!date) return ''; // ตรวจสอบว่า date เป็นค่าที่ถูกต้องหรือไม่
 
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0'); // เดือนเริ่มต้นที่ 0
-      const day = String(date.getDate()).padStart(2, '0');
-      const hours = String(date.getHours()).padStart(2, '0');
-      const minutes = String(date.getMinutes()).padStart(2, '0');
-      const seconds = String(date.getSeconds()).padStart(2, '0');
+    //   const year = date.getFullYear();
+    //   const month = String(date.getMonth() + 1).padStart(2, '0'); // เดือนเริ่มต้นที่ 0
+    //   const day = String(date.getDate()).padStart(2, '0');
+    //   const hours = String(date.getHours()).padStart(2, '0');
+    //   const minutes = String(date.getMinutes()).padStart(2, '0');
+    //   const seconds = String(date.getSeconds()).padStart(2, '0');
 
-      return `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
-    };
+    //   return `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
+    // };
 
     const tankObj = tankOptions.find(t => t.value === selectedTank); // selectedTank คือ string
     console.log(" ส่งข้อมูล:", {
@@ -391,8 +667,8 @@ const SmartTable = () => {
       Tank_Code: selectedTank,
       Supplier_Code: selectedSupplier?.value,
       FuelGrade_Code: tankObj?.FuelGrade_Code,
-      TimeStart: formatDateForApi(dateStart),
-      TimeEnd: formatDateForApi(dateEnd),
+      TimeStart: new Date(dateStart).toISOString(),
+      TimeEnd: new Date(dateEnd).toISOString(),
       VolumeStart: volStart ?? null,
       VolumeEnd: volEnd ?? null,
       Volume: volume,
@@ -416,8 +692,8 @@ const SmartTable = () => {
           Tank_Code: selectedTank,
           Supplier_Code: selectedSupplier?.value,
           FuelGrade_Code: tankObj?.FuelGrade_Code,
-          TimeStart: formatDateForApi(dateStart),
-          TimeEnd: formatDateForApi(dateEnd),
+          TimeStart: new Date(dateStart).toISOString(),
+          TimeEnd: new Date(dateEnd).toISOString(),
           VolumeStart: volStart ?? null,
           VolumeEnd: volEnd ?? null,
           Volume: volume,
@@ -442,8 +718,8 @@ const SmartTable = () => {
         Supplier_Name: supplierOptions.find(sup => sup.value === apiData.Supplier_Code)?.label || '',
         FuelGrade_Code: apiData.FuelGrade_Code,
         FuelGrade_Name: fuelOptions.find(d => d.value === apiData.FuelGrade_Code)?.label || '',
-        VolumeStart: apiData.VolumeStart ?? null,
-        VolumeEnd: apiData.VolumeEnd ?? null,
+        VolumeStart: volStart ?? null,
+        VolumeEnd: volEnd ?? null,
         TimeStart: apiData.TimeStart,
         TimeEnd: apiData.TimeEnd,
         Volume: apiData.Volume ?? null,
@@ -462,9 +738,18 @@ const SmartTable = () => {
       });
 
       closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error(" ERROR:", error.response?.data || error.message);
-      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
   };
   // เปิด modal แก้ไข
@@ -486,6 +771,7 @@ const SmartTable = () => {
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
+    autoSelectIfSingle()
   };
 
 
@@ -521,16 +807,39 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '27px', marginTop: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DATE RANGE :</CFormLabel>
+              <CDateRangePicker
+                startDate={exportStart}
+                endDate={exportEnd}
+                onStartDateChange={(date) => setExportStart(date)}
+                onEndDateChange={(date) => setExportEnd(date)}
+                timepicker={true}
+                portal={false}
+                inputDateParse={(date) => parse(date, 'yyyy/MM/dd HH:mm:ss', new Date())}
+                inputDateFormat={(date) => format(new Date(date), 'yyyy/MM/dd HH:mm:ss')}
+                locale="th-TH"
+              />
+            </div>
+
+
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
-              <CButton onClick={() => {
-                if (user?.LEVEL?.VIPT_ReceivingOil?.includes('W')) {
-                  setVisible(true);
-                } else {
-                  alert('You do not have permission to add information.');
-                }//คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
-              </CButton>
+              <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginLeft: '30px' }}>
+                <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+                <CButton onClick={() => handleGenerate(1)} style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', marginRight: '10px', color: 'white' }}>
+                  <CIcon icon={cilClipboard} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />
+                  <span className="always-white-text">Generate</span>
+                </CButton>
+                <CButton onClick={() => {
+                  if (user?.LEVEL?.VIPT_ReceivingOil?.includes('W')) {
+                    setVisible(true);
+                  } else {
+                    alert('You do not have permission to add information.');
+                  }//คุณไม่มีสิทธิ์ในการเพิ่มข้อมูล
+                }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Loading</span>
+                </CButton>
+              </div>
+
             </div>
             <SmartTableSelectableExample
               usersData={users}
@@ -613,7 +922,7 @@ const SmartTable = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>VOLUME (L) :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>ORDER_VOL (L) :</CFormLabel>
               <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px', marginRight: '-40px' }} placeholder="Enter fuel volume" />
               <CFormLabel style={{ width: '167px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PRICE (BAHT) :</CFormLabel>
               <CFormInput type="text" value={price ?? ''} onChange={(e) => setPrice(e.target.value)} style={{ width: '220px' }} placeholder="Enter fuel price" />
@@ -622,8 +931,8 @@ const SmartTable = () => {
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>DATE RANGE :</CFormLabel>
               <CDateRangePicker
-                startDate={dateStart}
-                endDate={dateEnd}
+                startDate={dateStart} //dateStart
+                endDate={dateEnd} //dateEnd
                 onStartDateChange={(date) => setDateStart(date)}
                 onEndDateChange={(date) => setDateEnd(date)}
                 timepicker={true}
@@ -642,7 +951,7 @@ const SmartTable = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ACTUAL_VOL (L) :</CFormLabel>
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>LOADED_VOL (L) :</CFormLabel>
               <CFormInput type="text" value={formatNumber(actualVol)} onChange={(e) => setActualVol(e.target.value)} style={{ width: '200px' }} placeholder="Actual fuel volume" disabled={true} />
               <CFormLabel style={{ width: '117px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DIFF_VOL (L) :</CFormLabel>
               <CFormInput type="text" value={formatNumber(diff)} onChange={(e) => setDiff(e.target.value)} style={{ width: '230px' }} placeholder="Lost fuel volume" disabled={true} />

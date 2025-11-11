@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CInputGroup, CInputGroupText, CCol, CFormTextarea } from '@coreui/react-pro';
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CInputGroup, CInputGroupText, CCol, CMultiSelect, CFormTextarea } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import MultiSelect from './MultiSelect';
 import { cilTrash, cilPencil, cilX, cilCheckAlt, cilQrCode } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
-import CMultiSelect from './MultiSelect';
+// import CMultiSelect from './MultiSelect';
 import { it } from 'date-fns/locale';
+import Swal from 'sweetalert2';
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -30,8 +31,6 @@ const SmartTableSelectableExample = ({
   const [selectedBranch, setSelectedBranch] = useState('');
   const [fuelBranchOptions, setFuelBranchOptions] = useState([]);
   const [selectedFuelBranch, setSelectedFuelBranch] = useState([]);
-  const [departmentOptions, setDepartmentOptions] = useState([]);
-  const [selectedDepartment, setSelectedDepartment] = useState('');
   const [limit, setLimit] = useState('');
   const [unit, setUnit] = useState('');
   const [fuelTypeOptions, setFuelTypeOptions] = useState([]);
@@ -103,10 +102,17 @@ const SmartTableSelectableExample = ({
         });
 
         closeDeleteModal();
-
+        Swal.fire({
+          icon: "success",
+          title: "Data deleteed successfully",
+          showConfirmButton: false,
+          timer: 1800
+        });
       } catch (error) {
         console.error("Error deleting truck:", error);
-        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+        alert(error?.response?.data?.Error?.message ||
+          error?.message ||
+          "An unexpected error occurred");
       }
     }
   };
@@ -174,34 +180,6 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
-  useEffect(() => {
-    const fetchDepartmentOptions = async () => {
-      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-
-      try {
-        const response = await axiosInstance.get("/api/Department/page", {
-          headers: { Authorization: `Bearer ${token}` },
-          withCredentials: true,
-        });
-
-        // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
-        const options = response.data.data.map(dep => ({
-          label: dep.Name,
-          value: dep.Code,
-        }));
-
-        setDepartmentOptions(options);
-
-      } catch (err) {
-        console.error("Unable to retrieve Department data", err);
-      }
-    };
-
-    fetchDepartmentOptions();
-
-  }, []);
-
-
   const handleEdit = async () => {
     if (!truckName.trim()) {
       alert("Please enter the truck number.");
@@ -228,7 +206,7 @@ const SmartTableSelectableExample = ({
       return;
     }
     if (!selectedBranch.trim()) {
-      alert("Please select a branch.");
+      alert("Please select a truck owner.")
       return;
     }
     const finalFuelBranch =
@@ -280,8 +258,6 @@ const SmartTableSelectableExample = ({
             Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
             TruckType_Code: selectedTruckType,
             TruckType_Name: truckTypeOptions.find(b => b.value === selectedTruckType)?.label || '',
-            Dep_Code: selectedDepartment,
-            Dep_Name: departmentOptions.find(b => b.value === selectedDepartment)?.label || '',
             FuelingBranch: finalFuelBranch,
             IDCard: updatedItem.IDCard,
             PIN: updatedItem.PIN,
@@ -299,6 +275,12 @@ const SmartTableSelectableExample = ({
 
       setUsersData(updatedUsers);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error updating truck:", error);
       alert("An error occurred while updating the information");
@@ -313,7 +295,6 @@ const SmartTableSelectableExample = ({
       setTruckCode(targetUser.Code);
       setTruckName(targetUser.Name || '');
       setSelectedTruckType(targetUser.TruckType_Code || '');
-      setSelectedDepartment(targetUser.Dep_Code || '');
       // setLimit(targetUser.LimitFillingDose ?? 0);
       // setUnit(targetUser.LimitFillingMod || 'L/DAY');
       setSelectedFuelType(targetUser.FuelGradeType_Code || '');
@@ -339,6 +320,7 @@ const SmartTableSelectableExample = ({
       } catch (error) {
         console.error('Error parsing FuelingBranch:', error);
       }
+
       setSelectedFuelBranch(fuelBranchArray);
       setUsername(targetUser.Username);
       setPassword('');
@@ -385,8 +367,7 @@ const SmartTableSelectableExample = ({
           { key: 'Miles', label: 'MILEAGE (KM)', _style: { width: '100px' } },
           { key: 'KMPerLIT', label: 'FUEL CONS.(KM/L)', _style: { width: '110px' } },
           { key: 'FuelGradeType_Name', label: 'FUEL', _style: { width: '130px' } },
-          { key: 'Branch_Name', label: 'BRANCH' },
-          { key: 'Dep_Name', label: 'TRUCK OWNER' },
+          { key: 'Branch_Name', label: 'TRUCK OWNER' },
           { key: 'EDIT', label: 'EDIT', _style: { width: '150px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
@@ -534,9 +515,9 @@ const SmartTableSelectableExample = ({
 
               <div className="col">
                 <div className="d-flex align-items-center mb-2">
-                  <CFormLabel style={{ width: '200px', fontWeight: 500, marginBottom: 0 }}>BRANCH :</CFormLabel>
+                  <CFormLabel style={{ width: '200px', fontWeight: 500, marginBottom: 0 }}>TRUCK OWNER :</CFormLabel>
                   <CFormSelect value={selectedBranch} className="w-100" onChange={(e) => setSelectedBranch(e.target.value)}>
-                    <option value="" disabled={true}>Select Branch</option>
+                    <option value="" disabled={true}>Select Owner</option>
                     {branchOptions.map((branch) => (
                       <option key={branch.value} value={branch.value}>
                         {branch.label}
@@ -546,17 +527,25 @@ const SmartTableSelectableExample = ({
                 </div>
               </div>
 
-              <div className="col">
-                <div className="d-flex align-items-center mb-2">
-                  <CFormLabel style={{ width: '200px', fontWeight: 500, marginBottom: 0 }}>FUEL STATION :</CFormLabel>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+                <CFormLabel style={{ width: '110px', marginBottom: '0', textAlign: 'right', marginRight: '20px', fontWeight: '500' }}>
+                  GAS STATION :
+                </CFormLabel>
+                <CCol style={{ width: '200px' }}>
                   <CMultiSelect
-                    options={fuelBranchOptions}
+                    options={
+                      fuelBranchOptions.map(option => ({
+                        ...option,
+                        selected: Array.isArray(selectedFuelBranch) &&
+                          selectedFuelBranch.some(sel => sel.value === option.value),
+                      }))
+                    }
                     selectedValues={selectedFuelBranch}
-                    onChange={setSelectedFuelBranch}
-                    placeholder="Select Fuel Station"
-                    className="w-100"
+                    onChange={(selectedOptions) => setSelectedFuelBranch(selectedOptions)}
+                    className="fuel-branch-select"
+                    optionsMaxHeight={250}
                   />
-                </div>
+                </CCol>
               </div>
 
               <div className="col">
@@ -584,20 +573,6 @@ const SmartTableSelectableExample = ({
                 <div className="d-flex align-items-center mb-2">
                   <CFormLabel style={{ width: '200px', fontWeight: 500, marginBottom: 0 }}>PASSWORD :</CFormLabel>
                   <CFormInput type="text" value={password} className="w-100" onChange={(e) => setPassword(e.target.value)} placeholder="Enter password" />
-                </div>
-              </div>
-
-              <div className="col">
-                <div className="d-flex align-items-center mb-2">
-                  <CFormLabel style={{ width: '200px', fontWeight: 500, marginBottom: 0 }}>TRUCK OWNER :</CFormLabel>
-                  <CFormSelect value={selectedDepartment} className="w-100" onChange={(e) => setSelectedDepartment(e.target.value)}>
-                    <option value="" disabled={true}>Select Owner</option>
-                    {departmentOptions.map((dep) => (
-                      <option key={dep.value} value={dep.value}>
-                        {dep.label}
-                      </option>
-                    ))}
-                  </CFormSelect>
                 </div>
               </div>
             </div>

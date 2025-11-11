@@ -5,7 +5,7 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilBeaker, cilPrint } from '@coreui/icons';
+import { cilBeaker, cilPrint, cilClipboard } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import ExcelJS from 'exceljs'
@@ -54,8 +54,10 @@ const SmartTable = () => {
         withCredentials: true
       };
 
+
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || [];
+
       // console.log(response.data)
       // console.log("API Data:", apiData);
       // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
@@ -68,9 +70,10 @@ const SmartTable = () => {
         FuelActual: item.FuelActual ?? 0,
         Fueldiff: item.Fueldiff ?? 0,
         Create_User: item.Create_User || '',
-        Create_Time: item.Create_Time || '',
+        Create_Time: item.Create_Time.split('.')[0] || '',
         EDIT: '',
       }));
+      console.log("Fetching formatted:", formatted);
 
       if (page === 1) {
         // ถ้าเป็นหน้าแรก ให้รีเซ็ต users
@@ -217,8 +220,8 @@ const SmartTable = () => {
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginLeft: '30px' }}>
               <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
-              <CButton onClick={() => handleGenerate()} style={{ backgroundColor: '#5856D6', width: '120px', marginLeft: '10px' }}>
-                <span style={{ color: '#FF7F00' }}>✚</span>
+              <CButton onClick={() => handleGenerate()} style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', color: 'white' }}>
+                <CIcon icon={cilClipboard} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />
                 <span className="always-white-text">Generate</span>
               </CButton>
 

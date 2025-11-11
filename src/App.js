@@ -41,9 +41,9 @@ const Page500 = React.lazy(() => import('./views/pages/page500/Page500'))
 const EmailApp = React.lazy(() => import('./views/apps/email/EmailApp'))
 
 const App = () => {
-  const { isColorModeSet, setColorMode } = useColorModes(
-    'coreui-pro-react-admin-template-theme',
-  )
+  console.log("VITE_API_BASE_URL:", import.meta.env.VITE_API_BASE_URL);
+
+  const { isColorModeSet, setColorMode } = useColorModes('coreui-pro-react-admin-template-theme')
   const storedTheme = useSelector((state) => state.theme)
 
   useEffect(() => {

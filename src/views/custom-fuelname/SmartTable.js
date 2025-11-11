@@ -14,6 +14,7 @@ import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
+import Swal from 'sweetalert2';
 
 
 const SmartTable = () => {
@@ -223,9 +224,18 @@ const SmartTable = () => {
       });
 
       closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
   };
 
@@ -264,7 +274,7 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
               <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_FuelGrade?.includes('W')) {
@@ -272,7 +282,7 @@ const SmartTable = () => {
                 } else {
                   alert('You do not have permission to add information.');
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
+              }} style={{ marginLeft: '8px', backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Fuel</span>
               </CButton>
             </div>
             <SmartTableSelectableExample

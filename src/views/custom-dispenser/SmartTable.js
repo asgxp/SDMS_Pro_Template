@@ -15,6 +15,7 @@ import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
+import Swal from 'sweetalert2'
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -154,50 +155,62 @@ const SmartTable = () => {
     //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
 
     //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/Dispenser',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          Code: dispCode,
+          Name: dispName,
+          CTL_Code: selectedController
+        },
+        withCredentials: true
+      };
 
-    const config = {
-      method: 'post',
-      maxBodyLength: Infinity,
-      url: '/api/Dispenser',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-      },
-      data: {
-        Code: dispCode,
-        Name: dispName,
-        CTL_Code: selectedController
-      },
-      withCredentials: true
-    };
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
 
-    const response = await axiosInstance.request(config);
-    const apiData = response.data?.data || {};
-
-    console.log("addOrUpdateData:", apiData);
-
-
-    const newUser = {
-      Code: apiData.Code,
-      Name: apiData.Name,
-      CTL_Code: selectedController,
-      CTL_Name: controllerOptions.find(b => b.value === selectedController)?.label || '',
-      Update_Time: new Date(apiData.Update_Time).toLocaleDateString('en-GB'),
-      Update_User: apiData.Update_User,
-      EDIT: '',
-    };
+      console.log("addOrUpdateData:", apiData);
 
 
-    setUsers(prevUsers => {
-      if (isEditing) {
+      const newUser = {
+        Code: apiData.Code,
+        Name: apiData.Name,
+        CTL_Code: selectedController,
+        CTL_Name: controllerOptions.find(b => b.value === selectedController)?.label || '',
+        Update_Time: new Date(apiData.Update_Time).toLocaleDateString('en-GB'),
+        Update_User: apiData.Update_User,
+        EDIT: '',
+      };
 
-        return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
-      }
-      return [...prevUsers, newUser];
-    });
 
-    closeModal();
-  };
+      setUsers(prevUsers => {
+        if (isEditing) {
+
+          return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
+
+      closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
+    } catch (error) {
+      console.error("🔴 ERROR:", error.response?.data || error.message);
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
+    }
+  }
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
@@ -230,7 +243,7 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
               <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_Dispenser?.includes('W')) {
@@ -238,7 +251,7 @@ const SmartTable = () => {
                 } else {
                   alert('You do not have permission to add information.');
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
+              }} style={{ marginLeft: '8px', backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Dispenser</span>
               </CButton>
             </div>
             <SmartTableSelectableExample

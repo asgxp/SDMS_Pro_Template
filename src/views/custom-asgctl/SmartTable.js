@@ -14,6 +14,7 @@ import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2'
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -119,15 +120,15 @@ const SmartTable = () => {
     fetchData();
   }, []);
 
-  useEffect(() => {
-    if (ctlMode === 'Comport') {
-      setSelectedController(''); // ล้างค่า CTL_ID
-    }
-    // ถ้าต้องการจะเคลียร์ comport เมื่อ ctlMode เป็น Websocket ก็ใส่เพิ่มได้เช่นกัน
-    if (ctlMode === 'WebSocket') {
-      setComport('');
-    }
-  }, [ctlMode]);
+  // useEffect(() => {
+  //   if (ctlMode === 'Comport') {
+  //     setSelectedController(''); // ล้างค่า CTL_ID
+  //   }
+  //   // ถ้าต้องการจะเคลียร์ comport เมื่อ ctlMode เป็น Websocket ก็ใส่เพิ่มได้เช่นกัน
+  //   if (ctlMode === 'WebSocket') {
+  //     setComport('');
+  //   }
+  // }, [ctlMode]);
 
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
@@ -202,10 +203,10 @@ const SmartTable = () => {
       return;
     }
       */
-    if (!address.trim()) {
-      alert("Please enter the address");
-      return;
-    }
+    // if (!address.trim()) {
+    //   alert("Please enter the address");
+    //   return;
+    // }
     // ถ้ามีการกรอก comport
     /*if (comport.trim()) {
       let numericOnly = comport.trim();
@@ -234,18 +235,9 @@ const SmartTable = () => {
 
     //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
     const finalDeviceID = ctlMode === 'Comport' ? null : selectedController.trim() || null;
-    const comportNumberOnly = comport.replace(/\D/g, ''); // เอาเฉพาะเลข 0-9 ออกมา
-    const finalComport = ctlMode === 'WebSocket' ? null : (comportNumberOnly ? `com${comportNumberOnly}` : null);
+    // const comportNumberOnly = comport.replace(/\D/g, ''); // เอาเฉพาะเลข 0-9 ออกมา
+    // const finalComport = ctlMode === 'WebSocket' ? null : (comportNumberOnly ? `com${comportNumberOnly}` : null);
 
-    console.log(" ส่งข้อมูล:", {
-      Code: ctlCode,
-      Name: ctlName,
-      Branch_Code: selectedBranch,
-      ConnectMod: ctlMode,
-      DeviceID: finalDeviceID === '' ? false : finalDeviceID,
-      ModComport: finalComport,
-      Address: address,
-    });
     try {
       const config = {
         method: 'post',
@@ -259,9 +251,9 @@ const SmartTable = () => {
           Code: ctlCode,
           Name: ctlName,
           Branch_Code: selectedBranch,
-          ConnectMod: ctlMode,
+          // ConnectMod: ctlMode,
           DeviceID: finalDeviceID === '' ? false : finalDeviceID,
-          ModComport: finalComport,
+          // ModComport: finalComport,
           Address: address,
         },
         withCredentials: true
@@ -274,8 +266,8 @@ const SmartTable = () => {
         Code: apiData.Code,
         Name: apiData.Name,
         DeviceID: apiData.DeviceID,
-        ConnectMod: apiData.ConnectMod,
-        ModComport: apiData.ModComport,
+        // ConnectMod: apiData.ConnectMod,
+        // ModComport: apiData.ModComport,
         Address: apiData.Address,
         Branch_Code: apiData.Branch_Code,
         Branch_Name: branchOptions.find(b => b.value === apiData.Branch_Code)?.label || '',
@@ -290,9 +282,19 @@ const SmartTable = () => {
       });
 
       closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
+      console.log(usersData.find(u => u.Code === 'A_CTL01'));
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
   };
   /*
@@ -306,11 +308,11 @@ const SmartTable = () => {
     setCtlCode(user.Code);
     setCtlName(user.Name);
     setSelectedBranch(user.Branch_Code || '');
-    setCtlMode(user.ConnectMod || 'WebSocket');
+    // setCtlMode(user.ConnectMod || 'WebSocket');
     setSelectedController(user.DeviceID === null ? '' : user.DeviceID);
-    setComport(user.ModComport && user.ModComport.startsWith('com')
-      ? user.ModComport.substring(3)
-      : (user.ModComport || ''));
+    // setComport(user.ModComport && user.ModComport.startsWith('com')
+    //   ? user.ModComport.substring(3)
+    //   : (user.ModComport || ''));
     setAddress(user.Address);
     setIsEditing(true);
     setEditingUser(user);
@@ -323,9 +325,9 @@ const SmartTable = () => {
     setCtlCode('');
     setCtlName('');
     setSelectedBranch('');
-    setCtlMode('');
+    // setCtlMode('');
     setSelectedController('');
-    setComport('');
+    // setComport('');
     setAddress('');
     setIsEditing(false);
     setEditingUser(null);
@@ -345,15 +347,15 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white', marginRight: '8px' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_Ctrl?.includes('W')) {
                   setVisible(true);
                 } else {
                   alert('You do not have permission to add information.');
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Controller</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -403,19 +405,20 @@ const SmartTable = () => {
               </CFormSelect>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            {/* <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CTL_MODE :</CFormLabel>
               <CFormSelect value={ctlMode} onChange={(e) => setCtlMode(e.target.value)} style={{ width: '200px' }}>
                 <option value="" disabled>Select CTL_Mode</option>
                 <option value="Comport">Comport</option>
                 <option value="WebSocket">WebSocket</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
-            </div>
+            </div> */}
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CTL_ID :</CFormLabel>
-              <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Comport'}>
+              <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }}
+              // disabled={ctlMode === 'Comport'}
+              >
                 <option value="" disabled={false}>Selcet CTL-ID</option>
                 {controllerOptions.map((item, index) => (
                   <option key={index} value={item}>
@@ -426,10 +429,10 @@ const SmartTable = () => {
             </div>
 
 
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            {/* <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>COMPORT :</CFormLabel>
               <CFormInput type="text" value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} placeholder="Enter Comport" disabled={ctlMode === 'WebSocket'} />
-            </div>
+            </div> */}
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ADDRESS :</CFormLabel>

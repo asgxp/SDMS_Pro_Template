@@ -8,6 +8,7 @@ import {
 import CIcon from '@coreui/icons-react';
 import { cilX, cilCheckAlt, cilBeaker, cilSettings } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import Swal from 'sweetalert2';
 
 
 
@@ -83,10 +84,18 @@ const SmartTable = () => {
     try {
       const response = await axiosInstance.request(config);
       console.log("Save Response:", response.data);
-      alert("Settings saved successfully!");
+      Swal.fire({
+        icon: "success",
+        title: "Data saved successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Save error:", error);
-      alert("Failed to save settings.");
+      // alert("Failed to save settings.");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
   };
 

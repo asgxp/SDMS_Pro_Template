@@ -5,6 +5,7 @@ import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2';
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -35,7 +36,7 @@ const SmartTableSelectableExample = ({
   const [dispenserOptions, setDispenserOptions] = useState({});
   const [selectedDispenser, setSelectedDispenser] = useState(null);
 
-  const handleControllerChange = async (ctl) => {
+  const handleControllerChange = async (ctl, preserveTank = null) => {
     setSelectedController(ctl);
 
     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -80,7 +81,9 @@ const SmartTableSelectableExample = ({
         }));
 
       setTankOptions(filteredTanks);
-      setSelectedTank(''); // reset tank
+      if (preserveTank) {
+        setSelectedTank(preserveTank);
+      }
     } catch (err) {
       console.error("โหลดข้อมูล Controller/Dispenser/Tank ไม่ได้", err);
     }
@@ -129,7 +132,12 @@ const SmartTableSelectableExample = ({
         });
 
         closeDeleteModal();
-
+        Swal.fire({
+          icon: "success",
+          title: "Data deleted successfully",
+          showConfirmButton: false,
+          timer: 1800
+        });
       } catch (error) {
         console.error("Error deleting nozzle:", error);
         alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
@@ -224,7 +232,7 @@ const SmartTableSelectableExample = ({
         setDispenserOptions(groupedByController);
 
       } catch (err) {
-        console.error("Unable to retrieveDispenserได้", err);
+        console.error("Unable to retrieve Nozzle data", err);
       }
     };
 
@@ -238,10 +246,10 @@ const SmartTableSelectableExample = ({
       alert("กรุณากรอก CODE");
       return;
     }*/
-    // if (!nozzleCode.trim()) {
-    //   alert("Please enter the nozzle code.");
-    //   return;
-    // }
+    if (!nozzleCode.trim()) {
+      alert("Please enter the nozzle code.");
+      return;
+    }
     if (!nozzleName.trim()) {
       alert("Please enter the nozzle name.");
       return;
@@ -329,13 +337,22 @@ const SmartTableSelectableExample = ({
 
       setUsersData(updatedUsers);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error updating nozzle:", error);
-      alert("An error occurred while updating the information");
+      // alert("An error occurred while updating the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
   };
 
-  const openEditModal = (targetUser) => {
+  const openEditModal = async (targetUser) => {
     const permission = user?.LEVEL?.VIPS_Nozzle || '----'; // จาก useAuth()
 
     if (permission.includes('E')) {
@@ -345,11 +362,24 @@ const SmartTableSelectableExample = ({
       const ctlObj = controllerOptions.find(c => c.value === targetUser.CTL_Code);
       setSelectedController(ctlObj || '');
       setSelectedTank(targetUser.Tank_Code || '');
-      setSelectedDispenser(Object.values(dispenserOptions[targetUser.CTL_Code] || {}).find(r => r.Dispenser_Code === targetUser.Dispenser_Code));
+      //setSelectedDispenser(Object.values(dispenserOptions[targetUser.CTL_Code] || {}).find(r => r.Dispenser_Code === targetUser.Dispenser_Code));
       setFillMode(targetUser.Fill_Mode || 'System');
       setAuthMode(targetUser.AuthorizeMode || 'AUTO');
       setPump(targetUser.PumpId ?? 1);
       setNozzAt(targetUser.UseNozzleAt ?? 1);
+      if (ctlObj) {
+        await handleControllerChange(ctlObj); // fetch dispensers + tank
+        const matched = Object.values(dispenserOptions[ctlObj.value] || {})
+          .find(r => r.Dispenser_Code === targetUser.Dispenser_Code);
+        setSelectedDispenser(matched || null);
+
+        // สำหรับ dropdown ให้ขึ้นค่าถูกต้องใน select
+        if (matched) {
+          const matchedKey = Object.entries(dispenserOptions[ctlObj.value] || {})
+            .find(([k, v]) => v.Dispenser_Code === targetUser.Dispenser_Code)?.[0];
+          setSelectedDispenserKey(matchedKey || '');
+        }
+      }
       setEditModalOpen(true);
     } else {
       alert("You do not have permission to edit this information");
@@ -445,6 +475,7 @@ const SmartTableSelectableExample = ({
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CTL Code :</CFormLabel>
               <CFormSelect
+                disabled
                 style={{ width: '200px' }}
                 value={selectedController?.value || ''}
                 onChange={(e) => {

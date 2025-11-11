@@ -17,6 +17,7 @@ import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2';
 
 const SmartTable = () => {
   const tankTypeOptions = [
@@ -516,93 +517,106 @@ const SmartTable = () => {
     }
 
 
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/Tank',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          Code: tankCode,
+          Name: tankName,
+          CTL_Code: selectedController,
+          Branch_Code: selectedBranch,
+          FuelGrade_Code: selectedFuelName,
+          ProbeId: parseInt(probe),
+          DeviceMod:
+            parseInt(probe) === 0
+              ? 1
+              : (!selectedController || selectedController.trim() === '')
+                ? 3
+                : 2,
+          TankType: tankType,
+          TankHorizontalDiamete: horizontal,
+          TankVerticalDiamete: vertical,
+          TankLength: length,
+          Capacity: capacity,
+          TankRealCapacity: calc,
+          CompOil: compOil,
+          CompWate: compWater,
+          HeightAlarm: highAlarm,
+          HeightAlert: highAlert,
+          LowAlarm: lowAlarm,
+          WaterAlarm: waterHighAlarm,
+        },
+        withCredentials: true
+      };
 
-    const config = {
-      method: 'post',
-      maxBodyLength: Infinity,
-      url: '/api/Tank',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-      },
-      data: {
-        Code: tankCode,
-        Name: tankName,
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
+
+      console.log("addOrUpdateData:", apiData);
+
+
+      const newUser = {
+        Code: apiData.Code,
+        Name: apiData.Name,
         CTL_Code: selectedController,
+        CTL_Name: controllerOptions.find(b => b.value === selectedController)?.label || '',
         Branch_Code: selectedBranch,
+        Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
         FuelGrade_Code: selectedFuelName,
-        ProbeId: parseInt(probe),
-        DeviceMod:
-          parseInt(probe) === 0
-            ? 1
-            : (!selectedController || selectedController.trim() === '')
-              ? 3
-              : 2,
-        TankType: tankType,
-        TankHorizontalDiamete: horizontal,
-        TankVerticalDiamete: vertical,
-        TankLength: length,
-        Capacity: capacity,
-        TankRealCapacity: calc,
-        CompOil: compOil,
-        CompWate: compWater,
-        HeightAlarm: highAlarm,
-        HeightAlert: highAlert,
-        LowAlarm: lowAlarm,
-        WaterAlarm: waterHighAlarm,
-      },
-      withCredentials: true
-    };
-
-    const response = await axiosInstance.request(config);
-    const apiData = response.data?.data || {};
-
-    console.log("addOrUpdateData:", apiData);
+        FuelGrade_Name: fuelNameOptions.find(b => b.value === selectedFuelName)?.label || '',
+        ProbeId: apiData.ProbeId,
+        TankType: apiData.TankType,
+        TankHorizontalDiamete: apiData.TankHorizontalDiamete,
+        TankVerticalDiamete: apiData.TankVerticalDiamete,
+        TankLength: apiData.TankLength,
+        Capacity: apiData.Capacity,
+        TankRealCapacity: apiData.TankRealCapacity,
+        CompOil: apiData.CompOil,
+        CompWate: apiData.CompWate,
+        HeightAlarm: apiData.HeightAlarm,
+        HeightAlert: apiData.HeightAlert,
+        LowAlarm: apiData.LowAlarm,
+        WaterAlarm: apiData.WaterAlarm,
+        EDIT: '',
+      };
 
 
-    const newUser = {
-      Code: apiData.Code,
-      Name: apiData.Name,
-      CTL_Code: selectedController,
-      CTL_Name: controllerOptions.find(b => b.value === selectedController)?.label || '',
-      Branch_Code: selectedBranch,
-      Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-      FuelGrade_Code: selectedFuelName,
-      FuelGrade_Name: fuelNameOptions.find(b => b.value === selectedFuelName)?.label || '',
-      ProbeId: apiData.ProbeId,
-      TankType: apiData.TankType,
-      TankHorizontalDiamete: apiData.TankHorizontalDiamete,
-      TankVerticalDiamete: apiData.TankVerticalDiamete,
-      TankLength: apiData.TankLength,
-      Capacity: apiData.Capacity,
-      TankRealCapacity: apiData.TankRealCapacity,
-      CompOil: apiData.CompOil,
-      CompWate: apiData.CompWate,
-      HeightAlarm: apiData.HeightAlarm,
-      HeightAlert: apiData.HeightAlert,
-      LowAlarm: apiData.LowAlarm,
-      WaterAlarm: apiData.WaterAlarm,
-      EDIT: '',
-    };
+      setUsers(prevUsers => {
+        if (isEditing) {
 
+          return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
 
-    setUsers(prevUsers => {
-      if (isEditing) {
+      closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
 
-        return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
-      }
-      return [...prevUsers, newUser];
-    });
+      //const newCode = tankCode.trim();
+      //const newVolume = parseInt(capacity) - 1000 //คำนวณ volume จาก capacity
+      //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
 
-    closeModal();
+      //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
 
-    //const newCode = tankCode.trim();
-    //const newVolume = parseInt(capacity) - 1000 //คำนวณ volume จาก capacity
-    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-
-  };
+    } catch (error) {
+      console.error("🔴 ERROR:", error.response?.data || error.message);
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
+      //alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+    }
+  }
 
   const openAddModal = () => {
     setProbe('0');
@@ -669,7 +683,7 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
               <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_Tank?.includes('W')) {
@@ -677,7 +691,7 @@ const SmartTable = () => {
                 } else {
                   alert('You do not have permission to add information.');
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
+              }} style={{ marginLeft: '8px', backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Tank</span>
               </CButton>
             </div>
             <SmartTableSelectableExample

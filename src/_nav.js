@@ -48,7 +48,7 @@ import './scss/style.scss'
 const _nav = [
   {
     component: CNavTitle,
-    name: <Translation>{(t) => t('Modules')}</Translation>,
+    name: <Translation>{(t) => t('Operations')}</Translation>,
   },
   {
     component: CNavGroup,

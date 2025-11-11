@@ -80,7 +80,7 @@
                             "Save": 0,
                             "JobFueling": {
                                 "id": "2500000002",
-                                "StatusConfirm": "WC",
+                                "JobStatus": "WC",
                                 "Emp_Code": "Emp_000001",
                                 "Emp_Name": "นาย สุรินทร์ กองแก้ว",
                                 "Emp_Branch": "A",

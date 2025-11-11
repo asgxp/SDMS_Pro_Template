@@ -9,8 +9,10 @@ import CIcon from '@coreui/icons-react';
 import { cilX, cilIndustry, cilCheckAlt, cilUser } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import { useSelector } from 'react-redux'
 
 import avatarImg from '../../assets/images/avatars/BlueProfile.png'
+import Swal from 'sweetalert2';
 
 const ProfileSettings = () => {
   const { user } = useAuth();
@@ -31,17 +33,21 @@ const ProfileSettings = () => {
   const [error, setError] = useState(null)
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const username = useSelector(state => state.username);
 
   useEffect(() => {
     const fetchUser = async () => {
+      const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
       try {
-        const response = await axiosInstance.post('/api/login', {
-          Username: 'Admin',
-          Password: '112233'
+        const response = await axiosInstance.get('/api/login', {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true,
         })
         // response.data = { status, message, data: {...userData...} }
-        setUsers(response.data.data)   // ⬅ เก็บเฉพาะ data ชั้นใน
+        setUsers(response.data)   // ⬅ เก็บเฉพาะ data ชั้นใน
+        console.log('Fetched user data:', response.data)
       } catch (err) {
+        console.log(err);
         setError(err.message)
       }
     }
@@ -85,25 +91,55 @@ const ProfileSettings = () => {
 
 
   const handleSave = async () => {
-    console.log('Saved user:', users);
-    console.log('Saved Name:', users.Name);
-    console.log('Saved Email:', users.Email);
-    console.log('Saved PhoneNo:', users.PhoneNo);
+    setPasswordError('');
+
+    const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+    const payload = {
+      Name: users.Name,
+      Email: users.Email,
+      PhoneNo: users.PhoneNo,
+    };
+
+    if (newPassword) {
+      if (newPassword !== confirmPassword) {
+        setPasswordError('Passwords do not match.');
+        return;
+      }
+      payload.Password = newPassword; // ส่งไป API
+    }
+
     try {
-      await axiosInstance.patch(`/api/USER/${users.ID}`, {
-        // ID: users.ID,
-        Name: users.Name,
-        Email: users.Email,
-        PhoneNo: users.PhoneNo
+      const response = await axiosInstance.patch(`/api/USER/${username}`, payload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        withCredentials: true,
       });
-      alert('User information saved successfully');
-      // alert('บันทึกข้อมูลเรียบร้อยแล้ว');
+
+      Swal.fire({
+        icon: "success",
+        title: "Data saved successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
+      setNewPassword('');
+      setConfirmPassword('');
     } catch (err) {
-      console.error(err);
-      alert('An error occurred while saving.');
-      // alert('เกิดข้อผิดพลาดในการบันทึก');
+      if (err.response?.data?.message) {
+        setPasswordError(err.response.data.message); // แสดง error จาก API
+      } else {
+        console.error(err);
+        // alert('An error occurred while saving.');
+        alert(err?.response?.data?.Error?.message ||
+          err?.message ||
+          "An unexpected error occurred");
+      }
     }
   };
+
+
 
   // const handleSave = () => {
   //   // บันทึกเฉพาะ local state ตัวอย่าง
@@ -112,21 +148,21 @@ const ProfileSettings = () => {
   // };
 
 
-  const handleChangePassword = () => {
-    setPasswordError('')
-    if (newPassword === users.Password) {
-      setPasswordError('The new password is the same as the old password.')
-      // setPasswordError('รหัสผ่านใหม่ซ้ำกับรหัสผ่านเดิม')
-      return
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordError('Passwords do not match.')
-      // setPasswordError('คุณกรอกรหัสผผ่านไม่ตรงกัน')
-      return
-    }
-    alert('Password updated successfully.')
-    // alert('ตั้งรหัสผ่านใหม่สำเร็จ')
-  }
+  // const handleChangePassword = () => {
+  //   setPasswordError('')
+  //   if (newPassword === users.Password) {
+  //     setPasswordError('The new password is the same as the old password.')
+  //     // setPasswordError('รหัสผ่านใหม่ซ้ำกับรหัสผ่านเดิม')
+  //     return
+  //   }
+  //   if (newPassword !== confirmPassword) {
+  //     setPasswordError('Passwords do not match.')
+  //     // setPasswordError('คุณกรอกรหัสผผ่านไม่ตรงกัน')
+  //     return
+  //   }
+  //   alert('Password updated successfully.')
+  //   // alert('ตั้งรหัสผ่านใหม่สำเร็จ')
+  // }
   return (
     <CRow className="mt-4">
       {/* Sidebar Profile Info */}
@@ -192,9 +228,9 @@ const ProfileSettings = () => {
         <CCard>
           <CCardHeader className="d-flex justify-content-between align-items-center">
             <strong>Change Password</strong>
-            <CButton color="light" size="sm" onClick={handleChangePassword}>
+            {/* <CButton color="light" size="sm" onClick={handleChangePassword}>
               Confirm
-            </CButton>
+            </CButton> */}
           </CCardHeader>
           <CCardBody>
             <CFormLabel>New Password</CFormLabel>

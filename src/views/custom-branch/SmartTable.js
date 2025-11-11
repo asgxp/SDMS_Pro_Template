@@ -14,6 +14,9 @@ import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
+import { useDispatch } from 'react-redux';
+import Swal from 'sweetalert2'
+import { ca } from 'date-fns/locale';
 //import { set } from 'core-js/core/dict';
 
 const SmartTable = () => {
@@ -81,6 +84,7 @@ const SmartTable = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -121,7 +125,7 @@ const SmartTable = () => {
 
         setUsers(formatted);
       } catch (error) {
-        console.error('API fetch error:', error);
+        console.error('API fetch error:', error.message || error);
       }
     };
 
@@ -238,10 +242,10 @@ const getNextCode = () => {
       alert("Please enter a description.");
       return;
     }
-    if (!address.trim()) {
-      alert("Please enter the address.");
-      return;
-    }
+    // if (!address.trim()) {
+    //   alert("Please enter the address.");
+    //   return;
+    // }
     if (!receiptHead.trim()) {
       alert("Please enter the receipt header.");
       return;
@@ -274,67 +278,80 @@ const getNextCode = () => {
     //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
 
     //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/Branch',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          Code: branchCode,
+          Name: branchName,
+          Description: description,
+          Address: address,
+          ReceiptHeader: receiptHead,
+          ReceiptEnd: receiptEnd,
+          Systems: 'SDMS',
+          NJAdminNozzle: nozzle,
+          NJAdminJobReset: reset,
+          Kiosk_NewJob: newJob,
+          Kiosk_ConfirmMod: confirm,
+          Kiosk_JobCancel: 1,
+          Server_CheckMiles: miles,
+          Server_JobExpire: expire
+        },
+        withCredentials: true
+      };
 
-    const config = {
-      method: 'post',
-      maxBodyLength: Infinity,
-      url: '/api/Branch',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-      },
-      data: {
-        Code: branchCode,
-        Name: branchName,
-        Description: description,
-        Address: address,
-        ReceiptHeader: receiptHead,
-        ReceiptEnd: receiptEnd,
-        Systems: 'SDMS',
-        NJAdminNozzle: nozzle,
-        NJAdminJobReset: reset,
-        Kiosk_NewJob: newJob,
-        Kiosk_ConfirmMod: confirm,
-        Kiosk_JobCancel: 1,
-        Server_CheckMiles: miles,
-        Server_JobExpire: expire
-      },
-      withCredentials: true
-    };
-
-    const response = await axiosInstance.request(config);
-    const apiData = response.data?.data || {};
-
-
-    const newUser = {
-      Code: apiData.Code,
-      Name: apiData.Name,
-      Description: apiData.Description,
-      Address: apiData.Address,
-      ReceiptHeader: apiData.ReceiptHeader,
-      ReceiptEnd: apiData.ReceiptEnd,
-      //Systems: apiData.Systems,
-      NJAdminNozzle: apiData.NJAdminNozzle,
-      NJAdminJobReset: apiData.NJAdminJobReset,
-      Kiosk_NewJob: apiData.Kiosk_NewJob,
-      Kiosk_ConfirmMod: apiData.Kiosk_ConfirmMod,
-      //Kiosk_JobCancel: apiData.Kiosk_JobCancel,
-      Server_CheckMiles: apiData.Server_CheckMiles,
-      Server_JobExpire: apiData.Server_JobExpire,
-      EDIT: '',
-    };
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
 
 
-    setUsers(prevUsers => {
-      if (isEditing) {
+      const newUser = {
+        Code: apiData.Code,
+        Name: apiData.Name,
+        Description: apiData.Description,
+        Address: apiData.Address,
+        ReceiptHeader: apiData.ReceiptHeader,
+        ReceiptEnd: apiData.ReceiptEnd,
+        //Systems: apiData.Systems,
+        NJAdminNozzle: apiData.NJAdminNozzle,
+        NJAdminJobReset: apiData.NJAdminJobReset,
+        Kiosk_NewJob: apiData.Kiosk_NewJob,
+        Kiosk_ConfirmMod: apiData.Kiosk_ConfirmMod,
+        //Kiosk_JobCancel: apiData.Kiosk_JobCancel,
+        Server_CheckMiles: apiData.Server_CheckMiles,
+        Server_JobExpire: apiData.Server_JobExpire,
+        EDIT: '',
+      };
 
-        return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
-      }
-      return [...prevUsers, newUser];
-    });
+      setUsers(prevUsers => {
+        if (isEditing) {
 
-    closeModal();
-  };
+          return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
+      dispatch({ type: 'SET_REFRESH', branchCode: branchCode, check_miles: miles });
+      console.log("Dispatching SET_REFRESH with check_miles:", miles);
+
+      closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
+    } catch (error) {
+      console.error("🔴 ERROR:", error.response?.data || error.message);
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
+    }
+  }
 
   const openAddModal = () => {
     setBranchCode('');
@@ -407,7 +424,7 @@ const getNextCode = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
               <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPM_Branch?.includes('W')) {
@@ -415,7 +432,7 @@ const getNextCode = () => {
                 } else {
                   alert('You do not have permission to add information.');
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
+              }} style={{ marginLeft: '8px', backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Branch</span>
               </CButton>
             </div>
             <SmartTableSelectableExample

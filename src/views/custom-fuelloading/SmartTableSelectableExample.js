@@ -6,6 +6,7 @@ import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { format, parse } from 'date-fns';
 import { useSelector } from 'react-redux';
+import Swal from 'sweetalert2';
 
 
 const SmartTableSelectableExample = ({
@@ -42,6 +43,7 @@ const SmartTableSelectableExample = ({
   const [volEnd, setVolEnd] = useState('')
   const [actualVol, setActualVol] = useState('');
   const [diff, setDiff] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
 
   const formatNumber = (value) => {
     const number = parseFloat(value);
@@ -159,7 +161,12 @@ const SmartTableSelectableExample = ({
         });
 
         closeDeleteModal();
-
+        Swal.fire({
+          icon: "success",
+          title: "Data deleted successfully",
+          showConfirmButton: false,
+          timer: 1800
+        });
       } catch (error) {
         console.error("Error deleting fuelloading:", error);
         alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information"); //
@@ -195,10 +202,10 @@ const SmartTableSelectableExample = ({
       alert("Please select a tank.");
       return;
     }
-    if (!selectedSupplier || !selectedSupplier.value || !selectedSupplier.value.trim()) {
-      alert("Please select a supplier.");
-      return;
-    }
+    // if (!selectedSupplier || !selectedSupplier.value || !selectedSupplier.value.trim()) {
+    //   alert("Please select a supplier.");
+    //   return;
+    // }
     if (volume === '' || volume === null) {
       alert("Please enter the fuel volume.");
       return;
@@ -207,14 +214,14 @@ const SmartTableSelectableExample = ({
       alert("Please enter the fuel volume in numbers only.");
       return;
     }
-    if (price === '' || price === null) {
-      alert("Please enter the fuel price.");
-      return;
-    }
-    if (isNaN(price)) {
-      alert("Please enter the fuel price in numbers only.");
-      return;
-    }
+    // if (price === '' || price === null) {
+    //   alert("Please enter the fuel price.");
+    //   return;
+    // }
+    // if (isNaN(price)) {
+    //   alert("Please enter the fuel price in numbers only.");
+    //   return;
+    // }
     if (!dateStart || !dateEnd) {
       alert("Please select a date range.");
       return;
@@ -230,6 +237,19 @@ const SmartTableSelectableExample = ({
       return `${year}-${month}-${day} ${hour}:${min}:${sec}`;
     };
     const tankObj = tankOptions.find(t => t.value === selectedTank?.value); // Ensure selectedTank is an object or has .value
+    console.log("อัพเดทขอมูล:", {
+      Supplier_Code: selectedSupplier?.value,
+      FuelGrade_Code: tankObj?.FuelGrade_Code,
+      TimeStart: new Date(dateStart).toISOString(),
+      TimeEnd: new Date(dateEnd).toISOString(),
+      VolumeStart: volStart ?? null,
+      VolumeEnd: volEnd ?? null,
+      Volume: volume,
+      Price: price,
+      RefuelingVolume: actualVol,
+      DiffVolume: diff,
+      Description: description,
+    })
     try {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
       const response = await axiosInstance.patch(
@@ -237,8 +257,8 @@ const SmartTableSelectableExample = ({
         {
           Supplier_Code: selectedSupplier?.value,
           FuelGrade_Code: tankObj?.FuelGrade_Code,
-          TimeStart: formatDateForApi(dateStart),
-          TimeEnd: formatDateForApi(dateEnd),
+          TimeStart: new Date(dateStart).toISOString(),
+          TimeEnd: new Date(dateEnd).toISOString(),
           VolumeStart: volStart ?? null,
           VolumeEnd: volEnd ?? null,
           Volume: volume,
@@ -271,8 +291,10 @@ const SmartTableSelectableExample = ({
             Supplier_Name: supplierOptions.find(sup => sup.value === updatedItem.Supplier_Code)?.label || '',
             FuelGrade_Code: updatedItem.FuelGrade_Code,
             FuelGrade_Name: selectedFuel?.label || '',
-            VolumeStart: updatedItem.VolumeStart ?? null,
-            VolumeEnd: updatedItem.VolumeEnd ?? null,
+            // VolumeStart: updatedItem.VolumeStart ?? null,
+            // VolumeEnd: updatedItem.VolumeEnd ?? null,
+            VolumeStart: volStart ?? updatedItem.VolumeStart ?? null,
+            VolumeEnd: volEnd ?? updatedItem.VolumeEnd ?? null,
             TimeStart: updatedItem.TimeStart,
             TimeEnd: updatedItem.TimeEnd,
             Volume: updatedItem.Volume ?? null,
@@ -283,12 +305,19 @@ const SmartTableSelectableExample = ({
           }
           : user
       );
-
       setUsersData(updatedUsers);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error updating fuelloading:", error);
-      alert("An error occurred while updating the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
   };
 
@@ -306,12 +335,21 @@ const SmartTableSelectableExample = ({
 
   // Function to fetch a single volume at a specific time
   const fetchVolumeAtTime = async (branchCode, tankCode, time, setVolumeCallback) => {
+    console.log("🟡 FETCH START:", { branchCode, tankCode, time });
+
     if (!branchCode || !tankCode || !time) {
+      console.log("❌ Missing params:", { branchCode, tankCode, time });
       setVolumeCallback(-9999);
       return;
     }
 
     const formattedTime = formatDateTimeForApi(time);
+    console.log("🟡 Sending request to /api/Probe/page with:", {
+      Branch_Code: branchCode,
+      Tank_Code: tankCode,
+      Time: formattedTime,
+    });
+
     try {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
       const response = await axiosInstance.get(`/api/Probe/page`, {
@@ -319,22 +357,30 @@ const SmartTableSelectableExample = ({
           Branch_Code: branchCode,
           Tank_Code: tankCode,
           Time: formattedTime,
+          ReceivingOil: 'Y'
         },
         headers: { Authorization: `Bearer ${token}` },
         withCredentials: true,
       });
 
-      const volume = response.data?.data?.[0]?.OilL;
+      const data = response.data?.data;
+      console.log("🟢 API response:", data);
+
+      const volume = data?.[0]?.OilL;
+
       if (volume !== undefined && volume !== null) {
+        console.log("✅ Got volume:", volume);
         setVolumeCallback(volume);
       } else {
+        console.log("⚠️ No OilL found");
         setVolumeCallback(-9999);
       }
     } catch (error) {
-      console.error(" Error fetching volume at time:", error);
+      console.error("🔥 fetchVolumeAtTime error:", error);
       setVolumeCallback(-9999);
     }
   };
+
 
   // Function to fetch both start and end volumes
   const fetchBothVolumes = async (branchCode, tankCode, dateStart, dateEnd) => {
@@ -346,12 +392,14 @@ const SmartTableSelectableExample = ({
       fetchVolumeAtTime(branchCode, tankCode, dateEnd, (v) => (endVol = v)),
     ]);
 
-    if (startVol === -9999 || endVol === -9999) {
+    if (startVol === -9999 && endVol === -9999) {
+      // ถ้าไม่เจอทั้งคู่
       setVolStart(-9999);
       setVolEnd(-9999);
     } else {
-      setVolStart(startVol);
-      setVolEnd(endVol);
+      // ตั้งค่าทีละฝั่ง
+      if (startVol !== -9999) setVolStart(startVol);
+      if (endVol !== -9999) setVolEnd(endVol);
     }
   };
 
@@ -417,6 +465,17 @@ const SmartTableSelectableExample = ({
     const initialDateEnd = targetUser.TimeEnd ? parseApiDateTime(targetUser.TimeEnd) : null;
     setDateStart(initialDateStart);
     setDateEnd(initialDateEnd);
+    setIsEditing(true);
+
+    // setVolStart(targetUser.VolumeStart);
+    // setVolEnd(targetUser.VolumeEnd);
+    console.log("If Check: 1", initialBranch?.value, "2", matchedTank?.value, "3", initialDateStart, "4", initialDateEnd);
+    if (initialBranch?.value && matchedTank?.value && initialDateStart && initialDateEnd) {
+      await fetchBothVolumes(initialBranch.value, matchedTank.value, initialDateStart, initialDateEnd);
+    } else {
+      setVolStart(-9999);
+      setVolEnd(-9999);
+    }
 
     // **Fetch volumes regardless of missing data**
     // fetchBothVolumes(
@@ -431,8 +490,18 @@ const SmartTableSelectableExample = ({
     setPrice(targetUser.Price != null ? String(targetUser.Price) : '');
     setDescription(targetUser.Description ?? '');
 
+    if (initialBranch?.value && matchedTank?.value && initialDateStart && initialDateEnd) {
+      await fetchBothVolumes(initialBranch.value, matchedTank.value, initialDateStart, initialDateEnd);
+    }
+
+
     setEditModalOpen(true);
+    //console.log("Edit modal opened for user:", targetUser.VolumeStart, targetUser.VolumeEnd);
   };
+
+  useEffect(() => {
+    console.log("✅ Updated volStart:", volStart, "volEnd:", volEnd);
+  }, [volStart, volEnd]);
 
   // const openEditModal = async (targetUser) => {
   //   const permission = user?.LEVEL?.VIPT_ReceivingOil || '----';
@@ -515,15 +584,25 @@ const SmartTableSelectableExample = ({
   // };
 
   // Effect hook to fetch volumes when date range, branch, or tank changes in edit modal
+
   useEffect(() => {
-    if (editModalOpen && selectedBranch?.value && selectedTank?.value && dateStart && dateEnd) {
+    if (selectedBranch?.value && selectedTank?.value && dateStart && dateEnd) {
       fetchBothVolumes(selectedBranch.value, selectedTank.value, dateStart, dateEnd);
-    } else if (editModalOpen && (!selectedBranch?.value || !selectedTank?.value || !dateStart || !dateEnd)) {
-      // Clear or set to -9999 if any of the required fields are missing during edit
-      setVolStart(-9999);
-      setVolEnd(-9999);
     }
-  }, [dateStart, dateEnd, selectedBranch, selectedTank, editModalOpen]);
+  }, [selectedBranch, selectedTank, dateStart, dateEnd]);
+
+  // useEffect(() => {
+  //   if (
+  //     editModalOpen &&
+  //     // !isEditing &&  //  อย่ารัน fetch ตอนอยู่ในโหมด Edit
+  //     selectedBranch?.value &&
+  //     selectedTank?.value &&
+  //     dateStart &&
+  //     dateEnd
+  //   ) {
+  //     fetchBothVolumes(selectedBranch.value, selectedTank.value, dateStart, dateEnd);
+  //   }
+  // }, [dateStart, dateEnd, selectedBranch, selectedTank, editModalOpen])
 
 
   const openDeleteModal = (id) => {
@@ -537,6 +616,7 @@ const SmartTableSelectableExample = ({
 
   const closeEditModal = () => {
     setEditModalOpen(false);
+    setIsEditing(false);
     setUserToEdit(null);
     // Reset all states related to the edit form
     setLoadId('');
@@ -656,6 +736,7 @@ const SmartTableSelectableExample = ({
                     handleBranchChange(selectedBranch); // ดึง dispenser ตาม CTL
                   }
                 }}
+                disabled={true}
               >
                 <option value="" disabled>Select Branch</option>
                 {branchOptions.map((branch) => (
@@ -663,7 +744,7 @@ const SmartTableSelectableExample = ({
                 ))}
               </CFormSelect>
               <CFormLabel style={{ width: '68px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TANK :</CFormLabel>
-              <CFormSelect value={selectedTank || ''} onChange={handleTankChange} style={{ width: '278px', marginLeft: '0px' }} disabled={!selectedBranch} placeholder='Select Tank'>
+              <CFormSelect value={selectedTank?.value || ''} onChange={handleTankChange} style={{ width: '278px', marginLeft: '0px' }} disabled={true} placeholder='Select Tank'>
                 <option value="" disabled={true}>Select Tank</option>
                 {tankOptions.map((tank) => (
                   <option key={tank.value} value={tank.value}>
@@ -701,7 +782,7 @@ const SmartTableSelectableExample = ({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>VOLUME (L) :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>ORDER_VOL (L) :</CFormLabel>
               <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px', marginRight: '-40px' }} placeholder="Enter fuel volume" />
               <CFormLabel style={{ width: '167px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PRICE (BAHT) :</CFormLabel>
               <CFormInput type="text" value={price ?? ''} onChange={(e) => setPrice(e.target.value)} style={{ width: '220px' }} placeholder="Enter fuel price" />
@@ -730,7 +811,7 @@ const SmartTableSelectableExample = ({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ACTUAL_VOL (L) :</CFormLabel>
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>LOADED_VOL (L) :</CFormLabel>
               <CFormInput type="text" value={formatNumber(actualVol)} onChange={(e) => setActualVol(e.target.value)} style={{ width: '200px' }} placeholder="Actual fuel volume" disabled={true} />
               <CFormLabel style={{ width: '117px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DIFF_VOL (L) :</CFormLabel>
               <CFormInput type="text" value={formatNumber(diff)} onChange={(e) => setDiff(e.target.value)} style={{ width: '230px' }} placeholder="Lost fuel volume" disabled={true} />

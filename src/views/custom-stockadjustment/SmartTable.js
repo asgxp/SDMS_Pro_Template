@@ -10,6 +10,7 @@ import CIcon from '@coreui/icons-react';
 import { cilX, cilCheckAlt, cilBeaker } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import Swal from 'sweetalert2';
 
 
 const SmartTable = () => {
@@ -63,6 +64,22 @@ const SmartTable = () => {
 
   }, [ApiBranch])
 
+  useEffect(() => {
+    if (!branchOptions || branchOptions.length === 0) return
+
+    if (branchOptions.length === 1) {
+      const onlyBranch = branchOptions[0]
+      setSelectedBranch(onlyBranch)
+      handleBranchChange(onlyBranch)
+    } else {
+      setSelectedBranch(null)
+      setSelectedTank(null)
+      setSelectedFuel(null)
+      setTankOptions([])
+      setFuelBefore('')
+    }
+  }, [branchOptions])
+
   const handleBranchChange = async (branch) => {
     setSelectedBranch(branch);
     setSelectedTank(null);
@@ -87,6 +104,17 @@ const SmartTable = () => {
       }));
 
       setTankOptions(tankOptions);
+
+      if (tankOptions.length === 1) {
+        const onlyTank = tankOptions[0];
+        setSelectedTank(onlyTank.value);
+        setSelectedFuel({
+          label: onlyTank.FuelGrade_Name,
+          value: onlyTank.FuelGrade_Code,
+        });
+        setFuelBefore(onlyTank.FuelNow ?? '');
+      }
+
     } catch (error) {
       console.error("Error loading tanks:", error);
     }
@@ -203,16 +231,16 @@ const SmartTable = () => {
       alert("Please select a tank")
       return;
     }
-    /*
+
     if (!fuelCurrent.trim()) {
-      alert("กรุณากรอกปริมาณน้ำมันปัจจุบันในถัง")
+      alert("Please enter Current Fuel")
       return;
     }
     if (isNaN(fuelCurrent)) {
-      alert("กรุณากรอกปริมาณน้ำมันเป็นตัวเลข")
+      alert("Please enter Current Fuel as a number")
       return;
     }
-    */
+
     //const newCode = stockCode.trim() ? stockCode : getNextCode();
     //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
 
@@ -274,12 +302,21 @@ const SmartTable = () => {
         }
         return [...prevUsers, newUser];
       });
-
       closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Changes saved successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
+
     /*
         setUsers(prevUsers => [...prevUsers, newUser]); //เก็บข้อมูลลงใน users
         alert('ข้อมูลถูกเตรียมพร้อมสำหรับการส่งไปยัง API');
@@ -314,6 +351,35 @@ const SmartTable = () => {
     };
   */
   // ปิด modal
+
+  // const autoSelectIfSingle = () => {
+  //   // Branch
+  //   if (branchOptions.length === 1) {
+  //     const onlyBranch = branchOptions[0]
+  //     setSelectedBranch(onlyBranch)
+  //     handleBranchChange(onlyBranch)
+  //   }
+
+  //   // Tank
+  //   if (tankOptions.length === 1) {
+  //     const onlyTank = tankOptions[0]
+  //     setSelectedTank(onlyTank.value)
+  //     setSelectedFuel({
+  //       label: onlyTank.FuelGrade_Name,
+  //       value: onlyTank.FuelGrade_Code,
+  //     })
+  //     setFuelBefore(onlyTank.FuelNow ?? '')
+  //   }
+  // }
+  const handleCancel = () => {
+    closeModal();
+    Swal.fire({
+      icon: "success",
+      title: "Data cleared successfully",
+      showConfirmButton: false,
+      timer: 1800
+    });
+  }
   const closeModal = () => {
     setVisible(false);
     setStockId('');
@@ -407,8 +473,8 @@ const SmartTable = () => {
 
             </CForm>
             <CModalFooter className="d-flex justify-content-end" style={{ marginTop: '20px' }}>
-              <CButton style={{ backgroundColor: '#dc3545', color: 'white', marginRight: '10px' }} onClick={closeModal}>
-                <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
+              <CButton style={{ backgroundColor: '#dc3545', color: 'white', marginRight: '10px' }} onClick={handleCancel}>
+                Cancel
               </CButton>
               <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={() => {
                 if (user?.LEVEL?.VIPT_AdjustOil?.includes('W')) {
@@ -417,7 +483,7 @@ const SmartTable = () => {
                   alert('You do not have permission to add information.');
                 }
               }}>
-                <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+                Confirm
               </CButton>
             </CModalFooter>
           </CCardBody>

@@ -13,6 +13,7 @@ import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
+import Swal from 'sweetalert2';
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -118,45 +119,58 @@ const SmartTable = () => {
       alert("Please select the flamability level");
       return;
     }
-    const config = {
-      method: 'post',
-      maxBodyLength: Infinity,
-      url: '/api/FuelGradeType',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-      },
-      data: {
-        Code: fuelTypeCode,
-        Name: fuelTypeName,
-        Flam: flamability
-      },
-      withCredentials: true
-    };
-    //const newCode = fuelTypeCode.trim();
-    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/FuelGradeType',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          Code: fuelTypeCode,
+          Name: fuelTypeName,
+          Flam: flamability
+        },
+        withCredentials: true
+      };
+      //const newCode = fuelTypeCode.trim();
+      //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
 
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-    const response = await axiosInstance.request(config);
-    const apiData = response.data?.data || {};
+      //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
 
-    const newUser = {
-      Code: apiData.Code,
-      Name: apiData.Name,
-      Flam: apiData.Flam,
-      EDIT: '',
-    };
+      const newUser = {
+        Code: apiData.Code,
+        Name: apiData.Name,
+        Flam: apiData.Flam,
+        EDIT: '',
+      };
 
-    setUsers(prevUsers => {
-      if (isEditing) {
+      setUsers(prevUsers => {
+        if (isEditing) {
 
-        return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
-      }
-      return [...prevUsers, newUser];
-    });
+          return prevUsers.map(user => (user.Code === editingUser.Code ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
 
-    closeModal();
-  };
+      closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
+    } catch (error) {
+      console.error("🔴 ERROR:", error.response?.data || error.message);
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
+    }
+  }
 
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
@@ -189,7 +203,7 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
               <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_FuelGradeType?.includes('W')) {
@@ -197,7 +211,7 @@ const SmartTable = () => {
                 } else {
                   alert('You do not have permission to add information.');
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
+              }} style={{ marginLeft: '8px', backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Type</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -245,9 +259,9 @@ const SmartTable = () => {
               <CFormSelect value={flamability} onChange={(e) => setFlamability(e.target.value)} style={{ width: '200px' }}>
                 <option value="" disabled>Flamability</option>
                 <option value="-">-</option>
-                <option value="ไวไฟน้อย">ไวไฟน้อย</option>
-                <option value="ไวไฟปานกลาง">ไวไฟปานกลาง</option>
-                <option value="ไวไฟสูง">ไวไฟสูง</option>
+                <option value="Low Fire Risk">Low Fire Risk</option>
+                <option value="Moderate Fire Risk">Moderate Fire Risk</option>
+                <option value="High Fire Risk">High Fire Risk</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>

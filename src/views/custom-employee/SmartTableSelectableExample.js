@@ -5,6 +5,7 @@ import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt, cilQrCode } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2';
 // import CMultiSelect from './MultiSelect';
 
 const SmartTableSelectableExample = ({
@@ -78,10 +79,17 @@ const SmartTableSelectableExample = ({
         });
 
         closeDeleteModal();
-
+        Swal.fire({
+          icon: "success",
+          title: "Data deleted successfully",
+          showConfirmButton: false,
+          timer: 1800
+        });
       } catch (error) {
         console.error("Error deleting employee:", error);
-        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+        alert(error?.response?.data?.Error?.message ||
+          error?.message ||
+          "An unexpected error occurred");
       }
     }
   };
@@ -226,6 +234,12 @@ const SmartTableSelectableExample = ({
 
       setUsersData(updatedUsers);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error updating employee:", error);
       alert("An error occurred while updating the information");
@@ -305,7 +319,7 @@ const SmartTableSelectableExample = ({
           { key: 'Name', label: 'Name' },
           { key: 'Dep_Name', label: 'DEPARTMENT' },
           { key: 'Truck_Name', label: 'TRUCK_NUM', _style: { width: '150px' } },
-          { key: 'IDCard', label: 'ID_CARD', _style: { width: '150px' } },
+          //{ key: 'IDCard', label: 'ID_CARD', _style: { width: '150px' } },
           { key: 'EDIT', label: 'EDIT', _style: { width: '150px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
@@ -422,7 +436,7 @@ const SmartTableSelectableExample = ({
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>
-                FUEL BRANCH :
+                GAS STATION :
               </CFormLabel>
               <CCol style={{ width: '200px' }}>
                 <CMultiSelect
@@ -435,12 +449,8 @@ const SmartTableSelectableExample = ({
                   }
                   selectedValues={selectedFuelBranch}
                   onChange={(selectedOptions) => setSelectedFuelBranch(selectedOptions)}
-                  multiple={true}
                   className="fuel-branch-select"
-                  optionsStyle="text"
                   optionsMaxHeight={250}
-                  selectionType="tags"
-                  search={true}
                 />
               </CCol>
             </div>

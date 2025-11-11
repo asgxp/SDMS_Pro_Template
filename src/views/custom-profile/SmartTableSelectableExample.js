@@ -36,30 +36,30 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   };
 
   const handleEdit = () => {
-    if (!userName.trim()) {
-      alert("กรุณากรอก Username");
-      return;
-    }
-    if (!password.trim()) {
-      alert("กรุณากรอก Password");
-      return;
-    }
-    if (!name.trim()) {
-      alert("กรุณากรอกชื่อ");
-      return;
-    }
-    if (!branch.trim()) {
-      alert("กรุณาSelect Branch");
-      return;
-    }
-    if (!dept.trim()) {
-      alert("กรุณาเลือกแผนก");
-      return;
-    }
-    if (!level.trim()) {
-      alert("กรุณาเลือกระดับการเข้าถึง");
-      return;
-    }
+    // if (!userName.trim()) {
+    //   alert("กรุณากรอก Username");
+    //   return;
+    // }
+    // if (!password.trim()) {
+    //   alert("กรุณากรอก Password");
+    //   return;
+    // }
+    // if (!name.trim()) {
+    //   alert("กรุณากรอกชื่อ");
+    //   return;
+    // }
+    // if (!branch.trim()) {
+    //   alert("กรุณาSelect Branch");
+    //   return;
+    // }
+    // if (!dept.trim()) {
+    //   alert("กรุณาเลือกแผนก");
+    //   return;
+    // }
+    // if (!level.trim()) {
+    //   alert("กรุณาเลือกระดับการเข้าถึง");
+    //   return;
+    // }
 
     if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>

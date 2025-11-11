@@ -14,7 +14,7 @@ export default axiosInstance;
 */
 import axios from 'axios'
 
-const baseURL = import.meta.env.VITE_API_BASE_URL
+const baseURL = window._env_?.VITE_API_BASE_URL || import.meta.env.VITE_API_BASE_URL;
 
 const axiosInstance = axios.create({
     baseURL,

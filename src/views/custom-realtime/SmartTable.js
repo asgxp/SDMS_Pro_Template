@@ -3,7 +3,7 @@ import axiosInstance from '../../utils/axiosInstance'
 import {
   CContainer, CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea
+  CFormTextarea, CMultiSelect
 } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { useSelector } from 'react-redux'
@@ -25,10 +25,12 @@ import nozzleIdle from '../../assets/images/idle.png';
 import nozzleUp from '../../assets/images/nozzleUp.png';
 import nozzleOffline from '../../assets/images/offline.png';
 import nozzleNoCTL from '../../assets/images/noController.png';
+import Swal from 'sweetalert2';
 /*import { color } from 'html2canvas/dist/types/css/types/color.js';*/
 
 // นำเข้า useBranch hook
 import { useBranch } from '../../contexts/BranchContext'; // <--- เพิ่มบรรทัดนี้
+
 
 // useEffect(() => {
 //   let socket = new WebSocket(`ws://192.168.1.17:3000/WebSocket/SDMS`)
@@ -66,6 +68,10 @@ import { useBranch } from '../../contexts/BranchContext'; // <--- เพิ่�
 // ย้ายออกมาเป็น function ภายนอก SmartTable
 const DemoLiquid = React.memo(
   ({ waterColor, OilL, Capacity, isDarkMode }) => {
+    console.log("DemoLiquid", {
+      waterColor, OilL, Capacity, isDarkMode
+    });
+
     let percent = parseFloat((parseFloat(OilL) / parseFloat(Capacity)).toFixed(2));
 
     if (isNaN(percent) || percent < 0) {
@@ -93,7 +99,7 @@ const DemoLiquid = React.memo(
   },
   (prevProps, nextProps) => {
     return (
-      prevProps.volume === nextProps.volume &&
+      prevProps.OilL === nextProps.OilL &&
       prevProps.capacity === nextProps.capacity &&
       prevProps.waterColor === nextProps.waterColor &&
       prevProps.isDarkMode === nextProps.isDarkMode
@@ -174,378 +180,191 @@ const getWaterAlarmColor = (status) => {
 };
 
 
-// const TankView = React.memo(
-//   ({ Tank, selectedBranch, isDarkMode }) => {
-//     return (
-//       <CRow className="mb-4 g-5">
-//         {Tank
-//           .filter((tank) => selectedBranch === 'ทุกสาขา' || tank.Branch_Name.includes(selectedBranch))
-//           .map((tank) => (
+const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
+  const defaultColors = ['#45b6fe', '#ff991c', '#72cc50'] // ฟ้า, ส้ม, เขียว
+  let colorIndex = 0
+  const fuelColorMap = {}
+  console.log("selectedBranch", selectedBranch);
 
-//             <CCol xs="12" md="6" key={tank.id}>
-//               <CRow className="g-0">
-//                 {/* Fuel Type Display */}
-//                 <CCol xs="12" md="4">
-//                   <CCard className="text-center h-100 tank-card" style={{ position: 'relative' }}>
-//                     <div
-//                       className="d-flex align-items-center"
-//                       style={{
-//                         position: 'absolute',
-//                         top: '10px',
-//                         left: '10px',
-//                         zIndex: 1,
-//                       }}
-//                     >
-//                       <div
-//                         style={{
-//                           width: '12px',
-//                           height: '12px',
-//                           borderRadius: '50%',
-//                           backgroundColor: getTankStatusColor(tank.ProbeStatus
-//                           ),
-//                           marginRight: '6px',
-//                         }}
-//                       />
-//                       <span
-//                         style={{
-//                           fontSize: '13px',
-//                           fontWeight: 450,
-//                           color: getTankStatusColor(tank.ProbeStatus
-//                           ),
-//                         }}
-//                       >
-//                         {getTankStatusText(tank.ProbeStatus
-//                         )}
-//                       </span>
-//                     </div>
-//                     <DemoLiquid
-//                       waterColor={tank.fuelColor}
-//                       OilL={tank.OilL}
-//                       Capacity={tank.Capacity}
-//                       isDarkMode={isDarkMode}
-//                     />
-//                     <div style={{ marginTop: '1rem', fontWeight: 600 }}>FUEL TYPE</div>
-//                     <div>{tank.FuelGrade_Name}</div>
-//                   </CCard>
-//                 </CCol>
+  // ฟังก์ชันสุ่มสี
+  const getRandomColor = () => '#' + Math.floor(Math.random() * 16777215).toString(16)
 
-//                 {/* Tank Info */}
-//                 <CCol xs="12" md="8">
-//                   <CCard
-//                     className="h-100"
-//                     style={{
-//                       borderRadius: '10px',
-//                       padding: '1rem',
-//                       backgroundColor: isDarkMode ? '#212631' : '#ffffff',
-//                       boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-//                     }}
-//                   >
-//                     <div style={{ marginBottom: '1rem' }}>
-//                       <div
-//                         style={{
-//                           display: 'flex',
-//                           justifyContent: 'space-between',
-//                           alignItems: 'center',
-//                           marginBottom: '0.5rem',
-//                         }}
-//                       >
-//                         <h5 style={{ fontWeight: '600', margin: 0, color: isDarkMode ? '#ffffff' : '#003366' }}>
-//                           {tank.Tank_Name
-//                           }
-//                         </h5>
-//                         {/* SYSTEM VALUE */}
-//                         <h5 style={{ fontWeight: '600', margin: 0, color: isDarkMode ? '#ffffff' : '#555' }}>
-//                           {(Number(tank.Capacity) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} L
-//                         </h5>
-//                       </div>
-//                       <div
-//                         style={{
-//                           display: 'flex',
-//                           flexWrap: 'wrap',
-//                           justifyContent: 'space-between',
-//                           rowGap: '0.25rem',
-//                           fontSize: '14px',
-//                           color: isDarkMode ? '#ffffff' : '#555',
-//                         }}
-//                       >
-//                         <div><strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>Branch:</strong> {tank.Branch_Name}</div>
-//                         {/* <div><strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>System Volume:</strong> {(Number(tank.system) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} L</div> */}
-//                       </div>
-//                     </div>
+  const tanksFiltered = (Tank || []).filter(
+    (tank) =>
+      selectedBranch === 'ALL' ||
+      tank.Branch_Code.includes(selectedBranch)
+  )
 
-//                     <CRow className="g-2">
-//                       {/* VOLUME + FUEL HEIGHT */}
-//                       <CCol xs="6" md="4">
-//                         <CCard
-//                           className="text-center"
-//                           style={{
-//                             borderRadius: '10px',
-//                             padding: '0.5rem',
-//                             backgroundColor: isDarkMode ? '#212631' : '#f9fbfc',
-//                             opacity: tank.ProbeStatus !== 'ONLINE' ? 0.5 : 1,
-//                             filter: tank.ProbeStatus !== 'ONLINE' ? 'grayscale(100%)' : 'none',
-//                           }}
-//                         >
-//                           <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-//                             <strong>VOLUME</strong>
-//                           </div>
-//                           <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-//                             {(Number(tank.OilL) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} L
-//                           </div>
-//                           <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-//                             <strong>FUEL HEIGHT</strong>
-//                           </div>
-//                           <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-//                             {(Number(tank.OilMM) || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} mm
-//                           </div>
-//                         </CCard>
-//                       </CCol>
-
-//                       {/* WATER + WATER HEIGHT */}
-//                       <CCol xs="6" md="4">
-//                         <CCard
-//                           className="text-center"
-//                           style={{
-//                             borderRadius: '10px',
-//                             padding: '0.5rem',
-//                             backgroundColor: isDarkMode ? '#212631' : '#f9fbfc',
-//                             opacity: tank.ProbeStatus !== 'ONLINE' ? 0.5 : 1,
-//                             filter: tank.ProbeStatus !== 'ONLINE' ? 'grayscale(100%)' : 'none',
-//                           }}
-//                         >
-//                           <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-//                             <strong>WATER</strong>
-//                           </div>
-//                           <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-//                             {(Number(tank.WaterL) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} L
-//                           </div>
-//                           <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-//                             <strong>WATER HEIGHT</strong>
-//                           </div>
-//                           <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-//                             {(Number(tank.WaterMM) || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} mm
-//                           </div>
-//                         </CCard>
-//                       </CCol>
-
-//                       {/* ULLAGE + TEMPERATURE */}
-//                       <CCol xs="6" md="4">
-//                         <CCard
-//                           className="text-center"
-//                           style={{
-//                             borderRadius: '10px',
-//                             padding: '0.5rem',
-//                             backgroundColor: isDarkMode ? '#212631' : '#f9fbfc',
-//                             opacity: tank.ProbeStatus !== 'ONLINE' ? 0.5 : 1,
-//                             filter: tank.ProbeStatus !== 'ONLINE' ? 'grayscale(100%)' : 'none',
-//                           }}
-//                         >
-//                           <div style={{ fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-//                             <strong>ULLAGE</strong>
-//                           </div>
-//                           <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-//                             {(Number(tank.Capacity - tank.OilL) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} L
-//                           </div>
-//                           <div style={{ marginTop: '1rem', fontSize: '14px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-//                             <strong>TEMPERATURE</strong>
-//                           </div>
-//                           <div style={{ fontSize: '15px', color: isDarkMode ? '#ffffff' : '#333333' }}>
-//                             {tank.Temp} °C
-//                           </div>
-//                         </CCard>
-//                       </CCol>
-
-//                       <CCol xs="12">
-//                         <div className="d-flex justify-content-between mt-3">
-//                           {/* Fuel Alarm */}
-//                           <div
-//                             style={{
-//                               fontSize: '14px',
-//                               color: getOilAlarmColor(tank.StatusOilwarn),
-//                               fontWeight: 'bold',
-//                             }}
-//                           >
-//                             {getOilAlarmText(tank.StatusOilwarn)}
-//                           </div>
-
-//                           {/* Water Alarm */}
-//                           <div
-//                             style={{
-//                               fontSize: '14px',
-//                               color: getWaterAlarmColor(tank.StatusWaterwarn),
-//                               fontWeight: 'bold',
-//                             }}
-//                           >
-//                             {getWaterAlarmText(tank.StatusWaterwarn)}
-//                           </div>
-//                         </div>
-//                       </CCol>
-
-//                     </CRow>
-//                   </CCard>
-//                 </CCol>
-//               </CRow>
-//             </CCol>
-//           ))}
-//       </CRow>
-//     );
-//   },
-//   (prevProps, nextProps) => {
-//     return (
-//       prevProps.selectedBranch === nextProps.selectedBranch &&
-//       prevProps.isDarkMode === nextProps.isDarkMode &&
-//       JSON.stringify(prevProps.Tank) === JSON.stringify(nextProps.Tank)
-//     );
-//   }
-// );
-
-const TankView = React.memo(
-  ({ Tank, selectedBranch, isDarkMode }) => {
-    const defaultColors = ['#45b6fe', '#ff991c', '#72cc50'] // ฟ้า, ส้ม, เขียว
-    let colorIndex = 0
-    const fuelColorMap = {}
-
-    // ฟังก์ชันสุ่มสี
-    const getRandomColor = () =>
-      '#' + Math.floor(Math.random() * 16777215).toString(16)
-
-    const tanksFiltered = (Tank || []).filter(
-      (tank) =>
-        selectedBranch === 'ALL' ||
-        tank.Branch_Code.includes(selectedBranch)
-    )
-
-    // สร้าง mapping FuelGrade_Name → color
-    tanksFiltered.forEach((tank) => {
-      if (!tank.fuelColor) { // ถ้ายังไม่มีสี
-        if (tank.FuelType === 4) {
-          // ประเภท 4 = สุ่มสี
-          tank.fuelColor = getRandomColor()
-        } else {
-          // ถ้ายังไม่เคย map สีนี้
-          if (!fuelColorMap[tank.FuelGrade_Name]) {
-            fuelColorMap[tank.FuelGrade_Name] =
-              defaultColors[colorIndex % defaultColors.length]
-            colorIndex++
-          }
-          tank.fuelColor = fuelColorMap[tank.FuelGrade_Name]
+  // สร้าง mapping FuelGrade_Name → color
+  tanksFiltered.forEach((tank) => {
+    if (!tank.fuelColor) { // ถ้ายังไม่มีสี
+      if (tank.FuelType === 4) {
+        // ประเภท 4 = สุ่มสี
+        tank.fuelColor = getRandomColor()
+      } else {
+        // ถ้ายังไม่เคย map สีนี้
+        if (!fuelColorMap[tank.FuelGrade_Name]) {
+          fuelColorMap[tank.FuelGrade_Name] =
+            defaultColors[colorIndex % defaultColors.length]
+          colorIndex++
         }
+        tank.fuelColor = fuelColorMap[tank.FuelGrade_Name]
       }
-    })
-    return (
-      <CRow className="mb-4 g-5">
-        {tanksFiltered.filter(
-          (tank) =>
-            selectedBranch === 'ALL' ||
-            tank.Branch_Code.includes(selectedBranch)
-        ).map((tank) => {
-          const isNoProbe = tank.ProbeStatus === 'NO Probe'
-          const isOnline = tank.ProbeStatus === 'ONLINE'
+    }
+  })
+  return (
+    <CRow className="mb-4 g-5">
+      {tanksFiltered.filter(
+        (tank) =>
+          selectedBranch === 'ALL' ||
+          tank.Branch_Code.includes(selectedBranch)
+      ).map((tank) => {
+        const isNoProbe = tank.ProbeStatus === 'NO Probe'
+        const isOnline = tank.ProbeStatus === 'ONLINE'
 
-          // ใช้ค่า Volume
-          const volume = isNoProbe ? tank.SystemVolume : tank.OilL
-          const ullage = (tank.Capacity || 0) - (volume || 0)
+        // ใช้ค่า Volume
+        const volume = isNoProbe ? tank.SystemVolume : tank.OilL
+        const ullage = (tank.Capacity || 0) - (volume || 0)
 
-          // style สำหรับกรอบ (ONLINE = ปกติ, อื่นๆ = grey)
-          const cardStyle = {
-            borderRadius: '10px',
-            padding: '0.5rem',
-            backgroundColor: isDarkMode ? '#212631' : '#f9fbfc',
-            opacity: isOnline || isNoProbe ? 1 : 0.5,
-            filter: isOnline || isNoProbe ? 'none' : 'grayscale(100%)',
-          }
+        // style สำหรับกรอบ (ONLINE = ปกติ, อื่นๆ = grey)
+        const cardStyle = {
+          borderRadius: '10px',
+          padding: '0.5rem',
+          backgroundColor: isDarkMode ? '#212631' : '#f9fbfc',
+          opacity: isOnline || isNoProbe ? 1 : 0.5,
+          filter: isOnline || isNoProbe ? 'none' : 'grayscale(100%)',
+        }
 
-          return (
-            <CCol xs="12" md="6" key={tank.id}>
-              <CRow className="g-0">
-                {/* Fuel Type + Liquid Gauge */}
-                <CCol xs="12" md="4">
-                  <CCard
-                    className="text-center h-100 tank-card"
-                    style={{ position: 'relative' }}
-                  >
-                    {/* สถานะ */}
-                    <div
-                      className="d-flex align-items-center"
-                      style={{
-                        position: 'absolute',
-                        top: '10px',
-                        left: '10px',
-                        zIndex: 1,
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: '12px',
-                          height: '12px',
-                          borderRadius: '50%',
-                          backgroundColor: getTankStatusColor(tank.ProbeStatus),
-                          marginRight: '6px',
-                        }}
-                      />
-                      <span
-                        style={{
-                          fontSize: '13px',
-                          fontWeight: 450,
-                          color: getTankStatusColor(tank.ProbeStatus),
-                        }}
-                      >
-                        {getTankStatusText(tank.ProbeStatus)}
-                      </span>
-                    </div>
-
-                    {/* Liquid Gauge */}
-                    <DemoLiquid
-                      waterColor={tank.fuelColor}
-                      OilL={volume} //  ใช้ SystemVolume ถ้า NO PROBE
-                      Capacity={tank.Capacity}
-                      isDarkMode={isDarkMode}
-                    />
-                    <div style={{ marginTop: '1rem', fontWeight: 600 }}>
-                      FUEL TYPE
-                    </div>
-                    <div>{tank.FuelGrade_Name}</div>
-                  </CCard>
-                </CCol>
-
-                {/* Tank Info */}
-                <CCol xs="12" md="8">
-                  <CCard
-                    className="h-100"
+        return (
+          <CCol xs="12" md="6" key={tank.id}>
+            <CRow className="g-0">
+              {/* Fuel Type + Liquid Gauge */}
+              <CCol xs="12" md="4">
+                <CCard
+                  className="text-center h-100 tank-card"
+                  style={{ position: 'relative' }}
+                >
+                  {/* สถานะ */}
+                  <div
+                    className="d-flex align-items-center"
                     style={{
-                      borderRadius: '10px',
-                      padding: '1rem',
-                      backgroundColor: isDarkMode ? '#212631' : '#ffffff',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+                      position: 'absolute',
+                      top: '10px',
+                      left: '10px',
+                      zIndex: 1,
                     }}
                   >
-                    {/* Header */}
-                    <div style={{ marginBottom: '1rem' }}>
-                      <div
+                    <div
+                      style={{
+                        width: '12px',
+                        height: '12px',
+                        borderRadius: '50%',
+                        backgroundColor: getTankStatusColor(tank.ProbeStatus),
+                        marginRight: '6px',
+                      }}
+                    />
+                    <span
+                      style={{
+                        fontSize: '13px',
+                        fontWeight: 450,
+                        color: getTankStatusColor(tank.ProbeStatus),
+                      }}
+                    >
+                      {getTankStatusText(tank.ProbeStatus)}
+                    </span>
+                  </div>
+
+                  {/* Liquid Gauge */}
+                  <DemoLiquid
+                    waterColor={tank.fuelColor}
+                    OilL={volume} //  ใช้ SystemVolume ถ้า NO PROBE
+                    Capacity={tank.Capacity}
+                    isDarkMode={isDarkMode}
+                  />
+                  <div style={{ marginTop: '1rem', fontWeight: 600 }}>
+                    FUEL TYPE
+                  </div>
+                  <div>{tank.FuelGrade_Name}</div>
+                </CCard>
+              </CCol>
+
+              {/* Tank Info */}
+              <CCol xs="12" md="8">
+                <CCard
+                  className="h-100"
+                  style={{
+                    borderRadius: '10px',
+                    padding: '1rem',
+                    backgroundColor: isDarkMode ? '#212631' : '#ffffff',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+                  }}
+                >
+                  {/* Header */}
+                  <div style={{ marginBottom: '1rem' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: '0.5rem',
+                      }}
+                    >
+                      <h5
                         style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          marginBottom: '0.5rem',
+                          fontWeight: '600',
+                          margin: 0,
+                          color: isDarkMode ? '#ffffff' : '#003366',
                         }}
                       >
-                        <h5
+                        Tank: {tank.Tank_Name}
+                      </h5>
+                      <h5
+                        style={{
+                          fontWeight: '600',
+                          margin: 0,
+                          color: isDarkMode ? '#ffffff' : '#555',
+                        }}
+                      >
+                        {(Number(tank.Capacity) || 0).toLocaleString(
+                          'en-US',
+                          {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          }
+                        )}{' '}
+                        L
+                      </h5>
+                    </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        justifyContent: 'space-between',
+                        rowGap: '0.25rem',
+                        fontSize: '14px',
+                        color: isDarkMode ? '#ffffff' : '#555',
+                      }}
+                    >
+                      <div>
+                        <strong
                           style={{
-                            fontWeight: '600',
-                            margin: 0,
-                            color: isDarkMode ? '#ffffff' : '#003366',
+                            color: isDarkMode ? '#ee8019' : '#0073b1',
                           }}
                         >
-                          Tank: {tank.Tank_Name}
-                        </h5>
-                        <h5
-                          style={{
-                            fontWeight: '600',
-                            margin: 0,
-                            color: isDarkMode ? '#ffffff' : '#555',
-                          }}
-                        >
-                          {(Number(tank.Capacity) || 0).toLocaleString(
+                          Branch:
+                        </strong>{' '}
+                        {tank.Branch_Name}
+                      </div>
+                      {tank.ProbeStatus !== 'NO Probe' && (
+                        <div>
+                          <strong
+                            style={{
+                              color: isDarkMode ? '#ee8019' : '#0073b1',
+                            }}
+                          >
+                            System Volume:
+                          </strong>{' '}
+                          {(Number(tank.SystemVolume) || 0).toLocaleString(
                             'en-US',
                             {
                               minimumFractionDigits: 2,
@@ -553,35 +372,268 @@ const TankView = React.memo(
                             }
                           )}{' '}
                           L
-                        </h5>
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          justifyContent: 'space-between',
-                          rowGap: '0.25rem',
-                          fontSize: '14px',
-                          color: isDarkMode ? '#ffffff' : '#555',
-                        }}
-                      >
-                        <div>
-                          <strong
-                            style={{
-                              color: isDarkMode ? '#ee8019' : '#0073b1',
-                            }}
-                          >
-                            Branch:
-                          </strong>{' '}
-                          {tank.Branch_Name}
                         </div>
-                      </div>
+                      )}
                     </div>
+                  </div>
 
-                    {/* Data Section */}
-                    <CRow className="g-2">
-                      {/* VOLUME + ULLAGE */}
-                      <CCol xs="6" md={isNoProbe ? 12 : 4}>
+                  {/* Data Section */}
+                  {/* <CRow className="g-2">
+
+                    <CCol xs="6" md={isNoProbe ? 12 : 4}>
+                      <CCard className="text-center" style={cardStyle}>
+                        <div
+                          style={{
+                            fontSize: '14px',
+                            color: isDarkMode ? '#ee8019' : '#0073b1',
+                          }}
+                        >
+                          <strong>VOLUME</strong>
+                        </div>
+                        <div
+                          style={{
+                            fontSize: '15px',
+                            color: isDarkMode ? '#ffffff' : '#333333',
+                          }}
+                        >
+                          {Number(volume || 0).toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}{' '}
+                          L
+                        </div>
+
+                        <div
+                          style={{
+                            marginTop: '1rem',
+                            fontSize: '14px',
+                            color: isDarkMode ? '#ee8019' : '#0073b1',
+                          }}
+                        >
+                          <strong>ULLAGE</strong>
+                        </div>
+                        <div
+                          style={{
+                            fontSize: '15px',
+                            color: isDarkMode ? '#ffffff' : '#333333',
+                          }}
+                        >
+                          {Number(ullage || 0).toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}{' '}
+                          L
+                        </div>
+                      </CCard>
+                    </CCol>
+
+
+                    {!isNoProbe && (
+                      <>
+
+                        <CCol xs="6" md="4">
+                          <CCard className="text-center" style={cardStyle}>
+                            <div
+                              style={{
+                                fontSize: '14px',
+                                color: isDarkMode
+                                  ? '#ee8019'
+                                  : '#0073b1',
+                              }}
+                            >
+                              <strong>WATER</strong>
+                            </div>
+                            <div
+                              style={{
+                                fontSize: '15px',
+                                color: isDarkMode
+                                  ? '#ffffff'
+                                  : '#333333',
+                              }}
+                            >
+                              {(Number(tank.WaterL) || 0).toLocaleString(
+                                'en-US',
+                                {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                }
+                              )}{' '}
+                              L
+                            </div>
+                            <div
+                              style={{
+                                marginTop: '1rem',
+                                fontSize: '14px',
+                                color: isDarkMode
+                                  ? '#ee8019'
+                                  : '#0073b1',
+                              }}
+                            >
+                              <strong>WATER H.</strong>
+                            </div>
+                            <div
+                              style={{
+                                fontSize: '15px',
+                                color: isDarkMode
+                                  ? '#ffffff'
+                                  : '#333333',
+                              }}
+                            >
+                              {(Number(tank.WaterMM) || 0).toLocaleString(
+                                'en-US',
+                                {
+                                  minimumFractionDigits: 0,
+                                  maximumFractionDigits: 0,
+                                }
+                              )}{' '}
+                              mm
+                            </div>
+                          </CCard>
+                        </CCol>
+
+
+                        <CCol xs="6" md="4">
+                          <CCard className="text-center" style={cardStyle}>
+                            <div
+                              style={{
+                                fontSize: '14px',
+                                color: isDarkMode
+                                  ? '#ee8019'
+                                  : '#0073b1',
+                              }}
+                            >
+                              <strong>FUEL H.</strong>
+                            </div>
+                            <div
+                              style={{
+                                fontSize: '15px',
+                                color: isDarkMode
+                                  ? '#ffffff'
+                                  : '#333333',
+                              }}
+                            >
+                              {(Number(tank.OilMM) || 0).toLocaleString(
+                                'en-US',
+                                {
+                                  minimumFractionDigits: 0,
+                                  maximumFractionDigits: 0,
+                                }
+                              )}{' '}
+                              mm
+                            </div>
+
+                            <div
+                              style={{
+                                marginTop: '1rem',
+                                fontSize: '14px',
+                                color: isDarkMode
+                                  ? '#ee8019'
+                                  : '#0073b1',
+                              }}
+                            >
+                              <strong>TEMP.</strong>
+                            </div>
+                            <div
+                              style={{
+                                fontSize: '15px',
+                                color: isDarkMode
+                                  ? '#ffffff'
+                                  : '#333333',
+                              }}
+                            >
+                              {tank.Temp} °C
+                            </div>
+                          </CCard>
+                        </CCol>
+                      </>
+                    )}
+                  </CRow> */}
+
+                  {/* Data Section */}
+                  {/* Data Section */}
+                  <CRow className="g-2">
+                    {/* VOLUME + FUEL H. (หรือ ULLAGE ถ้าเป็น Manual) */}
+                    <CCol xs="6" md={isNoProbe ? 12 : 4}>
+                      <CCard className="text-center" style={cardStyle}>
+                        {/* Volume */}
+                        <div
+                          style={{
+                            fontSize: '14px',
+                            color: isDarkMode ? '#ee8019' : '#0073b1',
+                          }}
+                        >
+                          <strong>VOLUME</strong>
+                        </div>
+                        <div
+                          style={{
+                            fontSize: '15px',
+                            color: isDarkMode ? '#ffffff' : '#333333',
+                          }}
+                        >
+                          {Number(volume || 0).toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}{' '}
+                          L
+                        </div>
+
+                        {/* ถ้าไม่ใช่ Manual → แสดง Fuel H. */}
+                        {!isNoProbe ? (
+                          <>
+                            <div
+                              style={{
+                                marginTop: '1rem',
+                                fontSize: '14px',
+                                color: isDarkMode ? '#ee8019' : '#0073b1',
+                              }}
+                            >
+                              <strong>FUEL H.</strong>
+                            </div>
+                            <div
+                              style={{
+                                fontSize: '15px',
+                                color: isDarkMode ? '#ffffff' : '#333333',
+                              }}
+                            >
+                              {(Number(tank.OilMM) || 0).toLocaleString('en-US', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 0,
+                              })}{' '}
+                              mm
+                            </div>
+                          </>
+                        ) : (
+                          /* ถ้าเป็น Manual → แสดง Ullage ต่อในกรอบเดียวกัน */
+                          <>
+                            <div
+                              style={{
+                                marginTop: '1rem',
+                                fontSize: '14px',
+                                color: isDarkMode ? '#ee8019' : '#0073b1',
+                              }}
+                            >
+                              <strong>ULLAGE</strong>
+                            </div>
+                            <div
+                              style={{
+                                fontSize: '15px',
+                                color: isDarkMode ? '#ffffff' : '#333333',
+                              }}
+                            >
+                              {Number(ullage || 0).toLocaleString('en-US', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}{' '}
+                              L
+                            </div>
+                          </>
+                        )}
+                      </CCard>
+                    </CCol>
+
+                    {/* WATER + WATER H. */}
+                    {!isNoProbe && (
+                      <CCol xs="6" md="4">
                         <CCard className="text-center" style={cardStyle}>
                           <div
                             style={{
@@ -589,7 +641,7 @@ const TankView = React.memo(
                               color: isDarkMode ? '#ee8019' : '#0073b1',
                             }}
                           >
-                            <strong>VOLUME</strong>
+                            <strong>WATER</strong>
                           </div>
                           <div
                             style={{
@@ -597,7 +649,7 @@ const TankView = React.memo(
                               color: isDarkMode ? '#ffffff' : '#333333',
                             }}
                           >
-                            {Number(volume || 0).toLocaleString('en-US', {
+                            {(Number(tank.WaterL) || 0).toLocaleString('en-US', {
                               minimumFractionDigits: 2,
                               maximumFractionDigits: 2,
                             })}{' '}
@@ -607,6 +659,34 @@ const TankView = React.memo(
                           <div
                             style={{
                               marginTop: '1rem',
+                              fontSize: '14px',
+                              color: isDarkMode ? '#ee8019' : '#0073b1',
+                            }}
+                          >
+                            <strong>WATER H.</strong>
+                          </div>
+                          <div
+                            style={{
+                              fontSize: '15px',
+                              color: isDarkMode ? '#ffffff' : '#333333',
+                            }}
+                          >
+                            {(Number(tank.WaterMM) || 0).toLocaleString('en-US', {
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 0,
+                            })}{' '}
+                            mm
+                          </div>
+                        </CCard>
+                      </CCol>
+                    )}
+
+                    {/* ULLAGE + TEMP */}
+                    {!isNoProbe && (
+                      <CCol xs="6" md="4">
+                        <CCard className="text-center" style={cardStyle}>
+                          <div
+                            style={{
                               fontSize: '14px',
                               color: isDarkMode ? '#ee8019' : '#0073b1',
                             }}
@@ -625,174 +705,63 @@ const TankView = React.memo(
                             })}{' '}
                             L
                           </div>
+
+                          <div
+                            style={{
+                              marginTop: '1rem',
+                              fontSize: '14px',
+                              color: isDarkMode ? '#ee8019' : '#0073b1',
+                            }}
+                          >
+                            <strong>TEMP.</strong>
+                          </div>
+                          <div
+                            style={{
+                              fontSize: '15px',
+                              color: isDarkMode ? '#ffffff' : '#333333',
+                            }}
+                          >
+                            {tank.Temp} °C
+                          </div>
                         </CCard>
                       </CCol>
+                    )}
+                  </CRow>
 
-                      {/* ถ้าไม่ใช่ NO PROBE → แสดงกรอบ Water + Fuel Height + Temp */}
-                      {!isNoProbe && (
-                        <>
-                          {/* WATER */}
-                          <CCol xs="6" md="4">
-                            <CCard className="text-center" style={cardStyle}>
-                              <div
-                                style={{
-                                  fontSize: '14px',
-                                  color: isDarkMode
-                                    ? '#ee8019'
-                                    : '#0073b1',
-                                }}
-                              >
-                                <strong>WATER</strong>
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: '15px',
-                                  color: isDarkMode
-                                    ? '#ffffff'
-                                    : '#333333',
-                                }}
-                              >
-                                {(Number(tank.WaterL) || 0).toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2,
-                                  }
-                                )}{' '}
-                                L
-                              </div>
-                              <div
-                                style={{
-                                  marginTop: '1rem',
-                                  fontSize: '14px',
-                                  color: isDarkMode
-                                    ? '#ee8019'
-                                    : '#0073b1',
-                                }}
-                              >
-                                <strong>WATER HEIGHT</strong>
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: '15px',
-                                  color: isDarkMode
-                                    ? '#ffffff'
-                                    : '#333333',
-                                }}
-                              >
-                                {(Number(tank.WaterMM) || 0).toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 0,
-                                    maximumFractionDigits: 0,
-                                  }
-                                )}{' '}
-                                mm
-                              </div>
-                            </CCard>
-                          </CCol>
 
-                          {/* FUEL HEIGHT + TEMPERATURE */}
-                          <CCol xs="6" md="4">
-                            <CCard className="text-center" style={cardStyle}>
-                              <div
-                                style={{
-                                  fontSize: '14px',
-                                  color: isDarkMode
-                                    ? '#ee8019'
-                                    : '#0073b1',
-                                }}
-                              >
-                                <strong>FUEL HEIGHT</strong>
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: '15px',
-                                  color: isDarkMode
-                                    ? '#ffffff'
-                                    : '#333333',
-                                }}
-                              >
-                                {(Number(tank.OilMM) || 0).toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 0,
-                                    maximumFractionDigits: 0,
-                                  }
-                                )}{' '}
-                                mm
-                              </div>
-
-                              <div
-                                style={{
-                                  marginTop: '1rem',
-                                  fontSize: '14px',
-                                  color: isDarkMode
-                                    ? '#ee8019'
-                                    : '#0073b1',
-                                }}
-                              >
-                                <strong>TEMPERATURE</strong>
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: '15px',
-                                  color: isDarkMode
-                                    ? '#ffffff'
-                                    : '#333333',
-                                }}
-                              >
-                                {tank.Temp} °C
-                              </div>
-                            </CCard>
-                          </CCol>
-                        </>
-                      )}
-                    </CRow>
-
-                    {/* Alarm */}
-                    <CCol xs="12">
-                      <div className="d-flex justify-content-between mt-3">
-                        <div
-                          style={{
-                            fontSize: '14px',
-                            color: getOilAlarmColor(tank.StatusOilwarn),
-                            fontWeight: 'bold',
-                          }}
-                        >
-                          {getOilAlarmText(tank.StatusOilwarn)}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '14px',
-                            color: getWaterAlarmColor(tank.StatusWaterwarn),
-                            fontWeight: 'bold',
-                            visibility: isNoProbe ? 'hidden' : 'visible',
-                          }}
-                        >
-                          {getWaterAlarmText(tank.StatusWaterwarn)}
-                        </div>
+                  {/* Alarm */}
+                  <CCol xs="12">
+                    <div className="d-flex justify-content-between mt-3">
+                      <div
+                        style={{
+                          fontSize: '14px',
+                          color: getOilAlarmColor(tank.StatusOilwarn),
+                          fontWeight: 'bold',
+                        }}
+                      >
+                        {getOilAlarmText(tank.StatusOilwarn)}
                       </div>
-                    </CCol>
-                  </CCard>
-                </CCol>
-              </CRow>
-            </CCol>
-          )
-        })}
-      </CRow>
-    )
-  },
-  (prevProps, nextProps) => {
-    return (
-      prevProps.selectedBranch === nextProps.selectedBranch &&
-      prevProps.isDarkMode === nextProps.isDarkMode &&
-      JSON.stringify(prevProps.Tank) === JSON.stringify(nextProps.Tank)
-    )
-  }
-)
-
-
+                      <div
+                        style={{
+                          fontSize: '14px',
+                          color: getWaterAlarmColor(tank.StatusWaterwarn),
+                          fontWeight: 'bold',
+                          visibility: isNoProbe ? 'hidden' : 'visible',
+                        }}
+                      >
+                        {getWaterAlarmText(tank.StatusWaterwarn)}
+                      </div>
+                    </div>
+                  </CCol>
+                </CCard>
+              </CCol>
+            </CRow>
+          </CCol>
+        )
+      })}
+    </CRow>
+  )
+})
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -825,9 +794,41 @@ const SmartTable = () => {
 
   // ใช้ useBranch hook
   const { selectedBranch } = useBranch();
+  const checkMilesByBranch = useSelector((state) => state.checkMilesByBranch)
+
+
+
+
+  // const DemoLiquid1 = ({ waterColor, OilL, Capacity, isDarkMode }) => {
+  //   let percent = parseFloat((parseFloat(OilL) / parseFloat(Capacity)).toFixed(2));
+
+  //   if (isNaN(percent) || percent < 0) {
+  //     percent = 0;
+  //   }
+  //   if (percent > 1) {
+  //     percent = 1;
+  //   }
+
+  //   const config = {
+  //     percent,
+  //     width: 150,
+  //     height: 150,
+  //     style: {
+  //       outlineBorder: 4,
+  //       outlineDistance: 2,
+  //       waveLength: 100,
+  //       textFill: isDarkMode ? '#ffffff' : '#003366',
+  //       fill: waterColor,
+  //       stroke: waterColor,
+  //     },
+  //   };
+
+  //   return <Liquid {...config} />;
+  // }
 
 
   useEffect(() => {
+
     const fetchEmployeeOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
@@ -888,6 +889,7 @@ const SmartTable = () => {
   }, []);
 
   useEffect(() => {
+
     const fetchRouteOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
@@ -951,7 +953,7 @@ const SmartTable = () => {
       driver: n.JobFueling?.Emp_Name || '',
       truckNum: n.JobFueling?.Truck_Name || '',
       mode,
-      confirm: n.JobFueling?.StatusConfirm || 0,
+      confirm: n.JobFueling?.JobStatus || 0,
       dosePercent,   //  เอาไปใช้แทน fillPercent
       fuelType: n.FuelGrade_Name,
       totalVolume: n.TotalVolume,
@@ -998,6 +1000,7 @@ const SmartTable = () => {
 
   const addOrUpdateData = async () => {
     console.log(' Save button clicked'); // ตรวจว่า function ถูกเรียกหรือไม่*/
+    const currentCheckMiles = checkMilesByBranch[selectedBranch] ?? 0;
     if (!selectedEmployee) {
       alert('Please select an employee.');
       return;
@@ -1006,14 +1009,20 @@ const SmartTable = () => {
       alert('Please select a Truck.');
       return;
     }
-    if (!miles) {
-      alert('Please enter mileage.');
+    if ((currentCheckMiles === 1 || currentCheckMiles === 3) && !miles) {
+      alert('Please enter Mileage.');
       return;
     }
-    if (isNaN(miles) && miles != '') {
+
+    if (miles && isNaN(miles)) {
       alert('Please enter Mileage as a number.');
       return;
     }
+    if (miles && Number(miles) < selectedTruck?.last_miles) {
+      alert('Mileage entered must be greater than the last mileage.');
+      return;
+    }
+
 
 
     // if (!tank || !truckNum || !employee || !mode) {
@@ -1048,8 +1057,8 @@ const SmartTable = () => {
           OperationMode: mode,
           Dose: Number(dose),
           //CTL_Code: selectedNozzle?.CTL_Code,
-          //  เพิ่ม fieldselectedNozzle?.Nozzle_Code ที่อยากส่งเพิ่ม เช่น StatusConfirm
-          // StatusConfirm: confirm,
+          //  เพิ่ม fieldselectedNozzle?.Nozzle_Code ที่อยากส่งเพิ่ม เช่น JobStatus
+          // JobStatus: confirm,
         },
         withCredentials: true,
       };
@@ -1060,6 +1069,12 @@ const SmartTable = () => {
 
       // เสร็จแล้วก็ปิด modal ได้เลย
       closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error saving job:", error);
     }
@@ -1412,7 +1427,7 @@ const SmartTable = () => {
   };
 
   const getFinalStatusText = (status, confirm) => {
-    if (!confirm) return getStatusText(status)   // ถ้าไม่มี StatusConfirm → ใช้ Nozzle_Status
+    if (!confirm) return getStatusText(status)   // ถ้าไม่มี JobStatus → ใช้ Nozzle_Status
 
     switch (confirm) {
       case 'WC': return 'WAITING CONFIRM'
@@ -1426,7 +1441,7 @@ const SmartTable = () => {
   }
 
   const getFinalStatusColor = (status, confirm) => {
-    if (!confirm) return getStatusColor(status)  // ถ้าไม่มี StatusConfirm → ใช้ Nozzle_Status
+    if (!confirm) return getStatusColor(status)  // ถ้าไม่มี JobStatus → ใช้ Nozzle_Status
 
     switch (confirm) {
       case 'WC': return '#eead20' // เหลือง
@@ -1440,7 +1455,7 @@ const SmartTable = () => {
   }
 
   const getFinalStatusImage = (status, confirm) => {
-    if (!confirm) return getStatusImage(status)  // ถ้าไม่มี StatusConfirm → ใช้ Nozzle_Status
+    if (!confirm) return getStatusImage(status)  // ถ้าไม่มี JobStatus → ใช้ Nozzle_Status
 
     switch (confirm) {
       case 'WC': return getStatusImage(status)
@@ -1658,7 +1673,7 @@ const SmartTable = () => {
                                 height: '100%',
                                 width: ['IDLE', 'OFFLINE', 'NO CONTROLLER CONNECTION', 'NOZZLE'].includes(Nozzles.status)
                                   ? '0'
-                                  : `${Nozzles.dosePercent}%`,
+                                  : `${Number(Nozzles.dosePercent).toFixed(2)}%`,
                                 backgroundColor: 'green',
                                 borderRadius: '30px',
                                 transition: 'width 0.3s ease-in-out',
@@ -1684,7 +1699,7 @@ const SmartTable = () => {
                               ? 'INACTIVE'
                               : Nozzles.status === 'FILLING' && Nozzles.orderVolume === 'FullTank'
                                 ? 'FILLING...'
-                                : `${Nozzles.dosePercent}%`}
+                                : `${Number(Nozzles.dosePercent).toFixed(2)}%`}
                           </div>
                         </div>
                         <div className="d-flex justify-content-between mt-2">
@@ -1907,7 +1922,7 @@ const SmartTable = () => {
               >
                 EMPLOYEE :
               </CFormLabel>
-              <CFormSelect
+              {/* <CFormSelect
                 value={selectedEmployee?.value || ''}
                 onChange={(e) => {
                   const selected = employeeOptions.find(emp => emp.value === e.target.value);
@@ -1926,7 +1941,29 @@ const SmartTable = () => {
                     {emp.label}
                   </option>
                 ))}
-              </CFormSelect>
+              </CFormSelect> */}
+              <div style={{ width: "200px" }}>
+                <CMultiSelect
+                  options={employeeOptions}
+                  value={selectedEmployee ? [selectedEmployee] : []}
+                  onChange={(selectedOptions) => {
+                    const selected = selectedOptions[0] || null
+                    setSelectedEmployee(selected)
+
+                    if (selected?.truck_code) {
+                      const matchedTruck = truckOptions.find(truck => truck.value === selected.truck_code)
+                      setSelectedTruck(matchedTruck.value || "")
+                    }
+                  }}
+                  multiple={false}
+                  className="employee-select"
+                  optionsStyle="text"
+                  optionsMaxHeight={200}
+                  selectionType="text"
+                  search={true}
+                  style={{ color: 'black' }}
+                />
+              </div>
               <CFormLabel
                 style={{
                   width: '137px',
@@ -1959,7 +1996,7 @@ const SmartTable = () => {
               >
                 TRUCK_NUM :
               </CFormLabel>
-              <CFormSelect
+              {/* <CFormSelect
                 value={selectedTruck?.value || ''}
                 onChange={(e) => { const selected = truckOptions.find(truck => truck.value === e.target.value); setSelectedTruck(selected) }}
                 style={{ width: '200px', marginRight: '-20px' }}
@@ -1970,7 +2007,28 @@ const SmartTable = () => {
                     {truck.label}
                   </option>
                 ))}
-              </CFormSelect>
+              </CFormSelect> */}
+              <div style={{ width: '200px', marginRight: '-20px' }}>
+                <CMultiSelect
+                  options={
+                    truckOptions.map(option => {
+                      return ({
+                        ...option,
+                        selected: (option.value && option.value === selectedTruck || ""),
+                      })
+                    })
+                  }
+                  value={selectedTruck ? [selectedTruck] : []}
+                  onChange={(selectedOptions) => setSelectedTruck(selectedOptions[0] || null)}
+                  multiple={false}
+                  className="truck-select"
+                  optionsStyle="text"
+                  optionsMaxHeight={200}
+                  selectionType="text"
+                  search={true}
+                  style={{ color: 'black' }}
+                />
+              </div>
               <CFormLabel
                 style={{
                   width: '110px',

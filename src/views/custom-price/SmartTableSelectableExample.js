@@ -4,6 +4,7 @@ import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import Swal from 'sweetalert2';
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -97,16 +98,17 @@ const SmartTableSelectableExample = ({
             FuelGradeType_Name: fuelTypeOptions.find(b => b.value === updatedItem[0].FuelGradeType_Code)?.label || '',
             FuelGrade_Code: updatedItem[0].FuelGrade_Code,
             FuelGrade_Name: fuelOptions.find(b => b.value === updatedItem[0].FuelGrade_Code)?.label || '',
-            Create_Time: updatedItem[0].Create_Time ? new Date(updatedItem[0].Create_Time).toLocaleDateString('en-GB', {
-              timeZone: 'UTC',
-              day: '2-digit',
-              month: '2-digit',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-              hour12: false
-            }) : '',
+            Create_Time: updatedItem[0].Create_Time ? updatedItem[0].Create_Time.split('.')[0] : '',
+            // Create_Time: updatedItem[0].Create_Time ? new Date(updatedItem[0].Create_Time).toLocaleDateString('en-GB', {
+            //   timeZone: 'UTC',
+            //   day: '2-digit',
+            //   month: '2-digit',
+            //   year: 'numeric',
+            //   hour: '2-digit',
+            //   minute: '2-digit',
+            //   second: '2-digit',
+            //   hour12: false
+            // }) : '',
           }
           : user
       }
@@ -114,10 +116,18 @@ const SmartTableSelectableExample = ({
 
       setUsersData(updatedUsers);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error updating price:", error);
       console.error("Error Branch:", selectedBranch);
-      alert("An error occurred while updating the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }//เกิดข้อผิดพลาดขณะอัปเดตข้อมูล
     /*
     const currentDate = new Date();// รับวันที่ปัจจุบัน

@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea, CDatePicker } from '@coreui/react-pro';
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea, CDatePicker, CMultiSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { format, parse, isValid } from 'date-fns'
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2';
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -107,6 +108,7 @@ const SmartTableSelectableExample = ({
           label: truck.Name,
           value: truck.Code,
           type_name: truck.TruckType_Name,
+          last_miles: truck.Miles
         }));
 
         setTruckOptions(options);
@@ -284,10 +286,17 @@ const SmartTableSelectableExample = ({
         });
 
         closeDeleteModal();
-
+        Swal.fire({
+          icon: "success",
+          title: "Data deleted successfully",
+          showConfirmButton: false,
+          timer: 1800
+        });
       } catch (error) {
         console.error("Error deleting manual:", error);
-        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+        alert(error?.response?.data?.Error?.message ||
+          error?.message ||
+          "An unexpected error occurred");
       }
     }
   };
@@ -341,10 +350,18 @@ const SmartTableSelectableExample = ({
       alert('Please enter the price.');
       return;
     }
-    if (miles != '' && isNaN(miles)) {
-      alert('Please enter Price as a number.');
+    // if (miles != '' && isNaN(miles)) {
+    //   alert('Please enter Price as a number.');
+    //   return;
+    // }
+    if (isNaN(miles) && miles != '') {
+      alert('Please enter Mileage as a number.');
       return;
     }
+    // if (Number(miles) < selectedTruck?.last_miles && miles != '') {
+    //   alert('Mileage entered must be greater than the last mileage.');
+    //   return;
+    // }
     if (price != '' && isNaN(price)) {
       alert('Please enter Price as a number.');
       return;
@@ -391,10 +408,10 @@ const SmartTableSelectableExample = ({
           Truck_Code: selectedTruck?.value,
           Route_Code: selectedRoute?.value,
           Dep_Code: selectedEmployee?.department_code,
-          RefuelTime: formatDateForApi(selectedDate),
+          RefuelTime: new Date(selectedDate).toISOString(),
           // StatusNew_Time: formatDateForApi(selectedDate),
           OperationMode: mode,
-          Dose: dose,
+          Dose: parseInt(dose) || 0,
           MilesBefore: miles,
           Price: price,
           Description: description,
@@ -446,6 +463,12 @@ const SmartTableSelectableExample = ({
 
       setUsersData(updatedUsers);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error updating manual:", error);
       alert("An error occurred while updating the information");
@@ -552,6 +575,16 @@ const SmartTableSelectableExample = ({
             <td>
             </td>
           ),
+          id: (item) => <td>{item.id && item.id.includes('ExternalBranch_')
+            ? item.id.replace('_', '\n').split('\n').map((line, index) => (
+              <div key={index}>{line}</div>
+            ))
+            : item.id}</td>,
+          // StatusNew_Time: (item) => <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>{item.StatusNew_Time
+          //   ? item.StatusNew_Time.replace(' ', '\n').split('\n').map((line, index) => (
+          //     <div key={index}>{line}</div>
+          //   ))
+          //   : item.id}</td>,
           StatusNew_Time: (item) => (
             <td>{item.StatusNew_Time ? item.StatusNew_Time : ''}</td>
           ),
@@ -716,37 +749,60 @@ const SmartTableSelectableExample = ({
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>EMPLOYEE :</CFormLabel>
-              <CFormSelect value={selectedEmployee?.value || ''} onChange={(e) => {
-                const selected = employeeOptions.find(emp => emp.value === e.target.value);
-                setSelectedEmployee(selected);
-
-                if (selected?.truck_code) {
-                  const matchedTruck = truckOptions.find(truck => truck.value === selected.truck_code);
-                  setSelectedTruck(matchedTruck || null);
-                }
-              }}
-                style={{ width: '235px' }}>
-                <option value="" disabled={true}>Select Employee</option>
-                {employeeOptions.map((emp) => (
-                  <option key={emp.value} value={emp.value}>
-                    {emp.label}
-                  </option>
-                ))}
-              </CFormSelect>
+              <div style={{ width: "200px" }}>
+                <CMultiSelect
+                  options={
+                    employeeOptions.map(option => {
+                      return ({
+                        ...option,
+                        selected: (option.value && option.value === selectedEmployee?.value || ""),
+                      })
+                    })
+                  }
+                  value={selectedEmployee ? [selectedEmployee] : []}
+                  onChange={(selectedOptions) => {
+                    const selected = selectedOptions[0] || null
+                    setSelectedEmployee(selected)
+                    console.log("selected", selected.truck_code)
+                    if (selected?.truck_code) {
+                      const matchedTruck = truckOptions.find(truck => truck.value === selected.truck_code)
+                      setSelectedTruck(matchedTruck || null)
+                      console.log("matchedTruck", matchedTruck)
+                    }
+                  }}
+                  multiple={false} className="employee-select"
+                  optionsStyle="text"
+                  optionsMaxHeight={200}
+                  selectionType="text"
+                  search={true}
+                  style={{ color: 'black' }} />
+              </div>
               <CFormLabel style={{ width: '133px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
               <CFormInput value={selectedEmployee?.department_name || ''} style={{ width: '200px' }} disabled={true} placeholder="Department name" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TRUCK :</CFormLabel>
-              <CFormSelect value={selectedTruck?.value || ''} onChange={(e) => { const selected = truckOptions.find(truck => truck.value === e.target.value); setSelectedTruck(selected) }} style={{ width: '235px', marginRight: '-20px' }}>
-                <option value="" disabled={true}>Select Truck</option>
-                {truckOptions.map((truck) => (
-                  <option key={truck.value} value={truck.value}>
-                    {truck.label}
-                  </option>
-                ))}
-              </CFormSelect>
+              <div style={{ width: "200px" }}>
+                <CMultiSelect
+                  options={
+                    truckOptions.map(option => {
+                      return ({
+                        ...option,
+                        selected: (option.value && option.value === selectedTruck?.value || ""),
+                      })
+                    })
+                  }
+                  value={selectedTruck ? [selectedTruck] : []}
+                  onChange={(selectedOptions) => setSelectedTruck(selectedOptions[0] || null)}
+                  multiple={false}
+                  className="truck-select"
+                  optionsStyle="text"
+                  optionsMaxHeight={200}
+                  selectionType="text"
+                  search={true}
+                  style={{ color: 'black' }} />
+              </div>
               <CFormLabel style={{ width: '92px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TYPE :</CFormLabel>
               <CFormInput value={selectedTruck?.type_name || ''} style={{ width: '262px' }} disabled placeholder="Truck type" />
             </div>
@@ -754,7 +810,13 @@ const SmartTableSelectableExample = ({
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>MILEAGE :</CFormLabel>
-              <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '190px' }} placeholder="Enter vehicle mileage" />
+              <div style={{ display: 'flex', flexDirection: 'column', marginTop: '18px' }}>
+                <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '190px' }} placeholder="Enter vehicle mileage" />
+                <span style={{ fontSize: '12px', color: 'gray', marginTop: '4px' }}>
+                  Last mileage: {selectedTruck?.last_miles ?? 0} km
+                </span>
+              </div>
+              {/* <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '190px' }} placeholder="Enter vehicle mileage" /> */}
               <CFormLabel style={{ width: '30px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>KM</CFormLabel>
               <CFormLabel style={{ width: '90px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ROUTE :</CFormLabel>
               <CFormSelect value={selectedRoute?.value || ''} onChange={(e) => { const selected = routeOptions.find(r => r.value === e.target.value); setSelectedRoute(selected) }} style={{ width: '250px' }}>

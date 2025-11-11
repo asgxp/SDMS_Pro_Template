@@ -14,6 +14,7 @@ import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
+import Swal from 'sweetalert2';
 //import { set } from 'core-js/core/dict';
 
 const SmartTable = () => {
@@ -41,7 +42,7 @@ const SmartTable = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
-  const handleControllerChange = async (ctl) => {
+  const handleControllerChange = async (ctl, preserveTank = null) => {
     setSelectedController(ctl);
 
     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -86,7 +87,9 @@ const SmartTable = () => {
         }));
 
       setTankOptions(filteredTanks);
-      setSelectedTank(''); // reset tank
+      if (preserveTank) {
+        setSelectedTank(preserveTank);
+      }
     } catch (err) {
       console.error("โหลดข้อมูล Controller/Dispenser/Tank ไม่ได้", err);
     }
@@ -321,10 +324,10 @@ const handleControllerChange = (ctl) => {
     //   return;
     // }
 
-    if (!nozzleCode.trim()) {
-      alert("Please enter the nozzle code.");
-      return;
-    }
+    // if (!nozzleCode.trim()) {
+    //   alert("Please enter the nozzle code.");
+    //   return;
+    // }
     if (!nozzleName.trim()) {
       alert("Please enter the nozzle name.");
       return;
@@ -420,7 +423,7 @@ const handleControllerChange = (ctl) => {
         Tank_Code: selectedTank,
         Tank_Name: tankOptions.find(b => b.value === selectedTank)?.label || '',
         CTL_Code: apiData.CTL_Code,
-        CTL_Name: controllerOptions.find(b => b.value === selectedController)?.label || '',
+        CTL_Name: selectedController?.label || '',
         Dispenser_Code: apiData.Dispenser_Code,
         Dispenser_Name: selectedDispenser?.label || '',
         PumpId: apiData.PumpId,
@@ -438,9 +441,18 @@ const handleControllerChange = (ctl) => {
       });
 
       closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      // alert(error.message || "An error occurred while adding the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
   };
 
@@ -452,7 +464,7 @@ const handleControllerChange = (ctl) => {
     setVisible(true);
   }
   // เปิด modal แก้ไข
-  const openEditModal = (user) => {
+  const openEditModal = async (user) => {
     setNozzleCode(user.Code);
     setNozzleName(user.Name);
     //setSelectedController(user.CTL_Code || '');
@@ -460,7 +472,7 @@ const handleControllerChange = (ctl) => {
     //setSelectedDispenser(user.Dispenser_Code || '');
     const ctlObj = controllerOptions.find(c => c.value === user.CTL_Code);
     setSelectedController(ctlObj || '');
-    setSelectedDispenser(Object.values(dispenserOptions[user.CTL_Code] || {}).find(r => r.Dispenser_Code === user.Dispenser_Code));
+    //setSelectedDispenser(Object.values(dispenserOptions[user.CTL_Code] || {}).find(r => r.Dispenser_Code === user.Dispenser_Code));
     setFillMode(user.Fill_Mode || 'System');
     setAuthMode(user.AuthorizeMode || 'AUTO');
     setPump(user.PumpId ?? 1);
@@ -469,6 +481,18 @@ const handleControllerChange = (ctl) => {
     //setNozzAt(user.UseNozzleAt === null ? '':user.UseNozzleAt);
     setIsEditing(true);
     setEditingUser(user);
+    if (ctlObj) {
+      await handleControllerChange(ctlObj, user.Tank_Code); // <== ส่งค่า tank เดิมไป
+      const matched = Object.values(dispenserOptions[ctlObj.value] || {})
+        .find(r => r.Dispenser_Code === user.Dispenser_Code);
+      setSelectedDispenser(matched || null);
+
+      if (matched) {
+        const matchedKey = Object.entries(dispenserOptions[ctlObj.value] || {})
+          .find(([k, v]) => v.Dispenser_Code === user.Dispenser_Code)?.[0];
+        setSelectedDispenserKey(matchedKey || '');
+      }
+    }
     setVisible(true);
   };
 
@@ -502,7 +526,7 @@ const handleControllerChange = (ctl) => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
               <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_Nozzle?.includes('W')) {
@@ -510,7 +534,7 @@ const handleControllerChange = (ctl) => {
                 } else {
                   alert('You do not have permission to add information.');
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
+              }} style={{ marginLeft: '8px', backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Nozzle</span>
               </CButton>
             </div>
             <SmartTableSelectableExample

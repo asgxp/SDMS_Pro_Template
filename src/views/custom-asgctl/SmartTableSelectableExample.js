@@ -5,6 +5,7 @@ import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2';
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -82,6 +83,12 @@ const SmartTableSelectableExample = ({
         });
 
         closeDeleteModal();
+        Swal.fire({
+          icon: "success",
+          title: "Data deleted successfully",
+          showConfirmButton: false,
+          timer: 1800
+        });
 
       } catch (error) {
         console.error("Error deleting controller:", error);
@@ -119,17 +126,18 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
-  useEffect(() => {
-    if (ctlMode === 'Comport') {
-      setSelectedController(''); // ล้างค่า CTL_ID
-    }
-    // ถ้าต้องการจะเคลียร์ comport เมื่อ ctlMode เป็น Websocket ก็ใส่เพิ่มได้เช่นกัน
-    if (ctlMode === 'WebSocket') {
-      setComport('');
-    }
-  }, [ctlMode]);
+  // useEffect(() => {
+  //   if (ctlMode === 'Comport') {
+  //     setSelectedController(''); // ล้างค่า CTL_ID
+  //   }
+  //   // ถ้าต้องการจะเคลียร์ comport เมื่อ ctlMode เป็น Websocket ก็ใส่เพิ่มได้เช่นกัน
+  //   if (ctlMode === 'WebSocket') {
+  //     setComport('');
+  //   }
+  // }, [ctlMode]);
 
   const handleEdit = async () => {
+
     //ส่วนทำค่า NULL ให้ CTLID และ Comport
     /*  let newCtlID = ctlID.trim();
       let newComport = comport;*/
@@ -140,8 +148,10 @@ const SmartTableSelectableExample = ({
         newCtlID = 'NULL';
       }*/
     const finalDeviceID = ctlMode === 'Comport' ? null : selectedController.trim() || null;
-    const comportNumberOnly = comport.replace(/\D/g, ''); // เอาเฉพาะเลข 0-9 ออกมา
-    const finalComport = ctlMode === 'WebSocket' ? null : (comportNumberOnly ? `com${comportNumberOnly}` : null);
+    // const comportNumberOnly = comport.replace(/\D/g, ''); // เอาเฉพาะเลข 0-9 ออกมา
+    // const finalComport = ctlMode === 'WebSocket' ? null : (comportNumberOnly ? `com${comportNumberOnly}` : null);
+
+
     //ส่วน handle error
     /*
     if (!ctlCode.trim()) {
@@ -163,10 +173,10 @@ const SmartTableSelectableExample = ({
       return;
     }
       */
-    if (!address.trim()) {
-      alert("Please enter the address");
-      return;
-    }
+    // if (!address.trim()) {
+    //   alert("Please enter the address");
+    //   return;
+    // }
     try {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
       const response = await axiosInstance.patch(
@@ -175,9 +185,9 @@ const SmartTableSelectableExample = ({
           //Code: ctlCode,
           Name: ctlName,
           Branch_Code: selectedBranch,
-          ConnectMod: ctlMode,
+          // ConnectMod: ctlMode,
           DeviceID: finalDeviceID === '' ? false : finalDeviceID,
-          ModComport: finalComport,
+          // ModComport: finalComport,
           Address: address,
         },
         {
@@ -198,8 +208,8 @@ const SmartTableSelectableExample = ({
             Code: updatedItem.Code,
             Name: updatedItem.Name,
             DeviceID: updatedItem.DeviceID,
-            ConnectMod: updatedItem.ConnectMod,
-            ModComport: updatedItem.ModComport,
+            // ConnectMod: updatedItem.ConnectMod,
+            // ModComport: updatedItem.ModComport,
             Address: updatedItem.Address,
             Branch_Code: updatedItem.Branch_Code,
             Branch_Name: branchOptions.find(b => b.value === updatedItem.Branch_Code)?.label || ''
@@ -209,9 +219,18 @@ const SmartTableSelectableExample = ({
 
       setUsersData(updatedUsers);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error updating controller:", error);
-      alert("An error occurred while updating the information");
+      // alert("An error occurred while updating the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
   };
 
@@ -223,11 +242,11 @@ const SmartTableSelectableExample = ({
       setCtlCode(targetUser.Code);
       setCtlName(targetUser.Name);
       setSelectedBranch(targetUser.Branch_Code || '');
-      setCtlMode(targetUser.ConnectMod || '');
+      // setCtlMode(targetUser.ConnectMod || '');
       setSelectedController(targetUser.DeviceID === null ? '' : targetUser.DeviceID);
-      setComport(targetUser.ModComport && targetUser.ModComport.startsWith('com')
-        ? targetUser.ModComport.substring(3)
-        : (targetUser.ModComport || ''));
+      // setComport(targetUser.ModComport && targetUser.ModComport.startsWith('com')
+      //   ? targetUser.ModComport.substring(3)
+      //   : (targetUser.ModComport || ''));
       setAddress(targetUser.Address);
       setEditModalOpen(true);
     } else {
@@ -338,19 +357,21 @@ const SmartTableSelectableExample = ({
               </CFormSelect>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            {/* <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CTL_MODE :</CFormLabel>
               <CFormSelect value={ctlMode} onChange={(e) => setCtlMode(e.target.value)} style={{ width: '200px' }}>
                 <option value="" disabled>Select CTL_Mode</option>
                 <option value="Comport">Comport</option>
                 <option value="WebSocket">WebSocket</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
+
               </CFormSelect>
-            </div>
+            </div> */}
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CTL_ID :</CFormLabel>
-              <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }} disabled={ctlMode === 'Comport'}>
+              <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }}
+              // disabled={ctlMode === 'Comport'}
+              >
                 <option value="" disabled={false}>Select CTL_ID</option>
                 {controllerOptions.map((item, index) => (
                   <option key={index} value={item}>
@@ -361,10 +382,10 @@ const SmartTableSelectableExample = ({
             </div>
 
 
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            {/* <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>COMPORT :</CFormLabel>
               <CFormInput type="text" value={comport} onChange={(e) => setComport(e.target.value)} style={{ width: '200px' }} placeholder="Enter Comport" disabled={ctlMode === 'WebSocket'} />
-            </div>
+            </div> */}
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ADDRESS :</CFormLabel>

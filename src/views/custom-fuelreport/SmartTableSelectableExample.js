@@ -1,5 +1,5 @@
-import React, { useState,useEffect } from 'react';
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle , CForm , CFormInput, CFormSelect, CFormTextarea, CDateRangePicker, CTimePicker} from '@coreui/react-pro';
+import React, { useState, useEffect } from 'react';
+import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea, CDateRangePicker, CTimePicker } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
@@ -27,13 +27,13 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const [diff, setDiff] = useState('');
 
   const formatNumber = (value) => {
-  const number = parseFloat(value);
-  if (isNaN(number)) return value;
-  return number.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-};
+    const number = parseFloat(value);
+    if (isNaN(number)) return value;
+    return number.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  };
 
   const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
 
@@ -48,11 +48,11 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
       <CSmartTable
         items={usersData}
         columns={[
-          { key: 'select', label: '', filter: false, sorter: false , _style: { width: '30px' , flexShrink: 0}},
+          { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
           { key: 'CODE', label: 'CODE', _style: { width: '80px' } },
-          { key: 'BRANCH', label: 'BRANCH', _style: { width: 'auto' }},
-          { key: 'TANK', label: 'TANK', _style: { width: '200px' }},
-          { key: 'SUPPLIER', label: 'SUPPLIER', _style: { width: 'auto' }},
+          { key: 'BRANCH', label: 'BRANCH', _style: { width: 'auto' } },
+          { key: 'TANK', label: 'TANK', _style: { width: '200px' } },
+          { key: 'SUPPLIER', label: 'SUPPLIER', _style: { width: 'auto' } },
           { key: 'START', label: 'DATE START', _style: { width: '170px' } },
           { key: 'END', label: 'DATE END', _style: { width: '170px' } },
           { key: 'VOL_START', label: 'VOL START(L)', _style: { width: '110px' } },
@@ -66,16 +66,16 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
         columnSorter
         pagination
         scopedColumns={{
-        ACTUAL_VOL: (item) => {
-          const start = parseFloat(item.VOL_START) || 0;
-          const end = parseFloat(item.VOL_END) || 0;
-          const actual = end - start;
-          return (
-            <td>
-              {formatNumber(Math.abs(actual))}
-            </td>
-          );
-        },
+          ACTUAL_VOL: (item) => {
+            const start = parseFloat(item.VOL_START) || 0;
+            const end = parseFloat(item.VOL_END) || 0;
+            const actual = end - start;
+            return (
+              <td>
+                {formatNumber(Math.abs(actual))}
+              </td>
+            );
+          },
           select: (item) => (
             <td>{/*}
               <CFormCheck
@@ -88,17 +88,18 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
           VOL_START: (item) => <td>{formatNumber(item.VOL_START)}</td>,
           VOL_END: (item) => <td>{formatNumber(item.VOL_END)}</td>,
           VOLUME: (item) => <td>{formatNumber(item.VOLUME)}</td>,
-          DIFF_VOL: (item) =>{
-          const start = parseFloat(item.VOL_START) || 0;
-          const end = parseFloat(item.VOL_END) || 0;
-          const volume = parseFloat(item.VOLUME) || 0;
-          const actual = end - start;          
-          const diff = actual - volume;
+          DIFF_VOL: (item) => {
+            const start = parseFloat(item.VOL_START) || 0;
+            const end = parseFloat(item.VOL_END) || 0;
+            const volume = parseFloat(item.VOLUME) || 0;
+            const actual = end - start;
+            const diff = actual - volume;
             return (
-            <td style={{ color: diff >= 0 ? 'green' : 'red' }}>
-              {formatNumber(Math.abs(diff))}
-            </td>
-          )},
+              <td style={{ color: diff >= 0 ? 'green' : 'red' }}>
+                {formatNumber(Math.abs(diff))}
+              </td>
+            )
+          },
         }}
         tableProps={{ hover: true }}
       />

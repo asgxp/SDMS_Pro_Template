@@ -6,6 +6,7 @@ import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import * as XLSX from 'xlsx';
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2';
 
 
 const SmartTableSelectableExample = ({
@@ -81,10 +82,17 @@ const SmartTableSelectableExample = ({
         });
 
         closeDeleteModal();
-
+        Swal.fire({
+          icon: "success",
+          title: "Data deleted successfully",
+          showConfirmButton: false,
+          timer: 1800
+        });
       } catch (error) {
         console.error("Error deleting supplier:", error);
-        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+        alert(error?.response?.data?.Error?.message ||
+          error?.message ||
+          "An unexpected error occurred");
       }
     }
   };
@@ -148,6 +156,12 @@ const SmartTableSelectableExample = ({
 
       setUsersData(updatedUsers);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error updating supplier:", error);
       alert("An error occurred while updating the information");

@@ -21,7 +21,7 @@
     "build": "vite build",
     "lint": "eslint",
     "serve": "vite preview",
-    "start": "vite --host",
+    "start": "vite --host --port 53000",
     "zip": "git archive -o $npm_package_config_zipPrefix-$npm_package_config_theme-$npm_package_config_bundler-v$npm_package_version.zip -9 HEAD"
   },
   "dependencies": {
@@ -71,6 +71,7 @@
     "redux": "5.0.1",
     "simplebar-react": "^3.3.0",
     "socket.io-client": "^4.8.1",
+    "sweetalert2": "^11.26.3",
     "uuid": "^11.1.0",
     "ws": "^8.18.3",
     "xlsx": "^0.18.5"

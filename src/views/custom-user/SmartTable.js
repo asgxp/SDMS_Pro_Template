@@ -11,6 +11,7 @@ import { cilX, cilIndustry, cilCheckAlt, cilUser } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2';
 
 const SmartTable = () => {
   const { user } = useAuth();
@@ -52,10 +53,14 @@ const SmartTable = () => {
         });
 
         // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
-        const options = response.data.data.map(dep => ({
-          label: dep.Name,
-          value: dep.Code,
-        }));
+        const options = [
+          { label: 'ALL', value: 'ALL' },
+          ...response.data.data.map(dep => ({
+            label: dep.Name,
+            value: dep.Code,
+          }))
+        ];
+
 
         setDepartmentOptions(options);
 
@@ -225,6 +230,10 @@ const SmartTable = () => {
       alert('Please enter Name.');
       return;
     }
+    if (!phone) {
+      alert('Please enter PhoneNo.');
+      return;
+    }
     if (!selectedBranch) {
       alert('Please select a Branch.');
       return;
@@ -300,9 +309,18 @@ const SmartTable = () => {
       });
 
       closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
     }
   };
 
@@ -346,14 +364,14 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
               <CButton onClick={() => {
                 if (user?.LEVEL?.MA_USER?.includes('W')) {
                   setVisible(true);
                 } else {
                   alert('You do not have permission to add information.');
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">User</span>
               </CButton>
             </div>
             <SmartTableSelectableExample

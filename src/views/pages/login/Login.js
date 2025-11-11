@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react'
+import { useDispatch } from 'react-redux'
+import { CSpinner, useColorModes } from '@coreui/react-pro'
 import axiosInstance from '../../../utils/axiosInstance'
 import { useNavigate } from 'react-router-dom'
 import logo from '../../../../src/assets/images/RedSDMS.png'
+// import background from '../../../../src/assets/images/SDMS 1.jpg'
+import background from '../../../../src/assets/images/SDMSbandNew.png'
 import {
   CButton,
   CCard,
@@ -19,147 +23,117 @@ import CIcon from '@coreui/icons-react'
 import { cilLockLocked, cilUser } from '@coreui/icons'
 import '../../../scss/style.scss'
 import usersData from '../../custom-level/_data.js'
+// import { backgroundClip } from 'html2canvas/dist/types/css/property-descriptors/background-clip.js'
 
 const Login = () => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [checkingAuth, setCheckingAuth] = useState(true)
+  const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  // Dummy credential for demonstration (replace with actual authentication logic)
-  const handleLogin = () => {
 
-    let data = JSON.stringify({
-      "Username": "Admin",
-      "Password": "112233"
-    });
+  const { colorMode, setColorMode } = useColorModes('coreui-pro-react-admin-template-theme-default')
 
-    let config = {
-      method: 'post',
-      maxBodyLength: Infinity,
-      url: '/api/login',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      data: data,
-      withCredentials: true
-    };
+  const handleLogin = async () => {
+    if (!username || !password) {
+      setError("Please enter username and password");
+      return;
+    }
+    console.log("Username: ", username);
 
-    axiosInstance.request(config)
-      .then((response) => {
-        console.log(response);
-        console.log(response.data.data.ID);
-        localStorage.setItem('token', JSON.stringify(response.data.data))
-        localStorage.setItem('auth_token', JSON.stringify(response.data.data.token.accessToken))
-        localStorage.removeItem('logout') //ต้องมีบรรทัดนี้ เพื่อ logout ก่อน login
-        navigate('/dashboard')
-        return
-      })
-      .catch((error) => {
-        console.log(error);
-        setError(error.response.data.Error.message)
+    try {
+      // API login
+      const data = { Username: username, Password: password };
+      const response = await axiosInstance.post('/api/login', data, {
+        headers: { 'Content-Type': 'application/json' },
+        withCredentials: true,
       });
+      // console.log("DayStart", response.data.data.DayStart);
+      // console.log("DayEnd", response.data.data.DayEnd);
+      if (response.data?.data?.token?.accessToken) {
+        const accessToken = response.data.data.token.accessToken
+        const dayStart = response.data.data.DayStart
+        const dayEnd = response.data.data.DayEnd
+        // localStorage.setItem('token', JSON.stringify(response.data.data));
+        // localStorage.setItem('auth_token', response.data.data.token.accessToken);
+        // localStorage.removeItem('logout');
+        dispatch({
+          type: 'login',
+          username: username,
+          token: accessToken,
+          dayStart: dayStart,
+          dayEnd: dayEnd,
+        })
+
+        localStorage.setItem('token', JSON.stringify(response.data.data))
+        localStorage.removeItem('logout')
+        navigate('/dashboard');
+        return;
+      }
+    } catch (error) {
+      console.error("Login error:", error.response?.data || error.message);
+      const statusCode =
+        error.response?.status || error.response?.data?.Error?.statusCode;
+
+      if (statusCode === 402) {
+        // ถ้าเป็น Cloud expired ให้ขึ้นข้อความเฉพาะ
+        const message = error.response?.data?.Error?.message || "Cloud expired";
+        setError(message);
+        return;
+      }
+      const apiMessage =
+        error.response?.data?.Error?.message ||
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "Login failed";
+      setError(apiMessage);
+      // ไม่ return เพราะยังสามารถลอง local usersData ได้
+    }
+
+    // Local usersData login (fallback)
+    const foundUser = usersData.find(u => u.CODE === username && u.PASSWORD === password);
+    if (foundUser) {
+      const userData = {
+        Name: foundUser.NAME,
+        LEVEL: {
+          Name: foundUser.NAME,
+          Setting_System: foundUser.SYSTEM,
+          MA_LEVEL: foundUser.LEVEL,
+          MA_USER: foundUser.USER,
+          VIPM_Branch: foundUser.BRANCH,
+          VIPM_Department: foundUser.DEPARTMENT,
+          VIPM_Employee: foundUser.EMPLOYEE,
+          VIPM_TruckType: foundUser.TRUCKTYPE,
+          VIPM_Truck: foundUser.TRUCK,
+          VIPM_TruckTail: foundUser.TRUCKTAIL,
+          VIPM_Route: foundUser.ROUTE,
+          VIPM_Supplier: foundUser.SUPPLIER,
+          VIPS_PTS: foundUser.ASGCTL,
+          VIPS_FuelGradeType: foundUser.FUELTYPE,
+          VIPS_FuelGrade: foundUser.FUEL,
+          VIPS_Tank: foundUser.TANK,
+          VIPS_Dispenser: foundUser.DISPENSER,
+          VIPS_Nozzle: foundUser.NOZZLE,
+          VIPT_UnitPrice: foundUser.PRICE,
+          VIPT_Probe: foundUser.FUELLEVEL,
+          VIPT_AdjustOil: foundUser.STOCKADJUST,
+          VIPT_ReceivingOil: foundUser.FUELLOAD,
+          VIPT_JobAssignment: foundUser.JOBASSIGN,
+          VIPT_JobFueling: foundUser.CONSUMPTION,
+        },
+      };
+      localStorage.setItem('token', JSON.stringify(userData));
+      navigate('/dashboard');
+      return;
+    }
+
+    // ถ้าไม่ผ่านทั้งสองวิธี
+    setError('Invalid username or password');
+  };
 
 
-
-    //   const validUsername = 'admin'
-    //   const validPassword = '112233'
-
-
-    // // Case login by admin
-
-    // if (username === validUsername && password === validPassword) {
-    //   alert('Admin Login Successful')
-
-    //   const adminData = {
-    //     Name: 'Admin',
-    //     //Branch_Code: 'ALL',
-    //     //Dep_Code: 'ALL',
-    //     LEVEL: {
-    //       Name: 'Admin',
-    //       Setting_System: 'RWED',
-    //       MA_LEVEL: 'RWED',
-    //       MA_USER: 'RWED',
-    //       VIPM_Branch: 'RWED',
-    //       VIPM_Department: 'RWED',
-    //       VIPM_Employee: 'RWED',
-    //       VIPM_TruckType: 'RWED',
-    //       VIPM_Truck: 'RWED',
-    //       VIPM_TruckTail: 'RWED',
-    //       VIPM_Route: 'RWED',
-    //       VIPM_Supplier: 'RWED',
-    //       VIPS_PTS: 'RWED',
-    //       VIPS_FuelGradeType: 'RWED',
-    //       VIPS_FuelGrade: 'RWED',
-    //       VIPS_Tank: 'RWED',
-    //       VIPS_Dispenser: 'RWED',
-    //       VIPS_Nozzle: 'RWED',
-    //       VIPT_UnitPrice: 'R',
-    //       VIPT_Probe: 'R',
-    //       VIPT_AdjustOil: 'R',
-    //       VIPT_ReceivingOil: 'R',
-    //       VIPT_JobAssignment: 'RWED',
-    //       VIPT_JobFueling: 'RWED',
-    //       //VIPT_JobFueling_Miles: 1,
-    //       //VIPT_JobFueling_Cancel: 1,
-    //       //VIPT_LOG: 'R',
-    //     },
-    //   }
-
-    //   localStorage.setItem('token', JSON.stringify(adminData)) // Store token in localStorage
-    //   //console.log('Retrieved Token:', token);
-    //   navigate('/dashboard') // Navigate to the dashboard after login
-    //   return
-    // }
-    // const foundUser =usersData.find(
-    //   (user) => user.CODE === username && user.PASSWORD === password
-    // )
-    // if (foundUser) {
-    //   alert(`${foundUser.NAME} Login Successful`)
-
-    //   const userData = {
-    //     Name: foundUser.NAME,
-    //     //Branch_Code: 'ALL',
-    //     //Dep_Code: 'ALL',
-    //     LEVEL: {
-    //       Name: foundUser.NAME,
-    //       Setting_System: foundUser.SYSTEM,
-    //       MA_LEVEL: foundUser.LEVEL,
-    //       MA_USER: foundUser.USER,
-    //       VIPM_Branch: foundUser.BRANCH,
-    //       VIPM_Department: foundUser.DEPARTMENT,
-    //       VIPM_Employee: foundUser.EMPLOYEE,
-    //       VIPM_TruckType: foundUser.TRUCKTYPE,
-    //       VIPM_Truck: foundUser.TRUCK,
-    //       VIPM_TruckTail: foundUser.TRUCKTAIL,
-    //       VIPM_Route: foundUser.ROUTE,
-    //       VIPM_Supplier: foundUser.SUPPLIER,
-    //       VIPS_PTS: foundUser.ASGCTL,
-    //       VIPS_FuelGradeType: foundUser.FUELTYPE,
-    //       VIPS_FuelGrade: foundUser.FUEL,
-    //       VIPS_Tank: foundUser.TANK,
-    //       VIPS_Dispenser: foundUser.DISPENSER,
-    //       VIPS_Nozzle: foundUser.NOZZLE,
-    //       VIPT_UnitPrice: foundUser.PRICE,
-    //       VIPT_Probe: foundUser.FUELLEVEL,
-    //       VIPT_AdjustOil: foundUser.STOCKADJUST,
-    //       VIPT_ReceivingOil: foundUser.FUELLOAD,
-    //       VIPT_JobAssignment: foundUser.JOBASSIGN,
-    //       VIPT_JobFueling: foundUser.CONSUMPTION,
-    //       //VIPT_JobFueling_Miles: 1,
-    //       //VIPT_JobFueling_Cancel: 1,
-    //       //VIPT_LOG: foundUser.FUELLOAD_REPORT,
-    //     },
-    //   }
-    //   localStorage.setItem('token', JSON.stringify(userData))
-    //   navigate('/dashboard')
-    //   return
-    // } else {
-    //   setError('Invalid username or password')
-    // }
-  }
-  // Handle the form submission
   const handleSubmit = (e) => {
     e.preventDefault()
     handleLogin()
@@ -167,12 +141,13 @@ const Login = () => {
 
   useEffect(() => {
     const token = localStorage.getItem('token')
-
     if (token) {
       navigate('/dashboard')
     } else {
-      setCheckingAuth(false) // เสร็จสิ้นการตรวจสอบ แสดงหน้า Login ได้
+      setCheckingAuth(false)
     }
+
+    setColorMode('light')
 
     // ป้องกันการย้อนกลับไปหน้า login
     window.history.pushState(null, '', window.location.href)
@@ -182,86 +157,105 @@ const Login = () => {
   }, [navigate])
 
   if (checkingAuth) {
-    return null //หรือแสดง loading spinner
+    return null
   }
 
+
   return (
-    <div className="bg-body-tertiary min-vh-100 d-flex flex-row align-items-center">
-      <CContainer fluid>
-        <CRow className="justify-content-center">
-          <CCol md={4} sm={6} xs={12} style={{ paddingLeft: '5px', paddingRight: '5px' }}>
-            <CCardGroup>
-              <CCard className="p-4 pt-20" style={{ maxWidth: '360px', margin: '0 auto' }}>
-                <img
-                  className="logo"
-                  src={logo}
-                  alt="Logo"
-                  style={{
-                    maxWidth: '45%',
-                    height: 'auto',
-                    objectFit: 'contain',
-                    marginTop: '10px',
-                    marginBottom: '0',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    margin: '0 auto',
-                  }}
-                />
-                <CCardBody style={{ padding: '7px' }}>
-                  <CForm onSubmit={handleSubmit}>
-                    <p
-                      className="text-body-secondary d-flex justify-content-center mb-4 "
-                      style={{ fontSize: '14px', marginTop: '0px' }}
-                    >
-                      Please, enter your name and password
-                    </p>
-                    <CInputGroup className="mb-4">
-                      <CInputGroupText style={{ borderRadius: '2px' }}>
-                        <CIcon icon={cilUser} />
-                      </CInputGroupText>
-                      <CFormInput
-                        placeholder="Username"
-                        autoComplete="username"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        style={{ height: '50px', fontSize: '14px', borderRadius: '2px' }}
-                      />
-                    </CInputGroup>
-                    <CInputGroup className="mb-4">
-                      <CInputGroupText style={{ borderRadius: '2px' }}>
-                        <CIcon icon={cilLockLocked} />
-                      </CInputGroupText>
-                      <CFormInput
-                        type="password"
-                        placeholder="Password"
-                        autoComplete="current-password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        style={{ height: '50px', fontSize: '14px', borderRadius: '2px' }}
-                      />
-                    </CInputGroup>
-                    {error && <p className="text-danger">{error}</p>}
-                    <CRow>
-                      <CCol xs={12} className="d-flex justify-content-center" style={{ height: '50px' }}>
-                        <CButton
-                          className="px-4 w-100 h-100"
-                          type="submit"
-                          style={{
-                            height: '50px',
-                            fontSize: '15px',
-                            borderRadius: '3px',
-                            backgroundColor: '#007bff',
-                            color: 'white',
-                          }}
-                        >
-                          LOG IN
-                        </CButton>
-                      </CCol>
-                    </CRow>
-                  </CForm>
-                </CCardBody>
-              </CCard>
+    <div className="min-vh-100 d-flex align-items-center justify-content-center p-0 m-0 bg-white">
+      <CContainer fluid className="p-0 m-0 h-100">
+        <CRow className="justify-content-end align-items-center h-100 m-0">
+          {/* 🔹 ฝั่งซ้าย - รูปเต็มจอ */}
+          <CCol
+            md={6}
+            className="d-none d-md-block p-0 bg-dark"
+            style={{ height: '100vh' }}
+          >
+
+            <CCardGroup className="w-100 d-flex justify-content-end align-items-center" style={{ height: '100vh' }}>
+              <div className="d-flex flex-column align-items-end me-4">
+                <h1 className="text-end text-white ">Smart</h1>
+                <p className="text-end text-white mb-5 text-uppercase" style={{ fontSize: '18px' }}>
+                  FUEL MANAGEMENT MADE SIMPLE - ACCESS AND CONTROL YOUR DISPENSING<br />
+                  AND TANKS FROM THE CLOUD.
+                </p>
+                <p className="text-end text-white" style={{ fontSize: '16px' }}>
+                  ASG Experience Company Limited(THAILAND) © 2025
+                </p>
+              </div>
+            </CCardGroup>
+          </CCol>
+          <CCol
+            md={6}
+            sm={6}
+            xs={12}
+            className="p-0 d-flex align-items-center justify-content-center"
+            style={{ height: '100vh' }}
+          >
+            <CCardGroup className="w-100" style={{ maxWidth: '450px' }}>
+
+              <img
+                className="logo"
+                src={logo}
+                alt="Logo"
+                style={{
+                  maxWidth: '50%',
+                  height: 'auto',
+                  objectFit: 'contain',
+                  margin: '0 auto 40px auto',
+                  display: 'block',
+                }}
+              />
+              <CCardBody style={{ padding: '7px' }}>
+                <CForm onSubmit={handleSubmit}>
+                  <h1 className="text-body-secondary text-center mb-4" style={{ fontSize: '22px' }}>
+                    Welcome to SDMS
+                  </h1>
+                  <CInputGroup className="mb-4" >
+                    <CInputGroupText style={{ borderRadius: '2px' }}>
+                      <CIcon icon={cilUser} />
+                    </CInputGroupText>
+                    <CFormInput
+                      placeholder="Username"
+                      autoComplete="username"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      style={{ height: '60px', fontSize: '18px', borderRadius: '2px' }}
+                    />
+                  </CInputGroup>
+
+                  <CInputGroup className="mb-5" >
+                    <CInputGroupText style={{ borderRadius: '2px' }}>
+                      <CIcon icon={cilLockLocked} />
+                    </CInputGroupText>
+                    <CFormInput
+                      type="password"
+                      placeholder="Password"
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      style={{ height: '60px', fontSize: '18px', borderRadius: '2px' }}
+                    />
+                  </CInputGroup>
+
+                  {error && <p className="text-danger">{error}</p>}
+                  <CButton
+                    type="submit"
+                    className="w-100"
+                    style={{
+                      height: '60px',
+                      fontSize: '18px',
+                      borderRadius: '3px',
+                      backgroundColor: '#007bff',
+                      color: 'white',
+                      //marginTop: '0px',
+                    }}
+                  >
+                    LOG IN
+                  </CButton>
+                </CForm>
+              </CCardBody>
+
             </CCardGroup>
           </CCol>
         </CRow>

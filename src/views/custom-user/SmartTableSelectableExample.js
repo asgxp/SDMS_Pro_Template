@@ -5,6 +5,7 @@ import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2';
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -49,10 +50,14 @@ const SmartTableSelectableExample = ({
         });
 
         // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
-        const options = response.data.data.map(dep => ({
-          label: dep.Name,
-          value: dep.Code,
-        }));
+        const options = [
+          { label: 'ALL', value: 'ALL' },
+          ...response.data.data.map(dep => ({
+            label: dep.Name,
+            value: dep.Code,
+          }))
+        ];
+
 
         setDepartmentOptions(options);
 
@@ -122,12 +127,16 @@ const SmartTableSelectableExample = ({
       alert('Please enter Username.');
       return;
     }
-    if (!password) {
-      alert('Please enter Password.');
-      return;
-    }
+    // if (!password) {
+    //   alert('Please enter Password.');
+    //   return;
+    // }
     if (!name) {
       alert('Please enter Name.');
+      return;
+    }
+    if (!phone) {
+      alert('Please enter PhoneNo.');
       return;
     }
     if (!selectedBranch) {
@@ -148,9 +157,9 @@ const SmartTableSelectableExample = ({
       const response = await axiosInstance.patch(
         `/api/USER/${userToEdit.Username}`,
         {
-          // Username: userName,
+          //Username: userName,
           Name: name,
-          Password: password,
+          Password: password.trim() === '' ? null : password,
           PhoneNo: phone,
           Email: email,
           Branch_Code: selectedBranch,
@@ -190,6 +199,12 @@ const SmartTableSelectableExample = ({
 
       setUsersData(updatedUsers);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
       console.log("Editing updatedUsers:", updatedUsers);
     } catch (error) {
       console.error("Error updating user:", error);
@@ -253,10 +268,17 @@ const SmartTableSelectableExample = ({
         });
 
         closeDeleteModal();
-
+        Swal.fire({
+          icon: "success",
+          title: "Data deleteed successfully",
+          showConfirmButton: false,
+          timer: 1800
+        });
       } catch (error) {
         console.error("Error deleting user:", error);
-        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+        alert(error?.response?.data?.Error?.message ||
+          error?.message ||
+          "An unexpected error occurred");
       }
     }
   };
@@ -267,7 +289,7 @@ const SmartTableSelectableExample = ({
     if (permission.includes('E')) {
       setUserToEdit(targetUser);
       setUserName(targetUser.Username);
-      setPassword(targetUser.Password);
+      setPassword('');
       setName(targetUser.Name)
       setSelectedBranch(targetUser.Branch_Code || '');
       setEmail(targetUser.Email);
@@ -355,11 +377,11 @@ const SmartTableSelectableExample = ({
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>USERNAME :</CFormLabel>
-              <CFormInput type="text" value={userName} onChange={(e) => setUserName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Username" />
+              <CFormInput type="text" value={userName} onChange={(e) => setUserName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Username" readOnly />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PASSWORD :</CFormLabel>
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'left', marginRight: '0px', fontWeight: '500' }}>NEW PASSWORD :</CFormLabel>
               <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} placeholder="Enter Password" />
             </div>
 

@@ -1,34 +1,84 @@
-import React, { useRef, useEffect } from 'react'
+import React, { useRef, useEffect, useContext } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { AppContent, AppSidebar, AppFooter, AppHeader } from '../components/index'
 import { BranchProvider } from '../contexts/BranchContext';
+import { LoadingProvider } from '../contexts/LoadingContext'
+import { useNavigate } from 'react-router-dom'
 import { el } from 'date-fns/locale';
-
+const wsURL = window._env_?.VITE_WS_BASE_URL || import.meta.env.VITE_WS_BASE_URL;
 
 const DefaultLayout = () => {
 
   const dispatch = useDispatch()
-
+  const navigate = useNavigate()
   const socketRef = useRef(null)
   const heartbeatRef = useRef(null)
-  // checkAlerts
+  const reconnectTimeoutRef = useRef(null)
+  //  ตรวจจับ inactivity (ไม่มีการขยับเมาส์/คีย์บอร์ด)
+  const inactivityTimerRef = useRef(null)
+  const startTimeRef = useRef(Date.now())
+
+  useEffect(() => {
+    const INACTIVITY_LIMIT = 10 * 60 * 1000 // 10 นาที
+    let isActive = true
+
+    //เอาใว้ดูเท่านั้น
+    const interval = setInterval(() => {
+      console.log(`⏱ Time since last activity: ${((Date.now() - startTimeRef.current) / 1000).toFixed(1)} seconds`)
+    }, 1000);
+
+    const resetTimer = () => {
+      if (!isActive) return
+      if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current)
+      startTimeRef.current = Date.now()
+
+      inactivityTimerRef.current = setTimeout(() => {
+        console.log('User inactive for 10 minutes — logging out...')
+        cleanupAndRedirect();
+      }, INACTIVITY_LIMIT)
+    }
+
+    const events = ['mousemove', 'mousedown', 'keydown', 'touchstart']
+    events.forEach(e => window.addEventListener(e, resetTimer))
+
+    resetTimer() // เริ่มนับครั้งแรก
+
+    return () => {
+      // เมื่อ component unmount หรือ navigate ให้หยุดทุกอย่าง
+      isActive = false
+      if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current)
+      clearInterval(interval)
+      events.forEach(e => window.removeEventListener(e, resetTimer))
+
+      // cleanupAndRedirect();
+    }
+  }, [navigate])
+
 
   // ฟังก์ชันสำหรับเชื่อมต่อ WebSocket
   function ClientWebSocket() {
+    // ถ้ามี WebSocket อยู่แล้วและยังเปิดอยู่ ไม่ต้องสร้างใหม่
+    if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
+      console.log("WebSocket already connected, skipping...");
+      return;
+    }
+
     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+    if (!token) {
+      console.log('No token, not reconnecting')
+      cleanupAndRedirect();
+      return
+    }
+
     // สร้าง WebSocket
-    socketRef.current = new WebSocket("ws://192.168.1.3:3000/WebSocket/SDMS")
+    socketRef.current = new WebSocket(`${wsURL}/WebSocket/SDMS`)
 
     socketRef.current.onopen = () => {
       console.log("Connected to server")
-      if (socketRef.current.readyState === WebSocket.OPEN) {
-        const heartbeat = {
-          Protocol: "webAdmin",
-          Packets: { Type: "token", token: `Bearer ${token}` }
-        }
-        socketRef.current.send(JSON.stringify(heartbeat))
-        console.log("Sent heartbeat")
-      }
+      socketRef.current.send(JSON.stringify({
+        Protocol: "webAdmin",
+        Packets: { Type: "token", token: `Bearer ${token}` }
+      }));
     }
 
     socketRef.current.onmessage = (event) => {
@@ -79,7 +129,7 @@ const DefaultLayout = () => {
                 JobFueling: PumpsValue.JobFueling || {},
               })
 
-              if (PumpsValue.JobFueling?.id && PumpsValue.JobFueling?.StatusConfirm === 'WC') {
+              if (PumpsValue.JobFueling?.id && PumpsValue.JobFueling?.JobStatus === 'WC') {
                 const matchingTank = BranchValue.Tank && typeof BranchValue.Tank === 'object'
                   ? Object.values(BranchValue.Tank).find(t => t.Code === PumpsValue.Tank_Code)
                   : null;
@@ -216,9 +266,9 @@ const DefaultLayout = () => {
           });
 
         });
-        console.log("Nozzles: ", Nozzles);
-        console.log("Tank: ", Tank);
-        console.log("Alerts: ", Alerts);
+        // console.log("Nozzles: ", Nozzles);
+        // console.log("Tank: ", Tank);
+        // console.log("Alerts: ", Alerts);
 
         dispatch({ type: 'set', Nozzles: Nozzles })
         dispatch({ type: 'set', Tank: Tank })
@@ -227,29 +277,63 @@ const DefaultLayout = () => {
     }
 
     socketRef.current.onclose = (event) => {
-      console.log(`Disconnected from the server: code=${event.code}, reason=${event.reason}`);
-      if (heartbeatRef.current) clearInterval(heartbeatRef.current)
-    }
+      console.log(`WebSocket closed: code=${event.code}, reason=${event.reason}`);
+
+      const reason = event.reason?.toLowerCase() || "";
+
+      if (
+        reason.includes("unauthorized") ||
+        reason.includes("invalid authorization") ||
+        event.code === 1008 ||
+        event.code === 401
+      ) {
+        console.warn("⚠️ Authentication error detected — redirecting to login...");
+        cleanupAndRedirect();
+      } else {
+        console.log("ℹ️ WebSocket closed normally or lost connection (code:", event.code, ") — reconnecting...");
+        reconnectTimeoutRef.current = setTimeout(() => {
+          ClientWebSocket();
+        }, 3000);
+      }
+    };
 
     socketRef.current.onerror = (err) => {
       console.error(err)
       if (heartbeatRef.current) clearInterval(heartbeatRef.current)
+      if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current)
+      socketRef.current.close() // trigger onclose
     }
 
     return () => {
-      // Cleanup ตอน unmount
-      if (heartbeatRef.current) clearInterval(heartbeatRef.current)
-      if (socketRef.current) socketRef.current.close()
+      cleanupAndRedirect();
     }
+  }
+
+  // 🔹 ฟังก์ชันจัดการ logout และ cleanup
+  function cleanupAndRedirect() {
+    if (heartbeatRef.current) clearInterval(heartbeatRef.current);
+    if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
+    // if (socketRef.current) socketRef.current.close();
+    if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
+      socketRef.current.close(1000, "Page changed / user navigate"); // ✅ ปิดด้วย code=1000 (normal)
+    }
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('token');
+    localStorage.removeItem('username');
+    setTimeout(() => navigate("/login", { replace: true }), 300);
   }
 
   useEffect(() => {
     ClientWebSocket()
+
+    // return () => {
+    //   cleanupAndRedirect();
+    // }
   }, [])
 
   return (
-    <BranchProvider>
-      <>
+    <LoadingProvider>
+      <BranchProvider>
         <AppSidebar />
         <div className="wrapper d-flex flex-column min-vh-100">
           <AppHeader />
@@ -259,8 +343,8 @@ const DefaultLayout = () => {
           <AppFooter />
         </div>
         {/* <AppAside /> */}
-      </>
-    </BranchProvider>
+      </BranchProvider>
+    </LoadingProvider>
   )
 }
 

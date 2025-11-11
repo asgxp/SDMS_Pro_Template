@@ -39,10 +39,12 @@ import {
 } from './header/index'
 
 import { useBranch } from '../contexts/BranchContext'; // <--- นำเข้า useBranch hook
+import { useLoading } from '../contexts/LoadingContext';
+
 
 const AppHeader = () => {
   const headerRef = useRef()
-  const { colorMode, setColorMode } = useColorModes('coreui-pro-react-admin-template-theme-default')
+  const { colorMode, setColorMode } = useColorModes('coreui-pro-react-admin-template-theme')
   const { i18n, t } = useTranslation()
   const dispatch = useDispatch()
   const asideShow = useSelector((state) => state.asideShow)
@@ -50,6 +52,7 @@ const AppHeader = () => {
   // ใช้ useBranch hook เพื่อเข้าถึง selectedBranch และ setSelectedBranch
   const [branchOptions, setBranchOptions] = useState([]);
   const { selectedBranch, setSelectedBranch } = useBranch(); // <--- เพิ่มบรรทัด
+  const { isLoading } = useLoading();
 
   // กำหนด list ของสาขา (อาจจะมาจาก API หรือข้อมูลอื่น)
   // const branchList = [
@@ -106,6 +109,7 @@ const AppHeader = () => {
                 className="me-3" // ใช้ Bootstrap spacing utility
                 aria-label={t('Select Branch')}
                 style={{ width: '215px', marginLeft: '10px' }} // ปรับขนาดตามต้องการ
+                disabled={isLoading}
               >
                 <option value="" disabled={true}>Select Branch</option>
                 {branchOptions.map((branch) => (
@@ -119,7 +123,7 @@ const AppHeader = () => {
 
           <CHeaderNav className="NavTheme d-flex justify-content-end">
             <AppHeaderDropdownNotif />
-            <CDropdown variant="nav-item" placement="bottom-end">
+            {/* <CDropdown variant="nav-item" placement="bottom-end">
               <CDropdownToggle caret={false}>
                 <CIcon icon={cilLanguage} size="lg" />
               </CDropdownToggle>
@@ -157,7 +161,7 @@ const AppHeader = () => {
                   <CIcon className="me-2" icon={cifPl} size="lg" /> Polski
                 </CDropdownItem>
               </CDropdownMenu>
-            </CDropdown>
+            </CDropdown> */}
             <CDropdown variant="nav-item" placement="bottom-end">
               <CDropdownToggle caret={false}>
                 {colorMode === 'dark' ? (
@@ -174,7 +178,10 @@ const AppHeader = () => {
                   className="d-flex align-items-center"
                   as="button"
                   type="button"
-                  onClick={() => setColorMode('light')}
+                  onClick={() => {
+                    setColorMode('light')
+                    window.location.reload()
+                  }}
                 >
                   <CIcon className="me-2" icon={cilSun} size="lg" /> {t('light')}
                 </CDropdownItem>
@@ -183,7 +190,10 @@ const AppHeader = () => {
                   className="d-flex align-items-center"
                   as="button"
                   type="button"
-                  onClick={() => setColorMode('dark')}
+                  onClick={() => {
+                    setColorMode('dark')
+                    window.location.reload()
+                  }}
                 >
                   <CIcon className="me-2" icon={cilMoon} size="lg" /> {t('dark')}
                 </CDropdownItem>
@@ -192,7 +202,10 @@ const AppHeader = () => {
                   className="d-flex align-items-center"
                   as="button"
                   type="button"
-                  onClick={() => setColorMode('auto')}
+                  onClick={() => {
+                    setColorMode('auto')
+                    window.location.reload()
+                  }}
                 >
                   <CIcon className="me-2" icon={cilContrast} size="lg" /> Auto
                 </CDropdownItem>

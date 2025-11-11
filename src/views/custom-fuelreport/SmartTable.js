@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea, CDateRangePicker, CTimePicker 
+  CFormTextarea, CDateRangePicker, CTimePicker
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
@@ -18,7 +18,7 @@ import { format } from 'date-fns';
 const SmartTable = () => {
   const todayNow = new Date();
   const todayMidnight = new Date();
-  todayMidnight.setHours(0,0,0,0)
+  todayMidnight.setHours(0, 0, 0, 0)
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [loadCode, setLoadCode] = useState('');
@@ -58,7 +58,7 @@ const SmartTable = () => {
     const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet(document.querySelector('strong').innerText.trim());
-  
+
     // แถวว่างบนสุด
     worksheet.addRow([
       `Start: ${exportStart ? format(new Date(exportStart), 'yyyy/MM/dd HH:mm:ss') : ''}`,
@@ -71,23 +71,23 @@ const SmartTable = () => {
       key: col.key,
       width: col.width
     }));
-  
+
     const start = exportStart ? new Date(exportStart) : null;
     const end = exportEnd ? new Date(exportEnd) : null;
-  
+
     // ฟิลเตอร์ข้อมูลตามช่วงเวลา ถ้าไม่ได้เลือกให้ดึงทั้งหมด
     const filteredUsers = usersData.filter(user => {
       if (!start || !end) return true;
-  
+
       const startTime = new Date(user.START);
       const endTime = new Date(user.END);
-  
+
       return (
         (startTime >= start && startTime <= end) ||
         (endTime >= start && endTime <= end)
       );
     });
-  
+
     [...filteredUsers].forEach(user => {
       const start = Number(user.VOL_START) || 0;
       const end = Number(user.VOL_END) || 0;
@@ -110,10 +110,10 @@ const SmartTable = () => {
 
       const diffCell = row.getCell(11);
       diffCell.font = {
-        color: { argb: diff >= 0 ? '008000' : 'FF0000'}
+        color: { argb: diff >= 0 ? '008000' : 'FF0000' }
       }
     });
-  
+
     worksheet.getRow(2).eachCell((cell) => {
       cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF225EC4' } };
@@ -125,7 +125,7 @@ const SmartTable = () => {
         right: { style: 'thin' },
       };
     });
-  
+
     worksheet.eachRow((row, rowNumber) => {
       if (rowNumber <= 2) return;
       row.eachCell((cell) => {
@@ -138,7 +138,7 @@ const SmartTable = () => {
         cell.alignment = { vertical: 'middle', horizontal: 'left' };
       });
     });
-  
+
     const buffer = await workbook.xlsx.writeBuffer();
     saveAs(new Blob([buffer]), fileName);
   };
@@ -152,7 +152,7 @@ const SmartTable = () => {
     if (volStart && volEnd && !isNaN(volStart) && !isNaN(volEnd)) {
       const calculatedActualVol = parseFloat(volEnd) - parseFloat(volStart);
       setActualVol(calculatedActualVol.toFixed(2)); // คำนวณ actual_vol และปรับเป็นทศนิยม 2 ตำแหน่ง
-  
+
       if (volume && !isNaN(volume)) {
         const calculatedDiff = parseFloat(volume) - calculatedActualVol;
         setDiff(calculatedDiff.toFixed(2)); // คำนวณ diff แล้วอัปเดตค่า
@@ -163,34 +163,34 @@ const SmartTable = () => {
       setActualVol('');
       setDiff('');
     }
-  }, [volStart, volEnd, volume]); 
+  }, [volStart, volEnd, volume]);
   const getNextCode = () => {
     // หาค่า CODE ล่าสุดที่เป็นตัวเลข
     const lastCode = users
       .map(user => parseInt(user.CODE, 10))
       .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
       .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
-  
+
     return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
   };
 
-const handleGenerate = () => {
-  if (!exportStart || !exportEnd) return;
+  const handleGenerate = () => {
+    if (!exportStart || !exportEnd) return;
 
-  const start = new Date(exportStart);
-  const end = new Date(exportEnd);
+    const start = new Date(exportStart);
+    const end = new Date(exportEnd);
 
-  const filteredUsers = usersData.filter(user => {
-    const startTime = new Date(user.START);
-    const endTime = new Date(user.END);
-    return (
-      (startTime >= start && startTime <= end) ||
-      (endTime >= start && endTime <= end)
-    );
-  });
+    const filteredUsers = usersData.filter(user => {
+      const startTime = new Date(user.START);
+      const endTime = new Date(user.END);
+      return (
+        (startTime >= start && startTime <= end) ||
+        (endTime >= start && endTime <= end)
+      );
+    });
 
-  setUsers(filteredUsers);
-};
+    setUsers(filteredUsers);
+  };
   return (
     <CRow>
       <CCol xs={12}>
@@ -201,9 +201,9 @@ const handleGenerate = () => {
           </CCardHeader>
 
           <CCardBody>
-          <div style={{ display: 'flex', alignItems: 'center' , marginBottom: '27px' , marginTop: '10px'}}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>DATE RANGE :</CFormLabel>
-              <CDateRangePicker 
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '27px', marginTop: '10px' }}>
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DATE RANGE :</CFormLabel>
+              <CDateRangePicker
                 startDate={exportStart}
                 endDate={exportEnd}
                 onStartDateChange={(date) => setExportStart(date)}
@@ -215,13 +215,13 @@ const handleGenerate = () => {
                 locale="th-TH"
               />
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' ,marginLeft: '30px' }}>
-                <CButton style={{ width: "110px" , backgroundColor: '#6e6e6e' , color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint}  style={{ marginRight: '8px' ,fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
-                <CButton onClick={handleGenerate} style={{ backgroundColor: '#5856D6', width: '120px', marginLeft: '10px' }}>
-                  <span style={{ color: '#FF7F00' }}>✚</span>
-                  <span className="always-white-text">Generate</span>
-                </CButton>
-              </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginLeft: '30px' }}>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton onClick={handleGenerate} style={{ backgroundColor: '#5856D6', width: '120px', marginLeft: '10px' }}>
+                <span style={{ color: '#FF7F00' }}>✚</span>
+                <span className="always-white-text">Generate</span>
+              </CButton>
+            </div>
 
             <SmartTableSelectableExample
               usersData={users}

@@ -4,6 +4,7 @@ import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import Swal from 'sweetalert2';
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -63,11 +64,18 @@ const SmartTableSelectableExample = ({
         });
 
         closeDeleteModal();
-
+        Swal.fire({
+          icon: "success",
+          title: "Data deleted successfully",
+          showConfirmButton: false,
+          timer: 1800
+        });
       } catch (error) {
         console.log("userToDelete", userToDelete);
         console.error("Error deleting fuelgradetype:", error);
-        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+        alert(error?.response?.data?.Error?.message ||
+          error?.message ||
+          "An unexpected error occurred");
       }
     }
   };
@@ -121,6 +129,12 @@ const SmartTableSelectableExample = ({
 
       setUsersData(updatedUsers);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error updating fuelgradetype:", error);
       alert("An error occurred while updating the information");
@@ -229,9 +243,9 @@ const SmartTableSelectableExample = ({
               <CFormSelect value={flamability} onChange={(e) => setFlamability(e.target.value)} style={{ width: '200px' }}>
                 <option value="" disabled>Flamability</option>
                 <option value="-">-</option>
-                <option value="ไวไฟน้อย">ไวไฟน้อย</option>
-                <option value="ไวไฟปานกลาง">ไวไฟปานกลาง</option>
-                <option value="ไวไฟสูง">ไวไฟสูง</option>
+                <option value="Low Fire Risk">Low Fire Risk</option>
+                <option value="Moderate Fire Risk">Moderate Fire Risk</option>
+                <option value="High Fire Risk">High Fire Risk</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>

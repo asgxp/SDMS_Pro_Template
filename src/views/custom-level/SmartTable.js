@@ -10,6 +10,7 @@ import { cilX, cilCheckAlt, cilLowVision } from '@coreui/icons'
 import SmartTableSelectableExample from './SmartTableSelectableExample'
 //import usersData from './_data' // ใช้ data.js ใหม่ที่ใช้ permission string
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import Swal from 'sweetalert2'
 
 const moduleNames = [
   'Setting_System',
@@ -246,9 +247,18 @@ const SmartTable = () => {
       )
 
       closeModal()
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (err) {
       console.error(err)
-      alert(err.response?.data?.Error?.message || 'Failed to save data')
+      // alert(err.response?.data?.Error?.message || 'Failed to save data')
+      alert(err?.response?.data?.Error?.message ||
+        err?.message ||
+        "An unexpected error occurred");
     }
   }
   const deleteUser = (id) => {
@@ -265,14 +275,14 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
               <CButton onClick={() => {
                 if (user?.LEVEL?.MA_LEVEL?.includes('W')) {
                   openAddModal();
                 } else {
                   alert('You do not have permission to add information.');
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Role</span>
               </CButton>
             </div>
             <SmartTableSelectableExample

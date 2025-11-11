@@ -81,16 +81,17 @@ const SmartTable = () => {
           FuelGradeType_Code: item.FuelGradeType_Code || '',
           FuelGradeType_Name: item.FuelGradeType_Name || '',
           Price: item.Price || '',
-          Create_Time: item.Create_Time ? new Date(item.Create_Time).toLocaleDateString('en-GB', {
-            timeZone: 'UTC',
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false
-          }) : '',
+          Create_Time: item.Create_Time ? item.Create_Time.split('.')[0] : '',
+          // Create_Time: item.Create_Time ? new Date(item.Create_Time).toLocaleDateString('en-GB', {
+          //   timeZone: 'UTC',
+          //   day: '2-digit',
+          //   month: '2-digit',
+          //   year: 'numeric',
+          //   hour: '2-digit',
+          //   minute: '2-digit',
+          //   second: '2-digit',
+          //   hour12: false
+          // }) : '',
           EDIT: '',
         }));
 

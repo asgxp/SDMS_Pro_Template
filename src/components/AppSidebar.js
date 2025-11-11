@@ -30,9 +30,9 @@ const AppSidebar = () => {
         dispatch({ type: 'set', sidebarShow: visible })
       }}
     >
-      <CSidebarHeader style={{ marginLeft: '1rem' ,paddingBottom:'0'}}>
+      <CSidebarHeader style={{ marginLeft: '1rem', paddingBottom: '0' }}>
         <CSidebarBrand href="https://asgexperience.co.th/" target="_blank" rel="noopener noreferrer">
-          <img className="sidebar-brand-full " src={RedLogo} alt="Logo"  height={70} />
+          <img className="sidebar-brand-full " src={RedLogo} alt="Logo" height={70} />
         </CSidebarBrand>
         <CCloseButton
           className="d-lg-none"

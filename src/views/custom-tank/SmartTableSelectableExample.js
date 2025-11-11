@@ -5,6 +5,7 @@ import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2';
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -161,11 +162,18 @@ const SmartTableSelectableExample = ({
         });
         console.log("DELETE response:", response.data);
         closeDeleteModal();
-
+        Swal.fire({
+          icon: "success",
+          title: "Data deleteed successfully",
+          showConfirmButton: false,
+          timer: 1800
+        });
       } catch (error) {
         console.log("userToDelete", userToDelete);
         console.error("Error deleting tank:", error);
-        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
+        alert(error?.response?.data?.Error?.message ||
+          error?.message ||
+          "An unexpected error occurred");
       }
     }
   };
@@ -331,6 +339,12 @@ const SmartTableSelectableExample = ({
 
       setUsersData(updatedUsers);
       closeEditModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data updated successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
     } catch (error) {
       console.error("Error updating tank:", error);
       alert("An error occurred while updating the information");
@@ -399,12 +413,12 @@ const SmartTableSelectableExample = ({
           { key: 'CTL_Name', label: 'CTL_NAME', _style: { width: '125px' } },
           { key: 'Name', label: 'NAME', _style: { width: '175px' } },
           { key: 'FuelGrade_Name', label: 'FUEL NAME', _style: { width: '175px' } },
-          { key: 'Branch_Name', label: 'BRANCH', _style: { width: '150px' } },
+          { key: 'Branch_Name', label: 'BRANCH', _style: { width: '170px' } },
           { key: 'ProbeId', label: 'PROBE_ID', _style: { width: '120px' } },
           { key: 'Capacity', label: 'CAPACITY(L)', _style: { width: '140px' } },
           { key: 'TankRealCapacity', label: 'CALC CAPACITY(L)', _style: { width: '140px' } },
           { key: 'CompOil', label: 'COMP OIL(MM)', _style: { width: '110px' } },
-          { key: 'CompWate', label: 'COMP WATER(MM)', _style: { width: '132px' } },
+          { key: 'CompWate', label: 'COMP WATER(MM)', _style: { width: '135px' } },
           { key: 'EDIT', label: 'EDIT', _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}

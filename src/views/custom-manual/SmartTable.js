@@ -3,7 +3,7 @@ import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea, CDatePicker
+  CFormTextarea, CDatePicker, CMultiSelect
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
@@ -14,6 +14,7 @@ import { format, parse, isValid } from 'date-fns'
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import { useSelector, useDispatch } from 'react-redux'
+import Swal from 'sweetalert2';
 
 
 
@@ -137,6 +138,7 @@ const SmartTable = () => {
           label: truck.Name,
           value: truck.Code,
           type_name: truck.TruckType_Name,
+          last_miles: truck.Miles
         }));
 
         setTruckOptions(options);
@@ -307,7 +309,7 @@ const SmartTable = () => {
         const config = {
           method: 'get',
           maxBodyLength: Infinity,
-          url: `/api/JobFueling/page?StatusConfirm=M&page=${page}&limit=1000`,
+          url: `/api/JobFueling/page?JobStatus=M&page=${page}&limit=1000`,
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
@@ -450,6 +452,7 @@ const SmartTable = () => {
   */
 
   const addOrUpdateData = async () => {
+    //console.log("selectedDate type:", typeof new Date(selectedDate), new Date(selectedDate).toISOString())
     if (!selectedBranch) {
       alert('Please select a branch.');
       return;
@@ -474,8 +477,12 @@ const SmartTable = () => {
       alert('Please enter the price.');
       return;
     }
-    if (miles != '' && isNaN(miles)) {
-      alert('Please enter Price as a number.');
+    if (isNaN(miles) && miles != '') {
+      alert('Please enter Mileage as a number.');
+      return;
+    }
+    if (Number(miles) < selectedTruck?.last_miles && miles != '') {
+      alert('Mileage entered must be greater than the last mileage.');
       return;
     }
     if (price != '' && isNaN(price)) {
@@ -514,147 +521,157 @@ const SmartTable = () => {
       return `${year}-${month}-${day} ${hour}:${min}:${sec}`;
     };
 
+    try {
+      const config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: '/api/JobFueling/Manual',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
+        },
+        data: {
+          id: manualId,
+          Branch_Code: selectedBranch,
+          Emp_Code: selectedEmployee?.value,
+          Truck_Code: selectedTruck?.value,
+          Route_Code: selectedRoute?.value,
+          //WorkDate: selectedDate,
+          Dep_Code: selectedEmployee?.department_code,
+          //FuelTimeFrom: dateStart,
+          //FuelTimeTo: dateEnd,
+          RefuelTime: new Date(selectedDate).toISOString(),
+          //StatusNew_Time: new Date(selectedDate).toISOString(),
+          OperationMode: mode,
+          Dose: parseInt(dose) || 0,
+          MilesBefore: miles,
+          Price: price,
+          Description: description,
+          CTL_Code: selectedNozzle?.CTL_Code,
+          Tank_Code: selectedNozzle?.Tank_Code,
+          Dispenser_Code: selectedNozzle?.Dispenser_Code,
+          Nozzle_Code: selectedNozzle?.Nozzle_Code,
+        },
+        withCredentials: true
+      };
 
-    const config = {
-      method: 'post',
-      maxBodyLength: Infinity,
-      url: '/api/JobFueling/Manual',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
-      },
-      data: {
-        id: manualId,
-        Branch_Code: selectedBranch,
-        Emp_Code: selectedEmployee?.value,
-        Truck_Code: selectedTruck?.value,
-        Route_Code: selectedRoute?.value,
-        //WorkDate: selectedDate,
-        Dep_Code: selectedEmployee?.department_code,
-        //FuelTimeFrom: dateStart,
-        //FuelTimeTo: dateEnd,
-        RefuelTime: formatDateForApi(selectedDate),
-        StatusNew_Time: formatDateForApi(selectedDate),
-        OperationMode: mode,
-        Dose: dose,
-        MilesBefore: miles,
-        Price: price,
-        Description: description,
-        CTL_Code: selectedNozzle?.CTL_Code,
-        Tank_Code: selectedNozzle?.Tank_Code,
-        Dispenser_Code: selectedNozzle?.Dispenser_Code,
-        Nozzle_Code: selectedNozzle?.Nozzle_Code,
-      },
-      withCredentials: true
-    };
+      const response = await axiosInstance.request(config);
+      const apiData = response.data?.data || {};
 
-    const response = await axiosInstance.request(config);
-    const apiData = response.data?.data || {};
+      console.log("addOrUpdateData:", apiData);
+      //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
+      const formatDateTime = (date) => {
+        if (!date) return ''; // ตรวจสอบว่า date เป็นค่าที่ถูกต้องหรือไม่
 
-    console.log("addOrUpdateData:", apiData);
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-    const formatDateTime = (date) => {
-      if (!date) return ''; // ตรวจสอบว่า date เป็นค่าที่ถูกต้องหรือไม่
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0'); // เดือนเริ่มต้นที่ 0
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
 
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0'); // เดือนเริ่มต้นที่ 0
-      const day = String(date.getDate()).padStart(2, '0');
-      const hours = String(date.getHours()).padStart(2, '0');
-      const minutes = String(date.getMinutes()).padStart(2, '0');
-      const seconds = String(date.getSeconds()).padStart(2, '0');
+        return `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
+      };
+      const formatDate = (date) => {
+        if (!date) return ''; // ตรวจสอบว่า date เป็นค่าที่ถูกต้องหรือไม่
 
-      return `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
-    };
-    const formatDate = (date) => {
-      if (!date) return ''; // ตรวจสอบว่า date เป็นค่าที่ถูกต้องหรือไม่
-
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0'); // เดือนเริ่มต้นที่ 0
-      const day = String(date.getDate()).padStart(2, '0');
-
-
-      return `${year}/${month}/${day}`;
-    };
-    // const newUser = {
-    //   id: apiData.id,
-    //   Branch_Code: apiData.Branch_Code,
-    //   Branch_Name: branchOptions.find(b => b.value === apiData.Branch_Code)?.label || '',
-    //   Emp_Code: apiData.Emp_Code,
-    //   Emp_Name: employeeOptions.find(emp => emp.value === apiData.Emp_Code)?.label || '',
-    //   Truck_Code: apiData.Truck_Code,
-    //   Truck_Name: truckOptions.find(truck => truck.value === apiData.Truck_Code)?.label || '',
-    //   TruckType_Name: apiData.TruckType || selectedTruck?.type_name || '',
-    //   Route_Code: apiData.Route_Code,
-    //   Route_Name: routeOptions.find(route => route.value === apiData.Route_Code)?.label || '',
-    //   RefuelTime: apiData.RefuelTime
-    //     ? format(parse(apiData.RefuelTime, 'yyyy-MM-dd HH:mm:ss', new Date()), 'yyyy/MM/dd HH:mm')
-    //     : '',
-    //   Dep_Code: apiData.Dep_Code,
-    //   Dep_Name: selectedEmployee?.department_name || '',
-    //   OperationMode: apiData.OperationMode,
-    //   Price: apiData.Price,
-    //   Dose: apiData.Dose,
-    //   MilesBefore: apiData.MilesBefore,
-    //   Description: apiData.Description,
-    //   Nozzle_Code: apiData.Nozzle_Code,
-    //   CTL_Code: apiData.CTL_Code,
-    //   Tank_Code: apiData.Tank_Code,
-    //   Dispenser_Code: apiData.Dispenser_Code,
-    //   Nozzle_Label: selectedNozzle?.label || '',
-    // };
-
-    // setUsers(prevUsers => {
-    //   if (isEditing) {
-
-    //     return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
-    //   }
-    //   return [...prevUsers, newUser];
-    // });
-
-    const newUserRaw = {
-      id: apiData.id,
-      Branch_Code: apiData.Branch_Code,
-      Branch_Name: branchOptions.find(b => b.value === apiData.Branch_Code)?.label || '',
-      Emp_Code: apiData.Emp_Code,
-      Emp_Name: employeeOptions.find(emp => emp.value === apiData.Emp_Code)?.label || '',
-      Truck_Code: apiData.Truck_Code,
-      Truck_Name: truckOptions.find(truck => truck.value === apiData.Truck_Code)?.label || '',
-      TruckType_Name: apiData.TruckType || selectedTruck?.type_name || '',
-      Route_Code: apiData.Route_Code || apiData.Detail?.[0]?.Route_Code || '',
-      Route_Name: apiData.Route_Name || apiData.Detail?.[0]?.Route_Name || '',
-      RefuelTime: apiData.RefuelTime,
-      StatusNew_Time: apiData.StatusNew_Time,
-      Dep_Code: apiData.Dep_Code,
-      Dep_Name: selectedEmployee?.department_name || '',
-      OperationMode: apiData.OperationMode,
-      Price: apiData.Price,
-      Dose: apiData.Dose,
-      MilesBefore: apiData.MilesBefore,
-      Description: apiData.Description,
-      Nozzle_Code: apiData.Nozzle_Code,
-      CTL_Code: apiData.CTL_Code,
-      Tank_Code: apiData.Tank_Code,
-      Dispenser_Code: apiData.Dispenser_Code,
-      Nozzle_Label: selectedNozzle?.label || '',
-    };
-
-    // map ข้อมูลก่อนใส่ state
-    const newUser = mapUserData(newUserRaw);
-
-    setUsers(prevUsers => {
-      if (isEditing) {
-        return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
-      }
-      return [...prevUsers, newUser];
-    });
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0'); // เดือนเริ่มต้นที่ 0
+        const day = String(date.getDate()).padStart(2, '0');
 
 
-    closeModal();
+        return `${year}/${month}/${day}`;
+      };
+      // const newUser = {
+      //   id: apiData.id,
+      //   Branch_Code: apiData.Branch_Code,
+      //   Branch_Name: branchOptions.find(b => b.value === apiData.Branch_Code)?.label || '',
+      //   Emp_Code: apiData.Emp_Code,
+      //   Emp_Name: employeeOptions.find(emp => emp.value === apiData.Emp_Code)?.label || '',
+      //   Truck_Code: apiData.Truck_Code,
+      //   Truck_Name: truckOptions.find(truck => truck.value === apiData.Truck_Code)?.label || '',
+      //   TruckType_Name: apiData.TruckType || selectedTruck?.type_name || '',
+      //   Route_Code: apiData.Route_Code,
+      //   Route_Name: routeOptions.find(route => route.value === apiData.Route_Code)?.label || '',
+      //   RefuelTime: apiData.RefuelTime
+      //     ? format(parse(apiData.RefuelTime, 'yyyy-MM-dd HH:mm:ss', new Date()), 'yyyy/MM/dd HH:mm')
+      //     : '',
+      //   Dep_Code: apiData.Dep_Code,
+      //   Dep_Name: selectedEmployee?.department_name || '',
+      //   OperationMode: apiData.OperationMode,
+      //   Price: apiData.Price,
+      //   Dose: apiData.Dose,
+      //   MilesBefore: apiData.MilesBefore,
+      //   Description: apiData.Description,
+      //   Nozzle_Code: apiData.Nozzle_Code,
+      //   CTL_Code: apiData.CTL_Code,
+      //   Tank_Code: apiData.Tank_Code,
+      //   Dispenser_Code: apiData.Dispenser_Code,
+      //   Nozzle_Label: selectedNozzle?.label || '',
+      // };
+
+      // setUsers(prevUsers => {
+      //   if (isEditing) {
+
+      //     return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+      //   }
+      //   return [...prevUsers, newUser];
+      // });
+
+      const newUserRaw = {
+        id: apiData.id,
+        Branch_Code: apiData.Branch_Code,
+        Branch_Name: branchOptions.find(b => b.value === apiData.Branch_Code)?.label || '',
+        Emp_Code: apiData.Emp_Code,
+        Emp_Name: employeeOptions.find(emp => emp.value === apiData.Emp_Code)?.label || '',
+        Truck_Code: apiData.Truck_Code,
+        Truck_Name: truckOptions.find(truck => truck.value === apiData.Truck_Code)?.label || '',
+        TruckType_Name: apiData.TruckType || selectedTruck?.type_name || '',
+        Route_Code: apiData.Route_Code || apiData.Detail?.[0]?.Route_Code || '',
+        Route_Name: apiData.Route_Name || apiData.Detail?.[0]?.Route_Name || '',
+        RefuelTime: apiData.RefuelTime,
+        StatusNew_Time: apiData.StatusNew_Time,
+        Dep_Code: apiData.Dep_Code,
+        Dep_Name: selectedEmployee?.department_name || '',
+        OperationMode: apiData.OperationMode,
+        Price: apiData.Price,
+        Dose: apiData.Dose,
+        MilesBefore: apiData.MilesBefore,
+        Description: apiData.Description,
+        Nozzle_Code: apiData.Nozzle_Code,
+        CTL_Code: apiData.CTL_Code,
+        Tank_Code: apiData.Tank_Code,
+        Dispenser_Code: apiData.Dispenser_Code,
+        Nozzle_Label: selectedNozzle?.label || '',
+      };
+
+      // map ข้อมูลก่อนใส่ state
+      const newUser = mapUserData(newUserRaw);
+
+      setUsers(prevUsers => {
+        if (isEditing) {
+          return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
+        }
+        return [...prevUsers, newUser];
+      });
 
 
-  };
+      closeModal();
+      Swal.fire({
+        icon: "success",
+        title: "Data added successfully",
+        showConfirmButton: false,
+        timer: 1800
+      });
+
+    } catch (error) {
+      console.error('API add/update error:', error);
+      alert(error?.response?.data?.Error?.message ||
+        error?.message ||
+        "An unexpected error occurred");
+    }
+  }
   const openAddModal = () => {
-    setMiles(0);
     setPrice(1);
     setVisible(true);
   }
@@ -731,14 +748,14 @@ const SmartTable = () => {
           </CCardHeader>
 
           <CCardBody>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPT_JobFueling_Manual?.includes('W')) {
                   openAddModal();
                 } else {
                   alert('You do not have permission to add information.');
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span>
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Manual</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -899,7 +916,7 @@ const SmartTable = () => {
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>EMPLOYEE :</CFormLabel>
-              <CFormSelect value={selectedEmployee?.value || ''} onChange={(e) => {
+              {/* <CFormSelect value={selectedEmployee?.value || ''} onChange={(e) => {
                 const selected = employeeOptions.find(emp => emp.value === e.target.value);
                 setSelectedEmployee(selected);
 
@@ -915,21 +932,55 @@ const SmartTable = () => {
                     {emp.label}
                   </option>
                 ))}
-              </CFormSelect>
+              </CFormSelect> */}
+              <div style={{ width: "200px" }}>
+                <CMultiSelect
+                  options={employeeOptions}
+                  value={selectedEmployee ? [selectedEmployee] : []}
+                  onChange={(selectedOptions) => {
+                    const selected = selectedOptions[0] || null
+                    setSelectedEmployee(selected)
+
+                    if (selected?.truck_code) {
+                      const matchedTruck = truckOptions.find(truck => truck.value === selected.truck_code)
+                      setSelectedTruck(matchedTruck || null)
+
+                    }
+                  }}
+                  multiple={false} className="employee-select"
+                  optionsStyle="text"
+                  optionsMaxHeight={200}
+                  selectionType="text"
+                  search={true}
+                  style={{ color: 'black' }} />
+              </div>
               <CFormLabel style={{ width: '133px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
               <CFormInput value={selectedEmployee?.department_name || ''} style={{ width: '200px' }} disabled={true} placeholder="Department name" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TRUCK :</CFormLabel>
-              <CFormSelect value={selectedTruck?.value || ''} onChange={(e) => { const selected = truckOptions.find(truck => truck.value === e.target.value); setSelectedTruck(selected) }} style={{ width: '235px', marginRight: '-20px' }}>
-                <option value="" disabled={true}>Select Truck</option>
-                {truckOptions.map((truck) => (
-                  <option key={truck.value} value={truck.value}>
-                    {truck.label}
-                  </option>
-                ))}
-              </CFormSelect>
+              <div style={{ width: "200px" }}>
+                <CMultiSelect
+                  // options={truckOptions}
+                  options={
+                    truckOptions.map(option => {
+                      return ({
+                        ...option,
+                        selected: (option.value && option.value === selectedTruck?.value || ""),
+                      })
+                    })
+                  }
+                  // value={selectedTruck ? [selectedTruck] : []}
+                  onChange={(selectedOptions) => setSelectedTruck(selectedOptions[0] || null)}
+                  multiple={false}
+                  className="truck-select"
+                  optionsStyle="text"
+                  optionsMaxHeight={200}
+                  selectionType="text"
+                  search={true}
+                  style={{ color: 'black' }} />
+              </div>
               <CFormLabel style={{ width: '92px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TYPE :</CFormLabel>
               <CFormInput value={selectedTruck?.type_name || ''} style={{ width: '262px' }} disabled placeholder="Truck type" />
             </div>
@@ -937,7 +988,13 @@ const SmartTable = () => {
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>MILEAGE :</CFormLabel>
-              <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '190px' }} placeholder="Enter vehicle mileage" />
+              <div style={{ display: 'flex', flexDirection: 'column', marginTop: '18px' }}>
+                <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '190px' }} placeholder="Enter vehicle mileage" />
+                <span style={{ fontSize: '12px', color: 'gray', marginTop: '4px' }}>
+                  Last mileage: {selectedTruck?.last_miles ?? 0} km
+                </span>
+              </div>
+              {/* <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '190px' }} placeholder="Enter vehicle mileage" /> */}
               <CFormLabel style={{ width: '30px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>KM</CFormLabel>
               <CFormLabel style={{ width: '90px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ROUTE :</CFormLabel>
               <CFormSelect value={selectedRoute?.value || ''} onChange={(e) => { const selected = routeOptions.find(r => r.value === e.target.value); setSelectedRoute(selected) }} style={{ width: '250px' }}>
