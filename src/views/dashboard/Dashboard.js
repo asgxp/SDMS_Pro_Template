@@ -1742,7 +1742,7 @@ const Dashboard = () => {
                     <CCol xs={6}>
                       <div className="border-start border-start-4 border-start-primary py-1 px-3 mb-3">
                         <div className="text-body-secondary text-truncate small">
-                          {t('Number of Nozzles:')}
+                          {t('Number of Nozzles')}
                         </div>
                         <div className="fs-5 fw-semibold">{numberOfNozzle}</div>
                       </div>
