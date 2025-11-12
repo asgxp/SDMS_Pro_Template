@@ -1,18 +1,24 @@
 import React from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import RedLogo from '../assets/images/RedSDMS.png'
+import CIcon from '@coreui/icons-react'
 
 import {
   CCloseButton,
   CSidebar,
   CSidebarBrand,
   CSidebarHeader,
+  CSidebarFooter,
+  CSidebarToggler,
 } from '@coreui/react-pro'
+
+import { CNavItem } from '@coreui/react-pro'
 
 import { AppSidebarNav } from './AppSidebarNav'
 
 // sidebar nav config
 import navigation from '../_nav'
+import { cilExternalLink, cilLibrary } from '@coreui/icons'
 
 const AppSidebar = () => {
   const dispatch = useDispatch()
@@ -41,6 +47,19 @@ const AppSidebar = () => {
         />
       </CSidebarHeader>
       <AppSidebarNav items={navigation} />
+      <CSidebarFooter className="border-top d-flex flex-column align-items-start py-3">
+        <CNavItem
+          href={`/files/${encodeURIComponent('คู่มือการใช้งาน ASG SDMS.pdf')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-decoration-none d-flex align-items-center"
+          style={{ fontSize: '1.0rem' }}
+        >
+          <CIcon icon={cilExternalLink} className="me-2 ms-3" style={{ width: '1.2rem', height: '1.2rem' }} />
+          User Manual
+        </CNavItem>
+
+      </CSidebarFooter>
     </CSidebar>
   )
 }

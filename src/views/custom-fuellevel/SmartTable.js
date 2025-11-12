@@ -359,6 +359,15 @@ const SmartTable = () => {
         { header: 'WATER HIGH ALARM(L)', key: 'WaterAlarm', width: 25 },
     ]
     const handleExport = async () => {
+        if (!selectedBranch) {
+            alert("Please select a branch before exporting.");
+            return;
+        }
+        // ตรวจสอบ Tank
+        if (!selectedTank) {
+            alert("Please select a tank before exporting.");
+            return;
+        }
         const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
         const workbook = new ExcelJS.Workbook();
         const worksheet = workbook.addWorksheet(document.querySelector('strong').innerText.trim());
@@ -366,7 +375,8 @@ const SmartTable = () => {
         // แถวว่างบนสุด
         worksheet.addRow([
             `BRANCH: ${selectedBranch ? selectedBranch.label : ''}`,
-            `TANK: ${selectedTank ? tankOptions.find(t => t.value === selectedTank)?.label : ''}`,
+            // `TANK: ${selectedTank ? tankOptions.find(t => t.value === selectedTank)?.label : ''}`,
+            `TANK: ${selectedTank ? selectedTank.label : ''}`,
             `Start: ${exportStart ? format(new Date(exportStart), 'yyyy/MM/dd HH:mm:ss') : ''}`,
             `End: ${exportEnd ? format(new Date(exportEnd), 'yyyy/MM/dd HH:mm:ss') : ''}`,
         ]);
@@ -500,8 +510,22 @@ const SmartTable = () => {
     }
 
     const handleGenerateClick = async () => {
-        if (!exportStart || !exportEnd || !selectedBranch || !selectedTank) {
-            setUsers([]);
+        // ตรวจสอบ Branch
+        if (!selectedBranch) {
+            alert("Please select a branch before generating.");
+            return;
+        }
+
+        // ตรวจสอบ Tank
+        if (!selectedTank) {
+            alert("Please select a tank before generating.");
+            return;
+        }
+
+        // ตรวจสอบช่วงเวลา
+        if (!exportStart || !exportEnd) {
+            alert("Please select both start and end dates.");
+            setUsers([]); // เคลียร์ข้อมูลเฉพาะกรณีนี้
             return;
         }
 
@@ -514,27 +538,12 @@ const SmartTable = () => {
 
         // ดึงข้อมูลจาก API
         await handleGenerateData1();
-        // const apiUsers = await handleGenerateData();
-        // console.log("apiUsers:", apiUsers.length);
 
-        // // filter ตาม branch, tank, และช่วงเวลา
-        // const filteredUsers = apiUsers.filter((user) => {
-        //     const userDate = new Date(user.Time); // UTC
-        //     const localUserDate = new Date(userDate.getTime() + userDate.getTimezoneOffset() * 60000);
-
-        //     const isDateInRange = localUserDate >= start && localUserDate <= end;
-        //     const isBranchMatch = user.Branch_Code === selectedBranch?.value;
-        //     const isTankMatch = user.Tank_Code === selectedTank;
-
-        //     return isDateInRange && isBranchMatch && isTankMatch;
-        // });
-        // console.log("filteredUsers:", filteredUsers.length);
-        // setUsers(filteredUsers);
-
+        // ตั้งค่าความละเอียดของกราฟ
         const granularity = getChartGranularity(start, end);
         setChartGranularity(granularity);
-
     };
+
     const IntervalSet = (startDate, endDate) => {
         const diffMs = endDate - startDate;
         if (diffMs <= 1000 * 60 * 60 * 24) {
