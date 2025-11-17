@@ -9,6 +9,7 @@ import { useSelector, useDispatch } from 'react-redux'
 // import CMultiSelect from './MultiSelect';
 import { it } from 'date-fns/locale';
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -16,7 +17,9 @@ const SmartTableSelectableExample = ({
   openQrCodeModal,
   currentPage,
   setCurrentPage,
-  itemsPerPage, }) => {
+  itemsPerPage,
+  setFilteredItemsParent, }) => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -41,6 +44,7 @@ const SmartTableSelectableExample = ({
   const [rate, setRate] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [filteredItems, setFilteredItems] = useState([]);
 
   const formatNumber = (value) => {
     const number = parseFloat(value);
@@ -371,6 +375,10 @@ const SmartTableSelectableExample = ({
           { key: 'EDIT', label: 'EDIT', _style: { width: '150px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
+        onFilteredItemsChange={(items) => {
+          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
+          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+        }}
         columnFilter
         columnSorter
         pagination={{

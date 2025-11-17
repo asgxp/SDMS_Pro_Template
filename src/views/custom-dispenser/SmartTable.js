@@ -16,8 +16,11 @@ import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import Swal from 'sweetalert2'
+import { useTranslation } from 'react-i18next'
+
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [dispCode, setDispCode] = useState('');
@@ -29,6 +32,7 @@ const SmartTable = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+  const [filteredItems, setFilteredItems] = useState([]);
 
   useEffect(() => {
     const fetchControllerOptions = async () => {
@@ -104,17 +108,19 @@ const SmartTable = () => {
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
     const sheetName = document.querySelector('strong').innerText.trim();
+    const dataToExport = filteredItems.length > 0 ? filteredItems : users;
 
     // map users → แปลง Branch code เป็น name
-    const exportData = users.map(user => {
+    const finalExportData = dataToExport.map(user => {
       const CTL_Name = controllerOptions.find(b => b.value === user.CTL_Code)?.label || user.CTL_Code;
       return {
         ...user,
         CTL_Name,
       };
     });
-    exportStyledExcel(exportData, columns, fileName, sheetName);
+    exportStyledExcel(finalExportData, columns, fileName, sheetName);
   }
+
 
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
@@ -263,6 +269,7 @@ const SmartTable = () => {
               setCurrentPage={setCurrentPage}
               itemsPerPage={itemsPerPage}
               key={users.length}
+              setFilteredItemsParent={setFilteredItems}
             />
           </CCardBody>
         </CCard>

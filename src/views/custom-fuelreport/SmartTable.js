@@ -14,8 +14,11 @@ import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next'
+
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const todayNow = new Date();
   const todayMidnight = new Date();
   todayMidnight.setHours(0, 0, 0, 0)

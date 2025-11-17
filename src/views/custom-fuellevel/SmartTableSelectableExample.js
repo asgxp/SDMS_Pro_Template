@@ -4,8 +4,11 @@ import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import { useTranslation } from 'react-i18next'
 
-const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+const SmartTableSelectableExample = ({ usersData, setUsersData, setFilteredItemsParent, }) => {
+  const { t } = useTranslation()
+  const [filteredItems, setFilteredItems] = useState([]);
 
   const formatNumber = (value) => {
     const number = parseFloat(value);
@@ -38,9 +41,12 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
         ]}
         itemsPerPage={20}
         columnFilter
-        onColumnFilterChange={(filter) => {
-          console.log({ filter });
-
+        // onColumnFilterChange={(filter) => {
+        //   console.log({ filter });
+        // }}
+        onFilteredItemsChange={(items) => {
+          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
+          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
         }}
         columnSorter
         sorterValue={{ column: 'Time', state: 'desc' }}

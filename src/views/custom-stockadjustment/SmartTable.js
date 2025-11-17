@@ -11,9 +11,12 @@ import { cilX, cilCheckAlt, cilBeaker } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
+
 
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [visible, setVisible] = useState(true);
   const [stockId, setStockId] = useState('');

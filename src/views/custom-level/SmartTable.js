@@ -11,6 +11,8 @@ import SmartTableSelectableExample from './SmartTableSelectableExample'
 //import usersData from './_data' // ใช้ data.js ใหม่ที่ใช้ permission string
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import Swal from 'sweetalert2'
+import { useTranslation } from 'react-i18next'
+
 
 const moduleNames = [
   'Setting_System',
@@ -82,6 +84,7 @@ const objectToPermission = (obj) =>
   `${obj.R ? 'R' : '-'}${obj.W ? 'W' : '-'}${obj.E ? 'E' : '-'}${obj.D ? 'D' : '-'}`
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [visible, setVisible] = useState(false)
   const [users, setUsers] = useState([])

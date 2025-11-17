@@ -8,6 +8,7 @@ import { th } from 'date-fns/locale'
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -15,6 +16,7 @@ const SmartTableSelectableExample = ({
   currentPage,
   setCurrentPage,
   itemsPerPage, }) => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);

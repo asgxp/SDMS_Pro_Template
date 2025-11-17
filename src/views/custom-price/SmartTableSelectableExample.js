@@ -5,6 +5,7 @@ import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -16,6 +17,7 @@ const SmartTableSelectableExample = ({
   branchOptions,
   fuelOptions,
   fuelTypeOptions, }) => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);

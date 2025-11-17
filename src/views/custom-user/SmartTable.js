@@ -12,8 +12,11 @@ import { cilX, cilIndustry, cilCheckAlt, cilUser } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import { useSelector, useDispatch } from 'react-redux'
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
+
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [userName, setUserName] = useState('');

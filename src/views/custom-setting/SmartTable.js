@@ -9,6 +9,7 @@ import CIcon from '@coreui/icons-react';
 import { cilX, cilCheckAlt, cilBeaker, cilSettings } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
 
 
 
@@ -24,6 +25,7 @@ const SmartTable = () => {
     { value: 1, label: "Prefix with year digits" },
   ];
 
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [visible, setVisible] = useState(true);
   const [systemData, setSystemData] = useState(null);

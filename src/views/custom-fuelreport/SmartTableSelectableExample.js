@@ -3,8 +3,10 @@ import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import { useTranslation } from 'react-i18next'
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);

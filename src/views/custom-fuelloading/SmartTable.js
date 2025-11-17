@@ -17,9 +17,12 @@ import { exportStyledExcel } from '../../utils/exportExcel'
 import ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
+
 
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const todayNow = new Date();
   const todayMidnight = new Date();
   todayMidnight.setHours(0, 0, 0, 0)
@@ -56,6 +59,7 @@ const SmartTable = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+  const [filteredItems, setFilteredItems] = useState([]);
 
   const formatNumber = (value) => {
     const number = parseFloat(value);
@@ -196,11 +200,15 @@ const SmartTable = () => {
     }));
     //const headerRow = worksheet.addRow(columns.map(col => col.header))
 
+    const dataToExport =
+      filteredItems && filteredItems.length > 0
+        ? filteredItems
+        : users;
     //  ฟิลเตอร์ข้อมูลตามช่วงเวลา
     const start = exportStart ? new Date(exportStart) : null
     const end = exportEnd ? new Date(exportEnd) : null
 
-    const filteredUsers = users.filter(user => {
+    const finalExportData = dataToExport.filter(user => {
       if (!start || !end) return true
       const startTime = new Date(user.TimeStart)
       const endTime = new Date(user.TimeEnd)
@@ -211,7 +219,7 @@ const SmartTable = () => {
     })
 
     //  สร้างข้อมูล export
-    filteredUsers.forEach(user => {
+    finalExportData.forEach(user => {
       const fuelBefore = Number(user.VolumeStart) || 0
       const currentFuel = Number(user.VolumeEnd) || 0
       const orderFuel = Number(user.Volume) || 0
@@ -850,6 +858,7 @@ const SmartTable = () => {
               setCurrentPage={setCurrentPage}
               itemsPerPage={itemsPerPage}
               key={users.length}
+              setFilteredItemsParent={setFilteredItems}
             />
           </CCardBody>
         </CCard>

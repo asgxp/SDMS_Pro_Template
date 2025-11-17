@@ -6,13 +6,16 @@ import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
 
 const SmartTableSelectableExample = ({
   usersData,
   setUsersData,
   currentPage,
   setCurrentPage,
-  itemsPerPage, }) => {
+  itemsPerPage,
+  setFilteredItemsParent, }) => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -35,6 +38,7 @@ const SmartTableSelectableExample = ({
   const [selectedDispenserKey, setSelectedDispenserKey] = useState('');
   const [dispenserOptions, setDispenserOptions] = useState({});
   const [selectedDispenser, setSelectedDispenser] = useState(null);
+  const [filteredItems, setFilteredItems] = useState([]);
 
   const handleControllerChange = async (ctl, preserveTank = null) => {
     setSelectedController(ctl);
@@ -426,6 +430,10 @@ const SmartTableSelectableExample = ({
           { key: 'EDIT', label: 'EDIT', _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
+        onFilteredItemsChange={(items) => {
+          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
+          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+        }}
         columnFilter
         columnSorter
         pagination={{

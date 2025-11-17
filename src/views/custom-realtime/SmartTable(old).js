@@ -27,6 +27,7 @@ import nozzleNoCTL from '../../assets/images/noController.png';
 
 // นำเข้า useBranch hook
 import { useBranch } from '../../contexts/BranchContext'; // <--- เพิ่มบรรทัดนี้
+import { useTranslation } from 'react-i18next'
 
 // ย้ายออกมาเป็น function ภายนอก SmartTable
 const DemoLiquid = React.memo(

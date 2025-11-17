@@ -20,9 +20,11 @@ import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import { useSelector, useDispatch } from 'react-redux'
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
 
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [truckCode, setTruckCode] = useState('');
@@ -53,6 +55,7 @@ const SmartTable = () => {
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
   const [visibleConfirmImport, setVisibleConfirmImport] = useState(false)
   const [selectedFile, setSelectedFile] = useState(null)
+  const [filteredItems, setFilteredItems] = useState([]);
 
   const ApiBranch = useSelector((state) => state.ApiBranch)
 
@@ -381,7 +384,11 @@ const SmartTable = () => {
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
     const sheetName = document.querySelector('strong').innerText.trim();
-    exportStyledExcel(users, columns, fileName, sheetName);
+    const dataToExport = filteredItems.length > 0 ? filteredItems : users;
+
+    exportStyledExcel(dataToExport, columns, fileName, sheetName);
+
+    // exportStyledExcel(users, columns, fileName, sheetName);
   }
 
   // ฟังก์ชันลบข้อมูล
@@ -737,6 +744,7 @@ const getNextCode = () => {
               currentPage={currentPage}
               setCurrentPage={setCurrentPage}
               itemsPerPage={itemsPerPage}
+              setFilteredItemsParent={setFilteredItems}
             />
           </CCardBody>
         </CCard>

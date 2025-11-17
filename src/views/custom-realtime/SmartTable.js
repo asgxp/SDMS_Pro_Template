@@ -26,6 +26,8 @@ import nozzleUp from '../../assets/images/nozzleUp.png';
 import nozzleOffline from '../../assets/images/offline.png';
 import nozzleNoCTL from '../../assets/images/noController.png';
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
+
 /*import { color } from 'html2canvas/dist/types/css/types/color.js';*/
 
 // นำเข้า useBranch hook
@@ -178,6 +180,8 @@ const getWaterAlarmColor = (status) => {
     default: return '#6c757d';
   }
 };
+
+
 
 
 const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
@@ -764,6 +768,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
 })
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [route, setRoute] = useState('');
   const [distance, setDistance] = useState('');

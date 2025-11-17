@@ -127,13 +127,17 @@ import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
+import { useTranslation } from 'react-i18next'
 
 const SmartTableSelectableExample = ({
   usersData,
   setUsersData,
   currentPage,
   setCurrentPage,
-  itemsPerPage, }) => {
+  itemsPerPage,
+  setFilteredItemsParent, }) => {
+  const { t } = useTranslation()
+  const [filteredItems, setFilteredItems] = useState([]);
 
   const formatNumber = (value, noDecimal = false) => {
     const number = parseFloat(value);
@@ -298,29 +302,33 @@ const SmartTableSelectableExample = ({
           columns={[
             { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
             // { key: 'id', label: 'id', _style: { width: '80px' } },
-            { key: 'StatusNew_Time', label: 'DATE', _style: { width: '180px' } },
-            { key: 'Branch_Name', label: 'GAS STATION', _style: { width: 'auto' } },
-            { key: 'Emp_Name', label: 'EMPLOYEE', _style: { width: '200px' } },
-            { key: 'Emp_Branch', label: 'BRANCH', _style: { width: '200px' } },
-            { key: 'Dep_Name', label: 'DEPARTMENT', _style: { width: '150px' } },
-            { key: 'Truck_Name', label: 'TRUCK', _style: { width: '110px' } },
-            { key: 'Truck_Branch', label: 'TRUCK OWNER', _style: { width: '150px' } },
-            { key: 'TruckType_Name', label: 'TYPE', _style: { width: '130px' } },
-            { key: 'MilesBefore', label: 'MILEAGE START(KM)', _style: { width: '130px' } },
-            { key: 'MilesBehind', label: 'MILEAGE END(KM)', _style: { width: '130px' } },
-            { key: 'calcMileage', label: 'MILEAGE (KM)', _style: { width: '90px' } },
-            //{ key: 'Truck_KMPerLIT', label: 'RATE (KM/L)', _style: { width: '90px' } },
-            { key: 'Price', label: 'PRICE (BAHT/L)', _style: { width: '110px' } },
-            // { key: 'OperationMode', label: 'ORDER TYPE', _style: { width: '90px' } },
-            { key: 'OrderVolume', label: 'ORDER VOLUME(L)', _style: { width: '130px' } },
-            { key: 'OrderAmount', label: 'ORDER AMOUNT(฿)', _style: { width: '130px' } },
-            //{ key: 'Route_Name', label: 'ROUTE', _style: { width: '160px' }},
-            { key: 'Volume', label: 'VOLUME (L)', _style: { width: '130px' } },
-            { key: 'Amount', label: 'AMOUNT (BAHT)', _style: { width: '110px' } },
-            { key: 'FuelConsumption', label: 'FUEL CONS.', _style: { width: '100px' } },
-            { key: 'Description', label: 'DESCRIPTION', _style: { width: '200px' } },
+            { key: 'StatusNew_Time', label: t('DATE'), _style: { width: '180px' } },
+            { key: 'Branch_Name', label: t('GAS STATION'), _style: { width: 'auto' } },
+            { key: 'Emp_Name', label: t('EMPLOYEE'), _style: { width: '200px' } },
+            { key: 'Emp_Branch', label: t('BRANCH'), _style: { width: '200px' } },
+            { key: 'Dep_Name', label: t('DEPARTMENT'), _style: { width: '150px' } },
+            { key: 'Truck_Name', label: t('TRUCK'), _style: { width: '110px' } },
+            { key: 'Truck_Branch', label: t('TRUCK OWNER'), _style: { width: '150px' } },
+            { key: 'TruckType_Name', label: t('TYPE'), _style: { width: '130px' } },
+            { key: 'MilesBefore', label: t('MILEAGE START(KM)'), _style: { width: '130px' } },
+            { key: 'MilesBehind', label: t('MILEAGE END(KM)'), _style: { width: '130px' } },
+            { key: 'calcMileage', label: t('MILEAGE (KM)'), _style: { width: '90px' } },
+            //{key: 'Truck_KMPerLIT', label: 'RATE (KM/L)', _style: {width: '90px' } },
+            { key: 'Price', label: t('PRICE (BAHT/L)'), _style: { width: '110px' } },
+            // {key: 'OperationMode', label: 'ORDER TYPE', _style: {width: '90px' } },
+            { key: 'OrderVolume', label: t('ORDER VOLUME(L)'), _style: { width: '130px' } },
+            { key: 'OrderAmount', label: t('ORDER AMOUNT(฿)'), _style: { width: '130px' } },
+            //{key: 'Route_Name', label: 'ROUTE', _style: {width: '160px' }},
+            { key: 'Volume', label: t('VOLUME (L)'), _style: { width: '130px' } },
+            { key: 'Amount', label: t('AMOUNT (BAHT)'), _style: { width: '110px' } },
+            { key: 'FuelConsumption', label: t('FUEL CONS.'), _style: { width: '100px' } },
+            { key: 'Description', label: t('DESCRIPTION'), _style: { width: '200px' } },
           ]}
           itemsPerPage={itemsPerPage}
+          onFilteredItemsChange={(items) => {
+            setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
+            setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+          }}
           columnFilter
           columnSorter
           pagination={{
@@ -444,16 +452,16 @@ const SmartTableSelectableExample = ({
             { key: 'TruckType_Name', label: '', _style: { width: '130px' } },
             { key: 'MilesBefore', label: '', _style: { width: '130px' } },
             { key: 'MilesBehind', label: '', _style: { width: '130px' } },
-            { key: 'calcMileage', label: 'OVERALL SUMMARY', _style: { width: '180px' } },
+            { key: 'calcMileage', label: t('OVERALL SUMMARY'), _style: { width: '180px' } },
             //{ key: 'Truck_KMPerLIT', label: 'RATE (KM/L)', _style: { width: '90px' } },
             { key: 'Price', label: '', _style: { width: '110px' } },
             // { key: 'OperationMode', label: 'ORDER TYPE', _style: { width: '90px' } },
-            { key: 'OrderVolume', label: 'ORDER VOLUME(L)', _style: { width: '130px' } },
-            { key: 'OrderAmount', label: 'ORDER AMOUNT(฿)', _style: { width: '130px' } },
+            { key: 'OrderVolume', label: t('ORDER VOLUME(L)'), _style: { width: '130px' } },
+            { key: 'OrderAmount', label: t('ORDER AMOUNT(฿)'), _style: { width: '130px' } },
             //{ key: 'Route_Name', label: 'ROUTE', _style: { width: '160px' }},
-            { key: 'Volume', label: 'VOLUME (L)', _style: { width: '130px' } },
-            { key: 'Amount', label: 'AMOUNT (BAHT)', _style: { width: '110px' } },
-            { key: 'FuelConsumption', label: 'FUEL CONS.', _style: { width: '100px' } },
+            { key: 'Volume', label: t('VOLUME (L)'), _style: { width: '130px' } },
+            { key: 'Amount', label: t('AMOUNT (BAHT)'), _style: { width: '110px' } },
+            { key: 'FuelConsumption', label: t('FUEL CONS.'), _style: { width: '100px' } },
             { key: 'Description', label: '', _style: { width: '200px' } },
           ]}
           itemsPerPage={1}

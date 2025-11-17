@@ -21,11 +21,14 @@ import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import { v4 as uuidv4 } from 'uuid';
 import { el } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next'
+
 
 const baseURL = window._env_?.VITE_API_BASE_URL || import.meta.env.VITE_API_BASE_URL;
 
 
 const SmartTable = () => {
+    const { t } = useTranslation()
     const todayNow = new Date();
     const todayMidnight = new Date();
     todayMidnight.setHours(0, 0, 0, 0)
@@ -60,6 +63,7 @@ const SmartTable = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const ApiBranch = useSelector((state) => state.ApiBranch)
     const controllerRef = useRef(null); // ref เก็บ AbortController
+    const [filteredItems, setFilteredItems] = useState([]);
 
     useEffect(() => {
 
@@ -388,25 +392,36 @@ const SmartTable = () => {
             width: col.width
         }));
 
+        const dataToExport =
+            filteredItems && filteredItems.length > 0
+                ? filteredItems
+                : users;
+
         const start = exportStart ? new Date(exportStart) : null;
         const end = exportEnd ? new Date(exportEnd) : null;
 
-        // ฟิลเตอร์ข้อมูลตามช่วงเวลา ถ้าไม่ได้เลือกให้ดึงทั้งหมด
-        const filteredUsers = users.filter(user => {
+        const finalExportData = dataToExport.filter(user => {
             if (!start || !end) return true;
-
-            // const startTime = new Date(user.START);
-            // const endTime = new Date(user.END);
             const nowTime = new Date(user.Time);
-
-            return (
-                /*(startTime >= start && startTime <= end) ||
-                (endTime >= start && endTime <= end) ||*/
-                (nowTime >= start && nowTime <= end)
-            );
+            return nowTime >= start && nowTime <= end;
         });
 
-        [...filteredUsers].reverse().forEach(user => {
+        //ฟิลเตอร์ข้อมูลตามช่วงเวลา ถ้าไม่ได้เลือกให้ดึงทั้งหมด
+        // const filteredUsers = users.filter(user => {
+        //     if (!start || !end) return true;
+
+        //     // const startTime = new Date(user.START);
+        //     // const endTime = new Date(user.END);
+        //     const nowTime = new Date(user.Time);
+
+        //     return (
+        //         /*(startTime >= start && startTime <= end) ||
+        //         (endTime >= start && endTime <= end) ||*/
+        //         (nowTime >= start && nowTime <= end)
+        //     );
+        // });
+
+        finalExportData.reverse().forEach(user => {
             const highAlarm = parseFloat(user.HeightAlarm) || 0;
             const highAlert = parseFloat(user.HeightAlert) || 0;
             const lowAlarm = parseFloat(user.LowAlarm) || 0;
@@ -676,7 +691,7 @@ const SmartTable = () => {
                         <SmartTableSelectableExample
                             usersData={users}
                             setUsersData={setUsers}
-
+                            setFilteredItemsParent={setFilteredItems}
                         //openEditModal={openEditModal}
                         //onDelete={deleteUser}
                         />

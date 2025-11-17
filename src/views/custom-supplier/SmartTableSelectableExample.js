@@ -7,6 +7,7 @@ import { useAuth } from '../../hooks/useAuth';
 import * as XLSX from 'xlsx';
 import { useSelector, useDispatch } from 'react-redux'
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
 
 
 const SmartTableSelectableExample = ({
@@ -14,7 +15,9 @@ const SmartTableSelectableExample = ({
   setUsersData,
   currentPage,
   setCurrentPage,
-  itemsPerPage, }) => {
+  itemsPerPage,
+  setFilteredItemsParent, }) => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -29,6 +32,7 @@ const SmartTableSelectableExample = ({
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [taxid, setTaxID] = useState('');
+  const [filteredItems, setFilteredItems] = useState([]);
 
   /*
     const branchList = [
@@ -223,6 +227,10 @@ const SmartTableSelectableExample = ({
           { key: 'EDIT', label: 'EDIT', _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
+        onFilteredItemsChange={(items) => {
+          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
+          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+        }}
         columnFilter
         columnSorter
         pagination={{

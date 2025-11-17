@@ -15,8 +15,10 @@ import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import { useSelector, useDispatch } from 'react-redux'
 import Swal from 'sweetalert2'
+import { useTranslation } from 'react-i18next'
 
 const SmartTable = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [ctlCode, setCtlCode] = useState('');
@@ -34,6 +36,7 @@ const SmartTable = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+  const [filteredItems, setFilteredItems] = useState([]);
   /*
     const branchList = [
       "สาขาปตท.สุขุมวิท",
@@ -142,16 +145,25 @@ const SmartTable = () => {
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
     const sheetName = document.querySelector('strong').innerText.trim();
+    const dataToExport = filteredItems.length > 0 ? filteredItems : users;
 
     // map users → แปลง Branch code เป็น name
-    const exportData = users.map(user => {
+    // const exportData = users.map(user => {
+    //   const Branch_Name = branchOptions.find(b => b.value === user.Branch_Code)?.label || user.Branch_Code;
+    //   return {
+    //     ...user,
+    //     Branch_Name,
+    //   };
+    // });
+    // exportStyledExcel(exportData, columns, fileName, sheetName);
+    const finalExportData = dataToExport.map(user => {
       const Branch_Name = branchOptions.find(b => b.value === user.Branch_Code)?.label || user.Branch_Code;
       return {
         ...user,
         Branch_Name,
       };
     });
-    exportStyledExcel(exportData, columns, fileName, sheetName);
+    exportStyledExcel(finalExportData, columns, fileName, sheetName);
   }
 
   // ฟังก์ชันลบข้อมูล
@@ -186,15 +198,15 @@ const SmartTable = () => {
     }*/
     //ส่วน handle error
     if (!ctlCode.trim()) {
-      alert("Please enter the controller code");
+      alert(t("Please enter the controller code"));
       return;
     }
     if (!ctlName.trim()) {
-      alert("Please enter the controller name");
+      alert(t("Please enter the controller name"));
       return;
     }
     if (!selectedBranch.trim()) {
-      alert("Please select a branch");
+      alert(t("Please select a branch"));
       return;
     }
     /*
@@ -284,7 +296,7 @@ const SmartTable = () => {
       closeModal();
       Swal.fire({
         icon: "success",
-        title: "Data added successfully",
+        title: t("Data added successfully"),
         showConfirmButton: false,
         timer: 1800
       });
@@ -294,7 +306,7 @@ const SmartTable = () => {
       // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
-        "An unexpected error occurred");
+        t("An unexpected error occurred"));
     }
   };
   /*
@@ -343,19 +355,19 @@ const SmartTable = () => {
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilControl} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>ASG Controller</strong>
+            <strong>{t('ASG Controller')}</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white', marginRight: '8px' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white', marginRight: '8px' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Export')}</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_Ctrl?.includes('W')) {
                   setVisible(true);
                 } else {
-                  alert('You do not have permission to add information.');
+                  alert(t('You do not have permission to add information.'));
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Controller</span>
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">{t('Controller')}</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -367,6 +379,7 @@ const SmartTable = () => {
               setCurrentPage={setCurrentPage}
               itemsPerPage={itemsPerPage}
               key={users.length}
+              setFilteredItemsParent={setFilteredItems}
             />
           </CCardBody>
         </CCard>
@@ -375,7 +388,7 @@ const SmartTable = () => {
       {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT CONTROLLER' : 'CONTROLLER SETTING'}</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT CONTROLLER') : t('CONTROLLER SETTING')}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px' }} />
           </CButton>
@@ -384,19 +397,19 @@ const SmartTable = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={ctlCode} onChange={(e) => setCtlCode(e.target.value)} style={{ width: '200px' }} placeholder="Enter Code" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('CODE :')}</CFormLabel>
+              <CFormInput type="text" value={ctlCode} onChange={(e) => setCtlCode(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter Code")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CONTROLLER :</CFormLabel>
-              <CFormInput type="text" value={ctlName} onChange={(e) => setCtlName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Controller" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('CONTROLLER :')}</CFormLabel>
+              <CFormInput type="text" value={ctlName} onChange={(e) => setCtlName(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter Controller")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('BRANCH :')}</CFormLabel>
               <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>Select Branch</option>
+                <option value="" disabled={true}>{t('Select Branch')}</option>
                 {branchOptions.map((branch) => (
                   <option key={branch.value} value={branch.value}>
                     {branch.label}
@@ -415,11 +428,11 @@ const SmartTable = () => {
             </div> */}
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CTL_ID :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('CTL_ID :')}</CFormLabel>
               <CFormSelect value={selectedController} onChange={(e) => setSelectedController(e.target.value)} style={{ width: '200px' }}
               // disabled={ctlMode === 'Comport'}
               >
-                <option value="" disabled={false}>Selcet CTL-ID</option>
+                <option value="" disabled={false}>{t('Select CTL-ID')}</option>
                 {controllerOptions.map((item, index) => (
                   <option key={index} value={item}>
                     {item}
@@ -435,8 +448,8 @@ const SmartTable = () => {
             </div> */}
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ADDRESS :</CFormLabel>
-              <CFormTextarea value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '200px' }} placeholder="Enter Address" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('ADDRESS :')}</CFormLabel>
+              <CFormTextarea value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter Address")} />
             </div>
           </CForm>
         </CModalBody>

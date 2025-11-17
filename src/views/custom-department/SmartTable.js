@@ -15,6 +15,8 @@ import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import Swal from 'sweetalert2'
+import { useTranslation } from 'react-i18next'
+
 
 function chunkArray(array, size) {
   const result = [];
@@ -43,6 +45,7 @@ async function sendBatchesAxios(batches) {
 
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [deptCode, setDeptCode] = useState('');
@@ -55,6 +58,7 @@ const SmartTable = () => {
 
   const [visibleConfirmImport, setVisibleConfirmImport] = useState(false)
   const [selectedFile, setSelectedFile] = useState(null)
+  const [filteredItems, setFilteredItems] = useState([]);
 
   //const [cookies] = useCookies(['auth_token']);
 
@@ -228,7 +232,10 @@ const SmartTable = () => {
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
     const sheetName = document.querySelector('strong').innerText.trim();
-    exportStyledExcel(users, columns, fileName, sheetName);
+    const dataToExport = filteredItems.length > 0 ? filteredItems : users;
+
+    exportStyledExcel(dataToExport, columns, fileName, sheetName);
+    // exportStyledExcel(users, columns, fileName, sheetName);
   }
 
   // ฟังก์ชันลบข้อมูล
@@ -360,6 +367,7 @@ const SmartTable = () => {
               setCurrentPage={setCurrentPage}
               itemsPerPage={itemsPerPage}
               key={users.length}
+              setFilteredItemsParent={setFilteredItems}
             />
           </CCardBody>
         </CCard>

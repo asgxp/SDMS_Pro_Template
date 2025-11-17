@@ -17,8 +17,11 @@ import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import { format } from 'date-fns';
 import { useSelector, useDispatch } from 'react-redux'
+import { useTranslation } from 'react-i18next'
+
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const todayNow = new Date();
   const todayMidnight = new Date();
   todayMidnight.setHours(0, 0, 0, 0)
@@ -26,6 +29,7 @@ const SmartTable = () => {
   const [exportStart, setExportStart] = useState(todayMidnight);
   const [exportEnd, setExportEnd] = useState(todayNow);
   const [users, setUsers] = useState([]);
+  const [filteredItems, setFilteredItems] = useState([]);
 
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
@@ -251,17 +255,28 @@ const SmartTable = () => {
       width: col.width
     }));
 
+    const dataToExport =
+      filteredItems && filteredItems.length > 0
+        ? filteredItems
+        : users;
+
     const start = exportStart ? new Date(exportStart) : null;
     const end = exportEnd ? new Date(exportEnd) : null;
 
     // ฟิลเตอร์ข้อมูล
-    const filteredUsers = users.filter(user => {
+    // const filteredUsers = users.filter(user => {
+    //   if (!start || !end) return true;
+    //   const nowTime = new Date(user.StatusNew_Time);
+    //   return nowTime >= start && nowTime <= end;
+    // });
+
+    const finalExportData = dataToExport.filter(user => {
       if (!start || !end) return true;
       const nowTime = new Date(user.StatusNew_Time);
       return nowTime >= start && nowTime <= end;
     });
 
-    filteredUsers.forEach(user => {
+    finalExportData.forEach(user => {
       const safeMileage = calcMileageSafe(user); // คำนวณแล้ว
       worksheet.addRow({
         id: user.id,
@@ -348,12 +363,12 @@ const SmartTable = () => {
         <CCard className="mb-4" style={{ width: '2700px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilFilter} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>FUEL COMSUMPTION REPORT</strong>
+            <strong>{t('FUEL COMSUMPTION REPORT')}</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '30px', marginTop: '10px', marginLeft: '-15px' }}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '30px', fontWeight: '500' }}>DATE RANGE :</CFormLabel>
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '30px', fontWeight: '500' }}>{t('DATE RANGE :')}</CFormLabel>
               <CDateRangePicker
                 startDate={exportStart}
                 endDate={exportEnd}
@@ -367,11 +382,11 @@ const SmartTable = () => {
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginLeft: '40px' }}>
-              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Export')}</CButton>
               <CButton onClick={() => handleGenerate()} style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', color: 'white' }}
               >
                 <CIcon icon={cilClipboard} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />
-                <span className="always-white-text">Generate</span>
+                <span className="always-white-text">{t('Generate')}</span>
               </CButton>
 
               {/*<CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span></CButton>*/}
@@ -381,6 +396,7 @@ const SmartTable = () => {
               setUsersData={setUsers}
               //openEditModal={openEditModal}
               onDelete={deleteUser}
+              setFilteredItemsParent={setFilteredItems}
             />
           </CCardBody>
         </CCard>

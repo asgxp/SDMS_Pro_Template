@@ -5,12 +5,15 @@ import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { format, parse } from 'date-fns';
+import { useTranslation } from 'react-i18next'
 
 const SmartTableSelectableExample = ({ usersData,
   setUsersData,
   currentPage,
   setCurrentPage,
-  itemsPerPage, }) => {
+  itemsPerPage,
+  setFilteredItemsParent, }) => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -25,6 +28,7 @@ const SmartTableSelectableExample = ({ usersData,
   const [fuelCurrent, setFuelCurrent] = useState('');
   const [variant, setVariant] = useState('');
   const [editBy, setEditBy] = useState('');
+  const [filteredItems, setFilteredItems] = useState([]);
 
   const formatNumber = (value) => {
     const number = parseFloat(value);
@@ -69,6 +73,10 @@ const SmartTableSelectableExample = ({ usersData,
           { key: 'Create_User', label: 'EDIT_BY', _style: { width: '100px' } },
         ]}
         itemsPerPage={itemsPerPage}
+        onFilteredItemsChange={(items) => {
+          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
+          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+        }}
         columnFilter
         columnSorter
         pagination={{

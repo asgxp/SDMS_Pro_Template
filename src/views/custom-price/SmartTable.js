@@ -10,6 +10,8 @@ import CIcon from '@coreui/icons-react';
 import { cilX, cilLocomotive, cilCheckAlt, cilDollar, cilPrint } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
+import { useTranslation } from 'react-i18next'
+
 
 const SmartTable = () => {
   const { user } = useAuth();

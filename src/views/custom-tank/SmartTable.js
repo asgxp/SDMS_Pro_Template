@@ -18,6 +18,8 @@ import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import { useSelector, useDispatch } from 'react-redux'
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
+
 
 const SmartTable = () => {
   const tankTypeOptions = [
@@ -25,6 +27,7 @@ const SmartTable = () => {
     { value: 2, label: "Vertical Tank" },
   ];
 
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [tankCode, setTankCode] = useState('');
@@ -56,6 +59,7 @@ const SmartTable = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+  const [filteredItems, setFilteredItems] = useState([]);
 
   const ApiBranch = useSelector((state) => state.ApiBranch);
 
@@ -241,8 +245,13 @@ const SmartTable = () => {
         width: col.width,
       }));
 
+      const dataToExport =
+        filteredItems && filteredItems.length > 0
+          ? filteredItems
+          : users;
+
       //  เพิ่มข้อมูลโดยใช้ column key ตรงกับ columns
-      users.forEach(user => {
+      dataToExport.forEach(user => {
         const a = Number(user.TankHorizontalDiamete) || 0;
         const b = Number(user.TankVerticalDiamete) || 0;
         const l = Number(user.TankLength) || 0;
@@ -703,6 +712,7 @@ const SmartTable = () => {
               setCurrentPage={setCurrentPage}
               itemsPerPage={itemsPerPage}
               key={users.length}
+              setFilteredItemsParent={setFilteredItems}
             />
           </CCardBody>
         </CCard>

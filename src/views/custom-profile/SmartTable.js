@@ -13,8 +13,11 @@ import { useSelector } from 'react-redux'
 
 import avatarImg from '../../assets/images/avatars/BlueProfile.png'
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
+
 
 const ProfileSettings = () => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [userCode, setUserCode] = useState('');

@@ -12,8 +12,11 @@ import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { format, parse } from 'date-fns';
 import { useSelector, useDispatch } from 'react-redux'
+import { useTranslation } from 'react-i18next'
+
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const todayNow = new Date();
   const todayMidnight = new Date();
   todayMidnight.setHours(0, 0, 0, 0)
@@ -38,6 +41,7 @@ const SmartTable = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
+  const [filteredItems, setFilteredItems] = useState([]);
 
 
   const handleGenerate = async (page = 1) => {
@@ -127,21 +131,55 @@ const SmartTable = () => {
       width: col.width
     }));
 
+    const dataToExport =
+      filteredItems && filteredItems.length > 0
+        ? filteredItems
+        : users;
+
     const start = exportStart ? new Date(exportStart) : null;
     const end = exportEnd ? new Date(exportEnd) : null;
 
     // ฟิลเตอร์ข้อมูลตามช่วงเวลา ถ้าไม่ได้เลือกให้ดึงทั้งหมด
-    const filteredUsers = users.filter(user => {
+    // const filteredUsers = users.filter(user => {
+    //   if (!start || !end) return true;
+
+    //   const dateTime = new Date(user.Create_Time);
+
+    //   return (
+    //     (dateTime >= start && dateTime <= end)
+    //   );
+    // });
+    const finalExportData = dataToExport.filter(user => {
       if (!start || !end) return true;
-
       const dateTime = new Date(user.Create_Time);
-
-      return (
-        (dateTime >= start && dateTime <= end)
-      );
+      return dateTime >= start && dateTime <= end;
     });
 
-    [...filteredUsers].forEach(user => {
+    // [...filteredUsers].forEach(user => {
+    //   const fuelBefore = Number(user.FuelNow) || 0;
+    //   const currentFuel = Number(user.FuelActual) || 0;
+    //   const variantRaw = fuelBefore - currentFuel;
+    //   const variant = Math.abs(variantRaw); // ทำให้เป็นค่าบวกเสมอ 
+
+    //   const row = worksheet.addRow([
+    //     user.id,
+    //     user.Create_Time,
+    //     user.Branch_Name,
+    //     user.Tank_Name,
+    //     user.Description,
+    //     user.FuelNow,
+    //     user.FuelActual,
+    //     variant,
+    //     user.Create_User,
+    //   ]);
+
+    //   const variantCell = row.getCell(8);
+    //   variantCell.font = {
+    //     color: { argb: variantRaw >= 0 ? 'FF0000' : '008000' }
+    //   }
+    // });
+
+    finalExportData.forEach(user => {
       const fuelBefore = Number(user.FuelNow) || 0;
       const currentFuel = Number(user.FuelActual) || 0;
       const variantRaw = fuelBefore - currentFuel;
@@ -232,6 +270,7 @@ const SmartTable = () => {
               currentPage={currentPage}
               setCurrentPage={setCurrentPage}
               itemsPerPage={itemsPerPage}
+              setFilteredItemsParent={setFilteredItems}
             />
           </CCardBody>
         </CCard>

@@ -19,6 +19,7 @@ import CIcon from '@coreui/icons-react'
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons'
 import { useAuth } from '../../hooks/useAuth';
 import Swal from 'sweetalert2';
+import { useTranslation } from 'react-i18next'
 
 const permissionModules = [
   'Setting_System',
@@ -73,6 +74,7 @@ const SmartTableSelectableExample = ({
   currentPage,
   setCurrentPage,
   itemsPerPage, }) => {
+  const { t } = useTranslation()
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [userToEdit, setUserToEdit] = useState(null)
   const { user } = useAuth();
