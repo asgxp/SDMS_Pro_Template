@@ -167,13 +167,13 @@ const SmartTableSelectableExample = ({
         closeDeleteModal();
         Swal.fire({
           icon: "success",
-          title: "Data deleted successfully",
+          title: t("Data deleted successfully"),
           showConfirmButton: false,
           timer: 1800
         });
       } catch (error) {
         console.error("Error deleting fuelloading:", error);
-        alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information"); //
+        alert(error?.response?.data?.Error?.message || t("An error occurred while deleting the information")); //
       }
     }
   };
@@ -199,11 +199,11 @@ const SmartTableSelectableExample = ({
   // Function to handle edit submission
   const handleEdit = async () => {
     if (!selectedBranch) {
-      alert("Please select a branch.");
+      alert(t("Please select a branch."));
       return;
     }
     if (!selectedTank) {
-      alert("Please select a tank.");
+      alert(t("Please select a tank."));
       return;
     }
     // if (!selectedSupplier || !selectedSupplier.value || !selectedSupplier.value.trim()) {
@@ -211,11 +211,11 @@ const SmartTableSelectableExample = ({
     //   return;
     // }
     if (volume === '' || volume === null) {
-      alert("Please enter the fuel volume.");
+      alert(t("Please enter the fuel volume."));
       return;
     }
     if (isNaN(volume)) {
-      alert("Please enter the fuel volume in numbers only.");
+      alert(t("Please enter the fuel volume in numbers only."));
       return;
     }
     // if (price === '' || price === null) {
@@ -227,7 +227,7 @@ const SmartTableSelectableExample = ({
     //   return;
     // }
     if (!dateStart || !dateEnd) {
-      alert("Please select a date range.");
+      alert(t("Please select a date range."));
       return;
     }
     const formatDateForApi = (date) => {
@@ -313,7 +313,7 @@ const SmartTableSelectableExample = ({
       closeEditModal();
       Swal.fire({
         icon: "success",
-        title: "Data updated successfully",
+        title: t("Data updated successfully"),
         showConfirmButton: false,
         timer: 1800
       });
@@ -321,7 +321,7 @@ const SmartTableSelectableExample = ({
       console.error("Error updating fuelloading:", error);
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
-        "An unexpected error occurred");
+        t("An unexpected error occurred"));
     }
   };
 
@@ -411,7 +411,7 @@ const SmartTableSelectableExample = ({
     const permission = user?.LEVEL?.VIPT_ReceivingOil || '----';
 
     if (!permission.includes('E')) {
-      alert("You do not have permission to edit this information");
+      alert(t("You do not have permission to edit this information"));
       return;
     }
 
@@ -614,7 +614,7 @@ const SmartTableSelectableExample = ({
       setUserToDelete(id);
       setDeleteModalOpen(true);
     } else {
-      alert("You do not have permission to delete information.");
+      alert(t("You do not have permission to delete information."));
     }
   };
 
@@ -653,18 +653,18 @@ const SmartTableSelectableExample = ({
         columns={[
           { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
           { key: 'id', label: 'id', _style: { width: '80px' } },
-          { key: 'Branch_Name', label: 'BRANCH', _style: { width: 'auto' } },
-          { key: 'Tank_Name', label: 'TANK', _style: { width: '200px' } },
-          { key: 'Supplier_Name', label: 'SUPPLIER', _style: { width: 'auto' } },
-          { key: 'Description', label: 'DESCRIPTION', _style: { width: 'auto', minWidth: '130px' } },
-          { key: 'TimeStart', label: 'DATE START', _style: { width: '170px' } },
-          { key: 'TimeEnd', label: 'DATE END', _style: { width: '170px' } },
-          { key: 'VolumeStart', label: 'VOL START(L)', _style: { width: '110px' } },
-          { key: 'VolumeEnd', label: 'VOL END(L)', _style: { width: '90px' } },
-          { key: 'RefuelingVolume', label: 'ACTUAL VOL (L)', _style: { width: '95px' } },
-          { key: 'Volume', label: 'ORDER VOL (L)', _style: { width: '95px' } },
-          { key: 'DiffVolume', label: 'DIFF (L)', _style: { width: '100px' } },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '100px', flexShrink: 0 }, sorter: false, }
+          { key: 'Branch_Name', label: t('BRANCH'), _style: { width: 'auto' } },
+          { key: 'Tank_Name', label: t('TANK'), _style: { width: '200px' } },
+          { key: 'Supplier_Name', label: t('SUPPLIER'), _style: { width: 'auto' } },
+          { key: 'Description', label: t('DESCRIPTION'), _style: { width: 'auto', minWidth: '130px' } },
+          { key: 'TimeStart', label: t('DATE START'), _style: { width: '170px' } },
+          { key: 'TimeEnd', label: t('DATE END'), _style: { width: '170px' } },
+          { key: 'VolumeStart', label: t('VOL START(L)'), _style: { width: '110px' } },
+          { key: 'VolumeEnd', label: t('VOL END(L)'), _style: { width: '90px' } },
+          { key: 'RefuelingVolume', label: t('ACTUAL VOL (L)'), _style: { width: '95px' } },
+          { key: 'Volume', label: t('ORDER VOL (L)'), _style: { width: '95px' } },
+          { key: 'DiffVolume', label: t('DIFF (L)'), _style: { width: '100px' } },
+          { key: 'EDIT', label: t('EDIT'), _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
@@ -726,7 +726,7 @@ const SmartTableSelectableExample = ({
 
       <CModal visible={editModalOpen} onClose={closeEditModal} size='lg'>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>EDIT FUEL_LOADING</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{t('EDIT FUEL_LOADING')}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeEditModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px' }} />
           </CButton>
@@ -734,7 +734,7 @@ const SmartTableSelectableExample = ({
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>{t('BRANCH :')}</CFormLabel>
               <CFormSelect
                 style={{ width: '200px' }}
                 value={selectedBranch?.value || ''}
@@ -746,14 +746,14 @@ const SmartTableSelectableExample = ({
                 }}
                 disabled={true}
               >
-                <option value="" disabled>Select Branch</option>
+                <option value="" disabled>{t('Select Branch')}</option>
                 {branchOptions.map((branch) => (
                   <option key={branch.value} value={branch.value}>{branch.label}</option>
                 ))}
               </CFormSelect>
-              <CFormLabel style={{ width: '68px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TANK :</CFormLabel>
-              <CFormSelect value={selectedTank?.value || ''} onChange={handleTankChange} style={{ width: '278px', marginLeft: '0px' }} disabled={true} placeholder='Select Tank'>
-                <option value="" disabled={true}>Select Tank</option>
+              <CFormLabel style={{ width: '68px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('TANK :')}</CFormLabel>
+              <CFormSelect value={selectedTank?.value || ''} onChange={handleTankChange} style={{ width: '278px', marginLeft: '0px' }} disabled={true} placeholder={t('Select Tank')}>
+                <option value="" disabled={true}>{t('Select Tank')}</option>
                 {tankOptions.map((tank) => (
                   <option key={tank.value} value={tank.value}>
                     {tank.label}
@@ -763,7 +763,7 @@ const SmartTableSelectableExample = ({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>SUPPLIER :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>{t('SUPPLIER :')}</CFormLabel>
               <CFormSelect
                 value={selectedSupplier?.value || ''}
                 onChange={(e) => {
@@ -772,16 +772,16 @@ const SmartTableSelectableExample = ({
                 }}
                 style={{ width: '200px', marginRight: '-20px' }}
               >
-                <option value="" disabled>Select Supplier</option>
+                <option value="" disabled>{t('Select Supplier')}</option>
                 {supplierOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
                   </option>
                 ))}
               </CFormSelect>
-              <CFormLabel style={{ width: '85px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FUEL :</CFormLabel>
+              <CFormLabel style={{ width: '85px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('FUEL :')}</CFormLabel>
               <CFormInput
-                placeholder='Fuel from selected tank'
+                placeholder={t('Fuel from selected tank')}
                 disabled={true}
                 style={{ width: '278px', marginLeft: "0px" }}
                 value={selectedFuel?.label || ''}
@@ -790,14 +790,14 @@ const SmartTableSelectableExample = ({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>ORDER_VOL (L) :</CFormLabel>
-              <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px', marginRight: '-40px' }} placeholder="Enter fuel volume" />
-              <CFormLabel style={{ width: '167px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PRICE (BAHT) :</CFormLabel>
-              <CFormInput type="text" value={price ?? ''} onChange={(e) => setPrice(e.target.value)} style={{ width: '220px' }} placeholder="Enter fuel price" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>{t('ORDER_VOL (L) :')}</CFormLabel>
+              <CFormInput type="text" value={volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px', marginRight: '-40px' }} placeholder={t("Enter fuel volume")} />
+              <CFormLabel style={{ width: '167px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('PRICE (BAHT) :')}</CFormLabel>
+              <CFormInput type="text" value={price ?? ''} onChange={(e) => setPrice(e.target.value)} style={{ width: '220px' }} placeholder={t("Enter fuel price")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>DATE RANGE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>{t('DATE RANGE :')}</CFormLabel>
               <CDateRangePicker
                 startDate={dateStart}
                 endDate={dateEnd}
@@ -812,22 +812,22 @@ const SmartTableSelectableExample = ({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '150px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '10px', fontWeight: '500' }}>VOL_START (L) :</CFormLabel>
-              <CFormInput type="text" value={volStart < 0 ? 'N/A' : formatNumber(volStart)} onChange={(e) => setVolStart(e.target.value)} style={{ width: '200px', marginRight: '15px' }} placeholder="Starting fuel volume" disabled={true} /> {/*faLessThanEqual*/}
-              <CFormLabel style={{ width: '100px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>VOL_END (L) :</CFormLabel>
-              <CFormInput type="text" value={volEnd < 0 ? 'N/A' : formatNumber(volEnd)} onChange={(e) => setVolEnd(e.target.value)} style={{ width: '230px' }} placeholder="Ending fuel volume" disabled={true} />
+              <CFormLabel style={{ width: '150px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '10px', fontWeight: '500' }}>{t('VOL_START (L) :')}</CFormLabel>
+              <CFormInput type="text" value={volStart < 0 ? 'N/A' : formatNumber(volStart)} onChange={(e) => setVolStart(e.target.value)} style={{ width: '200px', marginRight: '15px' }} placeholder={t("Starting fuel volume")} disabled={true} /> {/*faLessThanEqual*/}
+              <CFormLabel style={{ width: '100px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('VOL_END (L) :')}</CFormLabel>
+              <CFormInput type="text" value={volEnd < 0 ? 'N/A' : formatNumber(volEnd)} onChange={(e) => setVolEnd(e.target.value)} style={{ width: '230px' }} placeholder={t("Ending fuel volume")} disabled={true} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>LOADED_VOL (L) :</CFormLabel>
-              <CFormInput type="text" value={formatNumber(actualVol)} onChange={(e) => setActualVol(e.target.value)} style={{ width: '200px' }} placeholder="Actual fuel volume" disabled={true} />
-              <CFormLabel style={{ width: '117px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DIFF_VOL (L) :</CFormLabel>
-              <CFormInput type="text" value={formatNumber(diff)} onChange={(e) => setDiff(e.target.value)} style={{ width: '230px' }} placeholder="Lost fuel volume" disabled={true} />
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('LOADED_VOL (L) :')}</CFormLabel>
+              <CFormInput type="text" value={formatNumber(actualVol)} onChange={(e) => setActualVol(e.target.value)} style={{ width: '200px' }} placeholder={t("Actual fuel volume")} disabled={true} />
+              <CFormLabel style={{ width: '117px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('DIFF_VOL (L) :')}</CFormLabel>
+              <CFormInput type="text" value={formatNumber(diff)} onChange={(e) => setDiff(e.target.value)} style={{ width: '230px' }} placeholder={t("Lost fuel volume")} disabled={true} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DESCRIPTION :</CFormLabel>
-              <CFormTextarea value={description ?? ''} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder="Enter remarks" />
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('DESCRIPTION :')}</CFormLabel>
+              <CFormTextarea value={description ?? ''} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter remarks")} />
             </div>
 
           </CForm>
@@ -844,12 +844,12 @@ const SmartTableSelectableExample = ({
 
       <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>DELETE TANK</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{t('DELETE LOADING')}</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
             <CIcon icon={cilX} size="lg" />
           </CButton>
         </CModalHeader>
-        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>Are you sure you want to remove this record?</CModalBody>
+        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>{t('Are you sure you want to remove this record?')}</CModalBody>
         <CModalFooter>
           <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }}>
             <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />

@@ -247,10 +247,10 @@ const SmartTable = () => {
           console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
         }
 
-        alert('✅ Import completed successfully!');
+        alert(`✅ ${t('Import completed successfully!')}`);
       } catch (err) {
         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-        alert(`❌ Error saving imported data: ${err?.response?.data || err?.message || err}`);
+        alert(`❌ ${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
       }
     };
 
@@ -409,11 +409,11 @@ const getNextCode = () => {
   const addOrUpdateData = async () => {
     //if (!deptName.trim()) return;
     if (!empName.trim()) {
-      alert("Please enter the employee name");
+      alert(t("Please enter the employee name"));
       return;
     }
     if (!selectedDept.trim()) {
-      alert("Please select a department");
+      alert(t("Please select a department"));
       return;
     }
     /*
@@ -423,7 +423,7 @@ const getNextCode = () => {
     }
       */
     if (!selectedBranch.trim()) {
-      alert("Please select a branch");
+      alert(t("Please select a branch"));
       return;
     }
     /*
@@ -437,7 +437,7 @@ const getNextCode = () => {
     }
     */
     if (pin.trim() && !/^\d+$/.test(pin)) {
-      alert("Please enter a valid PIN (numbers only)");
+      alert(t("Please enter a valid PIN (numbers only)"));
       return;
     }
     /*
@@ -532,7 +532,7 @@ const getNextCode = () => {
       closeModal();
       Swal.fire({
         icon: "success",
-        title: "Data added successfully",
+        title: t("Data added successfully"),
         showConfirmButton: false,
         timer: 1800
       });
@@ -541,7 +541,7 @@ const getNextCode = () => {
       // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
-        "An unexpected error occurred");
+        t("An unexpected error occurred"));
     }
   };
 
@@ -622,20 +622,20 @@ const getNextCode = () => {
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilWc} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>EMPLOYEE</strong>
+            <strong>{t('EMPLOYEE')}</strong>
           </CCardHeader>
 
           <CCardBody>
             <div>
-              <CButton style={{ width: "110px", backgroundColor: '#daa520', color: 'white' }} onClick={handleImport}><CIcon icon={cilInput} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Import</CButton>{' '}
-              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>{' '}
+              <CButton style={{ width: "110px", backgroundColor: '#daa520', color: 'white' }} onClick={handleImport}><CIcon icon={cilInput} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Import')}</CButton>{' '}
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Export')}</CButton>{' '}
               <CButton style={{ backgroundColor: '#5856D6' }} onClick={() => {
                 if (user?.LEVEL?.VIPM_Employee?.includes('W')) {
                   setVisible(true);
                 } else {
-                  alert('You do not have permission to add information.');
+                  alert(t('You do not have permission to add information.'));
                 }
-              }}><span style={{ fontSize: '17px', color: '#FF7F00' }} >✚</span> <span className="always-white-text">Emp.</span>
+              }}><span style={{ fontSize: '17px', color: '#FF7F00' }} >✚</span> <span className="always-white-text">{t('Emp.')}</span>
               </CButton>
             </div>
 
@@ -658,7 +658,7 @@ const getNextCode = () => {
       {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT EMPLOYEE' : 'EMPLOYEE SETTING'}</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT EMPLOYEE') : t('EMPLOYEE SETTING')}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px' }} />
           </CButton>
@@ -667,19 +667,19 @@ const getNextCode = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={empCode} onChange={(e) => setEmpCode(e.target.value)} style={{ width: '200px' }} placeholder="Leave blank to auto-generate" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('CODE :')}</CFormLabel>
+              <CFormInput type="text" value={empCode} onChange={(e) => setEmpCode(e.target.value)} style={{ width: '200px' }} placeholder={t("Leave blank to auto-generate")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>NAME :</CFormLabel>
-              <CFormInput type="text" value={empName} onChange={(e) => setEmpName(e.target.value)} style={{ width: '200px' }} placeholder="Enter employee name" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('NAME :')}</CFormLabel>
+              <CFormInput type="text" value={empName} onChange={(e) => setEmpName(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter Employee Name")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DEPARTMENT :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('DEPARTMENT :')}</CFormLabel>
               <CFormSelect value={selectedDept} onChange={(e) => setSelectedDept(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>Select Department</option>
+                <option value="" disabled={true}>{t('Select Department')}</option>
                 {deptOptions.map((dept) => (
                   <option key={dept.value} value={dept.value}>
                     {dept.label}
@@ -701,7 +701,7 @@ const getNextCode = () => {
             </div> */}
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TRUCK_NUM :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('TRUCK_NUM :')}</CFormLabel>
               <div style={{ width: "200px" }}>
                 <CMultiSelect
                   options={truckOptions}
@@ -719,9 +719,9 @@ const getNextCode = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('BRANCH :')}</CFormLabel>
               <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>Select Branch</option>
+                <option value="" disabled={true}>{t('Select Branch')}</option>
                 {branchOptions.map((branch) => (
                   <option key={branch.value} value={branch.value}>
                     {branch.label}
@@ -732,7 +732,7 @@ const getNextCode = () => {
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>
-                GAS STATION :
+                {t('GAS STATION :')}
               </CFormLabel>
               <CCol style={{ width: '200px' }}>
                 <CMultiSelect
@@ -745,23 +745,23 @@ const getNextCode = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ID CARD :</CFormLabel>
-              <CFormInput type="text" value={ID_Card} onChange={(e) => setID_Card(e.target.value)} style={{ width: '200px' }} placeholder="Enter ID-CARD" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('ID CARD :')}</CFormLabel>
+              <CFormInput type="text" value={ID_Card} onChange={(e) => setID_Card(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter ID-CARD")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PIN :</CFormLabel>
-              <CFormInput type="text" value={pin} onChange={(e) => setPin(e.target.value)} style={{ width: '200px' }} placeholder="Enter pin" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('PIN :')}</CFormLabel>
+              <CFormInput type="text" value={pin} onChange={(e) => setPin(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter pin")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>USERNAME :</CFormLabel>
-              <CFormInput type="text" value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: '200px' }} placeholder="Enter username" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('USERNAME :')}</CFormLabel>
+              <CFormInput type="text" value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter username")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PASSWORD :</CFormLabel>
-              <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} placeholder="Enter password" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('PASSWORD :')}</CFormLabel>
+              <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter password")} />
             </div>
           </CForm>
         </CModalBody>
@@ -795,16 +795,16 @@ const getNextCode = () => {
       </CModal>
       <CModal visible={visibleConfirmImport} onClose={() => setVisibleConfirmImport(false)}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>CONFIRM IMPORT</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{t('CONFIRM IMPORT')}</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={() => setVisibleConfirmImport(false)}>
             <CIcon icon={cilX} size="lg" />
           </CButton>
         </CModalHeader>
         <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>
-          <p><strong>Please confirm that this is the file you want to import.</strong></p>
+          <p><strong>{t('Please confirm that this is the file you want to import.')}</strong></p>
           <p><strong>{selectedFile?.name}</strong></p>
-          <p>This action will remove all existing records and replace them with the data from the selected file.</p>
-          <p>Are you sure you want to continue?</p>
+          <p>{t('This action will remove all existing records and replace them with the data from the selected file.')}</p>
+          <p>{t('Are you sure you want to continue?')}</p>
         </CModalBody>
         <CModalFooter>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }} onClick={() => setVisibleConfirmImport(false)}>

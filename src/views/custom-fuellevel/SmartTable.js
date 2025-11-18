@@ -364,12 +364,12 @@ const SmartTable = () => {
     ]
     const handleExport = async () => {
         if (!selectedBranch) {
-            alert("Please select a branch before exporting.");
+            alert(t("Please select a branch before exporting."));
             return;
         }
         // ตรวจสอบ Tank
         if (!selectedTank) {
-            alert("Please select a tank before exporting.");
+            alert(t("Please select a tank before exporting."));
             return;
         }
         const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
@@ -527,19 +527,19 @@ const SmartTable = () => {
     const handleGenerateClick = async () => {
         // ตรวจสอบ Branch
         if (!selectedBranch) {
-            alert("Please select a branch before generating.");
+            alert(t("Please select a branch before generating."));
             return;
         }
 
         // ตรวจสอบ Tank
         if (!selectedTank) {
-            alert("Please select a tank before generating.");
+            alert(t("Please select a tank before generating."));
             return;
         }
 
         // ตรวจสอบช่วงเวลา
         if (!exportStart || !exportEnd) {
-            alert("Please select both start and end dates.");
+            alert(t("Please select both start and end dates."));
             setUsers([]); // เคลียร์ข้อมูลเฉพาะกรณีนี้
             return;
         }
@@ -547,7 +547,7 @@ const SmartTable = () => {
         const start = new Date(exportStart);
         const end = new Date(exportEnd);
         if (start > end) {
-            alert("Start date must not be later than end date");
+            alert(t("Start date must not be later than end date"));
             return;
         }
 
@@ -601,15 +601,15 @@ const SmartTable = () => {
                 <CCard className="mb-4" style={{ width: '1650px', margin: 'auto' }}>
                     <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <CIcon icon={cilBarChart} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-                        <strong>FUEL LEVEL REPORT</strong>
+                        <strong>{t('FUEL LEVEL REPORT')}</strong>
                     </CCardHeader>
 
                     <CCardBody>
                         <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px', marginTop: '30px' }}>
-                                <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+                                <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('BRANCH :')}</CFormLabel>
                                 <CFormSelect
-                                    style={{ width: '220px', marginRight: '-20px' }}
+                                    style={{ width: '220px', marginRight: '0px' }}
                                     value={selectedBranch?.value || ''}
                                     onChange={(e) => {
                                         const selectedBranch = branchOptions.find(opt => opt.value === e.target.value);
@@ -618,14 +618,14 @@ const SmartTable = () => {
                                         }
                                     }}
                                 >
-                                    <option value="" disabled>Select Branch</option>
+                                    <option value="" disabled>{t('Select Branch')}</option>
                                     {branchOptions.map((branch) => (
                                         <option key={branch.value} value={branch.value}>{branch.label}</option>
                                     ))}
                                 </CFormSelect>
-                                <CFormLabel style={{ width: '88px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TANK :</CFormLabel>
-                                <CFormSelect value={selectedTank?.value || ''} onChange={handleTankChange} style={{ width: '235px', marginRight: '-20px' }} disabled={!selectedBranch} placeholder='Select Tank'>
-                                    <option value="" disabled={true}>Select Tank</option>
+                                <CFormLabel style={{ width: '88px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('TANK :')}</CFormLabel>
+                                <CFormSelect value={selectedTank?.value || ''} onChange={handleTankChange} style={{ width: '235px', marginRight: '-20px' }} disabled={!selectedBranch} placeholder={t('Select Tank')}>
+                                    <option value="" disabled={true}>{t('Select Tank')}</option>
                                     {tankOptions.map((tank) => (
                                         <option key={tank.value} value={tank.value}>
                                             {tank.label}
@@ -634,7 +634,7 @@ const SmartTable = () => {
                                 </CFormSelect>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-                                <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '30px', fontWeight: '500' }}>DATE RANGE :</CFormLabel>
+                                <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '30px', fontWeight: '500' }}>{t('DATE RANGE :')}</CFormLabel>
                                 <CDateRangePicker
                                     startDate={exportStart}
                                     endDate={exportEnd}
@@ -648,14 +648,14 @@ const SmartTable = () => {
                                 />
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-                                <CButton disabled={loading} style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white', marginLeft: '40px' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+                                <CButton disabled={loading} style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white', marginLeft: '40px' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Export')}</CButton>
                                 <CButton
                                     disabled={loading}
                                     onClick={handleGenerateClick}
                                     style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', color: 'white' }}
                                 >
                                     <CIcon icon={cilClipboard} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />
-                                    <span className="always-white-text">Generate</span>
+                                    <span className="always-white-text">{t('Generate')}</span>
                                 </CButton>
                             </div>
 
