@@ -41,8 +41,8 @@ const SmartTable = () => {
   //const [supplier, setSupplier] = useState('');
   const [supplierOptions, setSupplierOptions] = useState([]);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
-  const [dateStart, setDateStart] = useState('');
-  const [dateEnd, setDateEnd] = useState('');
+  const [dateStart, setDateStart] = useState(todayMidnight);
+  const [dateEnd, setDateEnd] = useState(todayNow);
   const [exportStart, setExportStart] = useState(todayMidnight);
   const [exportEnd, setExportEnd] = useState(todayNow);
   const [genStart, setGenStart] = useState(todayMidnight);
@@ -389,10 +389,44 @@ const SmartTable = () => {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   };
 
-  const fetchVolumeFromProbe = async (branchCode, tankCode, time) => {
-    if (!branchCode || !tankCode || !time) return -9999;
+  // const fetchVolumeFromProbe = async (branchCode, tankCode, time) => {
+  //   if (!branchCode || !tankCode || !time) return -9999;
 
-    const formattedTime = formatDateTime(time);
+  //   const formattedTime = formatDateTime(time);
+  //   const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+
+  //   try {
+  //     const res = await axiosInstance.get(`/api/Probe/page`, {
+  //       params: {
+  //         Branch_Code: branchCode,
+  //         Tank_Code: tankCode,
+  //         Time: formattedTime, // หรือเปลี่ยนเป็น TimeFrom / TimeTo แล้วให้ backend between
+  //         ReceivingOil: 'Y'
+  //       },
+  //       headers: { Authorization: `Bearer ${token}` },
+  //       withCredentials: true,
+  //     });
+  //     console.log("fetchVolumeFromProbe params:", {
+  //       branchCode,
+  //       tankCode,
+  //       formattedTime
+  //     });
+
+  //     console.log("fetchVolumeFromProbe response:", res.data);
+
+  //     return res.data?.data?.[0]?.OilL ?? -9999;
+
+  //   } catch (err) {
+  //     console.error("fetchVolumeFromProbe error:", err);
+  //     return -9999;
+  //   }
+  // };
+  const fetchVolumeFromProbe = async (branchCode, tankCode, date) => {
+    if (!branchCode || !tankCode || !date) return -9999;
+
+    // ส่งเป็น ISO string (UTC/Z)
+    const formattedTime = date instanceof Date ? date.toISOString() : new Date(date).toISOString();
+
     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
     try {
@@ -400,22 +434,17 @@ const SmartTable = () => {
         params: {
           Branch_Code: branchCode,
           Tank_Code: tankCode,
-          Time: formattedTime, // หรือเปลี่ยนเป็น TimeFrom / TimeTo แล้วให้ backend between
+          Time: formattedTime, // จะได้แบบ Z
           ReceivingOil: 'Y'
         },
         headers: { Authorization: `Bearer ${token}` },
         withCredentials: true,
       });
-      console.log("fetchVolumeFromProbe params:", {
-        branchCode,
-        tankCode,
-        formattedTime
-      });
 
+      console.log("fetchVolumeFromProbe params:", { branchCode, tankCode, formattedTime });
       console.log("fetchVolumeFromProbe response:", res.data);
 
       return res.data?.data?.[0]?.OilL ?? -9999;
-
     } catch (err) {
       console.error("fetchVolumeFromProbe error:", err);
       return -9999;
@@ -430,6 +459,8 @@ const SmartTable = () => {
 
       setVolStart(startVol);
       setVolEnd(endVol);
+      console.log("dateStart:", dateStart)
+      console.log("dateEnd:", dateEnd)
       console.log("Fetched startVol:", { startVol })
       console.log("Fetched endVol:", { endVol })
     };
@@ -571,7 +602,7 @@ const SmartTable = () => {
       setActualVol(calculatedActualVol.toFixed(2)); // คำนวณ actual_vol และปรับเป็นทศนิยม 2 ตำแหน่ง
 
       if (volume && !isNaN(volume)) {
-        const calculatedDiff = parseFloat(volume) - calculatedActualVol;
+        const calculatedDiff = calculatedActualVol - parseFloat(volume);
         setDiff(calculatedDiff.toFixed(2)); // คำนวณ diff แล้วอัปเดตค่า
       } else {
         setDiff('');
@@ -653,7 +684,7 @@ const SmartTable = () => {
     // }
 
     const actualVol = parseFloat(volEnd) - parseFloat(volStart)
-    const diff = parseFloat(volume) - parseFloat(actualVol)
+    const diff = parseFloat(actualVol) - parseFloat(volume)
     const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
     // const formatDateForApi = (date) => {
     //   if (!date) return ''; // ตรวจสอบว่า date เป็นค่าที่ถูกต้องหรือไม่

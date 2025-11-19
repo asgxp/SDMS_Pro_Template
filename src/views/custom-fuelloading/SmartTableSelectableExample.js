@@ -185,7 +185,7 @@ const SmartTableSelectableExample = ({
       setActualVol(calculatedActualVol.toFixed(2)); // Calculate actual_vol and format to 2 decimal places
 
       if (volume && !isNaN(volume)) {
-        const calculatedDiff = parseFloat(volume) - calculatedActualVol;
+        const calculatedDiff = calculatedActualVol - parseFloat(volume);
         setDiff(calculatedDiff.toFixed(2)); // Calculate diff and update value
       } else {
         setDiff('');
@@ -333,11 +333,58 @@ const SmartTableSelectableExample = ({
 
   // New function to format date-time for API call
   const formatDateTimeForApi = (date) => {
-    if (!date) return '';
-    return format(date, 'yyyy-MM-dd HH:mm:ss');
+    if (!(date instanceof Date)) date = new Date(date);
+    return date.toISOString(); // ส่งแบบ Z
   };
 
   // Function to fetch a single volume at a specific time
+  // const fetchVolumeAtTime = async (branchCode, tankCode, time, setVolumeCallback) => {
+  //   console.log("🟡 FETCH START:", { branchCode, tankCode, time });
+
+  //   if (!branchCode || !tankCode || !time) {
+  //     console.log("❌ Missing params:", { branchCode, tankCode, time });
+  //     setVolumeCallback(-9999);
+  //     return;
+  //   }
+
+  //   const formattedTime = formatDateTimeForApi(time);
+  //   console.log("🟡 Sending request to /api/Probe/page with:", {
+  //     Branch_Code: branchCode,
+  //     Tank_Code: tankCode,
+  //     Time: formattedTime,
+  //   });
+
+  //   try {
+  //     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
+  //     const response = await axiosInstance.get(`/api/Probe/page`, {
+  //       params: {
+  //         Branch_Code: branchCode,
+  //         Tank_Code: tankCode,
+  //         Time: formattedTime,
+  //         ReceivingOil: 'Y'
+  //       },
+  //       headers: { Authorization: `Bearer ${token}` },
+  //       withCredentials: true,
+  //     });
+
+  //     const data = response.data?.data;
+  //     console.log("🟢 API response:", data);
+
+  //     const volume = data?.[0]?.OilL;
+
+  //     if (volume !== undefined && volume !== null) {
+  //       console.log("✅ Got volume:", volume);
+  //       setVolumeCallback(volume);
+  //     } else {
+  //       console.log("⚠️ No OilL found");
+  //       setVolumeCallback(-9999);
+  //     }
+  //   } catch (error) {
+  //     console.error("🔥 fetchVolumeAtTime error:", error);
+  //     setVolumeCallback(-9999);
+  //   }
+  // };
+
   const fetchVolumeAtTime = async (branchCode, tankCode, time, setVolumeCallback) => {
     console.log("🟡 FETCH START:", { branchCode, tankCode, time });
 
@@ -347,6 +394,7 @@ const SmartTableSelectableExample = ({
       return;
     }
 
+    // แปลงเวลาเป็น ISO string (Z)
     const formattedTime = formatDateTimeForApi(time);
     console.log("🟡 Sending request to /api/Probe/page with:", {
       Branch_Code: branchCode,
@@ -384,6 +432,7 @@ const SmartTableSelectableExample = ({
       setVolumeCallback(-9999);
     }
   };
+
 
 
   // Function to fetch both start and end volumes
