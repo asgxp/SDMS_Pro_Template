@@ -118,7 +118,7 @@ const SmartTable = () => {
         setUsers(apiData)
       } catch (err) {
         console.error(err)
-        alert('Failed to fetch data from API')
+        alert(t('Failed to fetch data from API'))
       }
     }
 
@@ -192,7 +192,7 @@ const SmartTable = () => {
 
   const addOrUpdateData = async () => {
     if (!formData.Name.trim()) {
-      alert("Please enter the level name")
+      alert(t("Please enter the level name"))
       return
     }
 
@@ -252,7 +252,7 @@ const SmartTable = () => {
       closeModal()
       Swal.fire({
         icon: "success",
-        title: "Data added successfully",
+        title: t("Data added successfully"),
         showConfirmButton: false,
         timer: 1800
       });
@@ -261,7 +261,7 @@ const SmartTable = () => {
       // alert(err.response?.data?.Error?.message || 'Failed to save data')
       alert(err?.response?.data?.Error?.message ||
         err?.message ||
-        "An unexpected error occurred");
+        t("An unexpected error occurred"));
     }
   }
   const deleteUser = (id) => {
@@ -274,7 +274,7 @@ const SmartTable = () => {
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilLowVision} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>LEVEL</strong>
+            <strong>{t('LEVEL')}</strong>
           </CCardHeader>
 
           <CCardBody>
@@ -283,9 +283,9 @@ const SmartTable = () => {
                 if (user?.LEVEL?.MA_LEVEL?.includes('W')) {
                   openAddModal();
                 } else {
-                  alert('You do not have permission to add information.');
+                  alert(t('You do not have permission to add information.'));
                 }
-              }} style={{ backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Role</span>
+              }} style={{ backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">{t('Role')}</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -303,7 +303,7 @@ const SmartTable = () => {
 
       <CModal visible={visible} onClose={closeModal} size="lg">
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT LEVEL' : 'LEVEL SETTING'}</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT LEVEL') : t('LEVEL SETTING')}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px' }} />
           </CButton>
@@ -317,18 +317,18 @@ const SmartTable = () => {
             </div> */}
 
             <div className="mb-4 d-flex align-items-center">
-              <CFormLabel className="me-2" style={{ width: '60px', marginLeft: '20px' }}> NAME : </CFormLabel>
-              <CFormInput style={{ width: '300px' }} value={formData.Name} onChange={(e) => setFormData({ ...formData, Name: e.target.value })} placeholder='Enter Role Name' />
+              <CFormLabel className="me-2" style={{ width: '60px', marginLeft: '20px' }}>{t('NAME : ')}</CFormLabel>
+              <CFormInput style={{ width: '300px' }} value={formData.Name} onChange={(e) => setFormData({ ...formData, Name: e.target.value })} placeholder={t('Enter Role Name')} />
             </div>
 
             <table className="table table-bordered text-center align-middle">
               <thead>
                 <tr>
-                  <th style={{ width: '150px' }}>Module</th>
-                  <th>Read</th>
-                  <th>Write</th>
-                  <th>Edit</th>
-                  <th>Delete</th>
+                  <th style={{ width: '150px' }}>{t('Module')}</th>
+                  <th>{t('Read')}</th>
+                  <th>{t('Write')}</th>
+                  <th>{t('Edit')}</th>
+                  <th>{t('Delete')}</th>
                 </tr>
               </thead>
               <tbody>

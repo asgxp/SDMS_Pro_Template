@@ -31,8 +31,6 @@ const SmartTable = () => {
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
   const [filteredItems, setFilteredItems] = useState([]);
 
-
-
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -109,11 +107,11 @@ const SmartTable = () => {
       */
   const addOrUpdateData = async () => {
     if (!fuelTypeCode.trim()) {
-      alert("Please enter the fueltype code");
+      alert(t("Please enter the fueltype code"));
       return;
     }
     if (!fuelTypeName.trim()) {
-      alert("Please enter the fueltype name");
+      alert(t("Please enter the fueltype name"));
       return;
     }
     /*
@@ -122,7 +120,7 @@ const SmartTable = () => {
       return;
     }*/
     if (!flamability.trim()) {
-      alert("Please select the flamability level");
+      alert(t("Please select the flamability level"));
       return;
     }
     try {
@@ -166,7 +164,7 @@ const SmartTable = () => {
       closeModal();
       Swal.fire({
         icon: "success",
-        title: "Data added successfully",
+        title: t("Data added successfully"),
         showConfirmButton: false,
         timer: 1800
       });
@@ -174,7 +172,7 @@ const SmartTable = () => {
       console.error("🔴 ERROR:", error.response?.data || error.message);
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
-        "An unexpected error occurred");
+        t("An unexpected error occurred"));
     }
   }
 
@@ -205,19 +203,19 @@ const SmartTable = () => {
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilFilterSquare} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>FUEL GROUP</strong>
+            <strong>{t('FUEL GROUP')}</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Export')}</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_FuelGradeType?.includes('W')) {
                   setVisible(true);
                 } else {
-                  alert('You do not have permission to add information.');
+                  alert(t('You do not have permission to add information.'));
                 }
-              }} style={{ marginLeft: '8px', backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Type</span>
+              }} style={{ marginLeft: '8px', backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">{t('Type')}</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -238,7 +236,7 @@ const SmartTable = () => {
       {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT FUELTYPE' : 'TYPE SETTING'}</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT FUELTYPE') : t('TYPE SETTING')}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px' }} />
           </CButton>
@@ -247,13 +245,13 @@ const SmartTable = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={fuelTypeCode} onChange={(e) => setFuelTypeCode(e.target.value)} style={{ width: '200px' }} placeholder="Enter Code" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('CODE :')}</CFormLabel>
+              <CFormInput type="text" value={fuelTypeCode} onChange={(e) => setFuelTypeCode(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter Code")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TYPE :</CFormLabel>
-              <CFormInput type="text" value={fuelTypeName} onChange={(e) => setFuelTypeName(e.target.value)} style={{ width: '200px' }} placeholder="Enter Fuel Type" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('TYPE :')}</CFormLabel>
+              <CFormInput type="text" value={fuelTypeName} onChange={(e) => setFuelTypeName(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter Fuel Type")} />
             </div>
 
             {/*<div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
@@ -262,13 +260,13 @@ const SmartTable = () => {
             </div>*/}
 
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FLAMABILITY :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('FLAMABILITY :')}</CFormLabel>
               <CFormSelect value={flamability} onChange={(e) => setFlamability(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>Flamability</option>
+                <option value="" disabled>{t('Flamability')}</option>
                 <option value="-">-</option>
-                <option value="Low Fire Risk">Low Fire Risk</option>
-                <option value="Moderate Fire Risk">Moderate Fire Risk</option>
-                <option value="High Fire Risk">High Fire Risk</option>
+                <option value="Low Fire Risk">{t('Low Fire Risk')}</option>
+                <option value="Moderate Fire Risk">{t('Moderate Fire Risk')}</option>
+                <option value="High Fire Risk">{t('High Fire Risk')}</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>

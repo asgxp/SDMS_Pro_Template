@@ -335,35 +335,35 @@ const handleControllerChange = (ctl) => {
     //   return;
     // }
     if (!nozzleName.trim()) {
-      alert("Please enter the nozzle name.");
+      alert(t("Please enter the nozzle name."));
       return;
     }
     if (!selectedController || !selectedController.value?.trim()) {
-      alert("Please select a CTL.");
+      alert(t("Please select a CTL."));
       return;
     }
     if (!selectedTank?.trim()) {
-      alert("Please select a tank.");
+      alert(t("Please select a tank."));
       return;
     }
     if (!selectedDispenser || !selectedDispenser.Dispenser_Code?.trim()) {
-      alert("Please select a dispenser.");
+      alert(t("Please select a dispenser."));
       return;
     }
     if (!fillmode?.trim()) {
-      alert("Please select a fill mode.");
+      alert(t("Please select a fill mode."));
       return;
     }
     if (!authmode?.trim()) {
-      alert("Please select an authorize mode.");
+      alert(t("Please select an authorize mode."));
       return;
     }
     if (pump === '' || pump === null) {
-      alert("Please select a fueling handle.");
+      alert(t("Please select a fueling handle."));
       return;
     }
     if (nozzat === '' || nozzat === null) {
-      alert("Please select a price setting.");
+      alert(t("Please select a price setting."));
       return;
     }
 
@@ -449,7 +449,7 @@ const handleControllerChange = (ctl) => {
       closeModal();
       Swal.fire({
         icon: "success",
-        title: "Data added successfully",
+        title: t("Data added successfully"),
         showConfirmButton: false,
         timer: 1800
       });
@@ -458,7 +458,7 @@ const handleControllerChange = (ctl) => {
       // alert(error.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
-        "An unexpected error occurred");
+        t("An unexpected error occurred"));
     }
   };
 
@@ -528,19 +528,19 @@ const handleControllerChange = (ctl) => {
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <img src={FuelNozzle} alt="Nozzle Icon" className="nav-icon FuelNozzle-icon-title" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>NOZZLE</strong>
+            <strong>{t('NOZZLE')}</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Export')}</CButton>
               <CButton onClick={() => {
                 if (user?.LEVEL?.VIPS_Nozzle?.includes('W')) {
                   openAddModal();
                 } else {
-                  alert('You do not have permission to add information.');
+                  alert(t('You do not have permission to add information.'));
                 }
-              }} style={{ marginLeft: '8px', backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">Nozzle</span>
+              }} style={{ marginLeft: '8px', backgroundColor: '#5856D6' }}><span style={{ fontSize: '17px', color: '#FF7F00' }}>✚</span> <span className="always-white-text">{t('Nozzle')}</span>
               </CButton>
             </div>
             <SmartTableSelectableExample
@@ -561,7 +561,7 @@ const handleControllerChange = (ctl) => {
       {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT NOZZLE' : 'NOZZLE SETTING'}</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT NOZZLE') : t('NOZZLE SETTING')}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px' }} />
           </CButton>
@@ -570,17 +570,17 @@ const handleControllerChange = (ctl) => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={nozzleCode} onChange={(e) => setNozzleCode(e.target.value)} style={{ width: '200px' }} placeholder="Enter Nozzle Code" />
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('CODE :')}</CFormLabel>
+              <CFormInput type="text" value={nozzleCode} onChange={(e) => setNozzleCode(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter Nozzle Code")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>NAME :</CFormLabel>
-              <CFormInput type="text" value={nozzleName} onChange={(e) => setNozzleName(e.target.value)} style={{ width: '240px' }} placeholder="Enter Nozzle Name" />
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('NAME :')}</CFormLabel>
+              <CFormInput type="text" value={nozzleName} onChange={(e) => setNozzleName(e.target.value)} style={{ width: '240px' }} placeholder={t("Enter Nozzle Name")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CTL Code :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('CTL Code :')}</CFormLabel>
               <CFormSelect
                 style={{ width: '200px' }}
                 value={selectedController?.value || ''}
@@ -591,7 +591,7 @@ const handleControllerChange = (ctl) => {
                   }
                 }}
               >
-                <option value="" disabled>Select Controller</option>
+                <option value="" disabled>{t('Select Controller')}</option>
                 {controllerOptions.map((ctl) => (
                   <option key={ctl.value} value={ctl.value}>{ctl.label}</option>
                 ))}
@@ -600,9 +600,9 @@ const handleControllerChange = (ctl) => {
 
             </div>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TANK :</CFormLabel>
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('TANK :')}</CFormLabel>
               <CFormSelect value={selectedTank} onChange={(e) => setSelectedTank(e.target.value)} style={{ width: '240px' }}>
-                <option value="" disabled={true}>Select Tank</option>
+                <option value="" disabled={true}>{t('Select Tank')}</option>
                 {tankOptions.map((tank) => (
                   <option key={tank.value} value={tank.value}>
                     {tank.label}
@@ -612,7 +612,7 @@ const handleControllerChange = (ctl) => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DISPENSER :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('DISPENSER :')}</CFormLabel>
               <CFormSelect
                 style={{ width: '200px' }}
                 value={selectedDispenserKey || ''}
@@ -622,7 +622,7 @@ const handleControllerChange = (ctl) => {
                   setSelectedDispenserKey(e.target.value);
                 }}
               >
-                <option value="" disabled>Select Dispenser</option>
+                <option value="" disabled>{t('Select Dispenser')}</option>
                 {Object.entries(dispenserOptions[selectedController?.value] || {}).map(([key, dispenser]) => (
                   <option key={key} value={key}>
                     {dispenser.label}
@@ -633,31 +633,31 @@ const handleControllerChange = (ctl) => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FILL_MODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('FILL_MODE :')}</CFormLabel>
               <CFormSelect value={fillmode} onChange={(e) => setFillMode(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>Select FILL_MODE</option>
-                <option value="Volume">VOLUME</option>
-                <option value="Amount">AMOUNT</option>
-                <option value="System">SYSTEM</option>
+                <option value="" disabled>{t('Select FILL_MODE')}</option>
+                <option value="Volume">{t('VOLUME')}</option>
+                <option value="Amount">{t('AMOUNT')}</option>
+                <option value="System">{t('SYSTEM')}</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>AUTH_MODE :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('AUTH_MODE :')}</CFormLabel>
               <CFormSelect value={authmode} onChange={(e) => setAuthMode(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled>Select AUTH_MODE</option>
-                <option value="IDLE">IDLE</option>
-                <option value="AUTO">AUTO</option>
-                <option value="NOZZLE">NOZZLE</option>
+                <option value="" disabled>{t('Select AUTH_MODE')}</option>
+                <option value="IDLE">{t('IDLE')}</option>
+                <option value="AUTO">{t('AUTO')}</option>
+                <option value="NOZZLE">{t('NOZZLE')}</option>
                 {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PUMP_ID :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('PUMP_ID :')}</CFormLabel>
               <CFormSelect value={pump} onChange={(e) => setPump(e.target.value)} style={{ width: '200px' }} >
-                <option value="" disabled>Select PumpID</option>
+                <option value="" disabled>{t('Select PumpID')}</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="3">3</option>
@@ -679,9 +679,9 @@ const handleControllerChange = (ctl) => {
 
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>NOZZLE_AT :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('NOZZLE_AT :')}</CFormLabel>
               <CFormSelect value={nozzat} onChange={(e) => setNozzAt(e.target.value)} style={{ width: '200px' }} >
-                <option value="" disabled>Select Nozzle-At</option>
+                <option value="" disabled>{t('Select Nozzle-At')}</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="3">3</option>

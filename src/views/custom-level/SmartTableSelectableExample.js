@@ -86,7 +86,7 @@ const SmartTableSelectableExample = ({
 
   const handleEdit = async () => {
     if (!name.trim()) {
-      alert("Please enter the level name")
+      alert(t("Please enter the level name"))
       return
     }
     try {
@@ -126,13 +126,13 @@ const SmartTableSelectableExample = ({
       closeEditModal();
       Swal.fire({
         icon: "success",
-        title: "Data updated successfully",
+        title: t("Data updated successfully"),
         showConfirmButton: false,
         timer: 1800
       });
     } catch (error) {
       console.error("Error updating level:", error);
-      alert("An error occurred while updating the information");
+      alert(t("An error occurred while updating the information"));
     }
   };
 
@@ -161,7 +161,7 @@ const SmartTableSelectableExample = ({
 
       setEditModalOpen(true)
     } else {
-      alert("You do not have permission to edit this information");
+      alert(t("You do not have permission to edit this information"));
     }
 
   }
@@ -177,7 +177,7 @@ const SmartTableSelectableExample = ({
       setUserToDelete(id)
       setDeleteModalOpen(true)
     } else {
-      alert("You do not have permission to delete information.");
+      alert(t("You do not have permission to delete information."));
     }
   }
 
@@ -222,7 +222,7 @@ const SmartTableSelectableExample = ({
         closeDeleteModal();
         Swal.fire({
           icon: "success",
-          title: "Data deleted successfully",
+          title: t("Data deleted successfully"),
           showConfirmButton: false,
           timer: 1800
         });
@@ -230,7 +230,7 @@ const SmartTableSelectableExample = ({
         console.error("Error deleting level:", error);
         alert(error?.response?.data?.Error?.message ||
           error?.message ||
-          "An unexpected error occurred");
+          t("An unexpected error occurred"));
       }
     }
   };
@@ -263,8 +263,8 @@ const SmartTableSelectableExample = ({
         items={usersData}
         columns={[
           { key: 'id', label: 'id', _style: { width: '100px' } },
-          { key: 'Name', label: 'Name' },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '120px' }, sorter: false },
+          { key: 'Name', label: t('Name') },
+          { key: 'EDIT', label: t('EDIT'), _style: { width: '120px' }, sorter: false },
         ]}
         itemsPerPage={itemsPerPage}
         columnFilter
@@ -292,7 +292,7 @@ const SmartTableSelectableExample = ({
       {/* Edit Modal */}
       <CModal visible={editModalOpen} onClose={closeEditModal} size="lg">
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>EDIT USER PERMISSION</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{t('EDIT USER PERMISSION')}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeEditModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px' }} />
           </CButton>
@@ -305,18 +305,18 @@ const SmartTableSelectableExample = ({
             </div>
 
             <div className="mb-4 d-flex align-items-center">
-              <CFormLabel className="me-2" style={{ width: '60px', marginLeft: '20px' }}> NAME : </CFormLabel>
-              <CFormInput style={{ width: '300px' }} value={name} onChange={(e) => setName(e.target.value)} placeholder='Enter Role Name' />
+              <CFormLabel className="me-2" style={{ width: '60px', marginLeft: '20px' }}>{t('NAME : ')} </CFormLabel>
+              <CFormInput style={{ width: '300px' }} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Enter Role Name')} />
             </div>
 
             <table className="table table-bordered text-center align-middle">
               <thead>
                 <tr>
-                  <th style={{ width: '150px' }}>Module</th>
-                  <th>Read</th>
-                  <th>Write</th>
-                  <th>Edit</th>
-                  <th>Delete</th>
+                  <th style={{ width: '150px' }}>{t('Module')}</th>
+                  <th>{t('Read')}</th>
+                  <th>{t('Write')}</th>
+                  <th>{t('Edit')}</th>
+                  <th>{t('Delete')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -358,12 +358,12 @@ const SmartTableSelectableExample = ({
       {/* Delete Modal */}
       <CModal visible={deleteModalOpen} onClose={closeDeleteModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>DELETE USER PERMISSION</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{t('DELETE USER PERMISSION')}</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeDeleteModal}>
             <CIcon icon={cilX} size="lg" />
           </CButton>
         </CModalHeader>
-        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>Are you sure you want to remove this record?</CModalBody>
+        <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>{t('Are you sure you want to remove this record?')}</CModalBody>
         <CModalFooter>
           <CButton onClick={closeDeleteModal} style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }}>
             <CIcon icon={cilX} style={{ fontSize: '20px', width: '20px', height: '20px' }} />

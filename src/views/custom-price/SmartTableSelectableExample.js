@@ -59,11 +59,11 @@ const SmartTableSelectableExample = ({
 
   const handleEdit = async () => {
     if (price === '' || price === null) {
-      alert("Enter the price you want to change");
+      alert(t("Enter the price you want to change"));
       return;
     }
     if (isNaN(price)) {
-      alert("Please enter the price in numbers only");
+      alert(t("Please enter the price in numbers only"));
       return;
     }
     try {
@@ -120,7 +120,7 @@ const SmartTableSelectableExample = ({
       closeEditModal();
       Swal.fire({
         icon: "success",
-        title: "Data updated successfully",
+        title: t("Data updated successfully"),
         showConfirmButton: false,
         timer: 1800
       });
@@ -129,7 +129,7 @@ const SmartTableSelectableExample = ({
       console.error("Error Branch:", selectedBranch);
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
-        "An unexpected error occurred");
+        t("An unexpected error occurred"));
     }//เกิดข้อผิดพลาดขณะอัปเดตข้อมูล
     /*
     const currentDate = new Date();// รับวันที่ปัจจุบัน
@@ -162,7 +162,7 @@ const SmartTableSelectableExample = ({
       setSelectedFuelType(targetUser.FuelGradeType_Code || '');
       setEditModalOpen(true);
     } else {
-      alert("You do not have permission to edit this information");
+      alert(t("You do not have permission to edit this information"));
       //คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล
     }
   };
@@ -193,12 +193,12 @@ const SmartTableSelectableExample = ({
         columns={[
           { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
           //{ key: 'id', label: 'id', _style: { width: '100px' } },
-          { key: 'Branch_Name', label: 'BRANCH', _style: { width: 'auto' } },
-          { key: 'FuelGrade_Name', label: 'FUEL', _style: { width: 'auto' } },
-          { key: 'FuelGradeType_Name', label: 'TYPE', _style: { width: 'auto' } },
-          { key: 'Price', label: 'PRICE (BAHT/L)', _style: { width: '130px' } },
-          { key: 'Create_Time', label: 'TIME', _style: { width: '200px' } },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '80px', flexShrink: 0 }, sorter: false, }
+          { key: 'Branch_Name', label: t('BRANCH'), _style: { width: 'auto' } },
+          { key: 'FuelGrade_Name', label: t('FUEL'), _style: { width: 'auto' } },
+          { key: 'FuelGradeType_Name', label: t('TYPE'), _style: { width: 'auto' } },
+          { key: 'Price', label: t('PRICE (BAHT/L)'), _style: { width: '130px' } },
+          { key: 'Create_Time', label: t('TIME'), _style: { width: '200px' } },
+          { key: 'EDIT', label: t('EDIT'), _style: { width: '80px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
         columnFilter
@@ -228,7 +228,7 @@ const SmartTableSelectableExample = ({
 
       <CModal visible={editModalOpen} onClose={closeEditModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>EDIT PRICE</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{t('EDIT PRICE')}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeEditModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px' }} />
           </CButton>
@@ -236,7 +236,7 @@ const SmartTableSelectableExample = ({
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('BRANCH :')}</CFormLabel>
               <CFormInput
                 value={branchOptions.find(b => b.value === selectedBranch)?.label || selectedBranch || ''}
                 readOnly
@@ -245,7 +245,7 @@ const SmartTableSelectableExample = ({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FUEL :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('FUEL :')}</CFormLabel>
               <CFormInput
                 value={fuelOptions.find(f => f.value === selectedFuel)?.label || selectedFuel || ''}
                 readOnly
@@ -254,9 +254,9 @@ const SmartTableSelectableExample = ({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '100px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PRICE :</CFormLabel>
-              <CFormInput type="text" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '100px' }} placeholder="Enter the amount you want to change" /> {/*กรอกจำนวนที่เปลี่ยน*/}
-              <CFormLabel style={{ width: '65px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BAHT/L</CFormLabel>
+              <CFormLabel style={{ width: '100px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('PRICE :')}</CFormLabel>
+              <CFormInput type="text" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '100px' }} placeholder={t("Enter the amount")} /> {/*กรอกจำนวนที่เปลี่ยน*/}
+              <CFormLabel style={{ width: '65px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('BAHT/L')}</CFormLabel>
             </div>
 
           </CForm>

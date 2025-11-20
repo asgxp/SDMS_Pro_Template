@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 
 
 const SmartTable = () => {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [priceID, setPriceId] = useState('');
@@ -154,12 +155,12 @@ const getNextCode = () => {
 
   const addOrUpdateData = () => {
     if (price === '' || price === null) {
-      alert("Enter the price you want to change");
+      alert(t("Enter the price you want to change"));
       return;
     }
     //กรุณาใส่เลขที่ต้องการเปลี่ยน
     if (isNaN(price)) {
-      alert("Please enter the price in numbers only");
+      alert(t("Please enter the price in numbers only"));
       return;
     }
     //กรุณาใส่เลขที่ต้องการเปลี่ยนเป็นตัวเลขเท่านั้น
@@ -220,7 +221,7 @@ const getNextCode = () => {
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilDollar} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>PRICE INFO</strong>
+            <strong>{t('PRICE INFO')}</strong>
           </CCardHeader>
 
           <CCardBody>
@@ -249,7 +250,7 @@ const getNextCode = () => {
       {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT PRICE' : 'EDIT SETTING'}</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT PRICE') : t('PRICE SETTING')}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px' }} />
           </CButton>
@@ -259,7 +260,7 @@ const getNextCode = () => {
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('BRANCH :')}</CFormLabel>
               <CFormInput
                 value={branchOptions.find(b => b.value === selectedBranch)?.label || selectedBranch || ''}
                 readOnly
@@ -268,7 +269,7 @@ const getNextCode = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FUEL :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('FUEL :')}</CFormLabel>
               <CFormInput
                 value={fuelOptions.find(f => f.value === selectedFuel)?.label || selectedFuel || ''}
                 readOnly
@@ -277,9 +278,9 @@ const getNextCode = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PRICE :</CFormLabel>
-              <CFormInput type="text" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '100px' }} placeholder="Enter the amount you want to change" />
-              <CFormLabel style={{ width: '65px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BAHT/L</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('PRICE :')}</CFormLabel>
+              <CFormInput type="text" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '100px' }} placeholder={t("Enter the amount")} />
+              <CFormLabel style={{ width: '65px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('BAHT/L')}</CFormLabel>
             </div>
 
           </CForm>

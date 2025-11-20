@@ -123,7 +123,7 @@ const ProfileSettings = () => {
 
       Swal.fire({
         icon: "success",
-        title: "Data saved successfully",
+        title: t("Data saved successfully"),
         showConfirmButton: false,
         timer: 1800
       });
@@ -137,7 +137,7 @@ const ProfileSettings = () => {
         // alert('An error occurred while saving.');
         alert(err?.response?.data?.Error?.message ||
           err?.message ||
-          "An unexpected error occurred");
+          t("An unexpected error occurred"));
       }
     }
   };
@@ -174,7 +174,7 @@ const ProfileSettings = () => {
           <CCardBody>
             <CAvatar src={avatarImg} size="xl" className="mb-3" />
             <h5>{users?.Name ?? ''}</h5>
-            <p className="text-medium-emphasis">{users.Email ?? 'No email'}</p>
+            <p className="text-medium-emphasis">{users.Email ?? t('No email')}</p>
           </CCardBody>
         </CCard>
       </CCol>
@@ -183,43 +183,43 @@ const ProfileSettings = () => {
       <CCol md={6}>
         <CCard>
           <CCardHeader>
-            <strong>Profile Settings</strong>
+            <strong>{t('Profile Settings')}</strong>
           </CCardHeader>
           <CCardBody>
             <CForm>
 
-              <CFormLabel>Name</CFormLabel>
+              <CFormLabel>{t('Name')}</CFormLabel>
               <CFormInput
                 className="mb-3"
-                placeholder="enter name"
+                placeholder={t("enter name")}
                 value={users?.Name ?? ''}
                 onChange={(e) => setUsers({ ...users, Name: e.target.value })}
               />
-              <CFormLabel>Role</CFormLabel>
-              <CFormInput className="mb-3" placeholder="your role" value={users?.LEVEL?.Name ?? ''} disabled={true} />
+              <CFormLabel>{t('Role')}</CFormLabel>
+              <CFormInput className="mb-3" placeholder={t("your role")} value={users?.LEVEL?.Name ?? ''} disabled={true} />
 
-              <CFormLabel>Branch</CFormLabel>
-              <CFormInput className="mb-3" placeholder="your branch" value={users?.Branch_Code ?? ''} disabled={true} />
+              <CFormLabel>{t('Branch')}</CFormLabel>
+              <CFormInput className="mb-3" placeholder={t("your branch")} value={users?.Branch_Code ?? ''} disabled={true} />
 
-              <CFormLabel>Department</CFormLabel>
-              <CFormInput className="mb-3" placeholder="your department" value={users?.Dep_Code ?? ''} disabled={true} />
+              <CFormLabel>{t('Department')}</CFormLabel>
+              <CFormInput className="mb-3" placeholder={t("your department")} value={users?.Dep_Code ?? ''} disabled={true} />
 
-              <CFormLabel>Mobile Number</CFormLabel>
+              <CFormLabel>{t('Mobile Number')}</CFormLabel>
               <CFormInput
                 className="mb-3"
-                placeholder="enter number"
+                placeholder={t("enter number")}
                 value={users.PhoneNo ?? ''}
                 onChange={(e) => setUsers({ ...users, PhoneNo: e.target.value })}
               />
-              <CFormLabel>Email</CFormLabel>
+              <CFormLabel>{t('Email')}</CFormLabel>
               <CFormInput
                 className="mb-3"
-                placeholder="enter email"
+                placeholder={t("enter email")}
                 value={users.Email ?? ''}
                 onChange={(e) => setUsers({ ...users, Email: e.target.value })}
               />
               <CButton color="primary" className="mt-3" onClick={handleSave}>
-                Save Profile
+                {t('Save Profile')}
               </CButton>
             </CForm>
           </CCardBody>
@@ -230,16 +230,16 @@ const ProfileSettings = () => {
       <CCol md={3}>
         <CCard>
           <CCardHeader className="d-flex justify-content-between align-items-center">
-            <strong>Change Password</strong>
+            <strong>{t('Change Password')}</strong>
             {/* <CButton color="light" size="sm" onClick={handleChangePassword}>
               Confirm
             </CButton> */}
           </CCardHeader>
           <CCardBody>
-            <CFormLabel>New Password</CFormLabel>
-            <CFormInput type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="mb-3" placeholder="enter new password" />
-            <CFormLabel>Confirm Password</CFormLabel>
-            <CFormInput type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="confirm password" />
+            <CFormLabel>{t('New Password')}</CFormLabel>
+            <CFormInput type={t("password")} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="mb-3" placeholder={t("enter new password")} />
+            <CFormLabel>{t('Confirm Password')}</CFormLabel>
+            <CFormInput type={t("password")} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder={t("confirm password")} />
 
             {passwordError && (<p className='text-danger mt-2'>{passwordError}</p>)}
           </CCardBody>

@@ -96,7 +96,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
       setLevel(targetUser.LEVEL || '');
       setEditModalOpen(true);
     } else {
-      alert("You do not have permission to edit this information");
+      alert(t("You do not have permission to edit this information"));
     }
   };
 
@@ -105,7 +105,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
       setUserToDelete(id);
       setDeleteModalOpen(true);
     } else {
-      alert("You do not have permission to delete information.");
+      alert(t("You do not have permission to delete information."));
     }
   };
 
@@ -129,15 +129,15 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
-          { key: 'CODE', label: 'CODE', _style: { width: '80px' } },
-          { key: 'USERNAME', label: 'USERNAME', _style: { width: '150px' } },
-          { key: 'NAME', label: 'NAME', _style: { width: '150px' } },
-          { key: 'BRANCH', label: 'BRANCH', _style: { width: 'auto' } },
-          { key: 'EMAIL', label: 'EMAIL', _style: { width: 'auto' } },
-          { key: 'PHONE', label: 'PHONE', _style: { width: '120px' } },
-          { key: 'DEPARTMENT', label: 'DEPARTMENT', _style: { width: '145px' } },
-          { key: 'LEVEL', label: 'LEVEL', _style: { width: '90px' } },
-          { key: 'EDIT', label: 'EDIT', _style: { width: '100px', flexShrink: 0 }, sorter: false, }
+          { key: 'CODE', label: t('CODE'), _style: { width: '80px' } },
+          { key: 'USERNAME', label: t('USERNAME'), _style: { width: '150px' } },
+          { key: 'NAME', label: t('NAME'), _style: { width: '150px' } },
+          { key: 'BRANCH', label: t('BRANCH'), _style: { width: 'auto' } },
+          { key: 'EMAIL', label: t('EMAIL'), _style: { width: 'auto' } },
+          { key: 'PHONE', label: t('PHONE'), _style: { width: '120px' } },
+          { key: 'DEPARTMENT', label: t('DEPARTMENT'), _style: { width: '145px' } },
+          { key: 'LEVEL', label: t('LEVEL'), _style: { width: '90px' } },
+          { key: 'EDIT', label: t('EDIT'), _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={10}
         columnFilter
