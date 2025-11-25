@@ -62,7 +62,7 @@ const Dashboard = () => {
   const [employeeSortDirection, setEmployeeSortDirection] = useState('desc')
   const [truckOptions, setTruckOptions] = useState([]);
   const [selectedTruck, setSelectedTruck] = useState(null);
-  const maintenanceThreshold = 100000
+  const [maintenanceThreshold, setMaintenanceThreshold] = useState(100000)
 
   const [monthlyUniqueTrucks, setMonthlyUniqueTrucks] = useState({});
   const [yearUniqueCount, setYearUniqueCount] = useState(0);
@@ -112,7 +112,7 @@ const Dashboard = () => {
         const startDate = new Date(now.getFullYear(), now.getMonth() - 12, 1)
 
         const params = {
-          InJobStatus: 'C,M',
+          InJobStatus: 'C,M,JC',
           limit: 100000,
           TimeStart: startDate.toISOString(),
           TimeEnd: now.toISOString(),
@@ -135,6 +135,29 @@ const Dashboard = () => {
 
     fetchAllFuelData()
   }, [selectedBranch])
+
+  useEffect(() => {
+    const fetchMaintenance = async () => {
+      try {
+        const response = await axiosInstance.get("/api/Setting_System/1", {
+          headers: {
+            Authorization: "Bearer " + localStorage.getItem("auth_token")?.replace(/"/g, "")
+          },
+          withCredentials: true
+        });
+
+        // set ค่า maintenance จากหน้า Setting
+        setMaintenanceThreshold(response.data.Maintenance);
+        //setMaintenance(response.data.Maintenance);
+        console.log(response.data.Maintenance);
+
+      } catch (err) {
+        console.error("Fetch maintenance error:", err);
+      }
+    };
+
+    fetchMaintenance();
+  }, []);
 
 
   // useEffect(() => {
@@ -331,6 +354,57 @@ const Dashboard = () => {
   // ------------------------------------------------------------
   // 5️⃣ Ranking (Top Truck / Employee + Pie)
   // ------------------------------------------------------------
+  // useEffect(() => {
+  //   if (fuelDataMonth.length === 0 && fuelDataYear.length === 0) return
+
+  //   const trucksMap = {}
+  //   const empsMap = {}
+
+  //   fuelDataMonth.forEach(item => {
+  //     const t = item.Truck_Code
+  //     if (!trucksMap[t]) {
+  //       trucksMap[t] = { Truck_Name: item.Truck_Name, TruckType_Name: item.TruckType_Name, totalVolume: 0, totalAmount: 0 }
+  //     }
+  //     trucksMap[t].totalVolume += Number(item.Volume) || 0
+  //     trucksMap[t].totalAmount += Number(item.Amount) || 0
+
+  //     const e = item.Emp_Code
+  //     if (!empsMap[e]) {
+  //       empsMap[e] = { Emp_Name: item.Emp_Name, Dep_Name: item.Dep_Name, totalVolume: 0, totalAmount: 0 }
+  //     }
+  //     empsMap[e].totalVolume += Number(item.Volume) || 0
+  //     empsMap[e].totalAmount += Number(item.Amount) || 0
+  //   })
+
+  //   const trucks = Object.values(trucksMap).sort((a, b) => b.totalVolume - a.totalVolume).slice(0, 10)
+  //   const emps = Object.values(empsMap).sort((a, b) => b.totalVolume - a.totalVolume).slice(0, 10)
+
+  //   const maxTruck = trucks[0]?.totalVolume || 1
+  //   const maxEmp = emps[0]?.totalVolume || 1
+
+  //   setTopTrucks(trucks.map(t => ({ ...t, percent: (t.totalVolume / maxTruck) * 100 })))
+  //   setTopEmployees(emps.map(e => ({ ...e, percent: (e.totalVolume / maxEmp) * 100 })))
+
+  //   // ---- Yearly Pie ----
+  //   const trucksYearMap = {}
+  //   const empsYearMap = {}
+
+  //   fuelDataYear.forEach(item => {
+  //     const tCode = item.Truck_Code
+  //     if (!trucksYearMap[tCode]) trucksYearMap[tCode] = { name: item.Truck_Name, volume: 0, amount: 0 }
+  //     trucksYearMap[tCode].volume += Number(item.Volume) || 0
+  //     trucksYearMap[tCode].amount += Number(item.Amount) || 0
+
+  //     const eCode = item.Emp_Code
+  //     if (!empsYearMap[eCode]) empsYearMap[eCode] = { name: item.Emp_Name, volume: 0, amount: 0 }
+  //     empsYearMap[eCode].volume += Number(item.Volume) || 0
+  //     empsYearMap[eCode].amount += Number(item.Amount) || 0
+  //   })
+
+  //   setTopTrucksYear(Object.values(trucksYearMap).sort((a, b) => b.volume - a.volume).slice(0, 5))
+  //   setTopEmployeesYear(Object.values(empsYearMap).sort((a, b) => b.volume - a.volume).slice(0, 5))
+  // }, [fuelDataMonth, fuelDataYear])
+
   useEffect(() => {
     if (fuelDataMonth.length === 0 && fuelDataYear.length === 0) return
 
@@ -338,19 +412,33 @@ const Dashboard = () => {
     const empsMap = {}
 
     fuelDataMonth.forEach(item => {
-      const t = item.Truck_Code
-      if (!trucksMap[t]) {
-        trucksMap[t] = { Truck_Name: item.Truck_Name, TruckType_Name: item.TruckType_Name, totalVolume: 0, totalAmount: 0 }
+      // Use composite key to ensure Truck_Code+Truck_Name must match to be grouped
+      const tKey = `${item.Truck_Code || ''}__${item.Truck_Name || ''}`
+      if (!trucksMap[tKey]) {
+        trucksMap[tKey] = {
+          Truck_Code: item.Truck_Code,
+          Truck_Name: item.Truck_Name,
+          TruckType_Name: item.TruckType_Name,
+          totalVolume: 0,
+          totalAmount: 0,
+        }
       }
-      trucksMap[t].totalVolume += Number(item.Volume) || 0
-      trucksMap[t].totalAmount += Number(item.Amount) || 0
+      trucksMap[tKey].totalVolume += Number(item.Volume) || 0
+      trucksMap[tKey].totalAmount += Number(item.Amount) || 0
 
-      const e = item.Emp_Code
-      if (!empsMap[e]) {
-        empsMap[e] = { Emp_Name: item.Emp_Name, Dep_Name: item.Dep_Name, totalVolume: 0, totalAmount: 0 }
+      // Use composite key for employee as well (Emp_Code + Emp_Name)
+      const eKey = `${item.Emp_Code || ''}__${item.Emp_Name || ''}`
+      if (!empsMap[eKey]) {
+        empsMap[eKey] = {
+          Emp_Code: item.Emp_Code,
+          Emp_Name: item.Emp_Name,
+          Dep_Name: item.Dep_Name,
+          totalVolume: 0,
+          totalAmount: 0,
+        }
       }
-      empsMap[e].totalVolume += Number(item.Volume) || 0
-      empsMap[e].totalAmount += Number(item.Amount) || 0
+      empsMap[eKey].totalVolume += Number(item.Volume) || 0
+      empsMap[eKey].totalAmount += Number(item.Amount) || 0
     })
 
     const trucks = Object.values(trucksMap).sort((a, b) => b.totalVolume - a.totalVolume).slice(0, 10)
@@ -367,215 +455,33 @@ const Dashboard = () => {
     const empsYearMap = {}
 
     fuelDataYear.forEach(item => {
-      const tCode = item.Truck_Code
-      if (!trucksYearMap[tCode]) trucksYearMap[tCode] = { name: item.Truck_Name, volume: 0, amount: 0 }
-      trucksYearMap[tCode].volume += Number(item.Volume) || 0
-      trucksYearMap[tCode].amount += Number(item.Amount) || 0
+      const tKey = `${item.Truck_Code || ''}__${item.Truck_Name || ''}`
+      if (!trucksYearMap[tKey]) trucksYearMap[tKey] = { Truck_Code: item.Truck_Code, name: item.Truck_Name, volume: 0, amount: 0 }
+      trucksYearMap[tKey].volume += Number(item.Volume) || 0
+      trucksYearMap[tKey].amount += Number(item.Amount) || 0
 
-      const eCode = item.Emp_Code
-      if (!empsYearMap[eCode]) empsYearMap[eCode] = { name: item.Emp_Name, volume: 0, amount: 0 }
-      empsYearMap[eCode].volume += Number(item.Volume) || 0
-      empsYearMap[eCode].amount += Number(item.Amount) || 0
+      const eKey = `${item.Emp_Code || ''}__${item.Emp_Name || ''}`
+      if (!empsYearMap[eKey]) empsYearMap[eKey] = { Emp_Code: item.Emp_Code, name: item.Emp_Name, volume: 0, amount: 0 }
+      empsYearMap[eKey].volume += Number(item.Volume) || 0
+      empsYearMap[eKey].amount += Number(item.Amount) || 0
     })
 
     setTopTrucksYear(Object.values(trucksYearMap).sort((a, b) => b.volume - a.volume).slice(0, 5))
     setTopEmployeesYear(Object.values(empsYearMap).sort((a, b) => b.volume - a.volume).slice(0, 5))
   }, [fuelDataMonth, fuelDataYear])
-  // const getApi = async (selectedBranch, currentYear, page = 1) => {
-  //   setIsLoading(true);
-  //   try {
-  //     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-
-  //     // ดึงข้อมูล FuelConsumption
-  //     const params = {
-  //       InJobStatus: 'C,M',
-  //       page,
-  //       limit: 1000,
-  //     };
-  //     if (selectedBranch !== 'ALL') {
-  //       params.Branch_Code = selectedBranch;
-  //     }
-
-  //     const fuelResponse = await axiosInstance.get('/api/JobFueling/page', {
-  //       params,
-  //       headers: { Authorization: `Bearer ${token}` },
-  //       withCredentials: true,
-  //     });
-
-  //     return fuelResponse.data
-
-
-  //   } catch (err) {
-  //     console.error('Error fetching fuel data:', err);
-  //   }
-  //   finally {
-  //     setIsLoading(false); //  โหลดเสร็จ
-  //   }
-  // }
-
 
   // useEffect(() => {
-  //   const fetchFuelData = async () => {
-  //     setIsLoading(true);
-  //     try {
-  //       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-  //       const now = new Date();
-  //       const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  //       const daysSinceMonthStart = now.getDate(); // จำนวนวันตั้งแต่วันที่ 1
-
-
-  //       const getFuelName = (name) => {
-  //         if (name === null || name === '' || name === 'null') return 'External_Branch';
-  //         return name;
-  //       };
-
-  //       let page = 1
-  //       let totalPages = 1
-  //       let fuelData = []
-  //       do {
-  //         const api = await getApi(selectedBranch, currentYear, page)
-  //         fuelData.push(...api.data)
-  //         totalPages = api.total_pages
-  //         page++
-  //       } while (page <= totalPages)
-
-  //       // filter branch
-  //       const filteredFuel = selectedBranch !== 'ALL'
-  //         ? fuelData.filter(item => item.Branch_Code === selectedBranch)
-  //         : fuelData;
-
-  //       // สร้าง Map ของ fuel type และสี
-  //       const fuelTypeMap = {};
-  //       const fuelColors = ['#39f', '#dc3545', '#198754']; // ฟ้า แดง เขียว
-  //       const barColors = ['info-gradient', 'danger-gradient', 'success-gradient'];
-  //       let colorIndex = 0;
-
-  //       filteredFuel.forEach(item => {
-  //         const fuelName = getFuelName(item.FuelGrade_Name);
-  //         if (!fuelTypeMap[fuelName]) {
-  //           fuelTypeMap[fuelName] = {
-  //             color: fuelColors[colorIndex] || '#' + Math.floor(Math.random() * 16777215).toString(16),
-  //           };
-
-  //           fuelBarColors[fuelName] =
-  //             barColors[colorIndex] || (['info', 'danger', 'success', 'warning'][Math.floor(Math.random() * 4)] + '-gradient');
-
-  //           colorIndex++;
-  //         }
-  //       });
-
-
-
-  //       // สร้าง last 7 days ย้อนหลัง (ไม่รวมวันนี้)
-  //       const last7Days = Array.from({ length: 7 }, (_, i) => {
-  //         const d = new Date();
-  //         d.setDate(now.getDate() - (i + 1)); // i=0 -> yesterday
-  //         return d.toISOString().split('T')[0];
-  //       }).reverse(); // index 0 = วันล่าสุด
-
-  //       // สร้าง dailyVolumes สำหรับ 7 วันย้อนหลัง
-  //       const dailyVolumes = {};
-  //       Object.keys(fuelTypeMap).forEach(type => {
-  //         dailyVolumes[type] = Array(7).fill(0);
-  //       });
-  //       // console.log("last7Days", last7Days);
-  //       // console.log("filteredFuel", filteredFuel);
-
-
-  //       last7Days.forEach((dateStr, i) => {
-  //         filteredFuel.forEach(item => {
-  //           const itemDateStr = item.StatusNew_Time.split(' ')[0];
-  //           const fuelName = getFuelName(item.FuelGrade_Name);
-
-
-  //           if (itemDateStr === dateStr) {
-  //             // console.log({
-  //             //   itemDateStr, dateStr
-  //             // });
-  //             dailyVolumes[fuelName][i] += Number(item.Volume) || 0;
-  //           }
-  //         });
-  //       });
-  //       console.log("dailyVolumes", dailyVolumes);
-
-
-
-  //       // สร้าง monthlyAvgVolumes
-  //       const monthlyAvgVolumes = {};
-  //       const monthlyTotalsLocal = {};
-  //       Object.keys(fuelTypeMap).forEach(type => {
-
-  //         const total = filteredFuel.reduce((sum, item) => {
-  //           const d = parseDate(item.StatusNew_Time);
-  //           const fuelName = getFuelName(item.FuelGrade_Name);
-
-  //           if (d >= startOfMonth && d < now && fuelName === type) {
-  //             return sum + Number(item.Volume) || 0;
-  //           }
-  //           return sum;
-  //         }, 0);
-  //         monthlyAvgVolumes[type] = Math.round(total / daysSinceMonthStart);
-  //         monthlyTotalsLocal[type] = total
-  //       });
-
-  //       // สร้าง progressGroupExample1 dynamic
-  //       const dayNames = last7Days.map(dateStr => {
-  //         const d = new Date(dateStr);
-  //         return d.toLocaleDateString('en-US', { weekday: 'long' }); // Mon, Tue ...
-  //       });
-
-
-  //       // 1. คำนวณ total ของทุก fuel type ทุกวัน (รวม 7 วัน)
-  //       const total7Days = Object.keys(dailyVolumes).reduce((sum, type) => {
-
-  //         return sum + dailyVolumes[type].reduce((a, b) => a + b, 0);
-  //       }, 0);
-
-  //       // 2. สร้าง progressGroupExample1
-  //       const progressData = dayNames.map((title, i) => {
-  //         const item = { title };
-  //         Object.keys(dailyVolumes).forEach(type => {
-  //           const value = dailyVolumes[type][i];
-  //           item[`value_${type}`] = value;
-  //           // percent = volume ของ fuel type วันนั้น / รวมทุก fuel type ทุกวัน * 100
-  //           item[`percent_${type}`] = total7Days ? (value / total7Days) * 100 : 0;
-  //         });
-  //         return item;
-  //       });
-
-  //       setDailyFuelVolumes(dailyVolumes);
-  //       setFuelTypeColors(Object.fromEntries(Object.entries(fuelTypeMap).map(([k, v]) => [k, v.color])));
-  //       setFuelBarColors(fuelBarColors);
-  //       setMonthlyAvgFuelVolumes(monthlyAvgVolumes);
-  //       setMonthlyTotals(monthlyTotalsLocal);
-  //       setProgressGroupExample1(progressData);
-
-  //     } catch (err) {
-  //       console.error('Error fetching fuel data:', err);
-  //     }
-  //     finally {
-  //       setIsLoading(false); //  โหลดเสร็จ
-  //     }
-  //   };
-
-  //   fetchFuelData();
-  // }, [selectedBranch, currentYear]);
-
-
-  // ... import ต่างๆ
-  // ... state และ hooks ที่เกี่ยวข้อง
-
-  // useEffect(() => {
-  //   const fetchData = async () => {
+  //   const fetchTruckAndCompute = async () => {
   //     setIsLoading(true);
   //     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
   //     try {
-  //       // ดึงข้อมูลรถปัจจุบันก่อน
+  //       // ✅ 1. ดึงข้อมูลรถปัจจุบัน
   //       const truckResponse = await axiosInstance.get("/api/Truck/page", {
   //         params: selectedBranch !== 'ALL' ? { Branch_Code: selectedBranch } : {},
   //         headers: { Authorization: `Bearer ${token}` },
   //         withCredentials: true,
   //       });
+
   //       let truckData = truckResponse.data.data || [];
   //       if (selectedBranch !== 'ALL') {
   //         truckData = truckData.filter(t => t.Branch_Code === selectedBranch);
@@ -587,37 +493,13 @@ const Dashboard = () => {
   //         label: truck.Name,
   //         value: truck.Code,
   //         type_name: truck.TruckType_Name,
-  //         branch: truck.Branch_Code
+  //         branch: truck.Branch_Code,
   //       })));
   //       setTotalTrucks(truckData.length);
 
-  //       // ดึงข้อมูลการใช้เชื้อเพลิงทั้งหมด
-  //       const startOfYear = new Date(currentYear, 0, 1, 0, 0, 0);
-  //       const now = new Date();
-  //       const params = {
-  //         InJobStatus: 'C,M',
-  //         limit: 100000,
-  //         TimeStart: startOfYear.toISOString(),
-  //         TimeEnd: now.toISOString(),
-  //       };
-  //       if (selectedBranch !== 'ALL') {
-  //         params.Branch_Code = selectedBranch;
-  //       }
+  //       // ✅ 2. ใช้ fuelData จาก state กลางแทน JobFueling ที่ fetch ซ้ำ
+  //       const filteredData = fuelData.filter(item => currentTruckCodes.has(item.Truck_Code));
 
-  //       const fuelResponse = await axiosInstance.get('/api/JobFueling/page', {
-  //         params,
-  //         headers: {
-  //           'Content-Type': 'application/json',
-  //           'Authorization': `Bearer ${token}`,
-  //         },
-  //         withCredentials: true,
-  //       });
-  //       const allFuelData = fuelResponse.data?.data || [];
-
-  //       // กรองข้อมูลเฉพาะรถที่ยังมีอยู่ปัจจุบันในสาขา
-  //       const filteredData = allFuelData.filter(item => currentTruckCodes.has(item.Truck_Code));
-
-  //       // ประมวลผลข้อมูลที่ถูกกรองแล้ว
   //       const monthlyCounts = {};
   //       const trucksYearSet = new Set();
   //       for (let m = 0; m < 12; m++) {
@@ -642,14 +524,18 @@ const Dashboard = () => {
   //       setYearUniqueCount(trucksYearSet.size);
 
   //     } catch (err) {
-  //       console.error('Error fetching data:', err);
+  //       console.error('Error fetching truck data:', err);
   //     } finally {
-  //       setIsLoading(false); //  โหลดเสร็จ
+  //       setIsLoading(false);
   //     }
   //   };
 
-  //   fetchData();
-  // }, [selectedBranch, currentYear]); // เพิ่ม currentYear เป็น dependency ด้วย
+  //   // ✅ จะรันเมื่อ branch หรือ fuelData เปลี่ยน
+  //   if (fuelData.length > 0) {
+  //     fetchTruckAndCompute();
+  //   }
+  // }, [selectedBranch, currentYear, fuelData]);
+
   useEffect(() => {
     const fetchTruckAndCompute = async () => {
       setIsLoading(true);
@@ -716,133 +602,6 @@ const Dashboard = () => {
     }
   }, [selectedBranch, currentYear, fuelData]);
 
-  // useEffect(() => {
-  //   const fetchRankingData = async () => {
-  //     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-  //     const now = new Date();
-  //     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  //     const startOfYear = new Date(now.getFullYear(), 0, 1);
-
-  //     const params = {
-  //       InJobStatus: 'C,M',
-  //       limit: 100000,
-  //     };
-  //     if (selectedBranch !== 'ALL') {
-  //       params.Branch_Code = selectedBranch;
-  //     }
-
-  //     const res = await axiosInstance.get('/api/JobFueling/page', {
-  //       params,
-  //       headers: { Authorization: `Bearer ${token}` },
-  //       withCredentials: true,
-  //     });
-  //     const data = res.data?.data || [];
-
-  //     // filter branch
-  //     const filtered = selectedBranch !== 'ALL'
-  //       ? data.filter(d => d.Branch_Code === selectedBranch)
-  //       : data;
-
-  //     // ---------------- Top 10 Trucks (month) ----------------
-  //     const trucksMap = {};
-  //     filtered.forEach(item => {
-  //       const t = parseDate(item.StatusNew_Time);
-  //       if (t >= startOfMonth && t <= now) {
-  //         const code = item.Truck_Code;
-  //         if (!trucksMap[code]) {
-  //           trucksMap[code] = {
-  //             Truck_Name: item.Truck_Name,
-  //             TruckType_Name: item.TruckType_Name,
-  //             totalVolume: 0,
-  //             totalAmount: 0,
-  //           };
-  //         }
-  //         trucksMap[code].totalVolume += Number(item.Volume) || 0;
-  //         trucksMap[code].totalAmount += Number(item.Amount) || 0;
-  //       }
-  //     });
-
-  //     let trucks = Object.values(trucksMap)
-  //       .sort((a, b) => b.totalVolume - a.totalVolume)
-  //       .slice(0, 10);
-
-  //     const maxTruckVolume = trucks[0]?.totalVolume || 1;
-  //     trucks = trucks.map(t => ({
-  //       ...t,
-  //       percent: (t.totalVolume / maxTruckVolume) * 100,
-  //     }));
-
-  //     setTopTrucks(trucks);
-
-  //     // ---------------- Top 10 Employees (month) ----------------
-  //     const empsMap = {};
-  //     filtered.forEach(item => {
-  //       const t = parseDate(item.StatusNew_Time);
-  //       if (t >= startOfMonth && t <= now) {
-  //         const code = item.Emp_Code;
-  //         if (!empsMap[code]) {
-  //           empsMap[code] = {
-  //             Emp_Name: item.Emp_Name,
-  //             Dep_Name: item.Dep_Name,
-  //             totalVolume: 0,
-  //             totalAmount: 0,
-  //           };
-  //         }
-  //         empsMap[code].totalVolume += Number(item.Volume) || 0;
-  //         empsMap[code].totalAmount += Number(item.Amount) || 0;
-  //       }
-  //     });
-
-  //     let emps = Object.values(empsMap)
-  //       .sort((a, b) => b.totalVolume - a.totalVolume)
-  //       .slice(0, 10);
-
-  //     const maxEmpVolume = emps[0]?.totalVolume || 1;
-  //     emps = emps.map(e => ({
-  //       ...e,
-  //       percent: (e.totalVolume / maxEmpVolume) * 100,
-  //     }));
-
-  //     setTopEmployees(emps);
-
-  //     // ---------------- Pie Chart Data (year) ----------------
-  //     const trucksYearMap = {};
-  //     const empsYearMap = {};
-  //     filtered.forEach(item => {
-  //       const t = parseDate(item.StatusNew_Time);
-  //       if (t >= startOfYear && t <= now) {
-  //         // trucks
-  //         const tCode = item.Truck_Code;
-  //         if (!trucksYearMap[tCode]) {
-  //           trucksYearMap[tCode] = { name: item.Truck_Name, volume: 0, amount: 0 };
-  //         }
-  //         trucksYearMap[tCode].volume += Number(item.Volume) || 0;
-  //         trucksYearMap[tCode].amount += Number(item.Amount) || 0;
-
-  //         // employees
-  //         const eCode = item.Emp_Code;
-  //         if (!empsYearMap[eCode]) {
-  //           empsYearMap[eCode] = { name: item.Emp_Name, volume: 0, amount: 0 };
-  //         }
-  //         empsYearMap[eCode].volume += Number(item.Volume) || 0;
-  //         empsYearMap[eCode].amount += Number(item.Amount) || 0;
-  //       }
-  //     });
-
-  //     const trucksYear = Object.values(trucksYearMap)
-  //       .sort((a, b) => b[currentView.toLowerCase()] - a[currentView.toLowerCase()])
-  //       .slice(0, 5);
-
-  //     const empsYear = Object.values(empsYearMap)
-  //       .sort((a, b) => b[currentView.toLowerCase()] - a[currentView.toLowerCase()])
-  //       .slice(0, 5);
-
-  //     setTopTrucksYear(trucksYear);
-  //     setTopEmployeesYear(empsYear);
-  //   };
-
-  //   fetchRankingData();
-  // }, [selectedBranch, currentView]);
 
   useEffect(() => {
     const pieColors = ['#f87171', '#fbbf24', '#34d399', '#60a5fa', '#a78bfa'];

@@ -238,12 +238,12 @@ const SmartTable = () => {
         <CCard className="mb-4" style={{ width: '1550px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilBeaker} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>STOCK ADJUSTMENT REPORT</strong>
+            <strong>{t('STOCK ADJUSTMENT REPORT')}</strong>
           </CCardHeader>
 
           <CCardBody>
             <div style={{ display: 'flex', alignItems: 'center', marginTop: '10px', marginBottom: '27px' }}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DATE RANGE :</CFormLabel>
+              <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('DATE RANGE :')}</CFormLabel>
               <CDateRangePicker
                 startDate={exportStart}
                 endDate={exportEnd}
@@ -257,10 +257,10 @@ const SmartTable = () => {
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginLeft: '30px' }}>
-              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Export')}</CButton>
               <CButton onClick={() => handleGenerate()} style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', color: 'white' }}>
                 <CIcon icon={cilClipboard} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />
-                <span className="always-white-text">Generate</span>
+                <span className="always-white-text">{t('Generate')}</span>
               </CButton>
 
             </div>

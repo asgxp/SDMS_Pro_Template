@@ -150,10 +150,10 @@ const SmartTable = () => {
           console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
         }
 
-        alert('✅ Import completed successfully!');
+        alert(`✅ ${t('Import completed successfully!')}`);
       } catch (err) {
         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-        alert(`❌ Error saving imported data: ${err?.response?.data || err?.message || err}`);
+        alert(`❌ ${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
       }
     };
 
@@ -267,18 +267,18 @@ const SmartTable = () => {
   const addOrUpdateData = async () => {
     //if (!deptName.trim()) return;
     if (!routeName.trim()) {
-      alert("Please enter the route name");
+      alert(t("Please enter the route name"));
       return;
     }
     if (!selectedBranch.trim()) {
-      alert("Please select a branch");
+      alert(t("Please select a branch"));
       return;
     }
     if (distance === '' || distance === null) {
-      alert("Please enter the distance");
+      alert(t("Please enter the distance"));
     }
     if (isNaN(distance)) {
-      alert("Please enter a valid number for distance (number only)");
+      alert(t("Please enter a valid number for distance (number only)"));
       return;
     }
 
@@ -329,7 +329,7 @@ const SmartTable = () => {
       closeModal();
       Swal.fire({
         icon: "success",
-        title: "Data added successfully",
+        title: t("Data added successfully"),
         showConfirmButton: false,
         timer: 1800
       });
@@ -338,7 +338,7 @@ const SmartTable = () => {
       // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
-        "An unexpected error occurred");
+        t("An unexpected error occurred"));
     }
   };
 
@@ -377,20 +377,20 @@ const SmartTable = () => {
         <CCard className="mb-4" style={{ width: '1300px', margin: 'auto' }}>
           <CCardHeader style={{ backgroundColor: '#225ec4', color: 'white', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CIcon icon={cilFork} customClassName="nav-icon" style={{ fontSize: '20px', width: '20px', height: '20px' }} />
-            <strong>ROUTE</strong>
+            <strong>{t('ROUTE')}</strong>
           </CCardHeader>
 
           <CCardBody>
             <div>
-              <CButton style={{ width: "110px", backgroundColor: '#daa520', color: 'white' }} onClick={handleImport}><CIcon icon={cilInput} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Import</CButton>{' '}
-              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />Export</CButton>{' '}
+              <CButton style={{ width: "110px", backgroundColor: '#daa520', color: 'white' }} onClick={handleImport}><CIcon icon={cilInput} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Import')}</CButton>{' '}
+              <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Export')}</CButton>{' '}
               <CButton style={{ backgroundColor: '#5856D6' }} onClick={() => {
                 if (user?.LEVEL?.VIPM_Route?.includes('W')) {
                   openAddModal();
                 } else {
-                  alert('You do not have permission to add information.');
+                  alert(t('You do not have permission to add information.'));
                 }
-              }}><span style={{ fontSize: '17px', color: '#FF7F00' }} >✚</span> <span className="always-white-text">Route</span>
+              }}><span style={{ fontSize: '17px', color: '#FF7F00' }} >✚</span> <span className="always-white-text">{t('Route')}</span>
               </CButton>
             </div>
 
@@ -412,7 +412,7 @@ const SmartTable = () => {
       {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT ROUTE' : 'ROUTE SETTING'}</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT ROUTE') : t('ROUTE SETTING')}</CModalTitle>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeModal}>
             <CIcon icon={cilX} style={{ fontSize: '17px' }} />
           </CButton>
@@ -421,19 +421,19 @@ const SmartTable = () => {
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '75px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={routeCode} onChange={(e) => setRouteCode(e.target.value)} style={{ width: '160px' }} placeholder="Leave blank to auto-generate" />
+              <CFormLabel style={{ width: '75px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('CODE :')}</CFormLabel>
+              <CFormInput type="text" value={routeCode} onChange={(e) => setRouteCode(e.target.value)} style={{ width: '160px' }} placeholder={t("Leave blank to auto-generate")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '75px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ROUTE :</CFormLabel>
-              <CFormTextarea value={routeName} onChange={(e) => setRouteName(e.target.value)} style={{ width: '160px' }} placeholder="Enter Route Name" />
+              <CFormLabel style={{ width: '75px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('ROUTE :')}</CFormLabel>
+              <CFormTextarea value={routeName} onChange={(e) => setRouteName(e.target.value)} style={{ width: '160px' }} placeholder={t("Enter Route Name")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('BRANCH :')}</CFormLabel>
               <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>Select Branch</option>
+                <option value="" disabled={true}>{t('Select Branch')}</option>
                 {branchOptions.map((branch) => (
                   <option key={branch.value} value={branch.value}>
                     {branch.label}
@@ -443,9 +443,9 @@ const SmartTable = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DISTANCE :</CFormLabel>
-              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '160px' }} placeholder="Enter Distance(km)" />
-              <CFormLabel style={{ width: '35px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>KM</CFormLabel>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('DISTANCE :')}</CFormLabel>
+              <CFormInput type="text" value={distance} onChange={(e) => setDistance(e.target.value)} style={{ width: '160px' }} placeholder={t("Enter Distance(km)")} />
+              <CFormLabel style={{ width: '35px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('KM')}</CFormLabel>
             </div>
           </CForm>
         </CModalBody>
@@ -461,16 +461,16 @@ const SmartTable = () => {
       </CModal>
       <CModal visible={visibleConfirmImport} onClose={() => setVisibleConfirmImport(false)}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#dc3545', color: 'white', height: '42px' }} className="position-relative">
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>CONFIRM IMPORT</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{t('CONFIRM IMPORT')}</CModalTitle>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={() => setVisibleConfirmImport(false)}>
             <CIcon icon={cilX} size="lg" />
           </CButton>
         </CModalHeader>
         <CModalBody style={{ paddingTop: '30px', paddingBottom: '30px' }}>
-          <p><strong>Please confirm that this is the file you want to import.</strong></p>
+          <p><strong>{t('Please confirm that this is the file you want to import.')}</strong></p>
           <p><strong>{selectedFile?.name}</strong></p>
-          <p>This action will remove all existing records and replace them with the data from the selected file.</p>
-          <p>Are you sure you want to continue?</p>
+          <p>{t('This action will remove all existing records and replace them with the data from the selected file.')}</p>
+          <p>{t('Are you sure you want to continue?')}</p>
         </CModalBody>
         <CModalFooter>
           <CButton style={{ backgroundColor: '#e9e9e9', color: '#dc3545' }} onClick={() => setVisibleConfirmImport(false)}>

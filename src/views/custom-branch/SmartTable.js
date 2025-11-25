@@ -3,7 +3,7 @@ import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea
+  CFormTextarea, CFormCheck
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
@@ -82,6 +82,8 @@ const SmartTable = () => {
   //const [cancel, setCancel] = useState(0);
   const [miles, setMiles] = useState(0);
   const [expire, setExpire] = useState('300');
+  const [jobEnd, setJobEnd] = useState(0);
+  const [adminConfirm, setAdminConfirm] = useState(0);
   const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
@@ -123,6 +125,8 @@ const SmartTable = () => {
           //Kiosk_JobCancel: typeof item.Kiosk_JobCancel === 'number' ? item.Kiosk_JobCancel : 0,    // int nullable, default 0
           Server_CheckMiles: typeof item.Server_CheckMiles === 'number' ? item.Server_CheckMiles : 0, // int not null, default 0
           Server_JobExpire: item.Server_JobExpire || '300',    // varchar(255), not null, default '300'
+          JobEnd_Auto: typeof item.JobEnd_Auto === 'number' ? item.JobEnd_Auto : 0,
+          Server_AdminConfirm: typeof item.Server_AdminConfirm === 'number' ? item.Server_AdminConfirm : 0,
 
           EDIT: '',
         }));
@@ -307,7 +311,9 @@ const getNextCode = () => {
           Kiosk_ConfirmMod: confirm,
           Kiosk_JobCancel: 1,
           Server_CheckMiles: miles,
-          Server_JobExpire: expire
+          Server_JobExpire: expire,
+          JobEnd_Auto: jobEnd,
+          Server_AdminConfirm: adminConfirm
         },
         withCredentials: true
       };
@@ -331,6 +337,8 @@ const getNextCode = () => {
         //Kiosk_JobCancel: apiData.Kiosk_JobCancel,
         Server_CheckMiles: apiData.Server_CheckMiles,
         Server_JobExpire: apiData.Server_JobExpire,
+        JobEnd_Auto: apiData.JobEnd_Auto,
+        Server_AdminConfirm: apiData.Server_AdminConfirm,
         EDIT: '',
       };
 
@@ -374,6 +382,8 @@ const getNextCode = () => {
     //setCancel(0);
     setMiles(0);
     setExpire('300');
+    setJobEnd(0);
+    setAdminConfirm(0);
     setIsEditing(false);
     setEditingUser(null);
     setVisible(true);
@@ -394,6 +404,8 @@ const getNextCode = () => {
     //setCancel(Number(user.Kiosk_JobCancel ?? 0));
     setMiles(Number(user.Server_CheckMiles ?? 0));
     setExpire(user.Server_JobExpire);
+    setJobEnd(user.JobEnd_Auto);
+    setAdminConfirm(user.Server_AdminConfirm);
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
@@ -416,6 +428,8 @@ const getNextCode = () => {
     //setCancel(0);
     setMiles(0);
     setExpire('');
+    setJobEnd(0);
+    setAdminConfirm(0);
     setIsEditing(false);
     setEditingUser(null);
   };
@@ -558,6 +572,24 @@ const getNextCode = () => {
               <CFormInput type="text" value={expire} onChange={(e) => setExpire(e.target.value)} style={{ width: '70px' }} placeholder={t("Set Expiration Time")} />
               <CFormLabel style={{ width: '40px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '0px', fontWeight: '500' }}>{t('SEC')}</CFormLabel>
             </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>{t('JOB END :')}</CFormLabel>
+              <CFormCheck label={<span style={{ color: '#9ba2a8ff' }}>(Mileage or TimeEnd)</span>}
+                checked={jobEnd === 1}
+                onChange={(e) => {
+                  const jobValue = e.target.checked ? 1 : 0;
+                  setJobEnd(jobValue);
+                }} />
+              <CFormLabel style={{ width: '150px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>{t('ADMIN CONFIRM :')}</CFormLabel>
+              <CFormCheck label={<span style={{ color: '#9ba2a8ff' }}>(Server Confirm)</span>}
+                checked={adminConfirm === 1}
+                onChange={(e) => {
+                  const confirmValue = e.target.checked ? 1 : 0;
+                  setAdminConfirm(confirmValue);
+                }} />
+            </div>
+
 
           </CForm>
         </CModalBody>

@@ -29,6 +29,8 @@ const SmartTableSelectableExample = ({ usersData,
   //const [cancel, setCancel] = useState(0);
   //const [system, setSystem] = useState('');
   const [expire, setExpire] = useState('300');
+  const [jobEnd, setJobEnd] = useState(0);
+  const [adminConfirm, setAdminConfirm] = useState(0);
   const [branchCode, setBranchCode] = useState('');
   const [branchName, setBranchName] = useState('');
   const [description, setDescription] = useState('');
@@ -195,7 +197,9 @@ const SmartTableSelectableExample = ({ usersData,
           Kiosk_ConfirmMod: confirm,
           Kiosk_JobCancel: 1,
           Server_CheckMiles: miles,
-          Server_JobExpire: expire
+          Server_JobExpire: expire,
+          JobEnd_Auto: jobEnd,
+          Server_AdminConfirm: adminConfirm
         },
         {
           headers: {
@@ -228,7 +232,9 @@ const SmartTableSelectableExample = ({ usersData,
             Kiosk_ConfirmMod: updatedItem.Kiosk_ConfirmMod,
             //Kiosk_JobCancel: updatedItem.Kiosk_JobCancel,
             Server_CheckMiles: updatedItem.Server_CheckMiles,
-            Server_JobExpire: updatedItem.Server_JobExpire
+            Server_JobExpire: updatedItem.Server_JobExpire,
+            JobEnd_Auto: updatedItem.JobEnd_Auto,
+            Server_AdminConfirm: updatedItem.Server_AdminConfirm
           }
           : user
       );
@@ -274,6 +280,8 @@ const SmartTableSelectableExample = ({ usersData,
       //setCancel(targetUser.Kiosk_JobCancel ?? 0);
       setMiles(targetUser.Server_CheckMiles ?? 0);
       setExpire(targetUser.Server_JobExpire ?? '300');
+      setJobEnd(targetUser.JobEnd_Auto ?? 0);
+      setAdminConfirm(targetUser.Server_AdminConfirm ?? 0);
       setEditModalOpen(true);
     } else {
       alert(t("You do not have permission to edit this information"));
@@ -498,6 +506,23 @@ const SmartTableSelectableExample = ({ usersData,
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '-2px', fontWeight: '500' }}>{t('JOB EXPIRE :')}</CFormLabel>
               <CFormInput type="text" value={expire} onChange={(e) => setExpire(e.target.value)} style={{ width: '70px' }} placeholder={t("Set Expiration Time")} />
               <CFormLabel style={{ width: '40px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '0px', fontWeight: '500' }}>{t('SEC')}</CFormLabel>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>{t('JOB END :')}</CFormLabel>
+              <CFormCheck label={<span style={{ color: '#9ba2a8ff' }}>(Mileage or TimeEnd)</span>}
+                checked={jobEnd}
+                onChange={(e) => {
+                  const value = e.target.checked ? 1 : 0;
+                  setJobEnd(value);
+                }} />
+              <CFormLabel style={{ width: '150px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>{t('ADMIN CONFIRM :')}</CFormLabel>
+              <CFormCheck label={<span style={{ color: '#9ba2a8ff' }}>(Server Confirm)</span>}
+                checked={adminConfirm === 1}
+                onChange={(e) => {
+                  const confirmValue = e.target.checked ? 1 : 0;
+                  setAdminConfirm(confirmValue);
+                }} />
             </div>
 
           </CForm>

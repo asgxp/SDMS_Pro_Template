@@ -63,14 +63,14 @@ const SmartTableSelectableExample = ({ usersData,
         columns={[
           { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
           { key: 'id', label: 'id', _style: { width: '80px' } },
-          { key: 'Create_Time', label: 'DATE', _style: { width: '190px' } },
-          { key: 'Branch_Name', label: 'BRANCH', _style: { width: '250px' } },
-          { key: 'Tank_Name', label: 'TANK', _style: { width: 'auto' } },
-          { key: 'Description', label: 'DESCRIPTION', _style: { width: '180px' } },
-          { key: 'FuelNow', label: 'FUEL BEFORE(L)', _style: { width: '130px' } },
-          { key: 'FuelActual', label: 'CURRENT FUEL(L)', _style: { width: '140px' } },
-          { key: 'Fueldiff', label: 'VARIANT(L)', _style: { width: '130px' } },
-          { key: 'Create_User', label: 'EDIT_BY', _style: { width: '100px' } },
+          { key: 'Create_Time', label: t('DATE'), _style: { width: '190px' } },
+          { key: 'Branch_Name', label: t('BRANCH'), _style: { width: '250px' } },
+          { key: 'Tank_Name', label: t('TANK'), _style: { width: 'auto' } },
+          { key: 'Description', label: t('DESCRIPTION'), _style: { width: '180px' } },
+          { key: 'FuelNow', label: t('FUEL BEFORE(L)'), _style: { width: '130px' } },
+          { key: 'FuelActual', label: t('CURRENT FUEL(L)'), _style: { width: '140px' } },
+          { key: 'Fueldiff', label: t('VARIANT(L)'), _style: { width: '130px' } },
+          { key: 'Create_User', label: t('EDIT_BY'), _style: { width: '100px' } },
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
