@@ -62,7 +62,6 @@ const Dashboard = () => {
   const [employeeSortDirection, setEmployeeSortDirection] = useState('desc')
   const [truckOptions, setTruckOptions] = useState([]);
   const [selectedTruck, setSelectedTruck] = useState(null);
-  const [maintenanceThreshold, setMaintenanceThreshold] = useState(100000)
 
   const [monthlyUniqueTrucks, setMonthlyUniqueTrucks] = useState({});
   const [yearUniqueCount, setYearUniqueCount] = useState(0);
@@ -135,29 +134,6 @@ const Dashboard = () => {
 
     fetchAllFuelData()
   }, [selectedBranch])
-
-  useEffect(() => {
-    const fetchMaintenance = async () => {
-      try {
-        const response = await axiosInstance.get("/api/Setting_System/1", {
-          headers: {
-            Authorization: "Bearer " + localStorage.getItem("auth_token")?.replace(/"/g, "")
-          },
-          withCredentials: true
-        });
-
-        // set ค่า maintenance จากหน้า Setting
-        setMaintenanceThreshold(response.data.Maintenance);
-        //setMaintenance(response.data.Maintenance);
-        console.log(response.data.Maintenance);
-
-      } catch (err) {
-        console.error("Fetch maintenance error:", err);
-      }
-    };
-
-    fetchMaintenance();
-  }, []);
 
 
   // useEffect(() => {
@@ -720,25 +696,7 @@ const Dashboard = () => {
       totalVolume: n.TotalVolume,
       totalAmount: n.TotalAmount,
     }
-  }).map(item => {
-    const percent = (item.totalVolume / maintenanceThreshold * 100)
-
-    let color = 'info'
-    if (percent >= 80) {
-      color = 'danger'
-    } else if (percent >= 60) {
-      color = 'warning'
-    } else if (percent >= 40) {
-      color = 'success'
-    }
-
-    return {
-      ...item,
-      percent,
-      color
-    }
   })
-
 
 
 
@@ -763,7 +721,7 @@ const Dashboard = () => {
     return () => observer.disconnect()
   }, [])
 
-  // const maintenanceThreshold = 100000
+
   const progressExample = [
     {
       title: t('สาขาคาลเท็กซ์ เจริญกรุง'),
@@ -849,29 +807,11 @@ const Dashboard = () => {
       dispenser: 'Dispenser2',
       volume: 80000,
     },
-  ].map(item => {
-    const percent = (item.totalVolume / maintenanceThreshold) * 100
-
-    let color = 'info'
-    if (percent >= 80) {
-      color = 'danger'
-    } else if (percent >= 60) {
-      color = 'warning'
-    } else if (percent >= 40) {
-      color = 'success'
-    }
-
-    return {
-      ...item,
-      percent,
-      color
-    }
-  })
+  ]
 
   const filteredProgress = formattedNozzles.filter(
     item => selectedBranch === 'ALL' || item.branch === selectedBranch
   )
-  const maintenanceWarning = filteredProgress.filter(item => item.percent >= 80).length
   const numberOfNozzle = filteredProgress.length
 
   // const dailyDieselVolumes = [985, 772, 1155, 431, 624, 335, 883];
@@ -1483,57 +1423,31 @@ const Dashboard = () => {
             <CCardHeader>{t('Nozzle Totalizer')}</CCardHeader>
             <CCardBody>
               <CRow>
-                <CCol xs={12} md={6} xl={6}>
-                  <CRow>
-                    <CCol xs={6}>
-                      <div className="border-start border-start-4 border-start-primary py-1 px-3">
-                        <div className="text-body-secondary text-truncate small">
-                          {t('Branch')}
-                        </div>
-                        <div className="fs-5 fw-semibold">
-                          {selectedBranch === 'ALL'
-                            ? 'ALL'
-                            : (branchOptions.find(item => item.value === selectedBranch)?.label || selectedBranch)
-                          }
-                        </div>
-                      </div>
-                    </CCol>
-                    <CCol xs={6}>
-                      <div className="border-start border-start-4 border-start-primary py-1 px-3 mb-3">
-                        <div className="text-body-secondary text-truncate small">
-                          {t('Number of Nozzles')}
-                        </div>
-                        <div className="fs-5 fw-semibold">{numberOfNozzle}</div>
-                      </div>
-                    </CCol>
-                  </CRow>
-                  <hr className="mt-0" />
+                <CCol xs={12} md={6}>
+                  <div className="border-start border-start-4 border-start-primary py-1 px-3">
+                    <div className="text-body-secondary text-truncate small">
+                      {t('Branch')}
+                    </div>
+                    <div className="fs-5 fw-semibold">
+                      {selectedBranch === 'ALL'
+                        ? 'ALL'
+                        : (branchOptions.find(item => item.value === selectedBranch)?.label || selectedBranch)
+                      }
+                    </div>
+                  </div>
                 </CCol>
 
-                <CCol xs={12} md={6} xl={6}>
-                  <CRow>
-                    <CCol xs={6}>
-                      <div className="border-start border-start-4 border-start-primary py-1 px-3 mb-3">
-                        <div className="text-body-secondary text-truncate small">
-                          {t('Maintenance Threshold')}
-                        </div>
-                        <div className="fs-5 fw-semibold">
-                          {maintenanceThreshold.toLocaleString()} L
-                        </div>
-                      </div>
-                    </CCol>
-                    <CCol xs={6}>
-                      <div className="border-start border-start-4 border-start-primary py-1 px-3 mb-3">
-                        <div className="text-body-secondary text-truncate small">
-                          {t('Maintenance Warning (>=80%)')}
-                        </div>
-                        <div className="fs-5 fw-semibold">{maintenanceWarning}</div>
-                      </div>
-                    </CCol>
-                  </CRow>
-                  <hr className="mt-0" />
+                <CCol xs={12} md={6}>
+                  <div className="border-start border-start-4 border-start-primary py-1 px-3 mb-3">
+                    <div className="text-body-secondary text-truncate small">
+                      {t('Number of Nozzles')}
+                    </div>
+                    <div className="fs-5 fw-semibold">{numberOfNozzle}</div>
+                  </div>
                 </CCol>
               </CRow>
+              <hr className="mt-0" />
+
 
               {/* ย้ายส่วนนี้ออกมาให้กินพื้นที่เต็มแถว */}
               <CRow
@@ -1558,14 +1472,8 @@ const Dashboard = () => {
                       </div>
 
                       <div className="text-truncate">
-                        {item.totalVolume.toLocaleString()} L ({item.percent.toFixed(0)}%)
+                        {item.totalVolume.toLocaleString()} L
                       </div>
-                      <CProgress
-                        thin
-                        className="mt-2"
-                        color={`${item.color}-gradient`}
-                        value={Math.min(item.percent, 100)}
-                      />
                     </CCol>
                   ))}
               </CRow>

@@ -10,6 +10,8 @@ import { cilX, cilCheckAlt, cilBeaker, cilSettings } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
+import { QRCodeSVG } from 'qrcode.react';
+
 
 
 
@@ -33,11 +35,17 @@ const SmartTable = () => {
   const [jobNew, setJobNew] = useState(1);
   const [jobNewYear, setJobNewYear] = useState(0);
   const [versions, setVersions] = useState('');
-  const [maintenance, setMaintenance] = useState(100000);
   const [editBy, setEditBy] = useState('')
   const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+
+  const QRObject = {
+    API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
+    WS_BASE_URL: import.meta.env.VITE_WS_BASE_URL,
+  };
+
+  const qrCodeData = JSON.stringify(QRObject);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -52,13 +60,13 @@ const SmartTable = () => {
 
         const apiData = response.data;
         console.log("API Data:", apiData);
+        console.log("QROject", QRObject)
 
         if (apiData) {
           setJobNew(apiData.JobIDNew ?? 1);
           setJobNewYear(apiData.JobIDNewYear ?? 0);
           setVersions(apiData.VersionDB || '');
           setSystemData(apiData);
-          setMaintenance(apiData.Maintenance ?? 100000);
         }
       } catch (error) {
         console.error('API fetch error:', error);
@@ -81,7 +89,6 @@ const SmartTable = () => {
         //id: systemData?.id,
         JobIDNew: jobNew,
         JobIDNewYear: jobNewYear,
-        Maintenance: maintenance
         //VersionDB: versions,
       },
       withCredentials: true
@@ -139,17 +146,21 @@ const SmartTable = () => {
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-                <CFormLabel style={{ width: '150px', marginBottom: '0', textAlign: 'center', marginRight: '0px', fontWeight: '500' }}>{t('MAINTENANCE :')}</CFormLabel>
-                <CFormInput type="text" value={maintenance} onChange={(e) => setMaintenance(e.target.value)} style={{ width: '120px', marginLeft: '0px' }} placeholder={t('Enter Maintenance Value')} />
-                <CFormLabel style={{ width: '40px', marginBottom: '0', textAlign: 'center', marginRight: '0px', fontWeight: '500' }}>{t('L')}</CFormLabel>
-              </div>
-
-
-              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
                 <CFormLabel style={{ width: '100px', marginBottom: '0', textAlign: 'center', marginRight: '0px', fontWeight: '500' }}>{t('VERSIONS :')}</CFormLabel>
                 <CFormInput type="text" value={versions} onChange={(e) => setVersions(e.target.value)} style={{ width: '90px', marginLeft: '0px' }} placeholder={t('Enter Version')} readOnly />
               </div>
 
+              <div
+                style={{
+                  background: "#fff",
+                  padding: 20,
+                  display: "inline-block",
+                  borderRadius: 12,
+                  boxShadow: "0 0 10px rgba(0,0,0,0.1)",
+                }}
+              >
+                <QRCodeSVG value={qrCodeData} size={220} />
+              </div>
 
             </CForm>
             <CModalFooter className="d-flex justify-content-end" style={{ marginTop: '20px' }}>
