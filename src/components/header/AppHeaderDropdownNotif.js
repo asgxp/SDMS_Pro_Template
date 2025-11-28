@@ -367,9 +367,9 @@ const AppHeaderDropdownNotif = () => {
 
             if (diffDays <= 30 && diffDays >= 0) {
                 setCloudAlert({
-                    alert: 'Cloud',
-                    BRANCH: 'Cloud License',
-                    message: `Cloud license will expire in ${diffDays} day \n (Expiration date: ${expireDateStr})`,
+                    alert: t('Cloud'),
+                    BRANCH: t('Cloud License'),
+                    message: `${t('Cloud license will expire in')} ${diffDays} ${t('day')} \n (${'Expiration date:'} ${expireDateStr})`,
                     alertMessages: [],
                 })
             } else {
@@ -406,15 +406,15 @@ const AppHeaderDropdownNotif = () => {
                     const alertMessages = []
 
                     if (item.StatusOilwarn === 4) {
-                        alertMessages.push('- Low Alert (Oil)')
+                        alertMessages.push(`- ${t('Low Alert (Oil)')}`)
                     } else if (item.StatusOilwarn === 3) {
-                        alertMessages.push('- High Alert (Oil)')
+                        alertMessages.push(`- ${t('High Alert (Oil)')}`)
                     } else if (item.StatusOilwarn === 2) {
-                        alertMessages.push('- High Alarm (Oil)')
+                        alertMessages.push(`- ${t('High Alarm (Oil)')}`)
                     }
 
                     if (item.StatusWaterwarn === 2) {
-                        alertMessages.push('- High Alarm (Water)')
+                        alertMessages.push(`- ${t('High Alarm (Water)')}`)
                     }
 
                     return {
@@ -422,9 +422,9 @@ const AppHeaderDropdownNotif = () => {
                         BRANCH: item.Branch_Name || 'Branch not specified',
                         TANK: ['OFFLINE', 'NO CONTROLLER CONNECTION', 'NO Probe'].includes(item.ProbeStatus)
                             ? ['OFFLINE', 'NO CONTROLLER CONNECTION'].includes(item.ProbeStatus)
-                                ? 'TANK: ' + (item.Tank_Name || 'Tank not specified') + ' (' + 'OFFLINE' + ')'
-                                : 'TANK: ' + (item.Tank_Name || 'Tank not specified') + ' (' + 'MANUAL' + ')'
-                            : 'TANK: ' + (item.Tank_Name || 'Tank not specified'),
+                                ? t('TANK: ') + (item.Tank_Name || t('Tank not specified')) + ' (' + t('OFFLINE') + ')'
+                                : t('TANK: ') + (item.Tank_Name || t('Tank not specified')) + ' (' + t('MANUAL') + ')'
+                            : 'TANK: ' + (item.Tank_Name || t('Tank not specified')),
                         alertMessages: alertMessages,
                         StatusOilwarn: item.StatusOilwarn,
                         StatusWaterwarn: item.StatusWaterwarn,
@@ -566,8 +566,8 @@ const AppHeaderDropdownNotif = () => {
                             ))}
                             {(item.StatusOilwarn > 1 || item.StatusWaterwarn > 1) && (
                                 <div>
-                                    {item.StatusOilwarn > 1 && `(OIL: ${item.OILL}L) `}
-                                    {item.StatusWaterwarn > 1 && `(WATER: ${item.WATERL}L)`}
+                                    {item.StatusOilwarn > 1 && `(${t('OIL')}: ${item.OILL}${t('L')}) `}
+                                    {item.StatusWaterwarn > 1 && `(${t('WATER')}: ${item.WATERL}${t('L')})`}
                                 </div>
                             )}
                             <hr />

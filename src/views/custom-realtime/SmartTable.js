@@ -32,6 +32,7 @@ import { useTranslation } from 'react-i18next'
 
 // นำเข้า useBranch hook
 import { useBranch } from '../../contexts/BranchContext'; // <--- เพิ่มบรรทัดนี้
+import { t } from 'i18next';
 
 
 // useEffect(() => {
@@ -129,28 +130,28 @@ const getTankStatusColor = (status) => {
 const getTankStatusText = (status) => {
   switch (status) {
     case 'ONLINE':
-      return 'ONLINE';
+      return t('ONLINE');
     case 'NO Probe':
-      return 'MANUAL';
+      return t('MANUAL');
     case 'OFFLINE':
-      return 'OFFLINE';
+      return t('OFFLINE');
     case 'NO CONTROLLER CONNECTION':
-      return 'NO CONTROLLER';
+      return t('NO CONTROLLER');
     /*case 'idle':
       return 'IDLE';*/
     default:
-      return 'ONLINE';
+      return t('ONLINE');
   }
 };
 
 // สำหรับ Oil
 const getOilAlarmText = (status) => {
   switch (status) {
-    case 1: return "Fuel Alarm: Normal";
-    case 2: return "Fuel Alarm: High Alarm";
-    case 3: return "Fuel Alarm: High Alert";
-    case 4: return "Fuel Alarm: Low Alarm";
-    default: return "Fuel Alarm: Unknown";
+    case 1: return t("Fuel Alarm: Normal");
+    case 2: return t("Fuel Alarm: High Alarm");
+    case 3: return t("Fuel Alarm: High Alert");
+    case 4: return t("Fuel Alarm: Low Alarm");
+    default: return t("Fuel Alarm: Unknown");
   }
 };
 
@@ -167,9 +168,9 @@ const getOilAlarmColor = (status) => {
 // สำหรับ Water
 const getWaterAlarmText = (status) => {
   switch (status) {
-    case 1: return "Water Alarm: Normal";
-    case 2: return "Water Alarm: High Alarm";
-    default: return "Water Alarm: Unknown";
+    case 1: return t("Water Alarm: Normal");
+    case 2: return t("Water Alarm: High Alarm");
+    default: return t("Water Alarm: Unknown");
   }
 };
 
@@ -286,7 +287,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                     isDarkMode={isDarkMode}
                   />
                   <div style={{ marginTop: '1rem', fontWeight: 600 }}>
-                    FUEL TYPE
+                    {t('FUEL TYPE')}
                   </div>
                   <div>{tank.FuelGrade_Name}</div>
                 </CCard>
@@ -320,7 +321,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                           color: isDarkMode ? '#ffffff' : '#003366',
                         }}
                       >
-                        Tank: {tank.Tank_Name}
+                        {t('Tank :')} {tank.Tank_Name}
                       </h5>
                       <h5
                         style={{
@@ -336,7 +337,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                             maximumFractionDigits: 2,
                           }
                         )}{' '}
-                        L
+                        {t('L')}
                       </h5>
                     </div>
                     <div
@@ -355,7 +356,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                             color: isDarkMode ? '#ee8019' : '#0073b1',
                           }}
                         >
-                          Branch:
+                          {t('Branch:')}
                         </strong>{' '}
                         {tank.Branch_Name}
                       </div>
@@ -366,7 +367,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                               color: isDarkMode ? '#ee8019' : '#0073b1',
                             }}
                           >
-                            System Volume:
+                            {t('System Volume:')}
                           </strong>{' '}
                           {(Number(tank.SystemVolume) || 0).toLocaleString(
                             'en-US',
@@ -375,7 +376,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                               maximumFractionDigits: 2,
                             }
                           )}{' '}
-                          L
+                          {t('L')}
                         </div>
                       )}
                     </div>
@@ -566,7 +567,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                             color: isDarkMode ? '#ee8019' : '#0073b1',
                           }}
                         >
-                          <strong>VOLUME</strong>
+                          <strong>{t('VOLUME')}</strong>
                         </div>
                         <div
                           style={{
@@ -578,7 +579,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
                           })}{' '}
-                          L
+                          {t('L')}
                         </div>
 
                         {/* ถ้าไม่ใช่ Manual → แสดง Fuel H. */}
@@ -591,7 +592,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                                 color: isDarkMode ? '#ee8019' : '#0073b1',
                               }}
                             >
-                              <strong>FUEL H.</strong>
+                              <strong>{t('FUEL H.')}</strong>
                             </div>
                             <div
                               style={{
@@ -603,7 +604,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                                 minimumFractionDigits: 0,
                                 maximumFractionDigits: 0,
                               })}{' '}
-                              mm
+                              {t('mm')}
                             </div>
                           </>
                         ) : (
@@ -616,7 +617,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                                 color: isDarkMode ? '#ee8019' : '#0073b1',
                               }}
                             >
-                              <strong>ULLAGE</strong>
+                              <strong>{t('ULLAGE')}</strong>
                             </div>
                             <div
                               style={{
@@ -628,7 +629,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2,
                               })}{' '}
-                              L
+                              {t('L')}
                             </div>
                           </>
                         )}
@@ -645,7 +646,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                               color: isDarkMode ? '#ee8019' : '#0073b1',
                             }}
                           >
-                            <strong>WATER</strong>
+                            <strong>{t('WATER')}</strong>
                           </div>
                           <div
                             style={{
@@ -657,7 +658,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                               minimumFractionDigits: 2,
                               maximumFractionDigits: 2,
                             })}{' '}
-                            L
+                            {t('L')}
                           </div>
 
                           <div
@@ -667,7 +668,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                               color: isDarkMode ? '#ee8019' : '#0073b1',
                             }}
                           >
-                            <strong>WATER H.</strong>
+                            <strong>{t('WATER H.')}</strong>
                           </div>
                           <div
                             style={{
@@ -679,7 +680,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                               minimumFractionDigits: 0,
                               maximumFractionDigits: 0,
                             })}{' '}
-                            mm
+                            {t('mm')}
                           </div>
                         </CCard>
                       </CCol>
@@ -695,7 +696,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                               color: isDarkMode ? '#ee8019' : '#0073b1',
                             }}
                           >
-                            <strong>ULLAGE</strong>
+                            <strong>{t('ULLAGE')}</strong>
                           </div>
                           <div
                             style={{
@@ -707,7 +708,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                               minimumFractionDigits: 2,
                               maximumFractionDigits: 2,
                             })}{' '}
-                            L
+                            {t('L')}
                           </div>
 
                           <div
@@ -717,7 +718,7 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                               color: isDarkMode ? '#ee8019' : '#0073b1',
                             }}
                           >
-                            <strong>TEMP.</strong>
+                            <strong>{t('TEMP.')}</strong>
                           </div>
                           <div
                             style={{
@@ -1007,24 +1008,24 @@ const SmartTable = () => {
     console.log(' Save button clicked'); // ตรวจว่า function ถูกเรียกหรือไม่*/
     const currentCheckMiles = checkMilesByBranch[selectedBranch] ?? 0;
     if (!selectedEmployee) {
-      alert('Please select an employee.');
+      alert(t('Please select an employee.'));
       return;
     }
     if (!selectedTruck) {
-      alert('Please select a Truck.');
+      alert(t('Please select a Truck.'));
       return;
     }
     if ((currentCheckMiles === 1 || currentCheckMiles === 3) && !miles) {
-      alert('Please enter Mileage.');
+      alert(t('Please enter Mileage.'));
       return;
     }
 
     if (miles && isNaN(miles)) {
-      alert('Please enter Mileage as a number.');
+      alert(t('Please enter Mileage as a number.'));
       return;
     }
     if (miles && Number(miles) < selectedTruck?.last_miles) {
-      alert('Mileage entered must be greater than the last mileage.');
+      alert(t('Mileage entered must be greater than the last mileage.'));
       return;
     }
 
@@ -1076,7 +1077,7 @@ const SmartTable = () => {
       closeModal();
       Swal.fire({
         icon: "success",
-        title: "Data added successfully",
+        title: t("Data added successfully"),
         showConfirmButton: false,
         timer: 1800
       });
@@ -1415,17 +1416,17 @@ const SmartTable = () => {
   const getStatusText = (status) => {
     switch (status) {
       case 'FILLING':
-        return 'WORKING';
+        return t('WORKING');
       case 'ACCEPT':
-        return 'READY';
+        return t('READY');
       case 'IDLE':
-        return 'IDLE';
+        return t('IDLE');
       case 'NOZZLE':
-        return 'NOZZLE UP';
+        return t('NOZZLE UP');
       case 'OFFLINE':
-        return 'OFFLINE';
+        return t('OFFLINE');
       case 'NO CONTROLLER CONNECTION':
-        return 'NO CONTROLLER';
+        return t('NO CONTROLLER');
       default:
         return status;
     }
@@ -1435,12 +1436,12 @@ const SmartTable = () => {
     if (!confirm) return getStatusText(status)   // ถ้าไม่มี JobStatus → ใช้ Nozzle_Status
 
     switch (confirm) {
-      case 'WC': return 'WAITING CONFIRM'
-      case 'N': return 'NEW'
-      case 'A': return getStatusText('ACCEPT')   // realtime logic เดิม
-      case 'F': return getStatusText('FILLING')   // working logic เดิม
+      case 'WC': return t('WAITING CONFIRM')
+      case 'N': return t('NEW')
+      case 'A': return getStatusText(t('ACCEPT'))   // realtime logic เดิม
+      case 'F': return getStatusText(t('FILLING'))   // working logic เดิม
       case 'OF':
-      case 'NH': return 'STOP'
+      case 'NH': return t('STOP')
       default: return getStatusText(status)
     }
   }
@@ -1504,7 +1505,7 @@ const SmartTable = () => {
 
       } catch (error) {
         console.error("Error cancel job:", error);
-        alert(error?.response?.data?.Error?.message || "An error occurred while cancelling the job");
+        alert(error?.response?.data?.Error?.message || t("An error occurred while cancelling the job"));
       }
     }
   };
@@ -1604,7 +1605,7 @@ const SmartTable = () => {
                         style={{ height: '100px', objectFit: 'contain', marginTop: '2.5rem' }}
                       />
                     </div>
-                    <div style={{ fontWeight: 600 }}>FUEL TYPE</div>
+                    <div style={{ fontWeight: 600 }}>{t('FUEL TYPE')}</div>
                     <div>{Nozzles.fuelType}</div>
                   </CCard>
                 </CCol>
@@ -1629,17 +1630,17 @@ const SmartTable = () => {
                           marginBottom: '0.5rem',
                         }}
                       >
-                        <h5 style={{ fontWeight: '600', margin: 0 }}>Nozzle: {Nozzles.nozzleName}</h5>
-                        <h5 style={{ fontWeight: '600', margin: 0 }}>Dispenser: {Nozzles.dispenserName}</h5>
+                        <h5 style={{ fontWeight: '600', margin: 0 }}>{t('Nozzle:')} {Nozzles.nozzleName}</h5>
+                        <h5 style={{ fontWeight: '600', margin: 0 }}>{t('Dispenser:')} {Nozzles.dispenserName}</h5>
                       </div>
                       <div style={{ fontSize: '15px', marginBottom: '2rem' }}>
-                        <strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>Branch:</strong>{' '}
+                        <strong style={{ color: isDarkMode ? '#ee8019' : '#0073b1' }}>{t('Branch:')}</strong>{' '}
                         {Nozzles.branchName}
                       </div>
                       <div>
                         <div className="d-flex justify-content-between mt-2">
-                          <span style={{ fontWeight: '410', fontSize: '15px' }}>AMOUNT: {(Number(Nozzles.amount) || 0).toLocaleString()} ฿</span>
-                          <span style={{ fontWeight: '410', fontSize: '15px' }}>VOLUME: {(Number(Nozzles.volume) || 0).toLocaleString()} L</span>
+                          <span style={{ fontWeight: '410', fontSize: '15px' }}>{t('AMOUNT:')} {(Number(Nozzles.amount) || 0).toLocaleString()} {t('฿')}</span>
+                          <span style={{ fontWeight: '410', fontSize: '15px' }}>{t('VOLUME:')} {(Number(Nozzles.volume) || 0).toLocaleString()} {t('L')}</span>
                         </div>
                         {/*
                       <div style={{ color: 'red', fontWeight: 'bold' }}>% FILL UP</div>
@@ -1701,15 +1702,15 @@ const SmartTable = () => {
                             }}
                           >
                             {['IDLE', 'OFFLINE', 'NO CONTROLLER CONNECTION', 'NOZZLE'].includes(Nozzles.status)
-                              ? 'INACTIVE'
+                              ? t('INACTIVE')
                               : Nozzles.status === 'FILLING' && Nozzles.orderVolume === 'FullTank'
-                                ? 'FILLING...'
+                                ? t('FILLING...')
                                 : `${Number(Nozzles.dosePercent).toFixed(2)}%`}
                           </div>
                         </div>
                         <div className="d-flex justify-content-between mt-2">
-                          <span style={{ fontWeight: '410', fontSize: '15px' }}>PRICE: {(Number(Nozzles.price) || 0).toLocaleString()} ฿/L</span>
-                          <span style={{ fontWeight: '410', fontSize: '15px' }}>ORDER: {Nozzles.mode === 'FullTank' ? 'FullTank' : Nozzles.mode === 'Amount' ? `${(Number(Nozzles.orderVolume) || 0).toLocaleString()} ฿ ` : `${(Number(Nozzles.orderVolume) || 0).toLocaleString()} L`}</span>
+                          <span style={{ fontWeight: '410', fontSize: '15px' }}>{t('PRICE:')} {(Number(Nozzles.price) || 0).toLocaleString()} {t('฿/L')}</span>
+                          <span style={{ fontWeight: '410', fontSize: '15px' }}>{t('ORDER:')} {Nozzles.mode === 'FullTank' ? 'FullTank' : Nozzles.mode === 'Amount' ? `${(Number(Nozzles.orderVolume) || 0).toLocaleString()} ${t('฿')} ` : `${(Number(Nozzles.orderVolume) || 0).toLocaleString()} ${t('L')}`}</span>
                         </div>
                       </div>
                     </div>
@@ -1732,13 +1733,13 @@ const SmartTable = () => {
                         filter: Nozzles.status === 'NO CONTROLLER CONNECTION' || Nozzles.status === 'OFFLINE' ? 'grayscale(100%)' : 'none'
                       }}>
                       <div style={{ fontSize: '15px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                        <strong>TOTAL AMOUNT</strong>
+                        <strong>{t('TOTAL AMOUNT')}</strong>
                       </div>
-                      <div style={{ fontSize: '16px' }}>{(Number(Nozzles.totalAmount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ฿</div>
+                      <div style={{ fontSize: '16px' }}>{(Number(Nozzles.totalAmount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {t('฿')}</div>
                       <div style={{ fontSize: '15px', marginTop: '1rem', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                        <strong>TOTAL VOLUME</strong>
+                        <strong>{t('TOTAL VOLUME')}</strong>
                       </div>
-                      <div style={{ fontSize: '16px' }}>{(Number(Nozzles.totalVolume) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} L</div>
+                      <div style={{ fontSize: '16px' }}>{(Number(Nozzles.totalVolume) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {t('L')}</div>
                     </CCard>
                   </CCol>
 
@@ -1752,11 +1753,11 @@ const SmartTable = () => {
                         filter: Nozzles.status === 'NO CONTROLLER CONNECTION' || Nozzles.status === 'OFFLINE' ? 'grayscale(100%)' : 'none'
                       }}>
                       <div style={{ fontSize: '15px', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                        <strong>DRIVER</strong>
+                        <strong>{t('DRIVER')}</strong>
                       </div>
                       <div style={{ fontSize: '16px' }}>{Nozzles.driver || '-'}</div>
                       <div style={{ fontSize: '15px', marginTop: '1rem', color: isDarkMode ? '#ee8019' : '#0073b1' }}>
-                        <strong>LICENSE NO.</strong>
+                        <strong>{t('LICENSE NO.')}</strong>
                       </div>
                       <div style={{ fontSize: '16px' }}>{Nozzles.truckNum || '-'}</div>
                     </CCard>
@@ -1802,7 +1803,7 @@ const SmartTable = () => {
                             }
                           }}
                         >
-                          STOP
+                          {t('STOP')}
                         </div>
 
                         <div
@@ -1834,7 +1835,7 @@ const SmartTable = () => {
                             }
                           }}
                         >
-                          + NEW ORDER
+                          + {t('NEW ORDER')}
                         </div>
                       </div>
                     </CCard>
@@ -1861,7 +1862,7 @@ const SmartTable = () => {
           }}
           className="position-relative"
         >
-          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>EDIT JOB</CModalTitle>
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{t('EDIT JOB')}</CModalTitle>
           <CButton
             style={{
               backgroundColor: '#dc3545',
@@ -1925,7 +1926,7 @@ const SmartTable = () => {
                   fontWeight: '500',
                 }}
               >
-                EMPLOYEE :
+                {t('EMPLOYEE :')}
               </CFormLabel>
               {/* <CFormSelect
                 value={selectedEmployee?.value || ''}
@@ -1978,7 +1979,7 @@ const SmartTable = () => {
                   fontWeight: '500',
                 }}
               >
-                DEPARTMENT :
+                {t('DEPARTMENT :')}
               </CFormLabel>
               <CFormInput
                 value={selectedEmployee?.department_name || ''}
@@ -1999,7 +2000,7 @@ const SmartTable = () => {
                   fontWeight: '500',
                 }}
               >
-                TRUCK_NUM :
+                {t('TRUCK_NUM :')}
               </CFormLabel>
               {/* <CFormSelect
                 value={selectedTruck?.value || ''}
@@ -2044,13 +2045,13 @@ const SmartTable = () => {
                   fontWeight: '500',
                 }}
               >
-                TRUCK_TYPE :
+                {t('TRUCK_TYPE :')}
               </CFormLabel>
               <CFormInput
                 value={selectedTruck?.type_name || ''}
                 style={{ width: '238px', marginRight: '-20px' }}
                 disabled={true}
-                placeholder="Truck type"
+                placeholder={t("Truck type")}
               >
               </CFormInput>
             </div>
@@ -2066,14 +2067,14 @@ const SmartTable = () => {
                   fontWeight: '500',
                 }}
               >
-                ROUTE :
+                {t('ROUTE :')}
               </CFormLabel>
               <CFormSelect
                 value={selectedRoute?.value || 'Route not specified'}
                 onChange={(e) => { const selected = routeOptions.find(r => r.value === e.target.value); setSelectedRoute(selected) }}
                 style={{ width: '200px', marginRight: '-20px' }}
               >
-                <option value="" disabled={true}>Select Route</option>
+                <option value="" disabled={true}>{t('Select Route')}</option>
                 {routeOptions.map((route) => (
                   <option key={route.value} value={route.value}>
                     {route.label}
@@ -2090,13 +2091,13 @@ const SmartTable = () => {
                   fontWeight: '500',
                 }}
               >
-                DISTANCE :
+                {t('DISTANCE :')}
               </CFormLabel>
               <CFormInput
                 value={formatNumber(selectedRoute?.distance) || '0'}
                 style={{ width: '200px', marginRight: '-20px' }}
                 disabled={true}
-                placeholder="Distance"
+                placeholder={t("Distance")}
               >
               </CFormInput>
               <CFormLabel
@@ -2109,7 +2110,7 @@ const SmartTable = () => {
                   fontWeight: '500',
                 }}
               >
-                KM
+                {t('KM')}
               </CFormLabel>
             </div>
 
@@ -2123,7 +2124,7 @@ const SmartTable = () => {
                   fontWeight: '500',
                 }}
               >
-                Nozzle :
+                {t('Nozzle :')}
               </CFormLabel>
               <CFormInput
                 value={`${selectedNozzle?.tankName || ''} - ${selectedNozzle?.dispenserName || ''} - ${selectedNozzle?.nozzleName || ''}`}
@@ -2141,17 +2142,17 @@ const SmartTable = () => {
                   fontWeight: '500',
                 }}
               >
-                MODE :
+                {t('MODE :')}
               </CFormLabel>
               <CFormSelect
                 value={mode || ''}
                 onChange={(e) => setMode(e.target.value)}
                 style={{ width: '200px', marginRight: '-20px' }}
               >
-                <option value="" disabled>Select Mode</option>
-                <option value="Volume">Volume</option>
-                <option value="Amount">Amount</option>
-                <option value="FullTank">FullTank</option>
+                <option value="" disabled>{t('Select Mode')}</option>
+                <option value="Volume">{t('Volume')}</option>
+                <option value="Amount">{t('Amount')}</option>
+                <option value="FullTank">{t('FullTank')}</option>
               </CFormSelect>
               <CFormLabel
                 style={{
@@ -2163,14 +2164,14 @@ const SmartTable = () => {
                   fontWeight: '500',
                 }}
               >
-                DOSE :
+                {t('DOSE :')}
               </CFormLabel>
               <CFormInput
                 type="text"
                 value={dose}
                 onChange={(e) => setDose(e.target.value)}
                 style={{ width: '230px', marginRight: '-40px' }}
-                placeholder="Enter amount"
+                placeholder={t("Enter amount")}
                 disabled={mode === 'FullTank'}
               />
               {mode === 'Volume' && (
@@ -2184,7 +2185,7 @@ const SmartTable = () => {
                     fontWeight: '500',
                   }}
                 >
-                  L
+                  {t('L')}
                 </CFormLabel>
               )}
               {mode === 'Amount' && (
@@ -2198,7 +2199,7 @@ const SmartTable = () => {
                     fontWeight: '500',
                   }}
                 >
-                  BAHT
+                  {t('BAHT')}
                 </CFormLabel>
               )}
             </div>
@@ -2213,7 +2214,7 @@ const SmartTable = () => {
                   width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500',
                 }}
               >
-                MILES (KM) :
+                {t('MILES (KM) :')}
               </CFormLabel>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <CFormInput
@@ -2221,11 +2222,11 @@ const SmartTable = () => {
                   value={miles ?? 0}
                   onChange={(e) => setMiles(e.target.value)}
                   style={{ width: '200px', marginRight: '-40px' }}
-                  placeholder="Enter mileage"
+                  placeholder={t("Enter mileage")}
                 />
                 {/* last mileage แสดงด้านล่างช่องกรอก */}
                 <span style={{ fontSize: '12px', color: 'gray', marginTop: '4px' }}>
-                  Last mileage: {selectedTruck?.last_miles ?? 0} km
+                  {t('Last mileage:')} {selectedTruck?.last_miles ?? 0} {t('km')}
                 </span>
               </div>
               <CFormLabel
@@ -2237,13 +2238,13 @@ const SmartTable = () => {
                   fontWeight: '500',
                 }}
               >
-                DESCRIPTION :
+                {t('DESCRIPTION :')}
               </CFormLabel>
               <CFormTextarea
                 value={description || ''}
                 onChange={(e) => setDescription(e.target.value)}
                 style={{ width: '233px' }}
-                placeholder="Enter remarks"
+                placeholder={t("Enter remarks")}
               />
             </div>
           </CForm>
@@ -2267,14 +2268,14 @@ const SmartTable = () => {
               style={{ color: 'white', fontWeight: '550', fontSize: '18px' }}
               fontWeight="800px"
             >
-              TANK
+              {t('TANK')}
             </CButton>
             <CButton
               color={currentView === 'DISPENSER' ? 'warning' : 'secondary'}
               onClick={() => setCurrentView('DISPENSER')}
               style={{ color: 'white', fontWeight: '550', fontSize: '18px' }}
             >
-              DISPENSER
+              {t('DISPENSER')}
             </CButton>
             {/*
           <CFormSelect

@@ -99,7 +99,13 @@ const AppHeader = () => {
               </CNavLink>
             </CNavItem>
             <CNavItem>
-              <CNavLink className="NavLink" as={NavLink} to='/custom-realtime'>{t('Realtime')} </CNavLink>
+              <CNavLink
+                className={i18n.language === 'th' ? '' : 'NavLink'}
+                as={NavLink}
+                to="/custom-realtime"
+              >
+                {t('Realtime')}
+              </CNavLink>
             </CNavItem>
             {/* เพิ่ม Dropdown สำหรับ Branch ที่นี่ */}
             <CNavItem>
@@ -111,7 +117,7 @@ const AppHeader = () => {
                 style={{ width: '215px', marginLeft: '10px' }} // ปรับขนาดตามต้องการ
                 disabled={isLoading}
               >
-                <option value="" disabled={true}>Select Branch</option>
+                <option value="" disabled={true}>{t('Select Branch')}</option>
                 {branchOptions.map((branch) => (
                   <option key={branch.value} value={branch.value}>
                     {branch.label}
@@ -123,7 +129,7 @@ const AppHeader = () => {
 
           <CHeaderNav className="NavTheme d-flex justify-content-end">
             <AppHeaderDropdownNotif />
-            {/* <CDropdown variant="nav-item" placement="bottom-end">
+            <CDropdown variant="nav-item" placement="bottom-end">
               <CDropdownToggle caret={false}>
                 <CIcon icon={cilLanguage} size="lg" />
               </CDropdownToggle>
@@ -144,24 +150,8 @@ const AppHeader = () => {
                 >
                   <CIcon className="me-2" icon={cifTh} size="lg" /> ภาษาไทย
                 </CDropdownItem>
-                <CDropdownItem
-                  active={i18n.language === 'es'}
-                  className="d-flex align-items-center"
-                  as="button"
-                  onClick={() => i18n.changeLanguage('es')}
-                >
-                  <CIcon className="me-2" icon={cifEs} size="lg" /> Español
-                </CDropdownItem>
-                <CDropdownItem
-                  active={i18n.language === 'pl'}
-                  className="d-flex align-items-center"
-                  as="button"
-                  onClick={() => i18n.changeLanguage('pl')}
-                >
-                  <CIcon className="me-2" icon={cifPl} size="lg" /> Polski
-                </CDropdownItem>
               </CDropdownMenu>
-            </CDropdown> */}
+            </CDropdown>
             <CDropdown variant="nav-item" placement="bottom-end">
               <CDropdownToggle caret={false}>
                 {colorMode === 'dark' ? (
@@ -207,7 +197,7 @@ const AppHeader = () => {
                     window.location.reload()
                   }}
                 >
-                  <CIcon className="me-2" icon={cilContrast} size="lg" /> Auto
+                  <CIcon className="me-2" icon={cilContrast} size="lg" /> {t('Auto')}
                 </CDropdownItem>
               </CDropdownMenu>
             </CDropdown>

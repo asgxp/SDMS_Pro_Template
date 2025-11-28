@@ -1181,7 +1181,7 @@ const Dashboard = () => {
                                     type === null || type === 'null' || type === '' ? 'External_Branch' : type
                                   return (
                                     <div key={fuelName}>
-                                      <strong>{fuelName} : </strong>{total.toLocaleString()} L
+                                      <strong>{fuelName} : </strong>{total.toLocaleString()} {t('L')}
                                     </div>
                                   )
                                 })}
@@ -1196,7 +1196,7 @@ const Dashboard = () => {
                             <div className="fs-5 fw-semibold">
                               {Object.values(monthlyTotals)
                                 .reduce((sum, total) => sum + total, 0)
-                                .toLocaleString()} L
+                                .toLocaleString()} {t('L')}
                             </div>
                           </div>
                         </CTooltip>
@@ -1238,7 +1238,7 @@ const Dashboard = () => {
                                   type === null || type === 'null' || type === '' ? 'External_Branch' : type
                                 return (
                                   <div key={fuelName}>
-                                    <strong>{fuelName} : </strong>{estVolume.toLocaleString()} L
+                                    <strong>{fuelName} : </strong>{estVolume.toLocaleString()} {t('L')}
                                   </div>
                                 )
                               })}
@@ -1256,7 +1256,7 @@ const Dashboard = () => {
                                   const daysInMonth = new Date(currentYear, new Date().getMonth() + 1, 0).getDate();
                                   return sum + avg * daysInMonth;
                                 }, 0)
-                                .toLocaleString()} L
+                                .toLocaleString()} {t('L')}
                             </div>
                           </div>
                         </CTooltip>
@@ -1337,7 +1337,7 @@ const Dashboard = () => {
                                 fontWeight: '600'
                               }}
                             >
-                              {item[`value_${type}`].toLocaleString()} L
+                              {item[`value_${type}`].toLocaleString()} {t('L')}
                             </span>
                           ))}
                         </div>
@@ -1468,11 +1468,11 @@ const Dashboard = () => {
                     >
                       <div className="text-body-secondary">{item.branchName}</div>
                       <div className="fw-semibold text-truncate">
-                        Nozzle {item.nozzleName} (Dispenser {item.dispenserName})
+                        {t('Nozzle ')} {item.nozzleName} ({t('Dispenser ')} {item.dispenserName})
                       </div>
 
                       <div className="text-truncate">
-                        {item.totalVolume.toLocaleString()} L
+                        {item.totalVolume.toLocaleString()} {t('L')}
                       </div>
                     </CCol>
                   ))}
@@ -1493,14 +1493,14 @@ const Dashboard = () => {
                       style={{ color: 'white', fontWeight: '550', fontSize: '18px' }}
                       fontWeight="800px"
                     >
-                      VOLUME
+                      {t('VOLUME')}
                     </CButton>
                     <CButton
                       color={currentView === 'AMOUNT' ? 'warning' : 'secondary'}
                       onClick={() => setCurrentView('AMOUNT')}
                       style={{ color: 'white', fontWeight: '550', fontSize: '18px' }}
                     >
-                      AMOUNT
+                      {t('AMOUNT')}
                     </CButton>
                   </div>
                 </CCol>
@@ -1516,12 +1516,12 @@ const Dashboard = () => {
                       />
                     ) : (
                       <div className="text-muted" style={{ paddingTop: '200px' }}>
-                        No Data
+                        {t('No Data')}
                       </div>
                     )}
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '40px', fontWeight: 600 }}>
-                    {currentView === 'AMOUNT' ? 'Top 5 Trucks by Amount (฿)– Year to Date' : 'Top 5 Trucks by Volume (L)– Year to Date'}
+                    {currentView === 'AMOUNT' ? t('Top 5 Trucks by Amount (฿)– Year to Date') : t('Top 5 Trucks by Volume (L)– Year to Date')}
                   </div>
 
                 </CCol>
@@ -1537,7 +1537,7 @@ const Dashboard = () => {
                       />
                     ) : (
                       <div className="text-muted" style={{ paddingTop: '200px' }}>
-                        No Data
+                        {t('No Data')}
                       </div>
                     )}
                   </div>
@@ -1550,7 +1550,7 @@ const Dashboard = () => {
                     marginBottom: '0px',
                   }}></div> */}
                   <div style={{ textAlign: 'center', marginTop: '40px', fontWeight: 600 }}>
-                    {currentView === 'AMOUNT' ? 'Top 5 Employees by Amount (฿)– Year to Date' : 'Top 5 Employees by Volume (L)– Year to Date'}
+                    {currentView === 'AMOUNT' ? t('Top 5 Employees by Amount (฿)– Year to Date') : t('Top 5 Employees by Volume (L)– Year to Date')}
                   </div>
                 </CCol>
               </CRow>
@@ -1559,11 +1559,11 @@ const Dashboard = () => {
               <CRow className="mt-4">
 
                 <CCol md={6}>
-                  <p className="fw-bold text-dark fs-6 mb-3 mt-3 text-body">Top 10 Trucks by Fuel Consumption (L) – Month to Date</p>
+                  <p className="fw-bold text-dark fs-6 mb-3 mt-3 text-body">{t('Top 10 Trucks by Fuel Consumption (L) – Month to Date')}</p>
                   <CTable align="middle" className="mb-0 border" hover responsive>
                     <CTableHead className="text-nowrap">
                       <CTableRow>
-                        <CTableHeaderCell className="bg-body-tertiary text-center" style={{ fontSize: '15px' }}>No.</CTableHeaderCell>
+                        <CTableHeaderCell className="bg-body-tertiary text-center" style={{ fontSize: '15px' }}>{t('No.')}</CTableHeaderCell>
                         <CTableHeaderCell className="bg-body-tertiary" style={{ fontSize: '15px' }}>{t('Truck')}</CTableHeaderCell>
                         <CTableHeaderCell className="bg-body-tertiary text-center" style={{ fontSize: '15px' }}>{t('Type')}</CTableHeaderCell>
 
@@ -1588,7 +1588,7 @@ const Dashboard = () => {
                           style={{ fontSize: '15px' }}
                           onClick={() => handleTruckSort('amount')}
                         >
-                          Amount <span style={{ fontWeight: '550', fontSize: '14px' }}>(฿)</span>
+                          {t('Amount')} <span style={{ fontWeight: '550', fontSize: '14px' }}>({t('฿')})</span>
                           {truckSortBy === 'amount' && (
                             <CIcon
                               icon={truckSortDirection === 'asc' ? cilArrowTop : cilArrowBottom}
@@ -1610,7 +1610,7 @@ const Dashboard = () => {
                           <CTableDataCell>
                             <div className="d-flex justify-content-between align-items-baseline text-nowrap">
                               <div className="fw-semibold">{row.percent.toFixed(1)}%</div>
-                              <div className="text-body-secondary small ms-3">{row.totalVolume.toLocaleString()} L</div>
+                              <div className="text-body-secondary small ms-3">{row.totalVolume.toLocaleString()} {t('L')}</div>
                             </div>
                             <CProgress thin color={getRankColor(index)} value={row.percent} />
                           </CTableDataCell>
@@ -1625,11 +1625,11 @@ const Dashboard = () => {
                 </CCol>
 
                 <CCol md={6}>
-                  <p className="fw-bold text-dark fs-6 mb-3 mt-3 text-body">Top 10 Employees by Fuel Consumption (L) – Month to Date</p>
+                  <p className="fw-bold text-dark fs-6 mb-3 mt-3 text-body">{t('Top 10 Employees by Fuel Consumption (L) – Month to Date')}</p>
                   <CTable align="middle" className="mb-0 border" hover responsive>
                     <CTableHead className="text-nowrap">
                       <CTableRow>
-                        <CTableHeaderCell className="bg-body-tertiary text-center" style={{ fontSize: '15px' }}>No.</CTableHeaderCell>
+                        <CTableHeaderCell className="bg-body-tertiary text-center" style={{ fontSize: '15px' }}>{t('No.')}</CTableHeaderCell>
                         <CTableHeaderCell className="bg-body-tertiary" style={{ fontSize: '15px' }}>{t('Employee')}</CTableHeaderCell>
                         <CTableHeaderCell className="bg-body-tertiary text-center" style={{ fontSize: '15px' }}>{t('Department')}</CTableHeaderCell>
 
@@ -1654,7 +1654,7 @@ const Dashboard = () => {
                           style={{ fontSize: '15px' }}
                           onClick={() => handleEmployeeSort('amount')}
                         >
-                          Amount <span style={{ fontWeight: '550', fontSize: '14px' }}>(฿)</span>
+                          {t('Amount')} <span style={{ fontWeight: '550', fontSize: '14px' }}>({t('฿')})</span>
                           {employeeSortBy === 'amount' && (
                             <CIcon
                               icon={employeeSortDirection === 'asc' ? cilArrowTop : cilArrowBottom}
@@ -1675,7 +1675,7 @@ const Dashboard = () => {
                           <CTableDataCell>
                             <div className="d-flex justify-content-between align-items-baseline text-nowrap">
                               <div className="fw-semibold">{row.percent.toFixed(1)}%</div>
-                              <div className="text-body-secondary small ms-3">{row.totalVolume.toLocaleString()} L</div>
+                              <div className="text-body-secondary small ms-3">{row.totalVolume.toLocaleString()} {t('L')}</div>
                             </div>
                             <CProgress thin color={getRankColor(index)} value={row.percent} />
                           </CTableDataCell>

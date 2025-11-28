@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
@@ -6,7 +6,8 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilCheckAlt, cilControl, cilPrint, cilX } from '@coreui/icons';
+import { QRCodeSVG } from 'qrcode.react';
+import { cilCheckAlt, cilCloudDownload, cilControl, cilPrint, cilX } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import FuelNozzle from '../../assets/images/FuelNozzle.svg'
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
@@ -45,6 +46,9 @@ const SmartTable = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
   const [filteredItems, setFilteredItems] = useState([]);
+  const [qrCodeData, setQrCodeData] = useState('');
+  const [qrCodeModalVisible, setQrCodeModalVisible] = useState(false)
+  const [selectedUserForQr, setSelectedUserForQr] = useState(null)
 
   const handleControllerChange = async (ctl, preserveTank = null) => {
     setSelectedController(ctl);
@@ -253,6 +257,42 @@ const handleControllerChange = (ctl) => {
 
     fetchData();
   }, []);
+
+  const qrCodeRef = useRef(null);
+
+  const handleDownloadQRCode = useCallback(() => {
+    if (!qrCodeData) return;
+
+    const svg = qrCodeRef.current.querySelector("svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    const svg64 = window.btoa(unescape(encodeURIComponent(xml)));
+    const imgSrc = `data:image/svg+xml;base64,${svg64}`;
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = imgSrc;
+
+    img.onload = () => {
+      const scale = 5;
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+
+      const context = canvas.getContext("2d");
+      context.scale(scale, scale);
+      context.drawImage(img, 0, 0);
+
+      const link = document.createElement("a");
+      link.download = `${selectedUserForQr?.Name || "qr-code"}.png`;
+      link.href = canvas.toDataURL("image/png", 1.0);
+      link.click();
+    };
+
+    img.onerror = (e) => {
+      console.error("⚠️ Error loading image from SVG base64:", e);
+    };
+  }, [qrCodeData]);
+
 
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
@@ -517,6 +557,24 @@ const handleControllerChange = (ctl) => {
     setIsEditing(false);
     setEditingUser(null);
   };
+
+  const openQrCodeModal = (user) => {
+    const qrObj = {
+      CTL_Code: user.CTL_Code,
+      Code: user.Code,
+      Tank_Code: user.Tank_Code,
+      Dispenser_Code: user.Dispenser_Code
+    }
+    setSelectedUserForQr(user)
+    setQrCodeData(JSON.stringify(qrObj))
+    setQrCodeModalVisible(true)
+  }
+
+  const closeQrCodeModal = () => {
+    setSelectedUserForQr(null)
+    setQrCodeModalVisible(false)
+    setQrCodeData('')
+  }
   /*
   const handlePTSChange = (e) => {
     setDispPTS(e.target.value)
@@ -549,6 +607,7 @@ const handleControllerChange = (ctl) => {
               openEditModal={openEditModal}
               onDelete={deleteUser}
               currentPage={currentPage}
+              openQrCodeModal={openQrCodeModal}
               setCurrentPage={setCurrentPage}
               itemsPerPage={itemsPerPage}
               key={users.length}
@@ -702,6 +761,23 @@ const handleControllerChange = (ctl) => {
             <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
           </CButton>
         </CModalFooter>
+      </CModal>
+      <CModal visible={qrCodeModalVisible} onClose={closeQrCodeModal} size="lg" >
+        <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
+          <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{selectedUserForQr ? `QR Code  (${selectedUserForQr.Name})` : 'QR Code'}</CModalTitle>
+          <CButton style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', padding: '2px 8px', border: 'none', position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} onClick={closeQrCodeModal}>
+            <CIcon icon={cilX} style={{ fontSize: '17px' }} />
+          </CButton>
+        </CModalHeader>
+        <CModalBody style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <div ref={qrCodeRef} style={{ position: 'relative' }}>
+            {qrCodeData && <QRCodeSVG className='QRCode' value={qrCodeData} style={{ width: '30vw', height: '30vw' }} />}
+          </div>
+
+          <div style={{ position: 'absolute', bottom: '10px', right: '10px', display: 'flex', gap: '10px' }}>
+            <CIcon icon={cilCloudDownload} onClick={handleDownloadQRCode} style={{ width: '25px', height: '25px', cursor: 'pointer' }} /> {/* ไอคอนดาวน์โหลด */}
+          </div>
+        </CModalBody>
       </CModal>
     </CRow>
   );

@@ -381,7 +381,7 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
                 return (
                   <div key={fuelName}>
                     <strong>{fuelName} :</strong>{' '}
-                    {(data?.totalAmount ?? 0).toLocaleString()} ฿
+                    {(data?.totalAmount ?? 0).toLocaleString()} {t('฿')}
                   </div>
                 )
               })}
@@ -397,7 +397,7 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
               <>
                 {dailyFuelCost.reduce((sum, val) => sum + val, 0)
                   .toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-                {' '}<span style={{ fontWeight: '500' }}>฿</span>
+                {' '}<span style={{ fontWeight: '500' }}>{t('฿')}</span>
               </>
             }
             title={t('Month To Date Fuel Cost')}
@@ -459,7 +459,7 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
                 return (
                   <div key={fuelName}>
                     <strong>{fuelName} :</strong>{' '}
-                    {(data?.avgPrice ?? 0).toLocaleString()} ฿/L
+                    {(data?.avgPrice ?? 0).toLocaleString()} {t('฿/L')}
                   </div>
                 )
               })}
@@ -474,7 +474,7 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
               <>
                 {(Object.values(monthlyFuelData ?? {}).reduce((sum, f) => sum + (f.avgPrice || 0), 0) / (Object.keys(monthlyFuelData ?? {}).length || 1))
                   .toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-                {' '}<span style={{ fontWeight: '500' }}>฿/L</span>
+                {' '}<span style={{ fontWeight: '500' }}>{t('฿/L')}</span>
               </>
             }
             title={t('Monthly Fuel Price')}
@@ -536,7 +536,7 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
                 return (
                   <div key={fuelName}>
                     <strong>{fuelName} :</strong>{' '}
-                    {(data?.avgAmountPerMonth ?? 0).toLocaleString()} ฿
+                    {(data?.avgAmountPerMonth ?? 0).toLocaleString()} {t('฿')}
                   </div>
                 )
               })}
@@ -553,7 +553,7 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
                   Object.values(avg12MonthFuelData ?? {})
                     .reduce((sum, f) => sum + (f.avgAmountPerMonth || 0), 0)
                 ).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-                {' '}<span style={{ fontWeight: '500' }}>฿</span>
+                {' '}<span style={{ fontWeight: '500' }}>{t('฿')}</span>
               </>
             }
             title={t('Average 12 Month Fuel Cost')}
@@ -635,7 +635,7 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
                 return (
                   <div key={fuelName}>
                     <strong>{fuelName} :</strong>{' '}
-                    {(data?.avgPrice ?? 0).toLocaleString()} ฿/L
+                    {(data?.avgPrice ?? 0).toLocaleString()} {t('฿/L')}
                   </div>
                 )
               })}
@@ -653,7 +653,7 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
                     .reduce((sum, f) => sum + (f.avgPrice || 0), 0) /
                   (Object.keys(avg12MonthFuelData ?? {}).length || 1)
                 ).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-                {' '}<span style={{ fontWeight: '500' }}>฿/L</span>
+                {' '}<span style={{ fontWeight: '500' }}>{t('฿/L')}</span>
               </>
             }
             title={t('Average 12 Month Fuel Price')}

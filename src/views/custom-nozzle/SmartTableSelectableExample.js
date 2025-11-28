@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
-import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { cilTrash, cilPencil, cilX, cilCheckAlt, cilQrCode } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
 import Swal from 'sweetalert2';
@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 const SmartTableSelectableExample = ({
   usersData,
   setUsersData,
+  openQrCodeModal,
   currentPage,
   setCurrentPage,
   itemsPerPage,
@@ -427,7 +428,7 @@ const SmartTableSelectableExample = ({
           { key: 'AuthorizeMode', label: t('AUTHORIZE MODE'), _style: { width: '120px' } },
           { key: 'PumpId', label: t('PUMP'), _style: { width: '100px' } },
           { key: 'UseNozzleAt', label: t('NOZZLE AT'), _style: { width: '90px' } },
-          { key: 'EDIT', label: t('EDIT'), _style: { width: '100px', flexShrink: 0 }, sorter: false, }
+          { key: 'EDIT', label: t('EDIT'), _style: { width: '150px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
@@ -448,6 +449,9 @@ const SmartTableSelectableExample = ({
           ),
           EDIT: (item) => (
             <td>
+              <CButton color="gradient" size="sm" onClick={() => openQrCodeModal(item)}>
+                <CIcon icon={cilQrCode} size="lg" />
+              </CButton>
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
               </CButton>

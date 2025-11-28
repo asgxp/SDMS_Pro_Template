@@ -180,7 +180,7 @@ const Login = () => {
                   AND TANKS FROM THE CLOUD.
                 </p>
                 <p className="text-end text-white" style={{ fontSize: '16px' }}>
-                  ASG Experience Company Limited(THAILAND) © 2025
+                  © 2025 ASG Experience Company Limited
                 </p>
               </div>
             </CCardGroup>
