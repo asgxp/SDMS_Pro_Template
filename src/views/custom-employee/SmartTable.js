@@ -582,6 +582,38 @@ const getNextCode = () => {
   };
   const qrCodeRef = useRef(null);
 
+  // const handleDownloadQRCode = useCallback(() => {
+  //   if (!qrCodeData) return;
+
+  //   const svg = qrCodeRef.current.querySelector("svg");
+  //   const xml = new XMLSerializer().serializeToString(svg);
+  //   const svg64 = window.btoa(unescape(encodeURIComponent(xml)));
+  //   const imgSrc = `data:image/svg+xml;base64,${svg64}`;
+
+  //   const img = new Image();
+  //   img.crossOrigin = "anonymous";
+  //   img.src = imgSrc;
+
+  //   img.onload = () => {
+  //     const scale = 5;
+  //     const canvas = document.createElement("canvas");
+  //     canvas.width = img.width * scale;
+  //     canvas.height = img.height * scale;
+
+  //     const context = canvas.getContext("2d");
+  //     context.scale(scale, scale);
+  //     context.drawImage(img, 0, 0);
+
+  //     const link = document.createElement("a");
+  //     link.download = `${selectedUserForQr?.Name || "qr-code"}.png`;
+  //     link.href = canvas.toDataURL("image/png", 1.0);
+  //     link.click();
+  //   };
+
+  //   img.onerror = (e) => {
+  //     console.error("⚠️ Error loading image from SVG base64:", e);
+  //   };
+  // }, [qrCodeData]);
   const handleDownloadQRCode = useCallback(() => {
     if (!qrCodeData) return;
 
@@ -596,14 +628,31 @@ const getNextCode = () => {
 
     img.onload = () => {
       const scale = 5;
+      const qrWidth = img.width * scale;
+      const qrHeight = img.height * scale;
+
+      // 🔥 เพิ่มพื้นที่ใต้ QR เพื่อรองรับชื่อ
+      const textHeight = 60;
       const canvas = document.createElement("canvas");
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
+      canvas.width = qrWidth;
+      canvas.height = qrHeight + textHeight;
 
       const context = canvas.getContext("2d");
       context.scale(scale, scale);
       context.drawImage(img, 0, 0);
 
+      // 🎉 วาดชื่อพนักงานใต้ QR
+      context.scale(1 / scale, 1 / scale);
+      context.fillStyle = "#000000";
+      context.font = "bold 40px Arial";
+      context.textAlign = "center";
+      context.fillText(
+        selectedUserForQr?.Name || "",
+        (qrWidth / 2),
+        qrHeight + (textHeight / 2)
+      );
+
+      // ดาวน์โหลด
       const link = document.createElement("a");
       link.download = `${selectedUserForQr?.Name || "qr-code"}.png`;
       link.href = canvas.toDataURL("image/png", 1.0);
@@ -613,7 +662,7 @@ const getNextCode = () => {
     img.onerror = (e) => {
       console.error("⚠️ Error loading image from SVG base64:", e);
     };
-  }, [qrCodeData]);
+  }, [qrCodeData, selectedUserForQr]);
 
 
   return (
