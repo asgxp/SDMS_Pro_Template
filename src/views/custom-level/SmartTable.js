@@ -14,6 +14,8 @@ import Swal from 'sweetalert2'
 import { useTranslation } from 'react-i18next'
 
 
+
+
 const moduleNames = [
   'Setting_System',
   'MA_LEVEL',
@@ -23,7 +25,7 @@ const moduleNames = [
   'VIPM_Employee',
   'VIPM_TruckType',
   'VIPM_Truck',
-  'VIPM_TruckTail',
+  //'VIPM_TruckTail',
   'VIPM_Route',
   'VIPM_Supplier',
   'VIPS_Ctrl',
@@ -100,6 +102,36 @@ const SmartTable = () => {
       return acc
     }, {})
   })
+
+  const moduleDisplayNames = {
+    Setting_System: t("Setting"),
+    MA_LEVEL: t("Level"),
+    MA_USER: t("User"),
+    VIPM_Branch: t("Branch"),
+    VIPM_Department: t("Department"),
+    VIPM_Employee: t("Employee"),
+    VIPM_TruckType: t("Truck Type"),
+    VIPM_Truck: t("Truck"),
+    //VIPM_TruckTail: "หางรถ",
+    VIPM_Route: t("Route"),
+    VIPM_Supplier: t("Supplier"),
+    VIPS_Ctrl: t("ASG CTL"),
+    VIPS_FuelGradeType: t("Fuel Type"),
+    VIPS_FuelGrade: t("Fuel Name"),
+    VIPS_Tank: t("Tank"),
+    VIPS_Dispenser: t("Dispenser"),
+    VIPS_Nozzle: t("Nozzle"),
+    VIPT_UnitPrice: t("Price"),
+    VIPT_Probe: t("Fuel Level"),
+    VIPT_AdjustOil: t("Stock Adjustment"),
+    VIPT_ReceivingOil: t("Fuel Loading"),
+    VIPT_JobAssignment: t("Job Assignment"),
+    VIPT_JobFueling: t("Fuel Consumption"),
+    VIPT_JobFueling_Manual: t("Manual Fueling"),
+    VIPT_JobFueling_Miles: t("Mileage"),
+    VIPT_JobFueling_Cancel: t("Cancel Fueling"),
+    VIPT_LOG: t("Log"),
+  }
 
   useEffect(() => {
     const fetchData = async () => {
@@ -336,7 +368,7 @@ const SmartTable = () => {
                   .filter(mod => mod !== 'VIPT_JobFueling_Miles' && mod !== 'VIPT_JobFueling_Cancel')
                   .map(mod => (
                     <tr key={mod}>
-                      <td>{mod}</td>
+                      <td className="text-start">{moduleDisplayNames[mod] || mod}</td>
                       {['R', 'W', 'E', 'D'].map(key => (
                         <td key={key}>
                           <CFormCheck

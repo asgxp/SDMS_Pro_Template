@@ -20,6 +20,7 @@ import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons'
 import { useAuth } from '../../hooks/useAuth';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
+// import { t } from 'i18next'
 
 const permissionModules = [
   'Setting_System',
@@ -30,7 +31,7 @@ const permissionModules = [
   'VIPM_Employee',
   'VIPM_TruckType',
   'VIPM_Truck',
-  'VIPM_TruckTail',
+  //'VIPM_TruckTail',
   'VIPM_Route',
   'VIPM_Supplier',
   'VIPS_Ctrl',
@@ -83,6 +84,37 @@ const SmartTableSelectableExample = ({
   const [name, setName] = useState('');
   const [levelId, setLevelId] = useState('');
   const [permissions, setPermissions] = useState({});
+
+
+  const moduleDisplayNames = {
+    Setting_System: t("Setting"),
+    MA_LEVEL: t("Level"),
+    MA_USER: t("User"),
+    VIPM_Branch: t("Branch"),
+    VIPM_Department: t("Department"),
+    VIPM_Employee: t("Employee"),
+    VIPM_TruckType: t("Truck Type"),
+    VIPM_Truck: t("Truck"),
+    //VIPM_TruckTail: "หางรถ",
+    VIPM_Route: t("Route"),
+    VIPM_Supplier: t("Supplier"),
+    VIPS_Ctrl: t("ASG CTL"),
+    VIPS_FuelGradeType: t("Fuel Type"),
+    VIPS_FuelGrade: t("Fuel Name"),
+    VIPS_Tank: t("Tank"),
+    VIPS_Dispenser: t("Dispenser"),
+    VIPS_Nozzle: t("Nozzle"),
+    VIPT_UnitPrice: t("Price"),
+    VIPT_Probe: t("Fuel Level"),
+    VIPT_AdjustOil: t("Stock Adjustment"),
+    VIPT_ReceivingOil: t("Fuel Loading"),
+    VIPT_JobAssignment: t("Job Assignment"),
+    VIPT_JobFueling: t("Fuel Consumption"),
+    VIPT_JobFueling_Manual: t("Manual Fueling"),
+    VIPT_JobFueling_Miles: t("Mileage"),
+    VIPT_JobFueling_Cancel: t("Cancel Fueling"),
+    VIPT_LOG: t("Log"),
+  }
 
   const handleEdit = async () => {
     if (!name.trim()) {
@@ -324,7 +356,7 @@ const SmartTableSelectableExample = ({
                   .filter(mod => mod !== 'VIPT_JobFueling_Miles' && mod !== 'VIPT_JobFueling_Cancel')
                   .map((mod) => (
                     <tr key={mod}>
-                      <td className="text-start">{mod}</td>
+                      <td className="text-start">{moduleDisplayNames[mod] || mod}</td>
                       {permissionLetters.map((letter, i) => (
                         <td key={i}>
                           <CFormCheck
