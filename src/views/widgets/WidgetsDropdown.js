@@ -448,83 +448,6 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
         </CCol>
       </CTooltip>
 
-      {/* 2. Monthly Fuel Price */}
-      <CTooltip
-        content={
-          <>
-            {monthlyFuelData &&
-              Object.entries(monthlyFuelData).map(([fuel, data]) => {
-                const fuelName =
-                  fuel === null || fuel === 'null' || fuel === '' ? 'External_Branch' : fuel
-                return (
-                  <div key={fuelName}>
-                    <strong>{fuelName} :</strong>{' '}
-                    {(data?.avgPrice ?? 0).toLocaleString()} {t('฿/L')}
-                  </div>
-                )
-              })}
-          </>
-        }
-        placement="top"
-      >
-        <CCol sm={6} xl={4} xxl={3}>
-          <CWidgetStatsA
-            color="info-gradient"
-            value={
-              <>
-                {(Object.values(monthlyFuelData ?? {}).reduce((sum, f) => sum + (f.avgPrice || 0), 0) / (Object.keys(monthlyFuelData ?? {}).length || 1))
-                  .toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-                {' '}<span style={{ fontWeight: '500' }}>{t('฿/L')}</span>
-              </>
-            }
-            title={t('Monthly Fuel Price')}
-            chart={
-              <CChartLine
-                className="mt-3"
-                style={{ height: '70px' }}
-                data={{
-                  labels: dailyFuelPrice.map((_, i) =>
-                    `${i + 1} ${now.toLocaleString('en-US', { month: 'short' })}`
-                  ),
-                  datasets: [
-                    {
-                      label: 'Fuel Price',
-                      backgroundColor: 'rgba(255,255,255,.2)',
-                      borderColor: 'rgba(255,255,255,.55)',
-                      data: dailyFuelPrice,
-                      fill: true,
-                    },
-                  ],
-                }}
-                options={{
-                  plugins: { legend: { display: false } },
-                  maintainAspectRatio: false,
-                  scales: {
-                    x: {
-                      display: false,
-                    },
-                    y: {
-                      display: false
-                    }
-                  },
-                  elements: {
-                    line: {
-                      borderWidth: 2,
-                      tension: 0.4
-                    },
-                    point: {
-                      radius: 0,
-                      hitRadius: 10,
-                      hoverRadius: 4
-                    }
-                  }
-                }}
-              />
-            }
-          />
-        </CCol>
-      </CTooltip>
-
       {/* 3. Average 12 Month Fuel Cost */}
       <CTooltip
         content={
@@ -623,6 +546,84 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
           />
         </CCol>
       </CTooltip>
+
+      {/* 2. Monthly Fuel Price */}
+      <CTooltip
+        content={
+          <>
+            {monthlyFuelData &&
+              Object.entries(monthlyFuelData).map(([fuel, data]) => {
+                const fuelName =
+                  fuel === null || fuel === 'null' || fuel === '' ? 'External_Branch' : fuel
+                return (
+                  <div key={fuelName}>
+                    <strong>{fuelName} :</strong>{' '}
+                    {(data?.avgPrice ?? 0).toLocaleString()} {t('฿/L')}
+                  </div>
+                )
+              })}
+          </>
+        }
+        placement="top"
+      >
+        <CCol sm={6} xl={4} xxl={3}>
+          <CWidgetStatsA
+            color="info-gradient"
+            value={
+              <>
+                {(Object.values(monthlyFuelData ?? {}).reduce((sum, f) => sum + (f.avgPrice || 0), 0) / (Object.keys(monthlyFuelData ?? {}).length || 1))
+                  .toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+                {' '}<span style={{ fontWeight: '500' }}>{t('฿/L')}</span>
+              </>
+            }
+            title={t('Monthly Fuel Price')}
+            chart={
+              <CChartLine
+                className="mt-3"
+                style={{ height: '70px' }}
+                data={{
+                  labels: dailyFuelPrice.map((_, i) =>
+                    `${i + 1} ${now.toLocaleString('en-US', { month: 'short' })}`
+                  ),
+                  datasets: [
+                    {
+                      label: 'Fuel Price',
+                      backgroundColor: 'rgba(255,255,255,.2)',
+                      borderColor: 'rgba(255,255,255,.55)',
+                      data: dailyFuelPrice,
+                      fill: true,
+                    },
+                  ],
+                }}
+                options={{
+                  plugins: { legend: { display: false } },
+                  maintainAspectRatio: false,
+                  scales: {
+                    x: {
+                      display: false,
+                    },
+                    y: {
+                      display: false
+                    }
+                  },
+                  elements: {
+                    line: {
+                      borderWidth: 2,
+                      tension: 0.4
+                    },
+                    point: {
+                      radius: 0,
+                      hitRadius: 10,
+                      hoverRadius: 4
+                    }
+                  }
+                }}
+              />
+            }
+          />
+        </CCol>
+      </CTooltip>
+
 
       {/* 4. Average 12 Month Fuel Price */}
       <CTooltip

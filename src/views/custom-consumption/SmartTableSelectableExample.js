@@ -291,8 +291,6 @@ const SmartTableSelectableExample = ({
   // //  รวม usersData + summaryRow
   // const tableData = summaryRow ? [...usersData, summaryRow] : usersData;
 
-
-
   return (
     <>
       <CCardBody>

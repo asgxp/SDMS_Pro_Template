@@ -5,6 +5,7 @@ import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -12,6 +13,7 @@ const SmartTableSelectableExample = ({
   currentPage,
   setCurrentPage,
   itemsPerPage, }) => {
+  const { t } = useTranslation()
   const { user } = useAuth(); // ใช้ useAuth() เพื่อดึงข้อมูลผู้ใช้
   const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -297,10 +299,10 @@ const SmartTableSelectableExample = ({
         </CModalBody>
         <CModalFooter>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeEditModal}>
-            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
+            {t('Cancel')}
           </CButton>
           <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={handleEdit}>
-            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+            {t('Confirm')}
           </CButton>
         </CModalFooter>
       </CModal>

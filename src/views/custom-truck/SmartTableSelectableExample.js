@@ -364,7 +364,7 @@ const SmartTableSelectableExample = ({
         columns={[
           { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
           { key: 'Code', label: t('CODE'), _style: { width: '100px' } },
-          { key: 'Name', label: t('NAME'), _style: { width: '130px' } },
+          { key: 'Name', label: t('TRUCK_NUM'), _style: { width: '140px' } },
           { key: 'TruckType_Name', label: t('TYPE'), _style: { width: '180px' } },
           // { key: 'LimitFillingDose', label: 'LIMIT', _style: { width: '80px' } },
           // { key: 'LimitFillingMod', label: 'UNIT', _style: { width: '130px' } },
@@ -440,7 +440,7 @@ const SmartTableSelectableExample = ({
 
               <div className="col">
                 <div className="d-flex align-items-center mb-2">
-                  <CFormLabel style={{ width: '200px', fontWeight: 500, marginBottom: 0 }}>{t('NAME :')}</CFormLabel>
+                  <CFormLabel style={{ width: '200px', fontWeight: 500, marginBottom: 0 }}>{t('TRUCK_NUM :')}</CFormLabel>
                   <CFormInput type="text" value={truckName} className="w-100" onChange={(e) => setTruckName(e.target.value)} placeholder={t("Enter truck number")} />
                 </div>
               </div>
@@ -588,10 +588,10 @@ const SmartTableSelectableExample = ({
         </CModalBody>
         <CModalFooter>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeEditModal}>
-            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
+            {t('Cancel')}
           </CButton>
           <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={handleEdit}>
-            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+            {t('Confirm')}
           </CButton>
         </CModalFooter>
       </CModal>

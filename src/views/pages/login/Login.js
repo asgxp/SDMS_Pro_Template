@@ -18,14 +18,21 @@ import {
   CInputGroup,
   CInputGroupText,
   CRow,
+  CHeaderNav,
+  CDropdown,
+  CDropdownToggle,
+  CDropdownMenu,
+  CDropdownItem,
 } from '@coreui/react-pro'
 import CIcon from '@coreui/icons-react'
-import { cilLockLocked, cilUser } from '@coreui/icons'
+import { cilLockLocked, cilUser, cilLanguage, cifGb, cifTh } from '@coreui/icons'
 import '../../../scss/style.scss'
 import usersData from '../../custom-level/_data.js'
+import { useTranslation } from 'react-i18next'
 // import { backgroundClip } from 'html2canvas/dist/types/css/property-descriptors/background-clip.js'
 
 const Login = () => {
+  const { i18n, t } = useTranslation()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -163,6 +170,39 @@ const Login = () => {
 
   return (
     <div className="min-vh-100 d-flex align-items-center justify-content-center p-0 m-0 bg-white">
+      <div
+        style={{
+          position: 'fixed',
+          top: '16px',
+          right: '16px',
+          zIndex: 1050,
+        }}
+      >
+        <CDropdown placement="bottom-end">
+          <CDropdownToggle caret={false}>
+            <CIcon icon={cilLanguage} size="lg" />
+          </CDropdownToggle>
+          <CDropdownMenu>
+            <CDropdownItem
+              active={i18n.language === 'en'}
+              className="d-flex align-items-center"
+              as="button"
+              onClick={() => i18n.changeLanguage('en')}
+            >
+              <CIcon className="me-2" icon={cifGb} size="lg" /> English
+            </CDropdownItem>
+            <CDropdownItem
+              active={i18n.language === 'th'}
+              className="d-flex align-items-center"
+              as="button"
+              onClick={() => i18n.changeLanguage('th')}
+            >
+              <CIcon className="me-2" icon={cifTh} size="lg" /> ภาษาไทย
+            </CDropdownItem>
+          </CDropdownMenu>
+        </CDropdown>
+      </div>
+
       <CContainer fluid className="p-0 m-0 h-100">
         <CRow className="justify-content-end align-items-center h-100 m-0">
           {/* 🔹 ฝั่งซ้าย - รูปเต็มจอ */}
@@ -174,10 +214,10 @@ const Login = () => {
 
             <CCardGroup className="w-100 d-flex justify-content-end align-items-center" style={{ height: '100vh' }}>
               <div className="d-flex flex-column align-items-end me-4">
-                <h1 className="text-end text-white ">Smart</h1>
+                <h1 className="text-end text-white ">{t('Smart')}</h1>
                 <p className="text-end text-white mb-5 text-uppercase" style={{ fontSize: '18px' }}>
-                  FUEL MANAGEMENT MADE SIMPLE - ACCESS AND CONTROL YOUR DISPENSING<br />
-                  AND TANKS FROM THE CLOUD.
+                  {t('FUEL MANAGEMENT MADE SIMPLE - ACCESS AND CONTROL YOUR DISPENSING')}<br />
+                  {t('AND TANKS FROM THE CLOUD.')}
                 </p>
                 <p className="text-end text-white" style={{ fontSize: '16px' }}>
                   © 2025 ASG Experience Company Limited
@@ -209,14 +249,14 @@ const Login = () => {
               <CCardBody style={{ padding: '7px' }}>
                 <CForm onSubmit={handleSubmit}>
                   <h1 className="text-body-secondary text-center mb-4" style={{ fontSize: '22px' }}>
-                    Welcome to SDMS
+                    {t('Welcome to')} SDMS
                   </h1>
                   <CInputGroup className="mb-4" >
                     <CInputGroupText style={{ borderRadius: '2px' }}>
                       <CIcon icon={cilUser} />
                     </CInputGroupText>
                     <CFormInput
-                      placeholder="Username"
+                      placeholder={t("Username")}
                       autoComplete="username"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
@@ -230,7 +270,7 @@ const Login = () => {
                     </CInputGroupText>
                     <CFormInput
                       type="password"
-                      placeholder="Password"
+                      placeholder={t("Password")}
                       autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -251,7 +291,7 @@ const Login = () => {
                       //marginTop: '0px',
                     }}
                   >
-                    LOG IN
+                    {t('LOG IN')}
                   </CButton>
                 </CForm>
               </CCardBody>

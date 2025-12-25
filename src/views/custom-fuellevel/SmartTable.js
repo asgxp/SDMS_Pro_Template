@@ -190,6 +190,11 @@ const SmartTable = () => {
         const timeStartUTC = StartUTC.toISOString();
         const timeEndUTC = exportEnd.toISOString();
 
+        console.log("StartUTC:", StartUTC);
+        console.log("exportEnd:", exportEnd);
+        console.log("StartUTC ISO:", timeStartUTC);
+        console.log("exportEnd ISO:", timeEndUTC);
+
         // หาเดือนถัดไป (วันที่ 1 ของเดือนใหม่)
         let nextMonth = new Date(StartUTC.getFullYear(), StartUTC.getMonth() + 1, 1)
         nextMonth.setMilliseconds(nextMonth.getMilliseconds() - 1); // ลบ 1 ms เพื่อให้ได้วันสุดท้ายของเดือนเดิม

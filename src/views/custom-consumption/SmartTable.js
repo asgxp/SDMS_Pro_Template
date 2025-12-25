@@ -81,7 +81,7 @@ const SmartTable = () => {
       const config = {
         method: 'get',
         maxBodyLength: Infinity,
-        url: `/api/JobFueling/page?InJobStatus=C,M&page=${page}&limit=1000&TimeStart=${exportStart.toISOString()}&TimeEnd=${exportEnd.toISOString()}`,
+        url: `/api/JobFueling/page?InJobStatus=C,M,JC&page=${page}&limit=1000&TimeStart=${exportStart.toISOString()}&TimeEnd=${exportEnd.toISOString()}`,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
@@ -106,6 +106,8 @@ const SmartTable = () => {
           Truck_Branch: ApiBranch.find(itemBranch => itemBranch.value === item.Truck_Branch)?.label || "",
           //Route_Name: item.Route_Name || '',
           StatusNew_Time: item.StatusNew_Time || '',
+          StatusFuelEnd_Time: item.StatusFuelEnd_Time || '',
+          StatusJobEnd_Time: item.StatusJobEnd_Time || '',
           Dep_Name: item.Dep_Name || '',
           TruckType_Name: item.TruckType_Name || '',
           Dose: item.Dose, //  เพิ่มตรงนี้
@@ -149,6 +151,22 @@ const SmartTable = () => {
       console.error('API fetch error:', error);
     }
   }
+
+  // const results = data.map(item => {
+  //   const fuelEnd = new Date(item.StatusFuelEnd_Time); // แปลงเป็น Date object
+  //   const jobEnd = new Date(item.StatusJobEnd_Time);   // แปลงเป็น Date object
+
+  //   // คำนวณความต่างเป็นมิลลิวินาที
+  //   const diffMs = jobEnd - fuelEnd;
+
+  //   // แปลงเป็นชั่วโมง
+  //   const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+
+  //   return {
+  //     ...item,
+  //     HoursDifference: diffHours, // เพิ่มฟิลด์ชั่วโมงต่าง
+  //   };
+  // });
 
   useEffect(() => {
 

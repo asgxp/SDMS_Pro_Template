@@ -5,7 +5,7 @@ const AppFooter = () => {
   return (
     <CFooter className="px-4">
       <div>
-        <span className="ms-1">Smart Dispenser Management System &copy; 2025 </span>
+        <span className="ms-1">Smart Dispensing Management System &copy; 2025 </span>
       </div>
       <div className="ms-auto">
 

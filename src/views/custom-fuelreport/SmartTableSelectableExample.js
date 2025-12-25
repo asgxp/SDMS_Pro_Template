@@ -51,17 +51,17 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
-          { key: 'CODE', label: 'CODE', _style: { width: '80px' } },
-          { key: 'BRANCH', label: 'BRANCH', _style: { width: 'auto' } },
-          { key: 'TANK', label: 'TANK', _style: { width: '200px' } },
-          { key: 'SUPPLIER', label: 'SUPPLIER', _style: { width: 'auto' } },
-          { key: 'START', label: 'DATE START', _style: { width: '170px' } },
-          { key: 'END', label: 'DATE END', _style: { width: '170px' } },
-          { key: 'VOL_START', label: 'VOL START(L)', _style: { width: '110px' } },
-          { key: 'VOL_END', label: 'VOL END(L)', _style: { width: '90px' } },
-          { key: 'ACTUAL_VOL', label: 'ACTUAL VOL (L)', _style: { width: '95px' } },
-          { key: 'VOLUME', label: 'ORDER VOL (L)', _style: { width: '95px' } },
-          { key: 'DIFF_VOL', label: 'DIFF (L)', _style: { width: '100px' } },
+          { key: 'CODE', label: t('CODE'), _style: { width: '80px' } },
+          { key: 'BRANCH', label: t('BRANCH'), _style: { width: 'auto' } },
+          { key: 'TANK', label: t('TANK'), _style: { width: '200px' } },
+          { key: 'SUPPLIER', label: t('SUPPLIER'), _style: { width: 'auto' } },
+          { key: 'START', label: t('DATE START'), _style: { width: '170px' } },
+          { key: 'END', label: t('DATE END'), _style: { width: '170px' } },
+          { key: 'VOL_START', label: t('VOL START(L)'), _style: { width: '110px' } },
+          { key: 'VOL_END', label: t('VOL END(L)'), _style: { width: '90px' } },
+          { key: 'ACTUAL_VOL', label: t('ACTUAL VOL (L)'), _style: { width: '95px' } },
+          { key: 'VOLUME', label: t('ORDER VOL (L)'), _style: { width: '95px' } },
+          { key: 'DIFF_VOL', label: t('DIFF (L)'), _style: { width: '100px' } },
         ]}
         itemsPerPage={10}
         columnFilter

@@ -876,10 +876,10 @@ const SmartTableSelectableExample = ({
         </CModalBody>
         <CModalFooter>
           <CButton style={{ backgroundColor: '#dc3545', color: 'white' }} onClick={closeEditModal}>
-            <CIcon icon={cilX} style={{ fontSize: '17px', width: '17px', height: '17px' }} />
+            {t('Cancel')}
           </CButton>
           <CButton style={{ backgroundColor: '#007bff', color: 'white' }} onClick={handleEdit}>
-            <CIcon icon={cilCheckAlt} style={{ fontSize: '20px', width: '20px', height: '20px' }} />
+            {t('Confirm')}
           </CButton>
         </CModalFooter>
       </CModal>
