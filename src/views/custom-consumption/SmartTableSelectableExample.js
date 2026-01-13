@@ -483,11 +483,11 @@ const SmartTableSelectableExample = ({
             calcMileage: (item) => (<td></td>),
             Truck_KMPerLIT: (item) => (<td></td>),
             Price: (item) => (<td></td>),
-            Volume: () => <td>{formatNumber(summary.totalVolume)}</td>,
-            Amount: () => <td>{formatNumber(summary.totalAmount)}</td>,
-            OrderVolume: () => <td>{formatNumber(summary.totalOrderVolume)}</td>,
-            OrderAmount: () => <td>{formatNumber(summary.totalOrderAmount)}</td>,
-            FuelConsumption: () => <td>{formatNumber(summary.avgFuelConsumption)}</td>,
+            Volume: () => <td>{formatNumber(summary?.totalVolume ?? 0)}</td>,
+            Amount: () => <td>{formatNumber(summary?.totalAmount ?? 0)}</td>,
+            OrderVolume: () => <td>{formatNumber(summary?.totalOrderVolume ?? 0)}</td>,
+            OrderAmount: () => <td>{formatNumber(summary?.totalOrderAmount ?? 0)}</td>,
+            FuelConsumption: () => <td>{formatNumber(summary?.avgFuelConsumption ?? 0)}</td>,
 
             EDIT: (item) => (
               <td>
