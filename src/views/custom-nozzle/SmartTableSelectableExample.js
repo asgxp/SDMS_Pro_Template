@@ -26,6 +26,7 @@ const SmartTableSelectableExample = ({
   const [nozzleCode, setNozzleCode] = useState('');
   const [nozzleName, setNozzleName] = useState('');
   const [ctlCode, setCtlCode] = useState('');
+  const [idCard, setIdCard] = useState('');
   const [controllerOptions, setControllerOptions] = useState([]);
   const [selectedController, setSelectedController] = useState(null);
   const [fillmode, setFillMode] = useState('');
@@ -298,6 +299,7 @@ const SmartTableSelectableExample = ({
           Tank_Code: selectedTank,
           //CTL_Code: selectedController.value,
           Dispenser_Code: selectedDispenser?.Dispenser_Code,
+          IDCard: idCard,
           PumpId: parseInt(pump),
           UseNozzleAt: parseInt(nozzat),
           FillMode: fillmode,
@@ -332,6 +334,7 @@ const SmartTableSelectableExample = ({
             CTL_Name: selectedController?.label || '',
             Dispenser_Code: updatedItem.Dispenser_Code,
             Dispenser_Name: selectedDispenser?.label || '',
+            IDCard: updatedItem.IDCard,
             PumpId: updatedItem.PumpId,
             UseNozzleAt: updatedItem.UseNozzleAt,
             FillMode: updatedItem.FillMode,
@@ -370,6 +373,7 @@ const SmartTableSelectableExample = ({
       //setSelectedDispenser(Object.values(dispenserOptions[targetUser.CTL_Code] || {}).find(r => r.Dispenser_Code === targetUser.Dispenser_Code));
       setFillMode(targetUser.Fill_Mode || 'System');
       setAuthMode(targetUser.AuthorizeMode || 'AUTO');
+      setIdCard(targetUser.IDCard || '');
       setPump(targetUser.PumpId ?? 1);
       setNozzAt(targetUser.UseNozzleAt ?? 1);
       if (ctlObj) {
@@ -536,6 +540,11 @@ const SmartTableSelectableExample = ({
                 ))}
               </CFormSelect>
 
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('ID_CARD :')}</CFormLabel>
+              <CFormInput type="text" value={idCard} onChange={(e) => setIdCard(e.target.value)} style={{ width: '240px' }} placeholder={t("Enter ID Card")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>

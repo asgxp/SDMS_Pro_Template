@@ -37,6 +37,7 @@ const SmartTable = () => {
   const [tankOptions, setTankOptions] = useState([]);
   const [selectedTank, setSelectedTank] = useState('');
   const [dispenser, setDispenser] = useState('')
+  const [idCard, setIdCard] = useState('');
   const [selectedDispenserKey, setSelectedDispenserKey] = useState('');
   const [dispenserOptions, setDispenserOptions] = useState({});
   const [selectedDispenser, setSelectedDispenser] = useState(null);
@@ -246,6 +247,9 @@ const handleControllerChange = (ctl) => {
           AuthorizeMode: item.AuthorizeMode || '',
           PumpId: item.PumpId ?? 1,
           UseNozzleAt: item.UseNozzleAt ?? 1,
+          Branch_Code: item.Branch_Code || '',
+          FuelGradeType_Code: item.FuelGradeType_Code || '',
+          IDCard: item.IDCard || '',
           EDIT: '',
         }));
 
@@ -420,6 +424,7 @@ const handleControllerChange = (ctl) => {
       Tank_Code: selectedTank,
       CTL_Code: selectedController.value,
       Dispenser_Code: selectedDispenser?.Dispenser_Code,
+      IDCard: idCard,
       PumpId: parseInt(pump),
       UseNozzleAt: parseInt(nozzat),
       FillMode: fillmode,
@@ -446,6 +451,7 @@ const handleControllerChange = (ctl) => {
           Tank_Code: selectedTank,
           CTL_Code: selectedController.value,
           Dispenser_Code: selectedDispenser?.Dispenser_Code,
+          IDCard: idCard,
           PumpId: parseInt(pump),
           UseNozzleAt: parseInt(nozzat),
           FillMode: fillmode,
@@ -470,6 +476,7 @@ const handleControllerChange = (ctl) => {
         Tank_Name: tankOptions.find(b => b.value === selectedTank)?.label || '',
         CTL_Code: apiData.CTL_Code,
         CTL_Name: selectedController?.label || '',
+        IDCard: apiData.IDCard || '',
         Dispenser_Code: apiData.Dispenser_Code,
         Dispenser_Name: selectedDispenser?.label || '',
         PumpId: apiData.PumpId,
@@ -520,6 +527,7 @@ const handleControllerChange = (ctl) => {
     setSelectedController(ctlObj || '');
     //setSelectedDispenser(Object.values(dispenserOptions[user.CTL_Code] || {}).find(r => r.Dispenser_Code === user.Dispenser_Code));
     setFillMode(user.Fill_Mode || 'System');
+    setIdCard(user.IDCard || '');
     setAuthMode(user.AuthorizeMode || 'AUTO');
     setPump(user.PumpId ?? 1);
     setNozzAt(user.UseNozzleAt ?? 1);
@@ -554,16 +562,19 @@ const handleControllerChange = (ctl) => {
     setAuthMode('');
     setPump('');
     setNozzAt('');
+    setIdCard('');
     setIsEditing(false);
     setEditingUser(null);
   };
 
   const openQrCodeModal = (user) => {
     const qrObj = {
-      CTL_Code: user.CTL_Code,
-      Code: user.Code,
+      Branch_Code: user.Branch_Code,
       Tank_Code: user.Tank_Code,
-      Dispenser_Code: user.Dispenser_Code
+      FuelGradeType_Code: user.FuelGradeType_Code,
+      CTL_Code: user.CTL_Code,
+      Nozzle_Code: user.Code,
+      Nozzle_PumpId: user.PumpId,
     }
     setSelectedUserForQr(user)
     setQrCodeData(JSON.stringify(qrObj))
@@ -689,6 +700,11 @@ const handleControllerChange = (ctl) => {
                 ))}
               </CFormSelect>
 
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+              <CFormLabel style={{ width: '160px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('ID_CARD :')}</CFormLabel>
+              <CFormInput type="text" value={idCard} onChange={(e) => setIdCard(e.target.value)} style={{ width: '240px' }} placeholder={t("Enter ID Card")} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
