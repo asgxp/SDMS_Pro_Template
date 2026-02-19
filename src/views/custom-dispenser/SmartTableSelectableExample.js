@@ -44,7 +44,8 @@ const SmartTableSelectableExample = ({
         const config = {
           method: 'delete',
           maxBodyLength: Infinity,
-          url: `/api/Dispenser/${selectedController}/${userToDelete}`,
+          // url: `/api/Dispenser/${selectedController}/${userToDelete}`,
+          url: `/api/Dispenser/${userToDelete.CTL_Code}/${userToDelete.Code}`,
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
@@ -55,7 +56,10 @@ const SmartTableSelectableExample = ({
         const response = await axiosInstance.request(config);
 
         setUsersData((prevUsers) => {
-          const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
+          // const updatedUsers = prevUsers.filter(user => user.Code !== userToDelete);
+          const updatedUsers = prevUsers.filter(
+            user => user.Code !== userToDelete.Code
+          );
 
           // คำนวณจำนวนหน้าทั้งหมด
           const totalItems = updatedUsers.length;
@@ -135,7 +139,7 @@ const SmartTableSelectableExample = ({
         {
           //Code: dispCode,
           Name: dispName,
-          CTL_Code: selectedController
+          // CTL_Code: selectedController
         },
         {
           headers: {
@@ -193,9 +197,10 @@ const SmartTableSelectableExample = ({
     }
   };
 
-  const openDeleteModal = (Code) => {
+  // const openDeleteModal = (Code) => {
+  const openDeleteModal = (item) => {
     if (user?.LEVEL?.VIPS_Dispenser?.includes('D')) {
-      setUserToDelete(Code);
+      setUserToDelete(item);
       setDeleteModalOpen(true);
     } else {
       alert(t("You do not have permission to delete information."));
@@ -249,7 +254,8 @@ const SmartTableSelectableExample = ({
               <CButton color="gradient" size="sm" onClick={() => openEditModal(item)}>
                 <CIcon icon={cilPencil} size="lg" />
               </CButton>
-              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.Code)}>
+              {/* <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item.Code)}> */}
+              <CButton color="gradient" size="sm" className="ml-2" onClick={() => openDeleteModal(item)}>
                 <CIcon icon={cilTrash} size="lg" />
               </CButton>
             </td>
