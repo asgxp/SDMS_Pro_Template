@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
@@ -15,7 +15,6 @@ const SmartTableSelectableExample = ({
   itemsPerPage, }) => {
   const { t } = useTranslation()
   const { user } = useAuth(); // ใช้ useAuth() เพื่อดึงข้อมูลผู้ใช้
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -25,24 +24,8 @@ const SmartTableSelectableExample = ({
   const [rate, setRate] = useState(0);
   const [selectedBranch, setSelectedBranch] = useState('');
   const [branchOptions, setBranchOptions] = useState([]);
-  /*
-    const branchList = [
-      "สาขาปตท.สุขุมวิท",
-      "สาขาบางจาก เพลินจิต",
-      "สาขาเชลล์ สีลม",
-      "สาขาเอสโซ่ พระราม9",
-      "สาขาคาลเท็กซ์ เจริญกรุง",
-    ]
-  
-    branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-  
-    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-      setSelected(prevSelected => e.target.checked
-        ? [...prevSelected, code]
-        : prevSelected.filter(itemCode => itemCode !== code)
-      );
-    };
-  */
+
+  // ฟังก์ชัน delete
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -94,6 +77,7 @@ const SmartTableSelectableExample = ({
   }, [ApiBranch])
 
 
+  // ฟังก์ชันแก้ไขข้อมูล
   const handleEdit = async () => {
 
     if (!tailName.trim()) {
@@ -113,34 +97,12 @@ const SmartTableSelectableExample = ({
       alert("กรุณากรอกอัตรากินน้ำมันเป็นตัวเลข");
       return;
     }
-    /*
-    if (!rate.trim()) {
-      alert("กรุณากรอกอัตรากินน้ำมัน");
-      return;
-    }
-    if (isNaN(rate)) {
-      alert("กรุณากรอกอัตรากินน้ำมันเป็นตัวเลข");
-      return;
-    }
-      */
 
-    // console.log("usersData:", usersData);
-    // console.log("userToEdit:", userToEdit);
-    /*
-    if (!distance.trim()) {
-      alert("กรุณากรอกอัตรากินน้ำมัน");
-      return;
-    }
-    if (isNaN(distance)) {
-      alert("กรุณากรอกอัตรากินน้ำมันเป็นตัวเลข");
-      return;
-    }*/
     try {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
       const response = await axiosInstance.patch(
         `/api/TruckTail/${userToEdit.Code}`,
         {
-          //Code: tailCode,
           Name: tailName,
           AddKMPerLIT: rate,
           Branch_Code: selectedBranch
@@ -173,13 +135,12 @@ const SmartTableSelectableExample = ({
       setUsersData(updatedUsers);
       closeEditModal();
     } catch (error) {
-      // console.log("error userToEdit",userToEdit)
-      // console.log("error userToEdit.Code",userToEdit.Code)
       console.error("Error updating route:", error);
       alert("An error occurred while updating the information");
     }
   };
 
+  // เปิด modal แก้ไขและ set ค่าเริ่มต้น
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.VIPM_TruckTail || '----'; // จาก useAuth()
     console.log("Item passed to openEditModal:", targetUser);
@@ -216,10 +177,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* ตารางแสดงข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -256,7 +214,6 @@ const SmartTableSelectableExample = ({
         }}
         tableProps={{ hover: true }}
       />
-
 
       <CModal visible={editModalOpen} onClose={closeEditModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">

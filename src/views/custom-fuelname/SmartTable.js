@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
@@ -7,12 +7,9 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilCheckAlt, cilDrop, cilPrint, cilX } from '@coreui/icons';
+import { cilDrop, cilPrint, cilX } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
@@ -35,6 +32,7 @@ const SmartTable = () => {
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
   const [filteredItems, setFilteredItems] = useState([]);
 
+  // fetch fuel type options for dropdown
   useEffect(() => {
     const fetchTypeOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -62,6 +60,7 @@ const SmartTable = () => {
 
   }, []);
 
+  // fetch fuel data for table
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -100,6 +99,7 @@ const SmartTable = () => {
     fetchData();
   }, []);
 
+  // ฟังก์ชัน export ข้อมูลเป็น Excel
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'FUEL', key: 'Name', width: 20 },
@@ -121,15 +121,6 @@ const SmartTable = () => {
       };
     });
     exportStyledExcel(finalExportData, columns, fileName, sheetName);
-
-    // const exportData = users.map(user => {
-    //   const FuelGradeType_Name = typeOptions.find(b => b.value === user.FuelGradeType_Code)?.label || user.FuelGradeType_Code;
-    //   return {
-    //     ...user,
-    //     FuelGradeType_Name,
-    //   };
-    // });
-    // exportStyledExcel(exportData, columns, fileName, sheetName);
   }
 
   // ฟังก์ชันลบข้อมูล
@@ -152,17 +143,7 @@ const SmartTable = () => {
     });
   };
 
-  /*
-    const getNextCode = () => {
-      // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-      const lastCode = users
-        .map(user => parseInt(user.CODE, 10))
-        .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-        .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
-  
-      return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-    };
-  */
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = async () => {
     if (!fuelCode.trim()) {
       alert(t("Please enter the fuel code"));
@@ -184,20 +165,7 @@ const SmartTable = () => {
       alert(t("CTE must be a number"));
       return;
     }
-    //const newCode = fuelCode.trim();
-    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
 
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-
-
-    console.log(" ส่งข้อมูล:", {
-      Code: fuelCode,
-      Name: fuelName,
-      Description: description,
-      CTE: CTE,
-      FuelGradeType_Code: selectedType,
-      FuelGradeType_Name: typeOptions.find(b => b.value === selectedType)?.label || '',
-    });
     try {
       const config = {
         method: 'post',
@@ -247,7 +215,6 @@ const SmartTable = () => {
       });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
         t("An unexpected error occurred"));
@@ -315,7 +282,6 @@ const SmartTable = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT FUEL') : t('FUEL SETTING')}</CModalTitle>

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt, cilQrCode } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
@@ -18,14 +18,12 @@ const SmartTableSelectableExample = ({
   setFilteredItemsParent, }) => {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
   const [userToEdit, setUserToEdit] = useState(null);
   const [nozzleCode, setNozzleCode] = useState('');
   const [nozzleName, setNozzleName] = useState('');
-  const [ctlCode, setCtlCode] = useState('');
   const [idCard, setIdCard] = useState('');
   const [controllerOptions, setControllerOptions] = useState([]);
   const [selectedController, setSelectedController] = useState(null);
@@ -33,10 +31,8 @@ const SmartTableSelectableExample = ({
   const [pump, setPump] = useState('');
   const [nozzat, setNozzAt] = useState('');
   const [authmode, setAuthMode] = useState('');
-  const [tank, setTank] = useState('');
   const [tankOptions, setTankOptions] = useState([]);
   const [selectedTank, setSelectedTank] = useState('');
-  const [dispenser, setDispenser] = useState('')
   const [selectedDispenserKey, setSelectedDispenserKey] = useState('');
   const [dispenserOptions, setDispenserOptions] = useState({});
   const [selectedDispenser, setSelectedDispenser] = useState(null);
@@ -95,14 +91,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
-  /*
-    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-      setSelected(prevSelected => e.target.checked
-        ? [...prevSelected, code]
-        : prevSelected.filter(itemCode => itemCode !== code)
-      );
-    };
-  */
+  // ฟังก์ชันลบข้อมูล
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -151,6 +140,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // โหลดข้อมูล Controller สำหรับ dropdown
   useEffect(() => {
     const fetchControllerOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -179,6 +169,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // โหลดข้อมูล Tank สำหรับ dropdown
   useEffect(() => {
     const fetchTankOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -206,6 +197,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // โหลดข้อมูล Dispenser สำหรับ dropdown
   useEffect(() => {
     const fetchDispenserOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -246,12 +238,8 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // ฟังก์ชันแก้ไขข้อมูล
   const handleEdit = async () => {
-    //ส่วน handle error
-    /*if (!nozzleCode.trim()) {
-      alert("กรุณากรอก CODE");
-      return;
-    }*/
     if (!nozzleCode.trim()) {
       alert(t("Please enter the nozzle code."));
       return;
@@ -294,10 +282,8 @@ const SmartTableSelectableExample = ({
       const response = await axiosInstance.patch(
         `/api/Nozzle/${selectedController?.value}/${userToEdit.Code}`,
         {
-          //Code: nozzleCode,
           Name: nozzleName,
           Tank_Code: selectedTank,
-          //CTL_Code: selectedController.value,
           Dispenser_Code: selectedDispenser?.Dispenser_Code,
           IDCard: idCard,
           PumpId: parseInt(pump),
@@ -353,13 +339,13 @@ const SmartTableSelectableExample = ({
       });
     } catch (error) {
       console.error("Error updating nozzle:", error);
-      // alert("An error occurred while updating the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
         t("An unexpected error occurred"));
     }
   };
 
+  // ฟังก์ชันเปิด modal แก้ไขข้อมูล และโหลดข้อมูลเดิมขึ้น form
   const openEditModal = async (targetUser) => {
     const permission = user?.LEVEL?.VIPS_Nozzle || '----'; // จาก useAuth()
 
@@ -370,7 +356,6 @@ const SmartTableSelectableExample = ({
       const ctlObj = controllerOptions.find(c => c.value === targetUser.CTL_Code);
       setSelectedController(ctlObj || '');
       setSelectedTank(targetUser.Tank_Code || '');
-      //setSelectedDispenser(Object.values(dispenserOptions[targetUser.CTL_Code] || {}).find(r => r.Dispenser_Code === targetUser.Dispenser_Code));
       setFillMode(targetUser.Fill_Mode || 'System');
       setAuthMode(targetUser.AuthorizeMode || 'AUTO');
       setIdCard(targetUser.IDCard || '');
@@ -395,6 +380,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันเปิด modal ยืนยันการลบ
   const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPS_Nozzle?.includes('D')) {
       setUserToDelete(Code);
@@ -416,10 +402,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* แสดงข้อมูล Nozzle ทั้งหมดเป็นแบบตาราง */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -436,8 +419,8 @@ const SmartTableSelectableExample = ({
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
-          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
-          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+          setFilteredItems(items);
+          setFilteredItemsParent(items);
         }}
         columnFilter
         columnSorter
@@ -554,7 +537,6 @@ const SmartTableSelectableExample = ({
                 <option value="Volume">{t('VOLUME')}</option>
                 <option value="Amount">{t('AMOUNT')}</option>
                 <option value="System">{t('SYSTEM')}</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 
@@ -565,7 +547,6 @@ const SmartTableSelectableExample = ({
                 <option value="IDLE">{t('IDLE')}</option>
                 <option value="AUTO">{t('AUTO')}</option>
                 <option value="NOZZLE">{t('NOZZLE')}</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 

@@ -6,22 +6,7 @@ export const exportStyledExcel = async (data, columns, filename = 'export.xlsx',
   const worksheet = workbook.addWorksheet(sheetName)
 
   worksheet.columns = columns
-  /*
-worksheet.columns = columns.map(col => {
-  // ใส่ฟอร์แมตตัวเลขเฉพาะคอลัมน์ที่ต้องการ (คุณสามารถปรับชื่อคอลัมน์ตรงนี้ได้)
-  const numericKeys = ['CAPACITY', 'COMP_OIL', 'COMP_WATER', 'VOLUME', 'CALC_CAPACITY'];
 
-  if (numericKeys.includes(col.key)) {
-    return {
-      ...col,
-      style: { numFmt: '#,##0.00' },
-    };
-  }
-
-  return col;
-});*/
-
-  // ใส่ข้อมูล
   data.forEach(item => {
     worksheet.addRow(item)
   })

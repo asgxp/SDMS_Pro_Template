@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
@@ -16,7 +16,6 @@ const SmartTableSelectableExample = ({
   setFilteredItemsParent, }) => {
   const { t } = useTranslation()
   const { user } = useAuth(); // ใช้ useAuth() เพื่อดึงข้อมูลผู้ใช้
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -25,15 +24,7 @@ const SmartTableSelectableExample = ({
   const [trucktypeName, setTruckTypeName] = useState('');
   const [filteredItems, setFilteredItems] = useState([]);
 
-
-  /*
-    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-      setSelected(prevSelected => e.target.checked
-        ? [...prevSelected, code]
-        : prevSelected.filter(itemCode => itemCode !== code)
-      );
-    };
-  */
+  // ฟังก์ชันลบข้อมูล
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -83,11 +74,8 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันแก้ไขข้อมูล
   const handleEdit = async () => {
-    /*if (!trucktypeCode.trim()) {
-      alert("กรุณาระบุรหัสที่ต้องการแก้ไข");
-      return;
-    }*/
     if (!trucktypeName.trim()) {
       alert(t("Please Enter the Truck Type"));
       return;
@@ -98,7 +86,6 @@ const SmartTableSelectableExample = ({
       const response = await axiosInstance.patch(
         `/api/TruckType/${userToEdit.Code}`,
         {
-          //Code: trucktypeCode,
           Name: trucktypeName
         },
         {
@@ -111,9 +98,6 @@ const SmartTableSelectableExample = ({
       );
 
       const updatedItem = response.data?.data;
-
-      console.log("👉 PATCH response:", response.data);
-      console.log("👉 updatedItem:", updatedItem);
 
       const updatedUsers = usersData.map(user =>
         user.Code === userToEdit.Code
@@ -139,6 +123,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // เปิด modal แก้ไขและ set ค่าเริ่มต้น
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.VIPM_TruckType || '----'; // จาก useAuth()
 
@@ -152,6 +137,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // เปิด modal ลบ
   const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPM_TruckType?.includes('D')) {
       setUserToDelete(Code);
@@ -173,10 +159,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* ตารางแสดงข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -187,8 +170,8 @@ const SmartTableSelectableExample = ({
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
-          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
-          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+          setFilteredItems(items);
+          setFilteredItemsParent(items);
         }}
         columnFilter
         columnSorter
@@ -214,7 +197,6 @@ const SmartTableSelectableExample = ({
         }}
         tableProps={{ hover: true }}
       />
-
 
       <CModal visible={editModalOpen} onClose={closeEditModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">

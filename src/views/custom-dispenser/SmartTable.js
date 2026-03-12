@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
@@ -6,18 +6,14 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilCheckAlt, cilPrint, cilX } from '@coreui/icons';
+import { cilPrint, cilX } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGasPump } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import Swal from 'sweetalert2'
 import { useTranslation } from 'react-i18next'
-
 
 const SmartTable = () => {
   const { t } = useTranslation()
@@ -34,6 +30,7 @@ const SmartTable = () => {
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
   const [filteredItems, setFilteredItems] = useState([]);
 
+  // fetch ข้อมูล Controller มาแสดงใน dropdown
   useEffect(() => {
     const fetchControllerOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -61,6 +58,7 @@ const SmartTable = () => {
 
   }, []);
 
+  // fetch ข้อมูล Dispenser มาแสดงในตาราง
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -121,7 +119,6 @@ const SmartTable = () => {
     exportStyledExcel(finalExportData, columns, fileName, sheetName);
   }
 
-
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
     setUsers(prevUsers => {
@@ -142,7 +139,7 @@ const SmartTable = () => {
     });
   };
 
-
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = async () => {
     if (!dispCode.trim()) {
       alert(t("Please enter the dispenser code."));
@@ -157,10 +154,6 @@ const SmartTable = () => {
       return;
     }
 
-    //const newCode = dispCode.trim();
-    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
     try {
       const config = {
         method: 'post',
@@ -181,9 +174,6 @@ const SmartTable = () => {
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || {};
 
-      console.log("addOrUpdateData:", apiData);
-
-
       const newUser = {
         Code: apiData.Code,
         Name: apiData.Name,
@@ -193,7 +183,6 @@ const SmartTable = () => {
         Update_User: apiData.Update_User,
         EDIT: '',
       };
-
 
       setUsers(prevUsers => {
         if (isEditing) {
@@ -238,7 +227,6 @@ const SmartTable = () => {
     setEditingUser(null);
   };
 
-
   return (
     <CRow>
       <CCol xs={12}>
@@ -275,7 +263,6 @@ const SmartTable = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT DISPENSER') : t('DISPENSER SETTING')}</CModalTitle>

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
-  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect
+  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
@@ -10,8 +10,6 @@ import { cilX, cilGarage, cilCheckAlt, cilInput, cilPrint } from '@coreui/icons'
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
@@ -32,6 +30,7 @@ const SmartTable = () => {
   const [selectedFile, setSelectedFile] = useState(null)
   const [filteredItems, setFilteredItems] = useState([]);
 
+  // ดึงข้อมูลจาก API เมื่อ component ถูก mount
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -65,6 +64,7 @@ const SmartTable = () => {
     fetchData();
   }, []);
 
+  // ฟังก์ชันนำเข้าข้อมูลจาก Excel
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
@@ -74,7 +74,7 @@ const SmartTable = () => {
       const file = e.target.files[0];
       if (!file) return;
       setSelectedFile(file)
-      setVisibleConfirmImport(true) // 👈 เปิด modal ยืนยันก่อน import
+      setVisibleConfirmImport(true) // เปิด modal ยืนยันก่อน import
     };
 
     input.click();
@@ -103,7 +103,7 @@ const SmartTable = () => {
 
       setUsers(formattedData);
 
-      // ✅ ส่ง API ทีละ 100 records
+      // ส่ง API ทีละ 100 records
       const chunkSize = 50;
       const totalChunks = Math.ceil(formattedData.length / chunkSize);
       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
@@ -123,82 +123,20 @@ const SmartTable = () => {
             withCredentials: true,
           });
 
-          console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
+          console.log(`Uploaded chunk ${chunkNumber}/${totalChunks}`);
         }
 
-        alert(`✅ ${t('Import completed successfully!')}`);
+        alert(`${t('Import completed successfully!')}`);
       } catch (err) {
         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-        alert(`❌ ${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
+        alert(`${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
       }
     };
 
     reader.readAsArrayBuffer(selectedFile);
   };
 
-  // const handleImport = () => {
-  //   const input = document.createElement("input");
-  //   input.type = "file";
-  //   input.accept = ".xlsx,.xls";
-
-  //   input.onchange = (e) => {
-  //     const file = e.target.files[0];
-  //     if (!file) return;
-
-  //     const reader = new FileReader();
-  //     reader.onload = async (event) => {
-  //       const data = new Uint8Array(event.target.result);
-  //       const workbook = XLSX.read(data, { type: "array" });
-
-  //       const firstSheetName = workbook.SheetNames[0];
-  //       const worksheet = workbook.Sheets[firstSheetName];
-
-  //       const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-
-  //       const formattedData = jsonData.map((row, index) => ({
-  //         id: index,
-  //         Code: row['CODE'] || '',
-  //         Name: row['TYPE'] || '',
-  //       }));
-
-  //       setUsers(formattedData);
-  //       // ✅ ส่ง API ทีละ 100 records
-  //       const chunkSize = 100;
-  //       const totalChunks = Math.ceil(formattedData.length / chunkSize);
-  //       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
-
-  //       try {
-  //         for (let i = 0; i < formattedData.length; i += chunkSize) {
-  //           const chunk = formattedData.slice(i, i + chunkSize);
-  //           const chunkNumber = Math.floor(i / chunkSize) + 1;
-
-  //           console.log(`Uploading chunk ${chunkNumber}/${totalChunks} (${chunk.length} records)`);
-
-  //           await axiosInstance.post('/api/TruckType/file', chunk, {
-  //             headers: {
-  //               'Content-Type': 'application/json',
-  //               'Authorization': `Bearer ${token}`,
-  //             },
-  //             withCredentials: true,
-  //           });
-
-  //           console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
-  //         }
-
-  //         alert('✅ Import completed successfully!');
-  //       } catch (err) {
-  //         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-  //         alert(`❌ Error saving imported data: ${err?.response?.data || err?.message || err}`);
-  //       }
-  //     };
-
-  //     reader.readAsArrayBuffer(file);
-  //   };
-
-  //   input.click();
-  // };
-
-
+  // Export to Excel
   const columns = [
     { header: 'CODE', key: 'Code', width: 15 },
     { header: 'TYPE', key: 'Name', width: 20 },
@@ -231,19 +169,9 @@ const SmartTable = () => {
       return filteredUsers;
     });
   };
-  /*
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
 
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-};
-*/
+  // เพิ่มข้อมูล
   const addOrUpdateData = async () => {
-    //if (!deptName.trim()) return;
     if (!trucktypeName.trim()) {
       alert("Please Enter the Truck Type");
       return;
@@ -353,7 +281,6 @@ const getNextCode = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT TYPE') : t('TYPE SETTING')}</CModalTitle>

@@ -1,23 +1,8 @@
-/*
-import axios from 'axios';
-
-const baseURL = import.meta.env.VITE_API_BASE_URL; //  Vite ใช้ import.meta.env
-
-const axiosInstance = axios.create({
-    baseURL,
-    headers: {
-        'Content-Type': 'application/json',
-    },
-});
-
-export default axiosInstance;
-*/
 import axios from 'axios'
-
-const baseURL = window._env_?.VITE_API_BASE_URL || import.meta.env.VITE_API_BASE_URL;
+import { API_URL } from 'src/config/runtime-env'
 
 const axiosInstance = axios.create({
-    baseURL,
+    baseURL: API_URL,
     headers: {
         'Content-Type': 'application/json',
     },

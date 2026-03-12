@@ -11,24 +11,6 @@ import './scss/examples.scss'
 import ProtectedRouteAuth from './views/pages/protectedRouteAuth/protectedRouteAuth'
 import LogoutListener from './LogoutListener'
 
-
-// เพิ่มตรงนี้
-/*import axios from 'axios'
-axios.interceptors.request.use(
-  (config) => {
-    const storedToken = localStorage.getItem('token')
-    const token = storedToken ? JSON.parse(storedToken) : null
-
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-
-    return config
-  },
-  (error) => Promise.reject(error)
-)
-  */
-// Containers
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
 // Pages
@@ -41,7 +23,6 @@ const Page500 = React.lazy(() => import('./views/pages/page500/Page500'))
 const EmailApp = React.lazy(() => import('./views/apps/email/EmailApp'))
 
 const App = () => {
-  console.log("VITE_API_BASE_URL:", import.meta.env.VITE_API_BASE_URL);
 
   const { isColorModeSet, setColorMode } = useColorModes('coreui-pro-react-admin-template-theme')
   const storedTheme = useSelector((state) => state.theme)

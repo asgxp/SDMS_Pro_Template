@@ -1,24 +1,19 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
-  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect, CFormTextarea
+  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { cilCheckAlt, cilCloudDownload, cilControl, cilPrint, cilX } from '@coreui/icons';
+import { cilCloudDownload, cilPrint, cilX } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import FuelNozzle from '../../assets/images/FuelNozzle.svg'
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
-
-//import { set } from 'core-js/core/dict';
 
 const SmartTable = () => {
   const { t } = useTranslation()
@@ -26,17 +21,14 @@ const SmartTable = () => {
   const [visible, setVisible] = useState(false);
   const [nozzleCode, setNozzleCode] = useState('');
   const [nozzleName, setNozzleName] = useState('');
-  const [ctlCode, setCtlCode] = useState('');
   const [controllerOptions, setControllerOptions] = useState([]);
   const [selectedController, setSelectedController] = useState(null);
   const [fillmode, setFillMode] = useState('');
   const [pump, setPump] = useState('');
   const [nozzat, setNozzAt] = useState('');
   const [authmode, setAuthMode] = useState('');
-  const [tank, setTank] = useState('');
   const [tankOptions, setTankOptions] = useState([]);
   const [selectedTank, setSelectedTank] = useState('');
-  const [dispenser, setDispenser] = useState('')
   const [idCard, setIdCard] = useState('');
   const [selectedDispenserKey, setSelectedDispenserKey] = useState('');
   const [dispenserOptions, setDispenserOptions] = useState({});
@@ -104,21 +96,7 @@ const SmartTable = () => {
     }
   };
 
-
-  /*
-const handleControllerChange = (ctl) => {
-  console.log("Selected controller object:", ctl); // ดูข้อมูล controller ที่เลือก
-  setSelectedController(ctl);
-
-  const options = ctl.dispenser.map(disp => ({
-    label: disp.Dispenser_Name,
-    value: disp.Dispenser_Code
-  }));
-
-  setDispenserOptions(options);
-  setSelectedDispenser(null);
-};
-  */
+  // โหลดข้อมูล Controller
   useEffect(() => {
     const fetchControllerOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -148,6 +126,7 @@ const handleControllerChange = (ctl) => {
 
   }, []);
 
+  // โหลดข้อมูล Tank
   useEffect(() => {
     const fetchTankOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -175,6 +154,7 @@ const handleControllerChange = (ctl) => {
 
   }, []);
 
+  // โหลดข้อมูลมือจ่าย
   useEffect(() => {
     const fetchDispenserOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -215,6 +195,7 @@ const handleControllerChange = (ctl) => {
 
   }, []);
 
+  // โหลดข้อมูล Nozzle
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -231,7 +212,6 @@ const handleControllerChange = (ctl) => {
 
         const response = await axiosInstance.request(config);
         const apiData = response.data?.data || [];
-        console.log("API Data:", apiData);
 
         // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
         const formatted = apiData.map((item, index) => ({
@@ -297,7 +277,7 @@ const handleControllerChange = (ctl) => {
     };
   }, [qrCodeData]);
 
-
+  // กำหนดคอลัมน์สำหรับการ Export Excel
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'NAME', key: 'Name', width: 40 },
@@ -336,48 +316,8 @@ const handleControllerChange = (ctl) => {
     });
   };
 
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = async () => {
-    // if (!nozzleCode.trim()) {
-    //   alert("กรุณากรอก CODE");
-    //   return;
-    // }
-    // if (!nozzleName.trim()) {
-    //   alert("กรุณากรอกชื่อหัวจ่าย");
-    //   return;
-    // }
-    // if (!selectedController || !selectedController.value?.trim()) {
-    //   alert("กรุณาเลือก CTL");
-    //   return;
-    // }
-    // if (!selectedTank?.trim()) {
-    //   alert("กรุณาSelect Tank");
-    //   return;
-    // }
-    // if (!selectedDispenser || !selectedDispenser.Dispenser_Code?.trim()) {
-    //   alert("กรุณาเลือกตู้จ่าย");
-    //   return;
-    // }
-    // if (!fillmode?.trim()) {
-    //   alert("กรุณาเลือก fill mode");
-    //   return;
-    // }
-    // if (!authmode?.trim()) {
-    //   alert("กรุณาเลือก authorize mode");
-    //   return;
-    // }
-    // if (pump === '' || pump === null) {
-    //   alert("กรุณาเลือกมือจ่าย");
-    //   return;
-    // }
-    // if (nozzat === '' || nozzat === null) {
-    //   alert("กรุณาเลือกราคาที่ใช้");
-    //   return;
-    // }
-
-    // if (!nozzleCode.trim()) {
-    //   alert("Please enter the nozzle code.");
-    //   return;
-    // }
     if (!nozzleName.trim()) {
       alert(t("Please enter the nozzle name."));
       return;
@@ -411,31 +351,6 @@ const handleControllerChange = (ctl) => {
       return;
     }
 
-
-
-    //const newCode = nozzleCode.trim();
-    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-
-    console.log(" ส่งข้อมูล:", {
-      Code: nozzleCode,
-      Name: nozzleName,
-      Tank_Code: selectedTank,
-      CTL_Code: selectedController.value,
-      Dispenser_Code: selectedDispenser?.Dispenser_Code,
-      IDCard: idCard,
-      PumpId: parseInt(pump),
-      UseNozzleAt: parseInt(nozzat),
-      FillMode: fillmode,
-      AuthorizeMode: authmode,
-      MaxDose: 6,
-      DPPrice: 2,
-      DPVolume: 2,
-      DPAmount: 2,
-      DPTotalVolume: 2,
-      DPTotalAmount: 2,
-    });
     try {
       const config = {
         method: 'post',
@@ -502,7 +417,6 @@ const handleControllerChange = (ctl) => {
       });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      // alert(error.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
         t("An unexpected error occurred"));
@@ -520,19 +434,14 @@ const handleControllerChange = (ctl) => {
   const openEditModal = async (user) => {
     setNozzleCode(user.Code);
     setNozzleName(user.Name);
-    //setSelectedController(user.CTL_Code || '');
     setSelectedTank(user.Tank_Code || '');
-    //setSelectedDispenser(user.Dispenser_Code || '');
     const ctlObj = controllerOptions.find(c => c.value === user.CTL_Code);
     setSelectedController(ctlObj || '');
-    //setSelectedDispenser(Object.values(dispenserOptions[user.CTL_Code] || {}).find(r => r.Dispenser_Code === user.Dispenser_Code));
     setFillMode(user.Fill_Mode || 'System');
     setIdCard(user.IDCard || '');
     setAuthMode(user.AuthorizeMode || 'AUTO');
     setPump(user.PumpId ?? 1);
     setNozzAt(user.UseNozzleAt ?? 1);
-    //setPump(user.PumpId === null ? '':user.PumpId);
-    //setNozzAt(user.UseNozzleAt === null ? '':user.UseNozzleAt);
     setIsEditing(true);
     setEditingUser(user);
     if (ctlObj) {
@@ -586,11 +495,7 @@ const handleControllerChange = (ctl) => {
     setQrCodeModalVisible(false)
     setQrCodeData('')
   }
-  /*
-  const handlePTSChange = (e) => {
-    setDispPTS(e.target.value)
-  }
-  */
+
   return (
     <CRow>
       <CCol xs={12}>
@@ -628,7 +533,6 @@ const handleControllerChange = (ctl) => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT NOZZLE') : t('NOZZLE SETTING')}</CModalTitle>
@@ -714,7 +618,6 @@ const handleControllerChange = (ctl) => {
                 <option value="Volume">{t('VOLUME')}</option>
                 <option value="Amount">{t('AMOUNT')}</option>
                 <option value="System">{t('SYSTEM')}</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 
@@ -725,7 +628,6 @@ const handleControllerChange = (ctl) => {
                 <option value="IDLE">{t('IDLE')}</option>
                 <option value="AUTO">{t('AUTO')}</option>
                 <option value="NOZZLE">{t('NOZZLE')}</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 

@@ -1,13 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
-  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea,
+  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilLocomotive, cilCheckAlt, cilDollar, cilPrint } from '@coreui/icons';
+import { cilX, cilDollar } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import { useTranslation } from 'react-i18next'
@@ -15,26 +14,22 @@ import { useTranslation } from 'react-i18next'
 
 const SmartTable = () => {
   const { t } = useTranslation()
-  const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [priceID, setPriceId] = useState('');
-  const [branch, setBranch] = useState('');
   const [branchOptions, setBranchOptions] = useState([])
   const [selectedBranch, setSelectedBranch] = useState('')
-  const [fuel, setFuel] = useState('');
   const [fuelOptions, setFuelOptions] = useState([])
   const [selectedFuel, setSelectedFuel] = useState('')
-  const [type, setType] = useState('');
   const [fuelTypeOptions, setFuelTypeOptions] = useState([])
   const [selectedFuelType, setSelectedFuelType] = useState('')
   const [price, setPrice] = useState('');
-  //const [priceAt, setPriceAt] = useState('');
   const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
 
+  // ดึงข้อมูลจาก API เมื่อ component ถูก mount
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -51,7 +46,6 @@ const SmartTable = () => {
 
         const response = await axiosInstance.request(config);
         const apiData = response.data?.data || [];
-        console.log("API Data:", apiData);
 
         //สร้าง options สำหรับ dropdown
         const branches = [];
@@ -85,16 +79,6 @@ const SmartTable = () => {
           FuelGradeType_Name: item.FuelGradeType_Name || '',
           Price: item.Price || '',
           Create_Time: item.Create_Time ? item.Create_Time.split('.')[0] : '',
-          // Create_Time: item.Create_Time ? new Date(item.Create_Time).toLocaleDateString('en-GB', {
-          //   timeZone: 'UTC',
-          //   day: '2-digit',
-          //   month: '2-digit',
-          //   year: 'numeric',
-          //   hour: '2-digit',
-          //   minute: '2-digit',
-          //   second: '2-digit',
-          //   hour12: false
-          // }) : '',
           EDIT: '',
         }));
 
@@ -107,52 +91,7 @@ const SmartTable = () => {
     fetchData();
   }, []);
 
-  /*
-    const handleExport = () => {
-      const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
-      const sheetName = document.querySelector('strong').innerText.trim();
-  
-      // map users → แปลง Branch code เป็น name
-      const exportData = exportUsers.map(users => {
-        const { EDIT,  ...user } = users;
-        return user;
-      });
-      exportStyledExcel(exportData, columns, fileName, sheetName);
-    }
-    
-  
-    const deleteUser = (userId) => {
-      setUsers(prevUsers => {
-        const filteredUsers = prevUsers.filter(user => user.id !== userId);
-  
-        // คำนวณจำนวนหน้าหลังลบ
-        const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
-  
-        // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
-        setCurrentPage((prevPage) => {
-          if (prevPage > totalPagesAfterDelete && prevPage > 1) {
-            return prevPage - 1;
-          }
-          return prevPage;
-        });
-  
-        return filteredUsers;
-      });
-    };
-  */
-  /*
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
-
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-
-};
-*/
-
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = () => {
     if (price === '' || price === null) {
       alert(t("Enter the price you want to change"));
@@ -165,33 +104,7 @@ const getNextCode = () => {
     }
     //กรุณาใส่เลขที่ต้องการเปลี่ยนเป็นตัวเลขเท่านั้น
   }
-  //const newCode = priceCode.trim() ? priceCode : getNextCode();
-  //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
 
-  //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-  /*
-    const newUser = {
-      id: newId,
-      CODE: newCode,
-      PRICE: price,
-      //PRICE_AT: currentDate,
-      DATE: newDate,
-      BRANCH: branch,
-      TYPE: type,
-      FUEL: fuel,
-      EDIT: '',
-    };
-  
-    setUsers(prevUsers => {
-      if (isEditing) {
-        return prevUsers.map(user => (user.id === editingUser.id ? newUser : user));
-      }
-      return [...prevUsers, newUser];
-    });
-  
-    closeModal();
-  };
-  */
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setPriceId(user.id);
@@ -234,7 +147,6 @@ const getNextCode = () => {
               usersData={users}
               setUsersData={setUsers}
               openEditModal={openEditModal}
-              //onDelete={deleteUser}
               currentPage={currentPage}
               branchOptions={branchOptions}    // <-- ส่ง options มาให้ลูก
               fuelOptions={fuelOptions}
@@ -247,7 +159,6 @@ const getNextCode = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT PRICE') : t('PRICE SETTING')}</CModalTitle>

@@ -1,145 +1,326 @@
-# CoreUI PRO React Admin Template v4
+# 🚛 SDMS – Smart Dispenser Management System
 
-CoreUI is meant to be the UX game changer. Pure & transparent code is devoid of redundant components, so the app is light enough to offer ultimate user experience. This means mobile devices also, where the navigation is just as easy and intuitive as on a desktop or laptop. The CoreUI Layout API lets you customize your project for almost any device – be it Mobile, Web or WebApp – CoreUI covers them all!
+SDMS เป็นระบบ **Dashboard และ Management สำหรับการจัดการน้ำมันเชื้อเพลิง**  
+พัฒนาด้วย **React** โดยใช้ **CoreUI React Pro Admin Template** เป็นโครงหลัก และมีการปรับปรุงโครงสร้างเพิ่มเติมสำหรับระบบจัดการน้ำมันแบบครบวงจร
 
-## Table of Contents
+ระบบถูกออกแบบมาเพื่อใช้สำหรับ
 
-* [Versions](#versions)
-* [Quick Start](#quick-start)
-* [Installation](#installation)
-* [Basic usage](#basic-usage)
-* [What's included](#whats-included)
-* [Documentation](#documentation)
-* [Versioning](#versioning)
-* [Creators](#creators)
-* [Community](#community)
-* [Copyright and License](#copyright-and-license)
+- 📊 แสดงสถานะระบบน้ำมันแบบ Dashboard
+- ⛽ จัดการ Tank / Dispenser / Fuel
+- 🚚 จัดการ Fuel Loading
+- 📑 รายงาน Fuel Consumption
+- 🧾 ระบบ Job Assignment สำหรับรถ
+- 👤 การจัดการ User และ Permission
+- 📁 Export Excel และ Report ต่าง ๆ
 
-## Versions
+---
 
-* [CoreUI Pro Angular Admin Template](https://coreui.io/product/angular-dashboard-template/)
-* [CoreUI Pro Bootstrap Admin Template](https://coreui.io/product/bootstrap-dashboard-template/)
-* [CoreUI Pro React Admin Template](https://coreui.io/product/react-dashboard-template/)
-* [CoreUI Pro Vue Admin Template](https://coreui.io/product/vue-dashboard-template/)
+# 📂 โครงสร้างโปรเจค
 
-## Quick Start
-
-- [Download the latest release](https://github.com/coreui/coreui-pro-react-admin-template/archive/refs/heads/main.zip)
-- Clone the repo: `git clone https://github.com/coreui/coreui-pro-react-admin-template.git`
-
-### Installation
-
-``` bash
-$ npm install
-```
-
-or
-
-``` bash
-$ yarn install
-```
-
-### Basic usage
-
-``` bash
-# dev server with hot reload at http://localhost:3000
-$ npm start 
-```
-
-or 
-
-``` bash
-# dev server with hot reload at http://localhost:3000
-$ yarn start
-```
-
-Navigate to [http://localhost:3000](http://localhost:3000). The app will automatically reload if you change any of the source files.
-
-#### Build
-
-Run `build` to build the project. The build artifacts will be stored in the `build/` directory.
-
-```bash
-# build for production with minification
-$ npm run build
-```
-
-or
-
-```bash
-# build for production with minification
-$ yarn build
-```
-
-## What's included
-
-Within the download you'll find the following directories and files, logically grouping common assets and providing both compiled and minified variations. You'll see something like this:
+โปรเจคนี้ใช้ **CoreUI React Pro Template** เป็นฐาน  
+ดังนั้นโครงสร้างบางส่วนของ CoreUI จะยังคงอยู่ และสามารถนำ component ของ CoreUI มาใช้ต่อได้ทันที
 
 ```
-coreui-pro-react-admin-template
-├── public/          # static files
-│   ├── locales/
+SDMS
+│
+├── public
+│   ├── locales/              # ไฟล์ภาษา
+│   ├── files/                # เก็บไฟล์ User Manual
 │   ├── favicon.ico
 │   └── manifest.json
 │
-├── src/             # project root
-│   ├── assets/      # images, icons, etc.
-│   ├── components/  # common components - header, footer, sidebar, etc.
-│   ├── layouts/     # layout containers
-│   ├── scss/        # scss styles
-│   ├── views/       # application views
-│   ├── _nav.js      # sidebar navigation config
-│   ├── App.js
-│   ├── index.js
-│   ├── routes.js    # routes config
-│   └── store.js     # template state example 
+├── src
 │
-├── index.html       # html template
-├── ...
-├── package.json
-├── ...
-└── vite.config.mjs  # vite config
+│   ├── assets                # รูปภาพ / icon
+│
+│   ├── components            # component ย่อย เช่น notification, modal, header
+│   │   ├── AppContent.js
+│   │   └── ...
+│
+│   ├── layouts               # layout หลักของระบบ
+│   │   ├── DefaultLayout.js
+│   │   └── a.json            # ตัวอย่างข้อมูลจาก backend
+│
+│   ├── scss
+│   │   └── fontsGoogleapisRoboto.scss
+│
+│   ├── utils
+│   │   ├── axiosInstance.js  # จัดการ token และการเรียก API
+│   │   └── exportExcel.js    # ฟังก์ชัน export Excel
+│
+│   ├── views                 # หน้าหลักทั้งหมดของระบบ
+│
+│   │   ├── dashboard
+│   │
+│   │   ├── custom-agstctl
+│   │   ├── custom-branch
+│   │   ├── custom-consumption
+│   │   ├── custom-department
+│   │   ├── custom-dispenser
+│   │   ├── custom-employee
+│   │   ├── custom-fuellevel
+│   │   ├── custom-fuelloading
+│   │   ├── custom-fuelname
+│   │   ├── custom-fuelreport
+│   │   ├── custom-fueltype
+│   │   ├── custom-jobassignment
+│   │   ├── custom-level
+│   │   ├── custom-manual
+│   │   ├── custom-nozzle
+│   │   ├── custom-price
+│   │   ├── custom-profile
+│   │   ├── custom-realtime
+│   │   ├── custom-route
+│   │   ├── custom-setting
+│   │   ├── custom-stockadjustment
+│   │   ├── custom-stockreport
+│   │   ├── custom-supplier
+│   │   ├── custom-tank
+│   │   ├── custom-truck
+│   │   ├── custom-trucktail
+│   │   ├── custom-trucktype
+│   │   └── custom-user
+│
+│   ├── _nav.js               # เมนู sidebar และ icon
+│   ├── routes.js             # กำหนด path ของแต่ละหน้า
+│
+│   ├── App.js
+│   └── index.js
+│
+└── package.json
 ```
 
-## Documentation
+---
 
-The documentation for the CoreUI Admin Template is hosted at our [website](https://coreui.io/react/docs/templates/installation/)
+# 🧩 โครงสร้างของแต่ละหน้า (Custom Page)
 
-## Versioning
+หน้าที่พัฒนาขึ้นใหม่จะอยู่ใน
 
-For transparency into our release cycle and in striving to maintain backward compatibility, CoreUI PRO React Admin Template is maintained under [the Semantic Versioning guidelines](http://semver.org/).
+```
+src/views/custom-ชื่อหน้า
+```
 
-See [the Releases section of our project](https://github.com/coreui/coreui-pro-react-admin-template/releases) for changelogs for each release version.
+ตัวอย่าง
 
-## Creators
+```
+custom-trucktype
+custom-branch
+custom-tank
+custom-user
+```
 
-**Łukasz Holeczek**
+โครงสร้างภายในของแต่ละหน้า
 
-* <https://twitter.com/lukaszholeczek>
-* <https://github.com/mrholek>
+```
+custom-example
+│
+├── SmartTable.js
+├── SmartTableSelectableExample.js
+└── _data.js
+```
 
-**Andrzej Kopański**
+### 📄 SmartTable.js
 
-* <https://github.com/xidedix>
+ใช้สำหรับ
 
-**CoreUI Team**
+- แสดงข้อมูลหลัก
+- เพิ่มข้อมูล
+- เรียก API
+- จัดการ state ของข้อมูล
 
-* <https://twitter.com/core_ui>
-* <https://github.com/coreui>
-* <https://github.com/orgs/coreui/people>
+---
 
-## Community
+### 📄 SmartTableSelectableExample.js
 
-Get updates on CoreUI's development and chat with the project maintainers and community members.
+ใช้สำหรับ
 
-- Follow [@core_ui on Twitter](https://twitter.com/core_ui).
-- Read and subscribe to [CoreUI Blog](https://coreui.ui/blog/).
+- แสดงตารางข้อมูลทั้งหมด
+- edit
+- delete
+- modal แก้ไขข้อมูล
 
-## Copyright and License
+---
 
-copyright 2025 creativeLabs Łukasz Holeczek.   
+### 📄 \_data.js
 
-You must have a valid license purchased to legally use this product for
-your projects.
+เป็น **Mock Data**
 
-You can buy a license on our website https://coreui.io
+ใช้สำหรับทดสอบระบบในกรณี
+
+- ยังไม่เชื่อมต่อ backend
+- ต้องการทดสอบระบบแบบ offline
+
+---
+
+# ⚙️ โครงสร้างการทำงานหลัก
+
+## 1️⃣ Routes
+
+Path ของแต่ละหน้าจะถูกกำหนดที่
+
+```
+src/routes.js
+```
+
+---
+
+## 2️⃣ Sidebar Navigation
+
+เมนูฝั่งซ้ายของระบบอยู่ที่
+
+```
+src/_nav.js
+```
+
+กำหนด
+
+- ชื่อเมนู
+- icon
+- path
+
+---
+
+## 3️⃣ Layout หลักของระบบ
+
+อยู่ที่
+
+```
+src/layouts/DefaultLayout.js
+```
+
+ในไฟล์นี้มี logic สำคัญ เช่น
+
+- Auto logout หากไม่มี interaction **10 นาที**
+
+---
+
+## 4️⃣ การเรียก API
+
+ใช้
+
+```
+src/utils/axiosInstance.js
+```
+
+หน้าที่
+
+- แนบ token
+- ตรวจสอบ token
+- redirect ไปหน้า login หาก token หมดอายุ
+
+---
+
+## 5️⃣ Export Excel
+
+ฟังก์ชัน export excel อยู่ที่
+
+```
+src/utils/exportExcel.js
+```
+
+ใช้สำหรับ
+
+- export report
+- export table data
+
+---
+
+## 6️⃣ Branch Global State
+
+การ fetch branch ที่ใช้ในหลายหน้าอยู่ที่
+
+```
+src/components/AppContent.js
+```
+
+เพื่อให้ทุกหน้าใช้ branch เดียวกัน
+
+---
+
+# 🌐 การเปลี่ยนภาษา
+
+ไฟล์ภาษาอยู่ที่
+
+```
+public/locales
+```
+
+สามารถเพิ่มภาษาใหม่ หรือแก้ไขข้อความได้ที่นี่
+
+---
+
+# 📘 User Manual
+
+User Manual ถูกเรียกจาก
+
+```
+AppSidebar
+```
+
+หากต้องการอัพเดท version
+
+1. นำไฟล์ PDF ไปใส่ที่
+
+```
+public/files
+```
+
+2. เปลี่ยนชื่อไฟล์ใน
+
+```
+AppSidebar
+```
+
+---
+
+# ▶️ การรันโปรเจค
+
+เข้าไปที่ folder **frontend**
+
+### ติดตั้ง dependencies
+
+```bash
+npm install
+```
+
+### รันโปรเจค
+
+```bash
+npm start
+```
+
+หรือ
+
+```bash
+npm run dev
+```
+
+โดยปกติจะใช้
+
+```bash
+npm start
+```
+
+---
+
+# 🔄 Version และ Backup Code
+
+เนื่องจากระบบ production อยู่บน **Cloud Docker**
+
+และไม่สามารถเข้าถึง repository ของ backend ได้โดยตรง  
+จึงใช้ workflow ดังนี้
+
+1. Copy code จาก docker environment ที่เราทำการพัฒนาแล้ว
+2. สร้าง **backup project**
+3. Copy การแก้ไขโค้ดที่เราทำการเปลี่ยนแปลงบน Cloud Docker มาใส่ใน backup นี้
+4. Push ขึ้น **GitHub**
+
+ดังนั้น
+
+**GitHub Repository จะเป็น backup version ของ frontend**
+
+ใช้สำหรับ
+
+- เก็บ version
+- แก้ไข code
+- update feature

@@ -1,13 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CInputGroup, CInputGroupText, CCol, CMultiSelect, CFormTextarea } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CInputGroup, CInputGroupText, CCol, CMultiSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
-import MultiSelect from './MultiSelect';
 import { cilTrash, cilPencil, cilX, cilCheckAlt, cilQrCode } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 // import CMultiSelect from './MultiSelect';
-import { it } from 'date-fns/locale';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
 
@@ -21,7 +19,6 @@ const SmartTableSelectableExample = ({
   setFilteredItemsParent, }) => {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -34,8 +31,6 @@ const SmartTableSelectableExample = ({
   const [selectedBranch, setSelectedBranch] = useState('');
   const [fuelBranchOptions, setFuelBranchOptions] = useState([]);
   const [selectedFuelBranch, setSelectedFuelBranch] = useState([]);
-  const [limit, setLimit] = useState('');
-  const [unit, setUnit] = useState('');
   const [fuelTypeOptions, setFuelTypeOptions] = useState([]);
   const [selectedFuelType, setSelectedFuelType] = useState('');
   const [miles, setMiles] = useState('');
@@ -54,24 +49,8 @@ const SmartTableSelectableExample = ({
       maximumFractionDigits: 0,
     });
   };
-  /*
-    const branchList = [
-      "สาขาปตท.สุขุมวิท",
-      "สาขาบางจาก เพลินจิต",
-      "สาขาเชลล์ สีลม",
-      "สาขาเอสโซ่ พระราม9",
-      "สาขาคาลเท็กซ์ เจริญกรุง",
-    ]
-      branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-  */
-  /*
-    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-      setSelected(prevSelected => e.target.checked
-        ? [...prevSelected, code]
-        : prevSelected.filter(itemCode => itemCode !== code)
-      );
-    };
-  */
+
+  // ฟังก์ชันสำหรับจัดการการลบข้อมูล
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -130,6 +109,7 @@ const SmartTableSelectableExample = ({
 
   }, [ApiBranch])
 
+  // fetch Fuel Type มาแสดงใน dropdown ของ modal edit
   useEffect(() => {
     const fetchFuelTypeOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -157,6 +137,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // fetch Truck Type มาแสดงใน dropdown ของ modal edit
   useEffect(() => {
     const fetchTruckTypeOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -184,6 +165,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // ฟังก์ชันสำหรับจัดการการแก้ไขข้อมูล
   const handleEdit = async () => {
     if (!truckName.trim()) {
       alert(t("Please enter the truck number."));
@@ -197,10 +179,6 @@ const SmartTableSelectableExample = ({
       alert(t("Please select the fuel type."));
       return;
     }
-    // if (!selectedDepartment.trim()) {
-    //   alert("Please select truck owner.");
-    //   return;
-    // }
     if (miles != null && String(miles).trim() !== "" && isNaN(Number(miles))) {
       alert(t("Please enter a valid mileage (numbers only)."));
       return;
@@ -223,11 +201,9 @@ const SmartTableSelectableExample = ({
       const response = await axiosInstance.patch(
         `/api/Truck/${userToEdit.Code}`,
         {
-          // Code: truckCode,
           Name: truckName,
           Branch_Code: selectedBranch,
           TruckType_Code: selectedTruckType,
-          // Dep_Code: selectedDepartment,
           FuelingBranch: finalFuelBranch,
           IDCard: IDCard,
           PIN: pin.trim() === '' ? null : pin,
@@ -248,8 +224,6 @@ const SmartTableSelectableExample = ({
         }
       );
 
-      console.log("PATCH response:", response.data);
-
       const updatedItem = response.data?.data;
 
       const updatedUsers = usersData.map(user =>
@@ -266,8 +240,6 @@ const SmartTableSelectableExample = ({
             IDCard: updatedItem.IDCard,
             PIN: updatedItem.PIN,
             Miles: updatedItem.Miles,
-            // LimitFillingMod: updatedItem.LimitFillingMod,
-            // LimitFillingDose: updatedItem.LimitFillingDose,
             FuelGradeType_Code: selectedFuelType,
             FuelGradeType_Name: fuelTypeOptions.find(b => b.value === selectedFuelType)?.label || '',
             KMPerLIT: updatedItem.KMPerLIT,
@@ -291,6 +263,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันสำหรับจัดการการเปิด modal Edit 
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.VIPM_Truck || '----'; // จาก useAuth()
 
@@ -299,8 +272,6 @@ const SmartTableSelectableExample = ({
       setTruckCode(targetUser.Code);
       setTruckName(targetUser.Name || '');
       setSelectedTruckType(targetUser.TruckType_Code || '');
-      // setLimit(targetUser.LimitFillingDose ?? 0);
-      // setUnit(targetUser.LimitFillingMod || 'L/DAY');
       setSelectedFuelType(targetUser.FuelGradeType_Code || '');
       setMiles(targetUser.Miles ?? 0);
       setRate(targetUser.KMPerLIT ?? 0);
@@ -334,6 +305,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // เปิด modal delete
   const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPM_Truck?.includes('D')) {
       setUserToDelete(Code);
@@ -355,10 +327,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* ตารางแสดงข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -366,8 +335,6 @@ const SmartTableSelectableExample = ({
           { key: 'Code', label: t('CODE'), _style: { width: '100px' } },
           { key: 'Name', label: t('TRUCK_NUM'), _style: { width: '140px' } },
           { key: 'TruckType_Name', label: t('TYPE'), _style: { width: '180px' } },
-          // { key: 'LimitFillingDose', label: 'LIMIT', _style: { width: '80px' } },
-          // { key: 'LimitFillingMod', label: 'UNIT', _style: { width: '130px' } },
           { key: 'Miles', label: t('MILEAGE (KM)'), _style: { width: '100px' } },
           { key: 'KMPerLIT', label: t('FUEL CONS.(KM/L)'), _style: { width: '110px' } },
           { key: 'FuelGradeType_Name', label: t('FUEL'), _style: { width: '130px' } },
@@ -376,8 +343,8 @@ const SmartTableSelectableExample = ({
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
-          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
-          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+          setFilteredItems(items);
+          setFilteredItemsParent(items);
         }}
         columnFilter
         columnSorter
@@ -404,22 +371,9 @@ const SmartTableSelectableExample = ({
               </CButton>
             </td>
           ),
-          // LimitFillingDose: (item) => (
-          //   <td>{formatNumber(item.LimitFillingDose)}</td>
-          // ),
-          // LimitFillingMod: (item) => (
-          //   <td style={{ textAlign: 'left' }}>
-          //     {{
-          //       day: 'L/DAY',
-          //       month: 'L/MONTH',
-          //       year: 'L/YEAR',
-          //     }[item.LimitFillingMod] || item.LimitFillingMod}
-          //   </td>
-          // ),
         }}
         tableProps={{ hover: true }}
       />
-
 
       <CModal visible={editModalOpen} onClose={closeEditModal} size='lg'>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
@@ -458,18 +412,6 @@ const SmartTableSelectableExample = ({
                   </CFormSelect>
                 </div>
               </div>
-
-              {/* <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '60px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>LIMIT :</CFormLabel>
-              <CFormInput type="text" value={limit} onChange={(e) => setLimit(e.target.value)} style={{ width: '80px' }} placeholder="Enter Fuel Volume" />
-              <CFormLabel style={{ width: '60px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>UNIT :</CFormLabel>
-              <CFormSelect value={unit} onChange={(e) => setUnit(e.target.value)} style={{ width: '140px' }}>
-                <option value="" disabled>Select Unit</option>
-                <option value="day">L/DAY</option>
-                <option value="month">L/MONTH</option>
-                <option value="year">L/YEAR</option>
-              </CFormSelect>
-            </div> */}
 
               <div className="col">
                 <div className="d-flex align-items-center mb-2">

@@ -1,20 +1,11 @@
-import React from 'react'
 import CIcon from '@coreui/icons-react'
 import FuelNozzle from './assets/images/FuelNozzle.svg'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGasPump, faToiletsPortable } from '@fortawesome/free-solid-svg-icons';
 import { faHand } from '@fortawesome/free-regular-svg-icons';
 import {
-  cilCalculator,
-  cilCalendar,
   cilChartPie,
   cilCursor,
-  cilEnvelopeOpen,
-  cilGrid,
-  cilLayers,
-  cilMap,
-  cilNotes,
-  cilSpreadsheet,
   cilDollar,
   cilBeaker,
   cilPaintBucket,
@@ -26,7 +17,6 @@ import {
   cilIndustry,
   cilGarage,
   cilTruck,
-  cilLocomotive,
   cilFilter,
   cilBarChart,
   cilGroup,
@@ -37,7 +27,6 @@ import {
   cilFilterSquare,
   cilDrop,
   cilLocationPin,
-  cilSitemap,
   cilSettings,
 
 } from '@coreui/icons'
@@ -122,7 +111,6 @@ const _nav = [
       {
         component: CNavItem,
         name: <Translation>{(t) => t('Department')}</Translation>,
-        //to: '/forms/form-control',
         to: '/custom-department',
         icon: <CIcon icon={cilViewQuilt} customClassName="nav-icon" />,
         style: { marginLeft: '10px' }
@@ -271,7 +259,7 @@ const _nav = [
     name: <Translation>{(t) => t('Setting')}</Translation>,
     to: '/custom-setting',
     icon: <CIcon icon={cilSettings} customClassName="nav-icon" />,
-  }
+  },
 ]
 
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import { useRef, useCallback } from 'react';
 import {
@@ -12,14 +12,10 @@ import { cilX, cilWc, cilCheckAlt, cilCloudDownload, cilInput, cilPrint } from '
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
-import MultiSelect from './MultiSelect';
 import { exportStyledExcel } from '../../utils/exportExcel'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Swal from 'sweetalert2'
 import { useTranslation } from 'react-i18next'
-
 
 const SmartTable = () => {
   const { t } = useTranslation()
@@ -53,13 +49,15 @@ const SmartTable = () => {
 
   const ApiBranch = useSelector((state) => state.ApiBranch)
 
+  // fetch ข้อมูลสาขาจาก Redux store มาแสดงใน dropdown ของ modal
   useEffect(() => {
 
     setBranchOptions(ApiBranch)
     setFuelBranchOptions(ApiBranch)
-    console.log("ApiBranch from Redux:", ApiBranch);
+
   }, [ApiBranch])
 
+  // fetch ข้อมูลแผนกมาแสดงใน dropdown ของ modal
   useEffect(() => {
     const fetchDeptOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -87,6 +85,7 @@ const SmartTable = () => {
 
   }, []);
 
+  // fetch ข้อมูลรถมาแสดงใน dropdown ของ modal
   useEffect(() => {
     const fetchTruckOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -114,6 +113,7 @@ const SmartTable = () => {
 
   }, []);
 
+  // ฟังก์ชันโหลดข้อมูลพนักงานแบบแบ่งหน้า (pagination)
   const handleGenerate = async (page = 1) => {
     try {
       const config = {
@@ -162,6 +162,7 @@ const SmartTable = () => {
     handleGenerate();  // เรียกใช้เมื่อตอน component mount
   }, []);
 
+  // import ข้อมูลจาก Excel โดยใช้ FileReader และ xlsx
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
@@ -171,7 +172,7 @@ const SmartTable = () => {
       const file = e.target.files[0];
       if (!file) return;
       setSelectedFile(file)
-      setVisibleConfirmImport(true) // 👈 เปิด modal ยืนยันก่อน import
+      setVisibleConfirmImport(true) // เปิด modal ยืนยันก่อน import
     };
 
     input.click();
@@ -224,7 +225,7 @@ const SmartTable = () => {
 
       setUsers(formattedData);
 
-      // ✅ ส่ง API ทีละ 100 records
+      // ส่ง API ทีละ 100 records
       const chunkSize = 50;
       const totalChunks = Math.ceil(formattedData.length / chunkSize);
       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
@@ -244,105 +245,20 @@ const SmartTable = () => {
             withCredentials: true,
           });
 
-          console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
+          console.log(`Uploaded chunk ${chunkNumber}/${totalChunks}`);
         }
 
-        alert(`✅ ${t('Import completed successfully!')}`);
+        alert(`${t('Import completed successfully!')}`);
       } catch (err) {
         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-        alert(`❌ ${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
+        alert(`${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
       }
     };
 
     reader.readAsArrayBuffer(selectedFile);
   };
 
-  // const handleImport = () => {
-  //   const input = document.createElement("input");
-  //   input.type = "file";
-  //   input.accept = ".xlsx,.xls";
-
-  //   input.onchange = (e) => {
-  //     const file = e.target.files[0];
-  //     if (!file) return;
-
-  //     const reader = new FileReader();
-  //     reader.onload = async (event) => {
-  //       const data = new Uint8Array(event.target.result);
-  //       const workbook = XLSX.read(data, { type: "array" });
-
-  //       const firstSheetName = workbook.SheetNames[0];
-  //       const worksheet = workbook.Sheets[firstSheetName];
-  //       const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-
-  //       const formattedData = jsonData.map((row, index) => ({
-  //         id: index,
-  //         Code: row['CODE'] || '',
-  //         Name: row['NAME'] || '',
-  //         Dep_Code: row['DEPT CODE'] || '',
-  //         Dep_Name: row['DEPARTMENT'] || '',
-  //         Truck_Code: row['TRUCK_CODE'] || null,
-  //         Truck_Name: row['TRUCK_NUM'] || '',
-  //         FuelingBranch: (() => {
-  //           const val = row['GAS STATION']
-  //           if (!val) return []
-
-  //           if (typeof val === 'string') {
-  //             const cleaned = val
-  //               .replace(/%\s*quote\s*%/gi, '')
-  //               .replace(/[\[\]"]/g, '')
-  //               .trim()
-
-  //             if (cleaned.includes(',')) {
-  //               return cleaned.split(',').map(s => s.trim())
-  //             }
-  //             return [cleaned]
-  //           }
-
-  //           return [val]
-  //         })(),
-  //         Branch_Code: row['BRANCH CODE'] || '',
-  //         Branch_Name: row['BRANCH'] || '',
-  //       }));
-
-  //       setUsers(formattedData);
-
-  //       // ✅ ส่ง API ทีละ 100 records
-  //       const chunkSize = 50;
-  //       const totalChunks = Math.ceil(formattedData.length / chunkSize);
-  //       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
-
-  //       try {
-  //         for (let i = 0; i < formattedData.length; i += chunkSize) {
-  //           const chunk = formattedData.slice(i, i + chunkSize);
-  //           const chunkNumber = Math.floor(i / chunkSize) + 1;
-
-  //           console.log(`Uploading chunk ${chunkNumber}/${totalChunks} (${chunk.length} records)`);
-
-  //           await axiosInstance.post('/api/Employee/file', chunk, {
-  //             headers: {
-  //               'Content-Type': 'application/json',
-  //               'Authorization': `Bearer ${token}`,
-  //             },
-  //             withCredentials: true,
-  //           });
-
-  //           console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
-  //         }
-
-  //         alert('✅ Import completed successfully!');
-  //       } catch (err) {
-  //         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-  //         alert(`❌ Error saving imported data: ${err?.response?.data || err?.message || err}`);
-  //       }
-  //     };
-
-  //     reader.readAsArrayBuffer(file);
-  //   };
-
-  //   input.click();
-  // };
-
+  // Export ข้อมูลเป็น Excel โดยใช้ xlsx และฟังก์ชัน exportStyledExcel ที่เราเขียนไว้ใน utils
   const columns = [
     { header: 'CODE', key: 'Code', width: 15 },
     { header: 'NAME', key: 'Name', width: 30 },
@@ -383,6 +299,7 @@ const SmartTable = () => {
     });
   };
 
+  // QR Code Modal
   const openQrCodeModal = (user) => {
     setSelectedUserForQr(user)
     setQrCodeData(user.Code)
@@ -394,20 +311,9 @@ const SmartTable = () => {
     setQrCodeModalVisible(false)
     setQrCodeData('')
   }
-  /*
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
 
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-};
-*/
-
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = async () => {
-    //if (!deptName.trim()) return;
     if (!empName.trim()) {
       alert(t("Please enter the employee name"));
       return;
@@ -416,40 +322,14 @@ const getNextCode = () => {
       alert(t("Please select a department"));
       return;
     }
-    /*
-    if (!selectedTruck.trim()) {
-      alert("กรุณาเลือกรถ");
-      return;
-    }
-      */
     if (!selectedBranch.trim()) {
       alert(t("Please select a branch"));
       return;
     }
-    /*
-    if (!ID_Card.trim()) {
-      alert("กรุณากรอกID-CARD");
-      return;
-    }
-    if (!pin.trim()) {
-      alert("กรุณากรอก Pin");
-      return;
-    }
-    */
     if (pin.trim() && !/^\d+$/.test(pin)) {
       alert(t("Please enter a valid PIN (numbers only)"));
       return;
     }
-    /*
-    if (!username.trim()) {
-      alert("กรุณากรอก Username");
-      return;
-    }
-    if (!password.trim()) {
-      alert("กรุณากรอก Password");
-      return;
-    }
-      */
 
     const finalFuelBranch =
       selectedFuelBranch.length === 0
@@ -457,27 +337,7 @@ const getNextCode = () => {
         : selectedFuelBranch.map(b => b.value); // แปลงให้เหลือเฉพาะ value
 
     const finalTruckCode = selectedTruck?.trim() ? selectedTruck : "ALL";
-    //const newCode = empCode.trim() ? empCode : getNextCode();
-    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
 
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-
-    console.log(" ส่งข้อมูล:", {
-      Code: empCode,
-      Name: empName,
-      Dep_Code: selectedDept,
-      Dep_Name: deptOptions.find(b => b.value === selectedDept)?.label || '',
-      Truck_Code: finalTruckCode,
-      Truck_Name: truckOptions.find(b => b.value === selectedTruck)?.label || '',
-      Branch_Code: selectedBranch,
-      Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-      FuelingBranch: finalFuelBranch,
-      IDCard: ID_Card,
-      PIN: pin,
-      Username: username,
-      Password: password,
-      selectedValues: selectedFuelBranch,
-    });
     try {
       const config = {
         method: 'post',
@@ -538,7 +398,6 @@ const getNextCode = () => {
       });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
         t("An unexpected error occurred"));
@@ -560,8 +419,6 @@ const getNextCode = () => {
     setIsEditing(true);
     setEditingUser(user);
     setVisible(true);
-    console.log("เปิด modal แก้ไขสำหรับ:", user);
-
   };
 
   // ปิด modal
@@ -582,38 +439,6 @@ const getNextCode = () => {
   };
   const qrCodeRef = useRef(null);
 
-  // const handleDownloadQRCode = useCallback(() => {
-  //   if (!qrCodeData) return;
-
-  //   const svg = qrCodeRef.current.querySelector("svg");
-  //   const xml = new XMLSerializer().serializeToString(svg);
-  //   const svg64 = window.btoa(unescape(encodeURIComponent(xml)));
-  //   const imgSrc = `data:image/svg+xml;base64,${svg64}`;
-
-  //   const img = new Image();
-  //   img.crossOrigin = "anonymous";
-  //   img.src = imgSrc;
-
-  //   img.onload = () => {
-  //     const scale = 5;
-  //     const canvas = document.createElement("canvas");
-  //     canvas.width = img.width * scale;
-  //     canvas.height = img.height * scale;
-
-  //     const context = canvas.getContext("2d");
-  //     context.scale(scale, scale);
-  //     context.drawImage(img, 0, 0);
-
-  //     const link = document.createElement("a");
-  //     link.download = `${selectedUserForQr?.Name || "qr-code"}.png`;
-  //     link.href = canvas.toDataURL("image/png", 1.0);
-  //     link.click();
-  //   };
-
-  //   img.onerror = (e) => {
-  //     console.error("⚠️ Error loading image from SVG base64:", e);
-  //   };
-  // }, [qrCodeData]);
   const handleDownloadQRCode = useCallback(() => {
     if (!qrCodeData) return;
 
@@ -631,7 +456,6 @@ const getNextCode = () => {
       const qrWidth = img.width * scale;
       const qrHeight = img.height * scale;
 
-      // 🔥 เพิ่มพื้นที่ใต้ QR เพื่อรองรับชื่อ
       const textHeight = 60;
       const canvas = document.createElement("canvas");
       canvas.width = qrWidth;
@@ -641,7 +465,6 @@ const getNextCode = () => {
       context.scale(scale, scale);
       context.drawImage(img, 0, 0);
 
-      // 🎉 วาดชื่อพนักงานใต้ QR
       context.scale(1 / scale, 1 / scale);
       context.fillStyle = "#000000";
       context.font = "bold 40px Arial";
@@ -660,7 +483,7 @@ const getNextCode = () => {
     };
 
     img.onerror = (e) => {
-      console.error("⚠️ Error loading image from SVG base64:", e);
+      console.error("Error loading image from SVG base64:", e);
     };
   }, [qrCodeData, selectedUserForQr]);
 
@@ -704,7 +527,6 @@ const getNextCode = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT EMPLOYEE') : t('EMPLOYEE SETTING')}</CModalTitle>
@@ -736,18 +558,6 @@ const getNextCode = () => {
                 ))}
               </CFormSelect>
             </div>
-
-            {/* <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TRUCK_NUM :</CFormLabel>
-              <CFormSelect value={selectedTruck} onChange={(e) => setSelectedTruck(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={false}>Select Truck</option>
-                {truckOptions.map((truck) => (
-                  <option key={truck.value} value={truck.value}>
-                    {truck.label}
-                  </option>
-                ))}
-              </CFormSelect>
-            </div> */}
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('TRUCK_NUM :')}</CFormLabel>

@@ -149,7 +149,6 @@ const DefaultLayout = () => {
                 console.log("DEBUG JobFueling probeStatus:", probeStatus)
                 console.log("DEBUG JobFueling SystemVolume:", SystemVolume)
                 console.log("DEBUG JobFueling OilL:", OilL)
-                // console.log("DEBUG Emp_Code:", PumpsValue.JobFueling.Emp_Code)
                 const Approve = {
                   alert: 'Approve',
                   Branch_Code: BranchValue.Code,
@@ -193,8 +192,6 @@ const DefaultLayout = () => {
               : oilForCompare > HeightAlarm ? 2
                 : oilForCompare > HeightAlert ? 3
                   : 1;
-
-
 
             Tank.push({
               id: `${BranchValue.Code}-${TankValue.Code}`,
@@ -266,9 +263,6 @@ const DefaultLayout = () => {
           });
 
         });
-        // console.log("Nozzles: ", Nozzles);
-        // console.log("Tank: ", Tank);
-        // console.log("Alerts: ", Alerts);
 
         dispatch({ type: 'set', Nozzles: Nozzles })
         dispatch({ type: 'set', Tank: Tank })
@@ -287,10 +281,10 @@ const DefaultLayout = () => {
         event.code === 1008 ||
         event.code === 401
       ) {
-        console.warn("⚠️ Authentication error detected — redirecting to login...");
+        console.warn("Authentication error detected — redirecting to login...");
         cleanupAndRedirect();
       } else {
-        console.log("ℹ️ WebSocket closed normally or lost connection (code:", event.code, ") — reconnecting...");
+        console.log("WebSocket closed normally or lost connection (code:", event.code, ") — reconnecting...");
         reconnectTimeoutRef.current = setTimeout(() => {
           ClientWebSocket();
         }, 3000);
@@ -309,13 +303,12 @@ const DefaultLayout = () => {
     }
   }
 
-  // 🔹 ฟังก์ชันจัดการ logout และ cleanup
+  // ฟังก์ชันจัดการ logout และ cleanup
   function cleanupAndRedirect() {
     if (heartbeatRef.current) clearInterval(heartbeatRef.current);
     if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
-    // if (socketRef.current) socketRef.current.close();
     if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
-      socketRef.current.close(1000, "Page changed / user navigate"); // ✅ ปิดด้วย code=1000 (normal)
+      socketRef.current.close(1000, "Page changed / user navigate"); // ปิดด้วย code=1000 (normal)
     }
     localStorage.removeItem('auth_token');
     localStorage.removeItem('token');
@@ -325,7 +318,6 @@ const DefaultLayout = () => {
 
   useEffect(() => {
     ClientWebSocket()
-
     // return () => {
     //   cleanupAndRedirect();
     // }

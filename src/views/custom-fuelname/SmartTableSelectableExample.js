@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
@@ -16,7 +16,6 @@ const SmartTableSelectableExample = ({
   setFilteredItemsParent, }) => {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -29,14 +28,7 @@ const SmartTableSelectableExample = ({
   const [description, setDescription] = useState('');
   const [filteredItems, setFilteredItems] = useState([]);
 
-  /*
-  const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-    setSelected(prevSelected => e.target.checked
-      ? [...prevSelected, code]
-      : prevSelected.filter(itemCode => itemCode !== code)
-    );
-  };
-*/
+  // ฟังก์ชันลบข้อมูล
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -86,6 +78,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันดึงข้อมูลประเภทน้ำมันเพื่อแสดงใน dropdown
   useEffect(() => {
     const fetchTypeOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -113,6 +106,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // modal แก้ไขข้อมูล
   const handleEdit = async () => {
     if (!fuelCode.trim()) {
       alert(t("Please enter the fuel code"));
@@ -139,7 +133,6 @@ const SmartTableSelectableExample = ({
       const response = await axiosInstance.patch(
         `/api/FuelGrade/${userToEdit.Code}`,
         {
-          //Code: fuelCode,
           Name: fuelName,
           CTE: CTE,
           Description: description,
@@ -185,6 +178,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // set ค่าต่างๆใน modal ก่อนเปิด
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.VIPS_FuelGrade || '----'; // จาก useAuth()
 
@@ -201,6 +195,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันเปิด modal ลบข้อมูล
   const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPS_FuelGrade?.includes('D')) {
       setUserToDelete(Code);
@@ -222,10 +217,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* ตารางแสดงข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[

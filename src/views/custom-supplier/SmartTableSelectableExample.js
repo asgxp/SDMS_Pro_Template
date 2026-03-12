@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
-import * as XLSX from 'xlsx';
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
 
@@ -19,14 +18,12 @@ const SmartTableSelectableExample = ({
   setFilteredItemsParent, }) => {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
   const [userToEdit, setUserToEdit] = useState(null);
   const [compCode, setCompCode] = useState('');
   const [compName, setCompName] = useState('');
-  //const [branch, setBranch] = useState('');
   const [branchOptions, setBranchOptions] = useState([]);
   const [selectedBranch, setSelectedBranch] = useState('');
   const [phone, setPhone] = useState('');
@@ -34,24 +31,7 @@ const SmartTableSelectableExample = ({
   const [taxid, setTaxID] = useState('');
   const [filteredItems, setFilteredItems] = useState([]);
 
-  /*
-    const branchList = [
-      "สาขาปตท.สุขุมวิท",
-      "สาขาบางจาก เพลินจิต",
-      "สาขาเชลล์ สีลม",
-      "สาขาเอสโซ่ พระราม9",
-      "สาขาคาลเท็กซ์ เจริญกรุง",
-    ]
-  
-    branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-  
-    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-      setSelected(prevSelected => e.target.checked
-        ? [...prevSelected, code]
-        : prevSelected.filter(itemCode => itemCode !== code)
-      );
-    };
-  */
+  // ฟังก์ชันสำหรับจัดการการลบข้อมูล
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -109,6 +89,7 @@ const SmartTableSelectableExample = ({
 
   }, [ApiBranch])
 
+  // ฟังก์ชันสำหรับจัดการการแก้ไขข้อมูล
   const handleEdit = async () => {
 
     if (!compName.trim()) {
@@ -125,7 +106,6 @@ const SmartTableSelectableExample = ({
       const response = await axiosInstance.patch(
         `/api/Supplier/${userToEdit.Code}`,
         {
-          //Code: routeCode,
           Name: compName,
           Address: address,
           Branch_Code: selectedBranch,
@@ -172,6 +152,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันสำหรับเปิด modal แก้ไขข้อมูล และตั้งค่าข้อมูลที่จะแก้ไข
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.VIPM_Supplier || '----'; // จาก useAuth()
 
@@ -189,6 +170,7 @@ const SmartTableSelectableExample = ({
     }
   }
 
+  // ฟังก์ชันสำหรับเปิด modal ลบข้อมูล และตั้งค่าข้อมูลที่จะแก้ไข
   const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPM_Supplier?.includes('D')) {
       setUserToDelete(Code);
@@ -210,10 +192,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* ตารางแสดงข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -228,8 +207,8 @@ const SmartTableSelectableExample = ({
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
-          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
-          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+          setFilteredItems(items);
+          setFilteredItemsParent(items);
         }}
         columnFilter
         columnSorter
@@ -256,7 +235,6 @@ const SmartTableSelectableExample = ({
         }}
         tableProps={{ hover: true }}
       />
-
 
       <CModal visible={editModalOpen} onClose={closeEditModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">

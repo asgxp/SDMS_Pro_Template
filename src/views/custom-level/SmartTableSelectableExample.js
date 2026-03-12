@@ -1,7 +1,6 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import axiosInstance from '../../utils/axiosInstance'
 import {
-  CBadge,
   CCardBody,
   CFormCheck,
   CFormLabel,
@@ -20,7 +19,6 @@ import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons'
 import { useAuth } from '../../hooks/useAuth';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
-// import { t } from 'i18next'
 
 const permissionModules = [
   'Setting_System',

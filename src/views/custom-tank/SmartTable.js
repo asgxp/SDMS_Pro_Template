@@ -1,25 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilIndustry, cilCheckAlt, cilPrint } from '@coreui/icons';
+import { cilX, cilPrint } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faToiletsPortable } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
-import { exportStyledExcel } from '../../utils/exportExcel'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
-
 
 const SmartTable = () => {
   const { t } = useTranslation()
@@ -27,7 +23,6 @@ const SmartTable = () => {
     { value: 1, label: t("Horizontal Tank") },
     { value: 2, label: t("Vertical Tank") },
   ];
-
 
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
@@ -39,10 +34,8 @@ const SmartTable = () => {
   const [selectedBranch, setSelectedBranch] = useState('');
   const [fuelNameOptions, setFuelNameOptions] = useState([]);
   const [selectedFuelName, setSelectedFuelName] = useState('');
-  const [ctlCode, setCtlCode] = useState('');
   const [probe, setProbe] = useState('');
   const [probeOil, setProbeOil] = useState('');
-  const [actualOil, setActualOil] = useState('');
   const [capacity, setCapacity] = useState('');
   const [tankType, setTankType] = useState('');
   const [vertical, setVertical] = useState('')
@@ -68,6 +61,7 @@ const SmartTable = () => {
     setBranchOptions(ApiBranch);
   }, [ApiBranch]);
 
+  // ดึงข้อมูล Controller สำหรับ dropdown
   useEffect(() => {
     const fetchControllerOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -95,6 +89,7 @@ const SmartTable = () => {
 
   }, []);
 
+  // ดึงข้อมูล FuelName สำหรับ dropdown
   useEffect(() => {
     const fetchFuelNameOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -122,6 +117,7 @@ const SmartTable = () => {
 
   }, []);
 
+  // ดึงข้อมูล Tank ตอนเริ่มต้น
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -138,7 +134,6 @@ const SmartTable = () => {
 
         const response = await axiosInstance.request(config);
         const apiData = response.data?.data || [];
-        console.log("API Data:", apiData);
 
         // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
         const formatted = apiData.map((item, index) => ({
@@ -164,41 +159,6 @@ const SmartTable = () => {
           HeightAlert: item.HeightAlert ?? '',
           LowAlarm: item.LowAlarm ?? '',
           WaterAlarm: item.WaterAlarm ?? '',
-          /*
-          TankHorizontalDiamete: item.TankHorizontalDiamete !== undefined && item.TankHorizontalDiamete !== null
-            ? parseInt(item.TankHorizontalDiamete)
-            : null,
-          TankVerticalDiamete: item.TankVerticalDiamete !== undefined && item.TankVerticalDiamete !== null
-            ? parseInt(item.TankVerticalDiamete)
-            : null,
-          TankLength: item.TankLength !== undefined && item.TankLength !== null
-            ? parseInt(item.TankLength)
-            : null,
-          Capacity: item.Capacity !== undefined && item.Capacity !== null
-            ? parseFloat(item.Capacity).toFixed(2)
-            : null,
-          TankRealCapacity: item.TankRealCapacity !== undefined && item.TankRealCapacity !== null
-            ? parseInt(item.TankRealCapacity)
-            : null,
-          CompOil: item.CompOil !== undefined && item.CompOil !== null
-            ? parseInt(item.CompOil)
-            : null,
-          CompWate: item.CompWate !== undefined && item.CompWate !== null
-            ? parseInt(item.CompWate)
-            : null,
-          HeightAlarm: item.HeightAlarm !== undefined && item.HeightAlarm !== null
-            ? parseFloat(item.HeightAlarm).toFixed(2)
-            : null,
-          HeightAlert: item.HeightAlert !== undefined && item.HeightAlert !== null
-            ? parseFloat(item.HeightAlert).toFixed(2)
-            : null,
-          LowAlarm: item.LowAlarm !== undefined && item.LowAlarm !== null
-            ? parseFloat(item.LowAlarm).toFixed(2)
-            : null,
-          WaterAlarm: item.WaterAlarm !== undefined && item.WaterAlarm !== null
-            ? parseFloat(item.WaterAlarm).toFixed(2)
-            : null,
-            */
           EDIT: '',
         }));
 
@@ -211,7 +171,6 @@ const SmartTable = () => {
     fetchData();
   }, []);
 
-
   const formatNumber = (value) => {
     const number = parseFloat(value);
     if (isNaN(number)) return value;
@@ -221,6 +180,7 @@ const SmartTable = () => {
     });
   };
 
+  // Export เป็น Excel
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'CTL_Name', key: 'CTL_Name', width: 15 },
@@ -307,7 +267,6 @@ const SmartTable = () => {
     }
   };
 
-
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userId) => {
     setUsers(prevUsers => {
@@ -344,139 +303,18 @@ const SmartTable = () => {
       setCalc('');
     }
   }, [vertical, horizontal, length, compOil, probeOil]);
-  /*
-  useEffect(() => {
-    
-    if (
-      compOil && probeOil &&
-      !isNaN(compOil) && !isNaN(probeOil)
-    ) {
-      const comp = parseFloat(compOil);
-      const probe = parseFloat(probeOil);
-      const calculatedActualOil = comp + probe;
-      setActualOil(calculatedActualOil.toFixed(2));
-  
-      if (
-        vertical && horizontal && length &&
-        !isNaN(vertical) && !isNaN(horizontal) && !isNaN(length) &&
-        tankType === 'Horizontal'
-      ) {
-        const a = parseFloat(horizontal); // mm
-        const b = parseFloat(vertical);   // mm
-        const l = parseFloat(length);     // mm
-        const h = calculatedActualOil;    // mm
-  
-        const Rx = a / 2;
-        const Ry = b / 2;
-  
-        if (h >= 0 && h <= b) {
-          const term1 = Rx * Ry * Math.acos((Ry - h) / Ry);
-          const term2 = (Ry - h) * Math.sqrt(2 * Ry * h - h ** 2);
-          const volumeMM3 = l * (term1 - term2); // mm³
-          const calc = volumeMM3 / 1_000_000;    // ลิตร
-          setCalc(parseFloat(calc.toFixed(2)));
-        } else {
-          setCalc('');
-        }
-      } else {
-        setCalc('');
-      }
-    } else {
-      setActualOil('');
-      setCalc('');
-    }
-  }, [vertical, horizontal, length, compOil, probeOil, tankType]);*/
 
-
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = async () => {
-
-    //if (!deptName.trim()) return;
-    // if (!tankCode.trim()) {
-    //   alert("กรุณากรอก CODE");
-    //   return;
-    // }
-    // /*if (!ctlCode.trim()) {
-    //   alert("กรุณาเลือก CTL");
-    //   return;
-    // }*/
-    // if (!tankName.trim()) {
-    //   alert("กรุณากรอกชื่อแทงค์");
-    //   return;
-    // }
-    // /*if (!probe.trim()) {
-    //   alert("กรุณาเลือก Probe-ID");
-    //   return;
-    // }*/
-
-    // if (!selectedBranch.trim()) {
-    //   alert("กรุณาSelect Branch");
-    //   return;
-    // }
-    // if (!selectedFuelName.trim()) {
-    //   alert("กรุณาเลือกประเภทน้ำมัน");
-    //   return;
-    // }
-    // if (capacity === '' || capacity === null) {
-    //   alert("กรุณากรอกขนาดแทงค์");
-    //   return;
-    // }
-    // if (isNaN(capacity)) {
-    //   alert("กรุณากรอกขนาดแทงค์เป็นตัวเลข");
-    //   return;
-    // }
-    // if (highAlarm === '' || highAlarm === null) {
-    //   alert("กรอกเลขน้ำมันที่เตือนว่าเกิน");
-    //   return;
-    // }
-    // if (isNaN(highAlarm)) {
-    //   alert("กรอกเลขน้ำมันที่เตือนว่าเกินเป็นตัวเลขเท่านั้น");
-    //   return;
-    // }
-    // if (highAlert === '' || highAlert === null) {
-    //   alert("กรอกเลขน้ำมันที่เตือนน้ำมันสูง");
-    //   return;
-    // }
-    // if (isNaN(highAlert)) {
-    //   alert("กรอกเลขน้ำมันที่เตือนน้ำมันสูงเป็นตัวเลขเท่านั้น");
-    //   return;
-    // }
-    // if (!lowAlarm === '' || lowAlarm === null) {
-    //   alert("กรอกเลขน้ำมันที่เตือนว่าน้อยเกิน");
-    //   return;
-    // }
-    // if (isNaN(lowAlarm)) {
-    //   alert("กรอกเลขน้ำมันที่เตือนว่าน้อยเกินเป็นตัวเลขเท่านั้น");
-    //   return;
-    // }
-    // if (waterHighAlarm === '' || waterHighAlarm === null) {
-    //   alert("กรอกเลขเตือนน้ำมากเกินไป");
-    //   return;
-    // }
-    // if (isNaN(waterHighAlarm)) {
-    //   alert("กรอกเลขเตือนน้ำมากเป็นตัวเลขเท่านั้น");
-    //   return;
-    // }
 
     if (!tankCode.trim()) {
       alert(t("Please enter the tank code."));
       return;
     }
-    /*
-    if (!ctlCode.trim()) {
-      alert("Please select a CTL.");
-      return;
-    }
-    */
     if (!tankName.trim()) {
       alert(t("Please enter the tank name."));
       return;
     }
-    /*
-    if (!probe.trim()) {
-      alert("Please select a Probe ID.");
-      return;
-    }
-    */
     if (!selectedBranch.trim()) {
       alert(t("Please select a branch."));
       return;
@@ -526,7 +364,6 @@ const SmartTable = () => {
       return;
     }
 
-
     try {
       const config = {
         method: 'post',
@@ -568,9 +405,6 @@ const SmartTable = () => {
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || {};
 
-      console.log("addOrUpdateData:", apiData);
-
-
       const newUser = {
         Code: apiData.Code,
         Name: apiData.Name,
@@ -596,7 +430,6 @@ const SmartTable = () => {
         EDIT: '',
       };
 
-
       setUsers(prevUsers => {
         if (isEditing) {
 
@@ -613,18 +446,11 @@ const SmartTable = () => {
         timer: 1800
       });
 
-      //const newCode = tankCode.trim();
-      //const newVolume = parseInt(capacity) - 1000 //คำนวณ volume จาก capacity
-      //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-
-      //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
         t("An unexpected error occurred"));
-      //alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
     }
   }
 
@@ -646,7 +472,6 @@ const SmartTable = () => {
     setVertical(user.TankVerticalDiamete)
     setHorizontal(user.TankHorizontalDiamete)
     setLength(user.TankLength)
-    //setCalc(user.VOLUME)
     setCompOil(user.CompOil);
     setCompWater(user.CompWate);
     setHighAlarm(user.HeightAlarm);
@@ -672,7 +497,6 @@ const SmartTable = () => {
     setVertical('')
     setHorizontal('')
     setLength('')
-    //setCalc(user.VOLUME)
     setCompOil('');
     setCompWater('');
     setHighAlarm('');
@@ -719,7 +543,6 @@ const SmartTable = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal} size='lg'>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT TANK') : t('TANK SETTING')}</CModalTitle>
@@ -767,7 +590,6 @@ const SmartTable = () => {
                 <option value="14">14</option>
                 <option value="15">15</option>
                 <option value="16">16</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 
@@ -838,7 +660,6 @@ const SmartTable = () => {
               <CFormLabel style={{ width: '220px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('WATER_HIGH_ALARM (L) :')}</CFormLabel>
               <CFormInput type="text" value={waterHighAlarm} onChange={(e) => setWaterHighAlarm(e.target.value)} style={{ width: '150px' }} placeholder={t("Enter Water High Alarm")} />
             </div>
-
 
           </CForm>
         </CModalBody>

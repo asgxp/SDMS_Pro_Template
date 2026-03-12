@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea,
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
@@ -11,12 +10,9 @@ import { cilX, cilLocomotive, cilCheckAlt, cilInput, cilPrint } from '@coreui/ic
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-
 
 const SmartTable = () => {
   const { t } = useTranslation()
@@ -41,6 +37,7 @@ const SmartTable = () => {
 
   }, [ApiBranch])
 
+  // ดึงข้อมูลจาก API เมื่อ component ถูก mount
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -57,7 +54,6 @@ const SmartTable = () => {
 
         const response = await axiosInstance.request(config);
         const apiData = response.data?.data || [];
-        console.log("API Data:", apiData);
 
         // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
         const formatted = apiData.map((item, index) => ({
@@ -78,6 +74,7 @@ const SmartTable = () => {
     fetchData();
   }, []);
 
+  // ฟังก์ชัน Import ข้อมูลจาก Excel
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
@@ -114,6 +111,7 @@ const SmartTable = () => {
     input.click();
   };
 
+  // ฟังก์ชัน Export ข้อมูลเป็น Excel
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'NAME', key: 'Name', width: 20 },
@@ -154,18 +152,8 @@ const SmartTable = () => {
       return filteredUsers;
     });
   };
-  /*
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
 
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-};
-*/
-
+  // เพิ่มข้อมูล
   const addOrUpdateData = async () => {
     //if (!deptName.trim()) return;
     if (!tailName.trim()) {
@@ -176,7 +164,6 @@ const getNextCode = () => {
       alert("กรุณาระบุสาขา");
       return;
     }
-
     if (rate === '' || rate === null) {
       alert("กรุณากรอกอัตรากินน้ำมัน");
       return;
@@ -186,28 +173,6 @@ const getNextCode = () => {
       return;
     }
 
-    /*
-    if (distance === '' || distance === null) {
-      alert("กรุณากรอกอัตรากินน้ำมัน");
-      return;
-    }
-    if (isNaN(distance)) {
-      alert("กรุณากรอกอัตรากินน้ำมันเป็นตัวเลข");
-      return;
-    }*/
-
-    //const newCode = tailCode.trim() ? tailCode : getNextCode();
-    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-
-    console.log(" ส่งข้อมูล:", {
-      Code: tailCode,
-      Name: tailName,
-      Branch_Code: selectedBranch,
-      Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-      AddKMPerLIT: rate,
-    });
     try {
       const config = {
         method: 'post',
@@ -251,12 +216,7 @@ const getNextCode = () => {
       alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
     }
   };
-  /*
-    const openAddModal = () => {
-      setDistance('0');
-      setVisible(true);
-    }
-      */
+
   // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setTailCode(user.Code);
@@ -317,7 +277,6 @@ const getNextCode = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? 'EDIT TAIL' : 'TAIL SETTING'}</CModalTitle>

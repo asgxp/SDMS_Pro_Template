@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
 
@@ -16,7 +16,6 @@ const SmartTableSelectableExample = ({
   itemsPerPage, }) => {
   const { t } = useTranslation()
   const { user } = useAuth(); // ใช้ useAuth() เพื่อดึงข้อมูลผู้ใช้
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -41,6 +40,7 @@ const SmartTableSelectableExample = ({
 
   }, [ApiBranch])
 
+  // ดึงข้อมูลแผนกมาแสดงใน dropdown
   useEffect(() => {
     const fetchDepartmentOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -72,6 +72,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // ดึงข้อมูลระดับการเข้าถึงมาแสดงใน dropdown
   useEffect(() => {
     const fetchLevelOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -99,40 +100,13 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // ฟังก์ชันแก้ไขข้อมูล
   const handleEdit = async () => {
 
-    // if (!userName.trim()) {
-    //   alert("Please enter username");
-    //   return;
-    // }
-    // if (!password.trim()) {
-    //   alert("Please enter password");
-    //   return;
-    // }
-    // if (!name.trim()) {
-    //   alert("Please enter name");
-    //   return;
-    // }
-    // if (!branch.trim()) {
-    //   alert("Please select a branch");
-    //   return;
-    // }
-    // if (!dept.trim()) {
-    //   alert("Please select a department");
-    //   return;
-    // }
-    // if (!level.trim()) {
-    //   alert("Please select an access level");
-    //   return;
-    // }
     if (!userName) {
       alert(t('Please enter Username.'));
       return;
     }
-    // if (!password) {
-    //   alert('Please enter Password.');
-    //   return;
-    // }
     if (!name) {
       alert(t('Please enter Name.'));
       return;
@@ -159,7 +133,6 @@ const SmartTableSelectableExample = ({
       const response = await axiosInstance.patch(
         `/api/USER/${userToEdit.Username}`,
         {
-          //Username: userName,
           Name: name,
           Password: password.trim() === '' ? null : password,
           PhoneNo: phone,
@@ -178,7 +151,6 @@ const SmartTableSelectableExample = ({
       );
 
       const updatedItem = response.data?.data;
-      // console.error("No updated item from API", updatedItem);
 
       const updatedUsers = usersData.map(user =>
         user.Username === userToEdit.Username
@@ -214,28 +186,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
-  // const branchList = [
-  //   "ALL",
-  //   "สาขาปตท.สุขุมวิท",
-  //   "สาขาบางจาก เพลินจิต",
-  //   "สาขาเชลล์ สีลม",
-  //   "สาขาเอสโซ่ พระราม9",
-  //   "สาขาคาลเท็กซ์ เจริญกรุง",
-  // ]
-
-  // branchList.sort((a, b) => {
-  //   if (a === "ALL") return -1;
-  //   if (b === "ALL") return 1;
-  //   return a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })
-  // }); // เรียงลำดับตามตัวอักษร
-
-  // const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-  //   setSelected(prevSelected => e.target.checked
-  //     ? [...prevSelected, code]
-  //     : prevSelected.filter(itemCode => itemCode !== code)
-  //   );
-  // };
-
+  // ฟังก์ชันลบข้อมูล
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -285,6 +236,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันเปิด modal แก้ไขข้อมูล
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.MA_USER || '----'; // จาก useAuth()
 
@@ -304,6 +256,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันเปิด modal ลบข้อมูล
   const openDeleteModal = (Username) => {
     if (user?.LEVEL?.MA_USER?.includes('D')) {
       setUserToDelete(Username);
@@ -325,10 +278,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* ตารางแสดงข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -365,7 +315,6 @@ const SmartTableSelectableExample = ({
         }}
         tableProps={{ hover: true }}
       />
-
 
       <CModal visible={editModalOpen} onClose={closeEditModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">

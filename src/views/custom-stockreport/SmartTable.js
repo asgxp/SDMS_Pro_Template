@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CFormLabel, CDateRangePicker
@@ -11,7 +11,6 @@ import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth 
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { format, parse } from 'date-fns';
-import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 
 
@@ -20,29 +19,12 @@ const SmartTable = () => {
   const todayNow = new Date();
   const todayMidnight = new Date();
   todayMidnight.setHours(0, 0, 0, 0)
-  const { user } = useAuth();
-  const [visible, setVisible] = useState(false);
-  const [stockId, setStockId] = useState('');
-  //const [branch, setBranch] = useState('');
-  const [branchOptions, setBranchOptions] = useState([]);
-  const [selectedBranch, setSelectedBranch] = useState(null);
-  //const [tank, setTank] = useState('');
-  const [tankOptions, setTankOptions] = useState([]);
-  const [selectedTank, setSelectedTank] = useState(null);
-  const [description, setDescription] = useState('');
-  const [fuelBefore, setFuelBefore] = useState('');
-  const [fuelCurrent, setFuelCurrent] = useState('');
-  const [variant, setVariant] = useState('');
   const [exportStart, setExportStart] = useState(todayMidnight);
   const [exportEnd, setExportEnd] = useState(todayNow);
-  const [editBy, setEditBy] = useState('');
   const [users, setUsers] = useState([]);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
   const [filteredItems, setFilteredItems] = useState([]);
-
 
   const handleGenerate = async (page = 1) => {
 
@@ -58,13 +40,9 @@ const SmartTable = () => {
         withCredentials: true
       };
 
-
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || [];
 
-      // console.log(response.data)
-      // console.log("API Data:", apiData);
-      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
       const formatted = apiData.map((item, index) => ({
         id: item.id,
         Branch_Name: item.Branch_Name || '',
@@ -77,15 +55,10 @@ const SmartTable = () => {
         Create_Time: item.Create_Time.split('.')[0] || '',
         EDIT: '',
       }));
-      console.log("Fetching formatted:", formatted);
 
       if (page === 1) {
-        // ถ้าเป็นหน้าแรก ให้รีเซ็ต users
         setUsers(formatted);
       } else {
-        // ถ้าไม่ใช่หน้าแรก ให้เพิ่มข้อมูลใหม่เข้าไป
-        // const existingIds = new Set(users.map(user => user.id));
-        // const newUsers = formatted.filter(user => !existingIds.has(user.id));
         setUsers(prevUsers => [...prevUsers, ...formatted]);
       }
 
@@ -102,6 +75,7 @@ const SmartTable = () => {
     handleGenerate();
   }, []);
 
+  // คอลัมสำหรับการ export ข้อมูล
   const columns = [
     { header: 'id', key: 'id', width: 15 },
     { header: 'DATE', key: 'Create_Time', width: 25 },
@@ -139,45 +113,11 @@ const SmartTable = () => {
     const start = exportStart ? new Date(exportStart) : null;
     const end = exportEnd ? new Date(exportEnd) : null;
 
-    // ฟิลเตอร์ข้อมูลตามช่วงเวลา ถ้าไม่ได้เลือกให้ดึงทั้งหมด
-    // const filteredUsers = users.filter(user => {
-    //   if (!start || !end) return true;
-
-    //   const dateTime = new Date(user.Create_Time);
-
-    //   return (
-    //     (dateTime >= start && dateTime <= end)
-    //   );
-    // });
     const finalExportData = dataToExport.filter(user => {
       if (!start || !end) return true;
       const dateTime = new Date(user.Create_Time);
       return dateTime >= start && dateTime <= end;
     });
-
-    // [...filteredUsers].forEach(user => {
-    //   const fuelBefore = Number(user.FuelNow) || 0;
-    //   const currentFuel = Number(user.FuelActual) || 0;
-    //   const variantRaw = fuelBefore - currentFuel;
-    //   const variant = Math.abs(variantRaw); // ทำให้เป็นค่าบวกเสมอ 
-
-    //   const row = worksheet.addRow([
-    //     user.id,
-    //     user.Create_Time,
-    //     user.Branch_Name,
-    //     user.Tank_Name,
-    //     user.Description,
-    //     user.FuelNow,
-    //     user.FuelActual,
-    //     variant,
-    //     user.Create_User,
-    //   ]);
-
-    //   const variantCell = row.getCell(8);
-    //   variantCell.font = {
-    //     color: { argb: variantRaw >= 0 ? 'FF0000' : '008000' }
-    //   }
-    // });
 
     finalExportData.forEach(user => {
       const fuelBefore = Number(user.FuelNow) || 0;
@@ -258,7 +198,7 @@ const SmartTable = () => {
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginLeft: '30px' }}>
               <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Export')}</CButton>
-              <CButton onClick={() => handleGenerate()} style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', color: 'white' }}>
+              <CButton onClick={() => handleGenerate()} style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', color: 'white', whiteSpace: 'nowrap' }}>
                 <CIcon icon={cilClipboard} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />
                 <span className="always-white-text">{t('Generate')}</span>
               </CButton>

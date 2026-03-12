@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
@@ -16,24 +16,16 @@ const SmartTableSelectableExample = ({
   setFilteredItemsParent, }) => {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
   const [userToEdit, setUserToEdit] = useState(null);
   const [fuelTypeCode, setFuelTypeCode] = useState('');
   const [fuelTypeName, setFuelTypeName] = useState('');
-  //const [fuelName, setFuelName] = useState('');
   const [flamability, setFlamability] = useState('');
   const [filteredItems, setFilteredItems] = useState([]);
-  /*
-    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-      setSelected(prevSelected => e.target.checked
-        ? [...prevSelected, code]
-        : prevSelected.filter(itemCode => itemCode !== code)
-      );
-    };
-  */
+
+  // ฟังก์ชันเพิ่มข้อมูล
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -84,6 +76,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันแก้ไขข้อมูล
   const handleEdit = async () => {
     if (!fuelTypeCode.trim()) {
       alert(t("Please enter the fueltype code"));
@@ -102,7 +95,6 @@ const SmartTableSelectableExample = ({
       const response = await axiosInstance.patch(
         `/api/FuelGradeType/${userToEdit.Code}`,
         {
-          //Code: fuelTypeCode,
           Name: fuelTypeName,
           Flam: flamability
         },
@@ -116,9 +108,6 @@ const SmartTableSelectableExample = ({
       );
 
       const updatedItem = response.data?.data;
-
-      console.log("👉 PATCH response:", response.data);
-      console.log("👉 updatedItem:", updatedItem);
 
       const updatedUsers = usersData.map(user =>
         user.Code === userToEdit.Code
@@ -180,24 +169,20 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* ตารางแสดงข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
           { key: 'Code', label: t('CODE'), _style: { width: '80px' } },
           { key: 'Name', label: t('TYPE'), _style: { width: 'auto' } },
-          //{ key: 'FUELNAME', label: 'FUELNAME', _style: { width: 'auto'} },
           { key: 'Flam', label: t('FLAMABILITY'), _style: { width: 'auto' } },
           { key: 'EDIT', label: t('EDIT'), _style: { width: '100px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
-          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
-          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+          setFilteredItems(items);
+          setFilteredItemsParent(items);
         }}
         columnFilter
         columnSorter
@@ -245,10 +230,6 @@ const SmartTableSelectableExample = ({
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('TYPE :')}</CFormLabel>
               <CFormInput type="text" value={fuelTypeName} onChange={(e) => setFuelTypeName(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter Fuel Type")} />
             </div>
-            {/*<div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>FUELTYPE :</CFormLabel>
-            <CFormInput type="text" value={fuelName} onChange={(e) => setFuelName(e.target.value)} style={{ width: '200px' }}/>
-          </div>*/}
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('FLAMABILITY :')}</CFormLabel>
               <CFormSelect value={flamability} onChange={(e) => setFlamability(e.target.value)} style={{ width: '200px' }}>
@@ -257,7 +238,6 @@ const SmartTableSelectableExample = ({
                 <option value="Low Fire Risk">{t('Low Fire Risk')}</option>
                 <option value="Moderate Fire Risk">{t('Moderate Fire Risk')}</option>
                 <option value="High Fire Risk">{t('High Fire Risk')}</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
           </CForm>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
@@ -11,10 +11,8 @@ import { cilX, cilIndustry, cilCheckAlt, cilPrint, cilInput } from '@coreui/icon
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
 
@@ -25,7 +23,6 @@ const SmartTable = () => {
   const [visible, setVisible] = useState(false);
   const [compCode, setCompCode] = useState('');
   const [compName, setCompName] = useState('');
-  //const [branch, setBranch] = useState('');
   const [branchOptions, setBranchOptions] = useState([]);
   const [selectedBranch, setSelectedBranch] = useState('');
   const [phone, setPhone] = useState('');
@@ -39,18 +36,6 @@ const SmartTable = () => {
   const [visibleConfirmImport, setVisibleConfirmImport] = useState(false)
   const [selectedFile, setSelectedFile] = useState(null)
   const [filteredItems, setFilteredItems] = useState([]);
-
-  /*
-  const branchList = [
-    "สาขาปตท.สุขุมวิท",
-    "สาขาบางจาก เพลินจิต",
-    "สาขาเชลล์ สีลม",
-    "สาขาเอสโซ่ พระราม9",
-    "สาขาคาลเท็กซ์ เจริญกรุง",
-  ]
-
-  branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-*/
 
   const ApiBranch = useSelector((state) => state.ApiBranch)
 
@@ -75,7 +60,6 @@ const SmartTable = () => {
 
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || [];
-      console.log("API Data:", apiData);
 
       const formatted = apiData.map((item) => ({
         Code: item.Code || '',
@@ -102,6 +86,7 @@ const SmartTable = () => {
     handleGenerate();  // เรียกใช้เมื่อตอน component mount
   }, []);
 
+  // Import data from Excel file
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
@@ -111,7 +96,7 @@ const SmartTable = () => {
       const file = e.target.files[0];
       if (!file) return;
       setSelectedFile(file)
-      setVisibleConfirmImport(true) // 👈 เปิด modal ยืนยันก่อน import
+      setVisibleConfirmImport(true) // เปิด modal ยืนยันก่อน import
     };
 
     input.click();
@@ -145,7 +130,7 @@ const SmartTable = () => {
 
       setUsers(formattedData);
 
-      // ✅ ส่ง API ทีละ 100 records
+      // ส่ง API ทีละ 100 records
       const chunkSize = 100;
       const totalChunks = Math.ceil(formattedData.length / chunkSize);
       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
@@ -165,86 +150,20 @@ const SmartTable = () => {
             withCredentials: true,
           });
 
-          console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
+          console.log(`Uploaded chunk ${chunkNumber}/${totalChunks}`);
         }
 
-        alert(`✅ ${t('Import completed successfully!')}`);
+        alert(`${t('Import completed successfully!')}`);
       } catch (err) {
         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-        alert(`❌ ${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
+        alert(`${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
       }
     };
 
     reader.readAsArrayBuffer(selectedFile);
   };
 
-  // const handleImport = () => {
-  //   const input = document.createElement("input");
-  //   input.type = "file";
-  //   input.accept = ".xlsx,.xls";
-
-  //   input.onchange = (e) => {
-  //     const file = e.target.files[0];
-  //     if (!file) return;
-
-  //     const reader = new FileReader();
-  //     reader.onload = async (event) => {
-  //       const data = new Uint8Array(event.target.result);
-  //       const workbook = XLSX.read(data, { type: "array" });
-
-  //       const firstSheetName = workbook.SheetNames[0];
-  //       const worksheet = workbook.Sheets[firstSheetName];
-
-  //       const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-
-  //       const formattedData = jsonData.map((row, index) => ({
-  //         id: index,
-  //         Code: row['CODE'] || '',
-  //         Name: row['COMPANY'] || '',
-  //         Address: row['ADDRESS'] != null ? String(row['ADDRESS']) : null,
-  //         Phone: row['PHONE'] != null ? String(row['PHONE']) : null,
-  //         Taxpayer: row['TAX_ID'] != null ? String(row['TAX_ID']) : null,
-  //         Branch_Code: row['BRANCH CODE'] || '',
-  //         Branch_Name: row['BRANCH'] || '',
-  //       }));
-
-  //       setUsers(formattedData);
-  //       // ✅ ส่ง API ทีละ 100 records
-  //       const chunkSize = 100;
-  //       const totalChunks = Math.ceil(formattedData.length / chunkSize);
-  //       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
-
-  //       try {
-  //         for (let i = 0; i < formattedData.length; i += chunkSize) {
-  //           const chunk = formattedData.slice(i, i + chunkSize);
-  //           const chunkNumber = Math.floor(i / chunkSize) + 1;
-
-  //           console.log(`Uploading chunk ${chunkNumber}/${totalChunks} (${chunk.length} records)`);
-
-  //           await axiosInstance.post('/api/Supplier/file', chunk, {
-  //             headers: {
-  //               'Content-Type': 'application/json',
-  //               'Authorization': `Bearer ${token}`,
-  //             },
-  //             withCredentials: true,
-  //           });
-
-  //           console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
-  //         }
-
-  //         alert('✅ Import completed successfully!');
-  //       } catch (err) {
-  //         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-  //         alert(`❌ Error saving imported data: ${err?.response?.data || err?.message || err}`);
-  //       }
-  //     };
-
-  //     reader.readAsArrayBuffer(file);
-  //   };
-
-  //   input.click();
-  // };
-
+  // Export data to Excel file
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'COMPANY', key: 'Name', width: 35 },
@@ -282,19 +201,8 @@ const SmartTable = () => {
     });
   };
 
-  /*
-  const getNextCode = () => {
-    // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-    const lastCode = users
-      .map(user => parseInt(user.CODE, 10))
-      .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-      .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
-  
-    return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-  };
-  */
+  // เพิ่มข้อมูลใหม่
   const addOrUpdateData = async () => {
-    //if (!deptName.trim()) return;
     if (!compName.trim()) {
       alert(t("Please enter the company name"));
       return;
@@ -304,20 +212,6 @@ const SmartTable = () => {
       return;
     }
 
-    //const newCode = compCode.trim() ? compCode : getNextCode();
-    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-
-    console.log(" ส่งข้อมูล:", {
-      Code: compCode,
-      Name: compName,
-      Address: address,
-      Phone: phone,
-      Taxpayer: taxid,
-      Branch_Code: selectedBranch,
-      //Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-    });
     try {
       const config = {
         method: 'post',
@@ -334,7 +228,6 @@ const SmartTable = () => {
           Phone: phone,
           Taxpayer: taxid,
           Branch_Code: selectedBranch,
-          //Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
         },
         withCredentials: true
       };
@@ -369,7 +262,6 @@ const SmartTable = () => {
       });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
         t("An unexpected error occurred"));
@@ -441,7 +333,6 @@ const SmartTable = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT SUPPLIER') : t('SUPPLIER SETTING')}</CModalTitle>

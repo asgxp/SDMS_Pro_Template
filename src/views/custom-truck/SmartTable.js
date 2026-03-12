@@ -1,24 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import { useRef, useCallback } from 'react';
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea, CInputGroup, CInputGroupText,
+  CInputGroup, CInputGroupText,
   CMultiSelect,
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
-//import CMultiSelect from './MultiSelect';
 import CIcon from '@coreui/icons-react';
 import { cilX, cilTruck, cilCheckAlt, cilInput, cilPrint, cilCloudDownload } from '@coreui/icons';
 import { QRCodeSVG } from 'qrcode.react';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
 
@@ -65,6 +62,7 @@ const SmartTable = () => {
     setFuelBranchOptions(ApiBranch)
   }, [ApiBranch])
 
+  // ดึงข้อมูล Truck Type เพื่อสร้าง options สำหรับ dropdown
   useEffect(() => {
     const fetchTruckTypeOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -92,6 +90,7 @@ const SmartTable = () => {
 
   }, []);
 
+  // ดึงข้อมูล Fuel Type เพื่อสร้าง options สำหรับ dropdown
   useEffect(() => {
     const fetchFuelTypeOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -171,18 +170,6 @@ const SmartTable = () => {
     handleGenerate();  // เรียกใช้เมื่อตอน component mount
   }, []);
 
-  /*
-    const branchList = [
-      "สาขาปตท.สุขุมวิท",
-      "สาขาบางจาก เพลินจิต",
-      "สาขาเชลล์ สีลม",
-      "สาขาเอสโซ่ พระราม9",
-      "สาขาคาลเท็กซ์ เจริญกรุง",
-    ]
-  
-    branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-  */
-
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
@@ -192,7 +179,7 @@ const SmartTable = () => {
       const file = e.target.files[0];
       if (!file) return;
       setSelectedFile(file)
-      setVisibleConfirmImport(true) // 👈 เปิด modal ยืนยันก่อน import
+      setVisibleConfirmImport(true) // เปิด modal ยืนยันก่อน import
     };
 
     input.click();
@@ -201,7 +188,6 @@ const SmartTable = () => {
   const confirmImport = async () => {
     if (!selectedFile) return;
     setVisibleConfirmImport(false);
-
 
     const reader = new FileReader();
     reader.onload = async (event) => {
@@ -247,7 +233,7 @@ const SmartTable = () => {
 
       setUsers(formattedData);
 
-      // ✅ ส่ง API ทีละ 100 records
+      // ส่ง API ทีละ 100 records
       const chunkSize = 50;
       const totalChunks = Math.ceil(formattedData.length / chunkSize);
       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
@@ -267,107 +253,20 @@ const SmartTable = () => {
             withCredentials: true,
           });
 
-          console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
+          console.log(`Uploaded chunk ${chunkNumber}/${totalChunks}`);
         }
 
-        alert(`✅ ${t('Import completed successfully!')}`);
+        alert(`${t('Import completed successfully!')}`);
       } catch (err) {
         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-        alert(`❌ ${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
+        alert(`${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
       }
     };
 
     reader.readAsArrayBuffer(selectedFile);
   };
 
-  // const handleImport = () => {
-  //   const input = document.createElement("input");
-  //   input.type = "file";
-  //   input.accept = ".xlsx,.xls";
-
-  //   input.onchange = (e) => {
-  //     const file = e.target.files[0];
-  //     if (!file) return;
-
-  //     const reader = new FileReader();
-  //     reader.onload = async (event) => {
-  //       const data = new Uint8Array(event.target.result);
-  //       const workbook = XLSX.read(data, { type: "array" });
-
-  //       const firstSheetName = workbook.SheetNames[0];
-  //       const worksheet = workbook.Sheets[firstSheetName];
-  //       const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-
-  //       const formattedData = jsonData.map((row, index) => ({
-  //         id: index,
-  //         Code: row['CODE'] || '',
-  //         Name: row['NAME'] || '',
-  //         TruckType_Code: row['TYPE_CODE'] || '',
-  //         TruckType_Name: row['TYPE'] || '',
-  //         Miles: row['MILEAGE(KM)'] || 0,
-  //         KMPerLIT: row['FUEL CONS.(KM/L)'] || 0,
-  //         FuelGradeType_Code: row['FUEL CODE'] || '',
-  //         FuelGradeType_Name: row['FUEL'] || '',
-  //         FuelingBranch: (() => {
-  //           const val = row['GAS STATION']
-  //           if (!val) return []
-
-  //           if (typeof val === 'string') {
-  //             const cleaned = val
-  //               .replace(/%\s*quote\s*%/gi, '')
-  //               .replace(/[\[\]"]/g, '')
-  //               .trim()
-
-  //             if (cleaned.includes(',')) {
-  //               return cleaned.split(',').map(s => s.trim())
-  //             }
-  //             return [cleaned]
-  //           }
-
-  //           return [val]
-  //         })(),
-  //         Branch_Code: row['TRUCK OWNER CODE'] || '',
-  //         Branch_Name: row['TRUCK OWNER'] || '',
-  //       }));
-
-  //       setUsers(formattedData);
-
-  //       // ✅ ส่ง API ทีละ 100 records
-  //       const chunkSize = 50;
-  //       const totalChunks = Math.ceil(formattedData.length / chunkSize);
-  //       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
-
-  //       try {
-  //         for (let i = 0; i < formattedData.length; i += chunkSize) {
-  //           const chunk = formattedData.slice(i, i + chunkSize);
-  //           const chunkNumber = Math.floor(i / chunkSize) + 1;
-
-  //           console.log(`Uploading chunk ${chunkNumber}/${totalChunks} (${chunk.length} records)`);
-
-  //           await axiosInstance.post('/api/Truck/file', chunk, {
-  //             headers: {
-  //               'Content-Type': 'application/json',
-  //               'Authorization': `Bearer ${token}`,
-  //             },
-  //             withCredentials: true,
-  //           });
-
-  //           console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
-  //         }
-
-  //         alert('✅ Import completed successfully!');
-  //       } catch (err) {
-  //         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-  //         alert(`❌ Error saving imported data: ${err?.response?.data || err?.message || err}`);
-  //       }
-  //     };
-
-  //     reader.readAsArrayBuffer(file);
-  //   };
-
-  //   input.click();
-  // };
-
+  // ฟังก์ชัน export ข้อมูล
   const columns = [
     { header: 'CODE', key: 'Code', width: 20 },
     { header: 'NAME', key: 'Name', width: 20 },
@@ -387,8 +286,6 @@ const SmartTable = () => {
     const dataToExport = filteredItems.length > 0 ? filteredItems : users;
 
     exportStyledExcel(dataToExport, columns, fileName, sheetName);
-
-    // exportStyledExcel(users, columns, fileName, sheetName);
   }
 
   // ฟังก์ชันลบข้อมูล
@@ -422,18 +319,8 @@ const SmartTable = () => {
     setQrCodeModalVisible(false)
     setQrCodeData('')
   }
-  /*
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
 
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-};
-*/
-
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = async () => {
     if (!truckName.trim()) {
       alert(t("Please enter the truck number."));
@@ -447,10 +334,6 @@ const getNextCode = () => {
       alert(t("Please select the fuel type."));
       return;
     }
-    // if (!selectedDepartment.trim()) {
-    //   alert("Please select truck owner.");
-    //   return;
-    // }
     if (miles != null && String(miles).trim() !== "" && isNaN(Number(miles))) {
       alert(t("Please enter a valid mileage (numbers only)."));
       return;
@@ -464,73 +347,11 @@ const getNextCode = () => {
       return;
     }
 
-    // if (!truckName.trim()) {
-    //   alert("กรุณากรอกเลขรถ");
-    //   return;
-    // }
-    // if (!selectedTruckType.trim()) {
-    //   alert("กรุณาเลือกประเภทรถ");
-    //   return;
-    // }
-    // if (limit === '' || limit === null) {
-    //   alert("กรุณากรอกปริมาณน้ำมัน");
-    //   return;
-    // }
-    // if (limit != null && String(limit).trim() !== "" && isNaN(Number(limit))) {
-    //   alert("กรุณากรอกปริมาณน้ำมันให้ถูกต้อง (ต้องเป็นตัวเลข)");
-    //   return;
-    // }
-    // if (!selectedFuelType.trim()) {
-    //   alert("กรุณาเลือกประเภทน้ำมัน");
-    //   return;
-    // }
-    // if (miles != null && String(miles).trim() !== "" && isNaN(Number(miles))) {
-    //   alert("กรุณากรอกเลขไมล์ให้ถูกต้อง (ต้องเป็นตัวเลข)");
-    //   return;
-    // }
-    // if (rate != null && String(rate).trim() !== "" && isNaN(Number(rate))) {
-    //   alert("กรุณากรอกปริมาณน้ำมันให้ถูกต้อง (ต้องเป็นตัวเลข)");
-    //   return;
-    // }
-    // if (!selectedBranch.trim()) {
-    //   alert("กรุณาSelect Branch");
-    //   return;
-    // }
-
     const finalFuelBranch =
       selectedFuelBranch.length === 0
         ? ['ALL']
         : selectedFuelBranch.map(b => b.value); //  แปลงให้เหลือเฉพาะ value
 
-
-    /*if (!fuelbranch || fuelbranch.length === 0) {
-      alert("กรุณาSelect Branchที่เติมได้");
-      return;
-    }*/
-
-    //const newCode = truckCode.trim() ? truckCode : getNextCode();
-    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
-    console.log(" ส่งข้อมูล:", {
-      Code: truckCode,
-      Name: truckName,
-      Branch_Code: selectedBranch,
-      Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-      TruckType_Code: selectedTruckType,
-      TruckType_Name: truckTypeOptions.find(b => b.value === selectedTruckType)?.label || '',
-      FuelingBranch: finalFuelBranch,
-      IDCard: IDCard,
-      // LimitFillingMod: unit,
-      // LimitFillingDose: limit,
-      FuelGradeType_Code: selectedFuelType,
-      FuelGradeType_Name: fuelTypeOptions.find(b => b.value === selectedFuelType)?.label || '',
-      PIN: pin,
-      Miles: miles,
-      KMPerLIT: rate,
-      Username: username,
-      Password: password
-    });
     try {
       const config = {
         method: 'post',
@@ -545,7 +366,6 @@ const getNextCode = () => {
           Name: truckName,
           Branch_Code: selectedBranch,
           TruckType_Code: selectedTruckType,
-          // Dep_Code: selectedDepartment,
           FuelingBranch: finalFuelBranch,
           IDCard: IDCard,
           PIN: pin.trim() === '' ? null : pin,
@@ -554,8 +374,6 @@ const getNextCode = () => {
           Password: password.trim() === '' ? null : password,
           LimitFillingMod: 'day',
           LimitFillingDose: 0,
-          // LimitFillingMod: unit,
-          // LimitFillingDose: limit,
           FuelGradeType_Code: selectedFuelType,
           KMPerLIT: rate,
         },
@@ -576,8 +394,6 @@ const getNextCode = () => {
         IDCard: apiData.IDCard,
         PIN: apiData.PIN,
         Miles: apiData.Miles,
-        // LimitFillingMod: apiData.LimitFillingMod,
-        // LimitFillingDose: apiData.LimitFillingDose,
         FuelGradeType_Code: selectedFuelType,
         FuelGradeType_Name: fuelTypeOptions.find(b => b.value === selectedFuelType)?.label || '',
         KMPerLIT: apiData.KMPerLIT,
@@ -602,7 +418,6 @@ const getNextCode = () => {
       });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
         t("An unexpected error occurred"));
@@ -614,15 +429,6 @@ const getNextCode = () => {
     setLimit(0);
     setMiles(0);
     setRate(0);
-    /*
-    setFuelBranch([
-      "สาขาปตท.สุขุมวิท",
-      "สาขาบางจาก เพลินจิต",
-      "สาขาเชลล์ สีลม",
-      "สาขาเอสโซ่ พระราม9",
-      "สาขาคาลเท็กซ์ เจริญกรุง",
-    ]);
-    */
     setVisible(true);
   }
   // เปิด modal แก้ไข
@@ -630,8 +436,6 @@ const getNextCode = () => {
     setTruckCode(user.Code);
     setTruckName(user.Name);
     setSelectedTruckType(user.TruckType_Code || '');
-    // setLimit(user.LimitFillingDose ?? 0);
-    // setUnit(user.LimitFillingMod || 'day');
     setSelectedFuelType(user.FuelGradeType_Code || '');
     setMiles(user.Miles);
     setRate(user.KMPerLIT);
@@ -660,8 +464,6 @@ const getNextCode = () => {
     setTruckCode('');
     setTruckName('');
     setSelectedTruckType('');
-    // setLimit('');
-    // setUnit('');
     setSelectedFuelType('');
     setMiles('');
     setRate('');
@@ -676,39 +478,6 @@ const getNextCode = () => {
   };
 
   const qrCodeRef = useRef(null);
-
-  // const handleDownloadQRCode = useCallback(() => {
-  //   if (!qrCodeData) return;
-
-  //   const svg = qrCodeRef.current.querySelector("svg");
-  //   const xml = new XMLSerializer().serializeToString(svg);
-  //   const svg64 = window.btoa(unescape(encodeURIComponent(xml)));
-  //   const imgSrc = `data:image/svg+xml;base64,${svg64}`;
-
-  //   const img = new Image();
-  //   img.crossOrigin = "anonymous";
-  //   img.src = imgSrc;
-
-  //   img.onload = () => {
-  //     const scale = 5;
-  //     const canvas = document.createElement("canvas");
-  //     canvas.width = img.width * scale;
-  //     canvas.height = img.height * scale;
-
-  //     const context = canvas.getContext("2d");
-  //     context.scale(scale, scale);
-  //     context.drawImage(img, 0, 0);
-
-  //     const link = document.createElement("a");
-  //     link.download = `${selectedUserForQr?.Name || "qr-code"}.png`;
-  //     link.href = canvas.toDataURL("image/png", 1.0);
-  //     link.click();
-  //   };
-
-  //   img.onerror = (e) => {
-  //     console.error("⚠️ Error loading image from SVG base64:", e);
-  //   };
-  // }, [qrCodeData]);
 
   const handleDownloadQRCode = useCallback(() => {
     if (!qrCodeData) return;
@@ -727,7 +496,7 @@ const getNextCode = () => {
       const qrWidth = img.width * scale;
       const qrHeight = img.height * scale;
 
-      // 🔥 เพิ่มพื้นที่ใต้ QR เพื่อรองรับชื่อ
+      // เพิ่มพื้นที่ใต้ QR เพื่อรองรับชื่อ
       const textHeight = 60;
       const canvas = document.createElement("canvas");
       canvas.width = qrWidth;
@@ -737,7 +506,7 @@ const getNextCode = () => {
       context.scale(scale, scale);
       context.drawImage(img, 0, 0);
 
-      // 🎉 วาดชื่อพนักงานใต้ QR
+      // วาดชื่อพนักงานใต้ QR
       context.scale(1 / scale, 1 / scale);
       context.fillStyle = "#000000";
       context.font = "bold 40px Arial";
@@ -756,7 +525,7 @@ const getNextCode = () => {
     };
 
     img.onerror = (e) => {
-      console.error("⚠️ Error loading image from SVG base64:", e);
+      console.error("Error loading image from SVG base64:", e);
     };
   }, [qrCodeData, selectedUserForQr]);
 
@@ -800,7 +569,6 @@ const getNextCode = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal} size='lg'>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT TRUCK') : t('TRUCK SETTING')}</CModalTitle>
@@ -811,108 +579,6 @@ const getNextCode = () => {
 
         <CModalBody>
           <CForm>
-            {/* <CForm style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}> */}
-            {/* <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CODE :</CFormLabel>
-              <CFormInput type="text" value={truckCode} onChange={(e) => setTruckCode(e.target.value)} style={{ width: '200px' }} placeholder="Leave blank to auto-generate" />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>NAME :</CFormLabel>
-              <CFormInput type="text" value={truckName} onChange={(e) => setTruckName(e.target.value)} style={{ width: '200px' }} placeholder="Enter truck number" />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TYPE :</CFormLabel>
-              <CFormSelect value={selectedTruckType} onChange={(e) => setSelectedTruckType(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>Select Truck Type</option>
-                {truckTypeOptions.map((truck) => (
-                  <option key={truck.value} value={truck.value}>
-                    {truck.label}
-                  </option>
-                ))}
-              </CFormSelect>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '60px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>LIMIT :</CFormLabel>
-              <CFormInput type="text" value={limit} onChange={(e) => setLimit(e.target.value)} style={{ width: '80px' }} placeholder="Enter Fuel Volume" />
-              <CFormLabel style={{ width: '60px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>UNIT :</CFormLabel>
-              <CFormSelect value={unit} onChange={(e) => setUnit(e.target.value)} style={{ width: '140px' }}>
-                <option value="" disabled>Select Unit</option>
-                <option value="day">L/DAY</option>
-                <option value="month">L/MONTH</option>
-                <option value="year">L/YEAR</option>
-                
-              </CFormSelect>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FUEL :</CFormLabel>
-              <CFormSelect value={selectedFuelType} onChange={(e) => setSelectedFuelType(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>Select Fuel</option>
-                {fuelTypeOptions.map((fuelType) => (
-                  <option key={fuelType.value} value={fuelType.value}>
-                    {fuelType.label}
-                  </option>
-                ))}
-              </CFormSelect>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '105px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>MILEAGE(KM) :</CFormLabel>
-              <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '140px' }} placeholder="Enter mileage" />
-              <CFormLabel style={{ width: '35px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>KM</CFormLabel>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>CONS.RATE(KM/L) :</CFormLabel>
-              <CFormInput type="text" value={rate} onChange={(e) => setRate(e.target.value)} style={{ width: '140px' }} placeholder="Fuel consumption rate" />
-              <CFormLabel style={{ width: '50px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>KM/L</CFormLabel>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>ID_CARD :</CFormLabel>
-              <CFormInput type="text" value={IDCard} onChange={(e) => setIDCard(e.target.value)} style={{ width: '200px' }} placeholder="Enter ID card number" />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PIN :</CFormLabel>
-              <CFormInput type="text" value={pin} onChange={(e) => setPin(e.target.value)} style={{ width: '200px' }} placeholder="Enter PIN code" />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>BRANCH :</CFormLabel>
-              <CFormSelect value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} style={{ width: '200px' }}>
-                <option value="" disabled={true}>Select Branch</option>
-                {branchOptions.map((branch) => (
-                  <option key={branch.value} value={branch.value}>
-                    {branch.label}
-                  </option>
-                ))}
-              </CFormSelect>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>FUEL STATION :</CFormLabel>
-              <CCol style={{ width: '200px' }}>
-                <CMultiSelect
-                  options={fuelBranchOptions}
-                  selectedValues={selectedFuelBranch}
-                  onChange={setSelectedFuelBranch}
-                />
-              </CCol>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>USERNAME :</CFormLabel>
-              <CFormInput type="text" value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: '200px' }} placeholder="Enter username" />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>PASSWORD :</CFormLabel>
-              <CFormInput type="text" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '200px' }} placeholder="Enter password" />
-            </div> */}
-
             <div className="row row-cols-1 row-cols-lg-2 g-3">
               <div className="col">
                 <div className="d-flex align-items-center mb-2">
@@ -941,18 +607,6 @@ const getNextCode = () => {
                   </CFormSelect>
                 </div>
               </div>
-
-              {/* <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '60px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>LIMIT :</CFormLabel>
-              <CFormInput type="text" value={limit} onChange={(e) => setLimit(e.target.value)} style={{ width: '80px' }} placeholder="Enter Fuel Volume" />
-              <CFormLabel style={{ width: '60px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>UNIT :</CFormLabel>
-              <CFormSelect value={unit} onChange={(e) => setUnit(e.target.value)} style={{ width: '140px' }}>
-                <option value="" disabled>Select Unit</option>
-                <option value="day">L/DAY</option>
-                <option value="month">L/MONTH</option>
-                <option value="year">L/YEAR</option>
-              </CFormSelect>
-            </div> */}
 
               <div className="col">
                 <div className="d-flex align-items-center mb-2">

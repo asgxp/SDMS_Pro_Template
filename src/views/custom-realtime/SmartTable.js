@@ -1,20 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
-  CContainer, CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
+  CContainer, CRow, CCol, CCard, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
   CFormTextarea, CMultiSelect
 } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { useSelector } from 'react-redux'
-import { cilX, cilIndustry, cilCheckAlt, cilPrint } from '@coreui/icons';
+import { cilX, cilCheckAlt } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faToiletsPortable } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { Liquid } from '@ant-design/plots';
 import '../../scss/style.scss';
 import nozzleWorking from '../../assets/images/P1.gif';
@@ -28,52 +23,13 @@ import nozzleNoCTL from '../../assets/images/noController.png';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
 
-/*import { color } from 'html2canvas/dist/types/css/types/color.js';*/
-
 // นำเข้า useBranch hook
 import { useBranch } from '../../contexts/BranchContext'; // <--- เพิ่มบรรทัดนี้
 import { t } from 'i18next';
 
-
-// useEffect(() => {
-//   let socket = new WebSocket(`ws://192.168.1.17:3000/WebSocket/SDMS`)
-//   let heartbeatInterval = null
-
-//   socket.onopen = () => {
-//     console.log('Connected to server')
-//     heartbeatInterval = setInterval(() => {
-//       if (socket.readyState === WebSocket.OPEN) {
-//         console.log('Send heartbeat')
-//         // socket.send(JSON.stringify({ Type: 'Probe' }))
-//       }
-//     }, 1000)
-//   }
-
-//   socket.onmessage = (message) => {
-//     console.log('Received:', message.data)
-//   }
-
-//   socket.onclose = () => {
-//     console.log('Disconnected')
-//     if (heartbeatInterval) clearInterval(heartbeatInterval)
-//   }
-
-//   socket.onerror = (err) => console.error(err)
-
-//   return () => {
-//     if (heartbeatInterval) clearInterval(heartbeatInterval)
-//     socket.close()
-//   }
-// }, [])
-
-// ฟังก์ชันสำหรับเชื่อมต่อ WebSocket
-
-// ย้ายออกมาเป็น function ภายนอก SmartTable
+// Component สำหรับแสดงสถานะของถังน้ำมัน
 const DemoLiquid = React.memo(
   ({ waterColor, OilL, Capacity, isDarkMode }) => {
-    console.log("DemoLiquid", {
-      waterColor, OilL, Capacity, isDarkMode
-    });
 
     let percent = parseFloat((parseFloat(OilL) / parseFloat(Capacity)).toFixed(2));
 
@@ -110,6 +66,7 @@ const DemoLiquid = React.memo(
   }
 );
 
+// ฟังก์ชันสำหรับแปลงสถานะถังเป็นสี
 const getTankStatusColor = (status) => {
   switch (status) {
     case 'ONLINE':
@@ -127,6 +84,7 @@ const getTankStatusColor = (status) => {
   }
 };
 
+// ฟังก์ชันสำหรับแปลงสถานะถังเป็นข้อความ
 const getTankStatusText = (status) => {
   switch (status) {
     case 'ONLINE':
@@ -181,9 +139,6 @@ const getWaterAlarmColor = (status) => {
     default: return '#6c757d';
   }
 };
-
-
-
 
 const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
   const defaultColors = ['#45b6fe', '#ff991c', '#72cc50'] // ฟ้า, ส้ม, เขียว
@@ -382,179 +337,6 @@ const TankView = React.memo(({ Tank, selectedBranch, isDarkMode }) => {
                     </div>
                   </div>
 
-                  {/* Data Section */}
-                  {/* <CRow className="g-2">
-
-                    <CCol xs="6" md={isNoProbe ? 12 : 4}>
-                      <CCard className="text-center" style={cardStyle}>
-                        <div
-                          style={{
-                            fontSize: '14px',
-                            color: isDarkMode ? '#ee8019' : '#0073b1',
-                          }}
-                        >
-                          <strong>VOLUME</strong>
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '15px',
-                            color: isDarkMode ? '#ffffff' : '#333333',
-                          }}
-                        >
-                          {Number(volume || 0).toLocaleString('en-US', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}{' '}
-                          L
-                        </div>
-
-                        <div
-                          style={{
-                            marginTop: '1rem',
-                            fontSize: '14px',
-                            color: isDarkMode ? '#ee8019' : '#0073b1',
-                          }}
-                        >
-                          <strong>ULLAGE</strong>
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '15px',
-                            color: isDarkMode ? '#ffffff' : '#333333',
-                          }}
-                        >
-                          {Number(ullage || 0).toLocaleString('en-US', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}{' '}
-                          L
-                        </div>
-                      </CCard>
-                    </CCol>
-
-
-                    {!isNoProbe && (
-                      <>
-
-                        <CCol xs="6" md="4">
-                          <CCard className="text-center" style={cardStyle}>
-                            <div
-                              style={{
-                                fontSize: '14px',
-                                color: isDarkMode
-                                  ? '#ee8019'
-                                  : '#0073b1',
-                              }}
-                            >
-                              <strong>WATER</strong>
-                            </div>
-                            <div
-                              style={{
-                                fontSize: '15px',
-                                color: isDarkMode
-                                  ? '#ffffff'
-                                  : '#333333',
-                              }}
-                            >
-                              {(Number(tank.WaterL) || 0).toLocaleString(
-                                'en-US',
-                                {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2,
-                                }
-                              )}{' '}
-                              L
-                            </div>
-                            <div
-                              style={{
-                                marginTop: '1rem',
-                                fontSize: '14px',
-                                color: isDarkMode
-                                  ? '#ee8019'
-                                  : '#0073b1',
-                              }}
-                            >
-                              <strong>WATER H.</strong>
-                            </div>
-                            <div
-                              style={{
-                                fontSize: '15px',
-                                color: isDarkMode
-                                  ? '#ffffff'
-                                  : '#333333',
-                              }}
-                            >
-                              {(Number(tank.WaterMM) || 0).toLocaleString(
-                                'en-US',
-                                {
-                                  minimumFractionDigits: 0,
-                                  maximumFractionDigits: 0,
-                                }
-                              )}{' '}
-                              mm
-                            </div>
-                          </CCard>
-                        </CCol>
-
-
-                        <CCol xs="6" md="4">
-                          <CCard className="text-center" style={cardStyle}>
-                            <div
-                              style={{
-                                fontSize: '14px',
-                                color: isDarkMode
-                                  ? '#ee8019'
-                                  : '#0073b1',
-                              }}
-                            >
-                              <strong>FUEL H.</strong>
-                            </div>
-                            <div
-                              style={{
-                                fontSize: '15px',
-                                color: isDarkMode
-                                  ? '#ffffff'
-                                  : '#333333',
-                              }}
-                            >
-                              {(Number(tank.OilMM) || 0).toLocaleString(
-                                'en-US',
-                                {
-                                  minimumFractionDigits: 0,
-                                  maximumFractionDigits: 0,
-                                }
-                              )}{' '}
-                              mm
-                            </div>
-
-                            <div
-                              style={{
-                                marginTop: '1rem',
-                                fontSize: '14px',
-                                color: isDarkMode
-                                  ? '#ee8019'
-                                  : '#0073b1',
-                              }}
-                            >
-                              <strong>TEMP.</strong>
-                            </div>
-                            <div
-                              style={{
-                                fontSize: '15px',
-                                color: isDarkMode
-                                  ? '#ffffff'
-                                  : '#333333',
-                              }}
-                            >
-                              {tank.Temp} °C
-                            </div>
-                          </CCard>
-                        </CCol>
-                      </>
-                    )}
-                  </CRow> */}
-
-                  {/* Data Section */}
                   {/* Data Section */}
                   <CRow className="g-2">
                     {/* VOLUME + FUEL H. (หรือ ULLAGE ถ้าเป็น Manual) */}
@@ -772,8 +554,6 @@ const SmartTable = () => {
   const { t } = useTranslation()
   const { user } = useAuth();
   const [route, setRoute] = useState('');
-  const [distance, setDistance] = useState('');
-  //const [branch, setBranch] = useState('');
   const [tank, setTank] = useState([]);
   const [fuel, setFuel] = useState('');
   const [dose, setDose] = useState('');
@@ -792,7 +572,6 @@ const SmartTable = () => {
   const [selectedTruck, setSelectedTruck] = useState(null);
   const [employeeOptions, setEmployeeOptions] = useState([]);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
-
   //const [selectedBranch, setSelectedBranch] = useState('ทุกสาขา');
   const [users, setUsers] = useState(usersData || []); // แก้ไขตรงนี้
   const [visible, setVisible] = useState(false);
@@ -802,39 +581,8 @@ const SmartTable = () => {
   const { selectedBranch } = useBranch();
   const checkMilesByBranch = useSelector((state) => state.checkMilesByBranch)
 
-
-
-
-  // const DemoLiquid1 = ({ waterColor, OilL, Capacity, isDarkMode }) => {
-  //   let percent = parseFloat((parseFloat(OilL) / parseFloat(Capacity)).toFixed(2));
-
-  //   if (isNaN(percent) || percent < 0) {
-  //     percent = 0;
-  //   }
-  //   if (percent > 1) {
-  //     percent = 1;
-  //   }
-
-  //   const config = {
-  //     percent,
-  //     width: 150,
-  //     height: 150,
-  //     style: {
-  //       outlineBorder: 4,
-  //       outlineDistance: 2,
-  //       waveLength: 100,
-  //       textFill: isDarkMode ? '#ffffff' : '#003366',
-  //       fill: waterColor,
-  //       stroke: waterColor,
-  //     },
-  //   };
-
-  //   return <Liquid {...config} />;
-  // }
-
-
+  // ฟังก์ชันสำหรับดึงข้อมูล Employee
   useEffect(() => {
-
     const fetchEmployeeOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
@@ -865,6 +613,7 @@ const SmartTable = () => {
 
   }, []);
 
+  // ฟังก์ชันสำหรับดึงข้อมูล Truck
   useEffect(() => {
     const fetchTruckOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -894,8 +643,8 @@ const SmartTable = () => {
 
   }, []);
 
+  // ฟังก์ชันสำหรับดึงข้อมูล Route
   useEffect(() => {
-
     const fetchRouteOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
 
@@ -976,36 +725,8 @@ const SmartTable = () => {
     });
   };
 
-  /*
-    const branchList = [
-      "ทุกสาขา",
-      "สาขาปตท.สุขุมวิท",
-      "สาขาบางจาก เพลินจิต",
-      "สาขาเชลล์ สีลม",
-      "สาขาเอสโซ่ พระราม9",
-      "สาขาคาลเท็กซ์ เจริญกรุง",
-    ]
-  
-    branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-  */
-  // const employeeList = [
-  //   "สมชาย ใจดี",
-  //   "สุภาพร มั่นคง",
-  //   "วิชัย ศรีสุข",
-  //   "จันทิมา พรหมมา",
-  //   "เดชา กล้าหาญ",
-  //   "นารีรัตน์ รุ่งเรือง",
-  //   "เอกชัย ชัยชนะ",
-  //   "บุษบา มาลี",
-  //   "อรัญญา จันทร์เพ็ญ",
-  //   "สุรชัย พลอยงาม",
-  //   "วาสนา รัตนโกสินทร์",
-  // ]
-
-  // employeeList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-
+  // ฟังก์ชันสำหรับเพิ่มข้อมูล
   const addOrUpdateData = async () => {
-    console.log(' Save button clicked'); // ตรวจว่า function ถูกเรียกหรือไม่*/
     const currentCheckMiles = checkMilesByBranch[selectedBranch] ?? 0;
     if (!selectedEmployee) {
       alert(t('Please select an employee.'));
@@ -1029,16 +750,6 @@ const SmartTable = () => {
       return;
     }
 
-
-
-    // if (!tank || !truckNum || !employee || !mode) {
-    //   alert('กรุณากรอกข้อมูลให้ครบถ้วน');
-    //   return;
-    // }
-    // console.log(selectedNozzle.branch)
-    // console.log(selectedNozzle.tankCode)
-    // console.log(selectedNozzle.dispenserCode)
-    // console.log(selectedNozzle.nozzleCode)
     try {
       const config = {
         method: 'post',
@@ -1062,9 +773,6 @@ const SmartTable = () => {
           CTL_Code: selectedNozzle?.controllerCode,
           OperationMode: mode,
           Dose: Number(dose),
-          //CTL_Code: selectedNozzle?.CTL_Code,
-          //  เพิ่ม fieldselectedNozzle?.Nozzle_Code ที่อยากส่งเพิ่ม เช่น JobStatus
-          // JobStatus: confirm,
         },
         withCredentials: true,
       };
@@ -1105,276 +813,6 @@ const SmartTable = () => {
 
     return () => observer.disconnect();
   }, []);
-
-  // useEffect 2: จำลองการอัปเดต dispenser แบบ realtime
-  // useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     setNozzlesValue(prev =>
-  //       prev.map(d => ({
-  //         ...d,
-  //         //volume: Math.max(0, d.volume - Math.floor(Math.random() * 10)),
-  //         //amount: (d.volume * d.price).toFixed(2),
-  //         fillPercent: Math.min(100, ((d.volume / d.orderVolume) * 100).toFixed(0)),
-  //         //status: Math.random() > 0.7 ? 'working' : 'idle',
-  //       }))
-  //     );
-  //   }, 1000); // ทุก 1 วินาที
-
-  //   return () => clearInterval(interval); // cleanup ตอน unmount
-  // }, []);
-
-  const tanks = [
-    {
-      id: 1,
-      name: 'TANK 1: ดีเซล',
-      fuelType: 'ดีเซล',
-      fuelColor: '#45b6fe',
-      status: 'online', // 'online', 'offline', 'no-probe'
-      capacity: '10000.00',
-      volume: '8000.00',
-      system: '8010.00',
-      fuelHeight: '39',
-      water: '200.00',
-      waterHeight: '2',
-      ullage: '1800.00',
-      temperature: '34',
-      branch: 'สาขาเอสโซ่ พระราม9',
-      fuelAlarm: 'High',
-      waterAlarm: undefined,
-    },
-    {
-      id: 2,
-      name: 'TANK 2: 91',
-      fuelType: 'แก๊สโซฮอล์ 91',
-      fuelColor: '#72cc50',
-      status: 'offline',
-      capacity: '8000.00',
-      volume: '5000.00',
-      system: '5100.00',
-      fuelHeight: '28',
-      water: '100.00',
-      waterHeight: '1',
-      ullage: '2900.00',
-      temperature: '32',
-      branch: 'สาขาเอสโซ่ พระราม9',
-      fuelAlarm: 'AlertHigh',
-      waterAlarm: undefined,
-    },
-    {
-      id: 3,
-      name: 'TANK 3: เบนซิน',
-      fuelType: 'เบนซิน',
-      fuelColor: '#ff991c',
-      status: 'no-controller',
-      capacity: '12000.00',
-      volume: '6000.00',
-      system: '5980.00',
-      fuelHeight: '22',
-      water: '80.00',
-      waterHeight: '1',
-      ullage: '5920.00',
-      temperature: '30',
-      branch: 'สาขาเชลล์ สีลม',
-      fuelAlarm: undefined,
-      waterAlarm: undefined,
-    },
-    {
-      id: 4,
-      name: 'TANK 4: 91 (tank 2)',
-      fuelType: 'แก๊สโซฮอล์ 91',
-      fuelColor: '#72cc50',
-      status: 'manual',
-      capacity: '7500.00',
-      volume: '2550.00',
-      system: '2600.00',
-      fuelHeight: '19',
-      water: '50.00',
-      waterHeight: '1',
-      ullage: '4900.00',
-      temperature: '34',
-      branch: 'สาขาเชลล์ สีลม',
-      fuelAlarm: 'Low',
-      waterAlarm: 'High',
-    },
-    // {
-    //   id: 1,
-    //   name: 'TANK 1: ดีเซล',
-    //   fuelType: 'ดีเซล',
-    //   fuelColor: '#45b6fe',
-    //   status: 'online', // 'online', 'offline', 'no-probe'
-    //   capacity: '10000.00',
-    //   volume: '8000.00',
-    //   system: '8010.00',
-    //   fuelHeight: '39',
-    //   water: '200.00',
-    //   waterHeight: '2',
-    //   ullage: '1800.00',
-    //   temperature: '34',
-    //   branch: 'บริษัท Vuteq 1',
-    //   fuelAlarm: 'High',
-    //   waterAlarm: undefined,
-    // },
-    // {
-    //   id: 2,
-    //   name: 'TANK 2: เบนซิน 1',
-    //   fuelType: 'แก๊สโซฮอล์ 91',
-    //   fuelColor: '#ff991c',
-    //   status: 'online',
-    //   capacity: '8000.00',
-    //   volume: '5000.00',
-    //   system: '5100.00',
-    //   fuelHeight: '28',
-    //   water: '100.00',
-    //   waterHeight: '1',
-    //   ullage: '2900.00',
-    //   temperature: '32',
-    //   branch: 'บริษัท Vuteq 2',
-    //   fuelAlarm: 'AlertHigh',
-    //   waterAlarm: undefined,
-    // },
-    // {
-    //   id: 3,
-    //   name: 'TANK 3: เบนซิน 2',
-    //   fuelType: 'เบนซิน',
-    //   fuelColor: '#ff991c',
-    //   status: 'online',
-    //   capacity: '12000.00',
-    //   volume: '6000.00',
-    //   system: '5980.00',
-    //   fuelHeight: '22',
-    //   water: '80.00',
-    //   waterHeight: '1',
-    //   ullage: '5920.00',
-    //   temperature: '30',
-    //   branch: 'บริษัท Vuteq 3',
-    //   fuelAlarm: undefined,
-    //   waterAlarm: undefined,
-    // },
-  ];
-
-  const dispensers = [
-    {
-      id: 1,
-      nozzleName: 'NOZZLE 1',
-      tank: 'TANK 1',
-      dispenserName: 'DISPENSER 1',
-      fuelType: 'ดีเซล',
-      status: 'working',
-      totalAmount: '859848.00',
-      totalVolume: '65461.00',
-      amount: '4800',
-      volume: '160',
-      driver: 'สมคง จงใจ',
-      truckNum: 'ปก5689',
-      branch: 'สาขาเอสโซ่ พระราม9',
-      price: 30,
-      orderVolume: 200,
-    },
-    {
-      id: 2,
-      nozzleName: 'NOZZLE 2',
-      dispenserName: 'DISPENSER 1',
-      fuelType: 'แก๊สโซฮอล์ 95',
-      tank: 'TANK 2',
-      status: 'ready',
-      totalAmount: '779723.00',
-      totalVolume: '45135.00',
-      amount: '0',
-      volume: '0',
-      driver: 'วาศนา ส่งถึง',
-      truckNum: '9กง4879',
-      branch: 'สาขาเชลล์ สีลม',
-      price: 32,
-      orderVolume: 150,
-    },
-    {
-      id: 3,
-      nozzleName: 'NOZZLE 1',
-      dispenserName: 'DISPENSER 2',
-      fuelType: 'เบนซิน',
-      tank: 'TANK 3',
-      status: 'idle',
-      totalAmount: '531732.00',
-      totalVolume: '78945.00',
-      amount: '0',
-      volume: '0',
-      driver: '-',
-      truckNum: '-',
-      branch: 'สาขาเอสโซ่ พระราม9',
-      price: 35,
-      orderVolume: 0,
-    },
-    {
-      id: 4,
-      nozzleName: 'NOZZLE 2',
-      dispenserName: 'DISPENSER 2',
-      fuelType: 'แก๊สโซฮอล์ 91',
-      tank: 'TANK 4',
-      status: 'offline',
-      totalAmount: '235432.00',
-      totalVolume: '34945.00',
-      amount: '0',
-      volume: '0',
-      driver: '-',
-      truckNum: '-',
-      branch: 'สาขาเอสโซ่ พระราม9',
-      price: 31,
-      orderVolume: 0,
-    },
-    {
-      id: 5,
-      nozzleName: 'NOZZLE 1',
-      dispenserName: 'DISPENSER 3',
-      fuelType: 'ดีเซล',
-      tank: 'TANK 1',
-      status: 'nozzleUp',
-      totalAmount: '135456.00',
-      totalVolume: '15451.00',
-      amount: '0',
-      volume: '0',
-      driver: '-',
-      truckNum: '-',
-      branch: 'สาขาปตท.สุขุมวิท',
-      price: 30,
-      orderVolume: 0,
-    },
-    {
-      id: 6,
-      nozzleName: 'NOZZLE 2',
-      dispenserName: 'DISPENSER 3',
-      fuelType: 'เบนซิน',
-      tank: 'TANK 3',
-      status: 'noController',
-      totalAmount: '751452.00',
-      totalVolume: '65421.00',
-      amount: '0',
-      volume: '0',
-      driver: '-',
-      truckNum: '-',
-      branch: 'สาขาบางจาก เพลินจิต',
-      price: 27,
-      orderVolume: 0,
-    },
-    {
-      id: 7,
-      nozzleName: 'NOZZLE 1',
-      dispenserName: 'DISPENSER 4',
-      fuelType: 'แก๊สโซฮอล์ 91',
-      tank: 'TANK 4',
-      status: 'working',
-      totalAmount: '751452.00',
-      totalVolume: '65421.00',
-      amount: '1768',
-      volume: '52',
-      driver: 'จรัญญา สว่าง',
-      truckNum: '54รน6542',
-      branch: 'สาขาบางจาก เพลินจิต',
-      price: 34,
-      orderVolume: 'fullTank',
-    },
-  ]
-
-  const [dispensersValue, setDispensersValue] = useState(dispensers);
 
   const getStatusImage = (status) => {
     switch (status) {
@@ -1474,17 +912,6 @@ const SmartTable = () => {
     }
   }
 
-  // const normalizeStatus = (status, confirm) => {
-  //   if (confirm === 'A') return 'ACCEPT'
-  //   if (confirm === 'F') return 'FILLING'
-  //   return status
-  // }
-
-
-  // const handleStop = (Nozzles) => {
-  //   console.log('STOP clicked for dispenser:', Nozzles);
-  // };
-
   const cancelData = async (Nozzles) => {
     if (Nozzles !== null) {
       try {
@@ -1511,10 +938,7 @@ const SmartTable = () => {
   };
 
   const openNewOrderModal = (Nozzles) => {
-    //const permission = user?.LEVEL?.VIPT_JobAssignment || '----'; // จาก useAuth()
-    //if (permission.includes('E')) 
     setSelectedNozzle(Nozzles); // <-- เพิ่มตรงนี้
-    // setSelectedRoute(Nozzles.route || 'Route not specified');
     setTank(Nozzles.Tank_Name || '');
     setFuel(Nozzles.FuelGrade_Name || '');
     setDose(Nozzles.JobFueling?.Detail?.[0]?.DetailDose || 0);
@@ -1531,7 +955,6 @@ const SmartTable = () => {
   // ปิด modal
   const closeModal = () => {
     setVisible(false);
-    //setBranch('')
     setSelectedEmployee('')
     setSelectedTruck('')
     setSelectedRoute('')
@@ -1551,8 +974,6 @@ const SmartTable = () => {
 
 
   const DispenserView = React.memo(({ Nozzles, selectedBranch, isDarkMode }) => {
-    console.log("Rendering DispenserView with selectedBranch:", selectedBranch);
-    console.log("Nozzles data:", Nozzles);
 
     return (
       <CRow className="mb-4 g-5">
@@ -1642,12 +1063,7 @@ const SmartTable = () => {
                           <span style={{ fontWeight: '410', fontSize: '15px' }}>{t('AMOUNT:')} {(Number(Nozzles.amount) || 0).toLocaleString()} {t('฿')}</span>
                           <span style={{ fontWeight: '410', fontSize: '15px' }}>{t('VOLUME:')} {(Number(Nozzles.volume) || 0).toLocaleString()} {t('L')}</span>
                         </div>
-                        {/*
-                      <div style={{ color: 'red', fontWeight: 'bold' }}>% FILL UP</div>
-                      <div style={{ fontSize: '28px', color: 'crimson', fontWeight: 'bold' }}>
-                        {dispenser.fillPercent}%
-                      </div>
-                      */}
+
                         <div
                           style={{
                             background: ['IDLE', 'OFFLINE', 'NO CONTROLLER CONNECTION', 'NOZZLE'].includes(Nozzles.status) ? '#a9a9a9' : '#b3ecb3',
@@ -1882,38 +1298,6 @@ const SmartTable = () => {
         </CModalHeader>
         <CModalBody>
           <CForm style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-            {/*
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <CFormLabel
-              style={{
-                width: '120px',
-                marginBottom: '0',
-                textAlign: 'right',
-                marginRight: '10px',
-                marginLeft: '40px',
-                fontWeight: '500',
-              }}
-            >
-              BRANCH :
-            </CFormLabel>
-            <CFormSelect
-              value={branch}
-              onChange={(e) => setBranch(e.target.value)}
-              style={{ width: '200px' }}
-              disabled={true}
-            >
-              <option value="" disabled>
-                Select Branch
-              </option>
-              {branchList.map((branchName) => (
-                <option key={branchName} value={branchName}>
-                  {branchName}
-                </option>
-              ))}
-            </CFormSelect>
-          </div>
-          */}
-
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel
@@ -1928,26 +1312,7 @@ const SmartTable = () => {
               >
                 {t('EMPLOYEE :')}
               </CFormLabel>
-              {/* <CFormSelect
-                value={selectedEmployee?.value || ''}
-                onChange={(e) => {
-                  const selected = employeeOptions.find(emp => emp.value === e.target.value);
-                  setSelectedEmployee(selected);
 
-                  if (selected?.truck_code) {
-                    const matchedTruck = truckOptions.find(truck => truck.value === selected.truck_code);
-                    setSelectedTruck(matchedTruck || null);
-                  }
-                }}
-                style={{ width: '200px' }}
-              >
-                <option value="" disabled={true}>Select Employee</option>
-                {employeeOptions.map((emp) => (
-                  <option key={emp.value} value={emp.value}>
-                    {emp.label}
-                  </option>
-                ))}
-              </CFormSelect> */}
               <div style={{ width: "200px" }}>
                 <CMultiSelect
                   options={employeeOptions}
@@ -2002,18 +1367,7 @@ const SmartTable = () => {
               >
                 {t('TRUCK_NUM :')}
               </CFormLabel>
-              {/* <CFormSelect
-                value={selectedTruck?.value || ''}
-                onChange={(e) => { const selected = truckOptions.find(truck => truck.value === e.target.value); setSelectedTruck(selected) }}
-                style={{ width: '200px', marginRight: '-20px' }}
-              >
-                <option value="" disabled={true}>Select Truck</option>
-                {truckOptions.map((truck) => (
-                  <option key={truck.value} value={truck.value}>
-                    {truck.label}
-                  </option>
-                ))}
-              </CFormSelect> */}
+
               <div style={{ width: '200px', marginRight: '-20px' }}>
                 <CMultiSelect
                   options={
@@ -2277,19 +1631,7 @@ const SmartTable = () => {
             >
               {t('DISPENSER')}
             </CButton>
-            {/*
-          <CFormSelect
-            value={selectedBranch}
-            onChange={(e) => setSelectedBranch(e.target.value)}
-            className="ms-3"
-          >
-            {branchList.map((branchName) => (
-              <option key={branchName} value={branchName}>
-                {branchName}
-              </option>
-            ))}
-          </CFormSelect>
-          */}
+
           </div>
         </CCol>
       </CRow>

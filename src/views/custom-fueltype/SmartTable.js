@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
@@ -6,12 +6,9 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilCheckAlt, cilFilterSquare, cilPrint, cilX } from '@coreui/icons';
+import { cilFilterSquare, cilPrint, cilX } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
@@ -22,7 +19,6 @@ const SmartTable = () => {
   const [visible, setVisible] = useState(false);
   const [fuelTypeCode, setFuelTypeCode] = useState('');
   const [fuelTypeName, setFuelTypeName] = useState('');
-  //const [fuelName, setFuelName] = useState('');
   const [flamability, setFlamability] = useState('');
   const [users, setUsers] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
@@ -31,6 +27,7 @@ const SmartTable = () => {
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
   const [filteredItems, setFilteredItems] = useState([]);
 
+  // fetch ข้อมูลจาก API เมื่อ component ถูก mount
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -65,10 +62,10 @@ const SmartTable = () => {
     fetchData();
   }, []);
 
+  // Export Excel
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'TYPE', key: 'Name', width: 25 },
-    //{ header: 'FUELNAME', key: 'FUELNAME', width: 20 },
     { header: 'FLAMABILITY', key: 'Flam', width: 20 },
   ]
   const handleExport = () => {
@@ -99,12 +96,8 @@ const SmartTable = () => {
       return filteredUsers;
     });
   };
-  /*
-    const addOpenModal = () => {
-      setFlamability('-');
-      setVisible(true)
-    }
-      */
+
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = async () => {
     if (!fuelTypeCode.trim()) {
       alert(t("Please enter the fueltype code"));
@@ -114,11 +107,6 @@ const SmartTable = () => {
       alert(t("Please enter the fueltype name"));
       return;
     }
-    /*
-    if (!fuelName.trim()) {
-      alert("กรุณากรอกชื่อน้ำมัน");
-      return;
-    }*/
     if (!flamability.trim()) {
       alert(t("Please select the flamability level"));
       return;
@@ -139,10 +127,7 @@ const SmartTable = () => {
         },
         withCredentials: true
       };
-      //const newCode = fuelTypeCode.trim();
-      //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
 
-      //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || {};
 
@@ -233,7 +218,6 @@ const SmartTable = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT FUELTYPE') : t('TYPE SETTING')}</CModalTitle>
@@ -254,11 +238,6 @@ const SmartTable = () => {
               <CFormInput type="text" value={fuelTypeName} onChange={(e) => setFuelTypeName(e.target.value)} style={{ width: '200px' }} placeholder={t("Enter Fuel Type")} />
             </div>
 
-            {/*<div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , fontWeight: '500' }}>NAME :</CFormLabel>
-              <CFormInput type="text" value={fuelName} onChange={(e) => setFuelName(e.target.value)} style={{ width: '200px' }} placeholder="กรอกชื่อน้ำมัน" />
-            </div>*/}
-
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('FLAMABILITY :')}</CFormLabel>
               <CFormSelect value={flamability} onChange={(e) => setFlamability(e.target.value)} style={{ width: '200px' }}>
@@ -267,7 +246,6 @@ const SmartTable = () => {
                 <option value="Low Fire Risk">{t('Low Fire Risk')}</option>
                 <option value="Moderate Fire Risk">{t('Moderate Fire Risk')}</option>
                 <option value="High Fire Risk">{t('High Fire Risk')}</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 

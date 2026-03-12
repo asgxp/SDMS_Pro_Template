@@ -50,7 +50,7 @@ const AppSidebar = () => {
       <AppSidebarNav items={navigation} />
       <CSidebarFooter className="border-top d-flex flex-column align-items-start py-3">
         <CNavItem
-          href={`/files/${encodeURIComponent('คู่มือการใช้งาน ASG SDMS.pdf')}`}
+          href={`/files/${encodeURIComponent('คู่มือการใช้งาน-ASG_SDMS_V02.pdf')}`}
           target="_blank"
           rel="noopener noreferrer"
           className="text-decoration-none d-flex align-items-center"

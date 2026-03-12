@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea, CDatePicker, CMultiSelect } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea, CDatePicker, CMultiSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { format, parse, isValid } from 'date-fns'
 import { useAuth } from '../../hooks/useAuth';
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
 
@@ -17,7 +17,6 @@ const SmartTableSelectableExample = ({
   itemsPerPage, }) => {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -28,13 +27,8 @@ const SmartTableSelectableExample = ({
   const [selectedDate, setSelectedDate] = useState('');
   const [employeeOptions, setEmployeeOptions] = useState([]);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
-  const [department, setDepartment] = useState('');
-  const [departmentOptions, setDepartmentOptions] = useState([]);
-  const [selectedDepartment, setSelectedDepartment] = useState(null);
   const [truckOptions, setTruckOptions] = useState([]);
   const [selectedTruck, setSelectedTruck] = useState(null);
-  const [trucTypekOptions, setTruckTypeOptions] = useState([]);
-  const [selectedTruckType, setSelectedTruckType] = useState(null);
   const [miles, setMiles] = useState('');
   const [routeOptions, setRouteOptions] = useState([]);
   const [selectedRoute, setSelectedRoute] = useState(null);
@@ -42,7 +36,6 @@ const SmartTableSelectableExample = ({
   const [nozzleOptions, setNozzleOptions] = useState([]);
   const [selectedNozzle, setSelectedNozzle] = useState(null);
   const [selectedNozzleKey, setSelectedNozzleKey] = useState('');
-  const [tank, setTank] = useState(null);
   const [price, setPrice] = useState(1);
   const [mode, setMode] = useState('');
   const [dose, setDose] = useState('');
@@ -65,6 +58,7 @@ const SmartTableSelectableExample = ({
 
   }, [ApiBranch])
 
+  // fetch พนักงาน
   useEffect(() => {
     const fetchEmployeeOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -95,6 +89,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // fetch รถ
   useEffect(() => {
     const fetchTruckOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -124,6 +119,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // fetch เส้นทาง
   useEffect(() => {
     const fetchRouteOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -140,13 +136,6 @@ const SmartTableSelectableExample = ({
           value: route.Code,
         }));
 
-        // const finalOptions = [
-        //   { label: "No specific route", value: "no_specific" },
-        //   ...options
-        // ];
-
-        // setRouteOptions(finalOptions);
-
         setRouteOptions(options);
 
       } catch (err) {
@@ -158,6 +147,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // fetch ราคา
   useEffect(() => {
     const fetchPrice = async () => {
       if (!selectedNozzle?.FuelGrade_Code) return;
@@ -188,6 +178,7 @@ const SmartTableSelectableExample = ({
     fetchPrice();
   }, [selectedNozzle]);
 
+  // fetch มือจ่าย
   useEffect(() => {
     const fetchNozzleOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -254,6 +245,7 @@ const SmartTableSelectableExample = ({
     };
   };
 
+  // ฟังก์ชันลบ
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -323,14 +315,8 @@ const SmartTableSelectableExample = ({
       setVolume('');
     }
   };
-  // useEffect(() => {
-  //   if (mode === 'Volume' && price && volume && !isNaN(price) && !isNaN(volume)) {
-  //     setAmount((parseFloat(price) * parseFloat(volume)).toFixed(2));
-  //   } else if (mode === 'Amount' && price && amount && !isNaN(price) && !isNaN(amount)) {
-  //     setVolume((parseFloat(amount) / parseFloat(price)).toFixed(2));
-  //   }
-  // }, [price, volume, amount, mode]);
 
+  // ฟังก์ชันแก้ไข
   const handleEdit = async () => {
     if (selectedBranch !== 'ExternalBranch' && !selectedNozzle) {
       alert(t('Please select a nozzle.'));
@@ -352,18 +338,10 @@ const SmartTableSelectableExample = ({
       alert(t('Please enter the price.'));
       return;
     }
-    // if (miles != '' && isNaN(miles)) {
-    //   alert('Please enter Price as a number.');
-    //   return;
-    // }
     if (isNaN(miles) && miles != '') {
       alert(t('Please enter Mileage as a number.'));
       return;
     }
-    // if (Number(miles) < selectedTruck?.last_miles && miles != '') {
-    //   alert('Mileage entered must be greater than the last mileage.');
-    //   return;
-    // }
     if (price != '' && isNaN(price)) {
       alert(t('Please enter Price as a number.'));
       return;
@@ -411,7 +389,6 @@ const SmartTableSelectableExample = ({
           Route_Code: selectedRoute?.value,
           Dep_Code: selectedEmployee?.department_code,
           RefuelTime: new Date(selectedDate).toISOString(),
-          // StatusNew_Time: formatDateForApi(selectedDate),
           OperationMode: mode,
           Dose: parseInt(dose) || 0,
           MilesBefore: miles,
@@ -477,6 +454,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันเปิดโมดัลแก้ไข และตั้งค่าข้อมูลในฟอร์มนั้นๆ
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.VIPT_JobFueling_Manual || '----';
 
@@ -520,6 +498,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // เปิด modal ลบ
   const openDeleteModal = (id) => {
     if (user?.LEVEL?.VIPT_JobFueling_Manual?.includes('D')) {
       setUserToDelete(id);
@@ -541,10 +520,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*}
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* แสดงตารางของข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -582,11 +558,6 @@ const SmartTableSelectableExample = ({
               <div key={index}>{line}</div>
             ))
             : item.id}</td>,
-          // StatusNew_Time: (item) => <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>{item.StatusNew_Time
-          //   ? item.StatusNew_Time.replace(' ', '\n').split('\n').map((line, index) => (
-          //     <div key={index}>{line}</div>
-          //   ))
-          //   : item.id}</td>,
           StatusNew_Time: (item) => (
             <td>{item.StatusNew_Time ? item.StatusNew_Time : ''}</td>
           ),
@@ -629,54 +600,6 @@ const SmartTableSelectableExample = ({
                   </option>
                 ))}
               </CFormSelect>
-              {/* {branch === 'สาขาภายนอก โปรดระบุ' &&
-                <span style={{ display: 'flex', alignItems: 'center', marginBottom: '0' }}>
-                  <CFormLabel style={{ width: '147px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>DESCRIPTION :</CFormLabel>
-                  <CFormTextarea value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '200px' }} placeholder="กรอกสาขาที่ไปเติมน้ำมัน" />
-                </span>}
-              {branch !== 'สาขาภายนอก โปรดระบุ' &&
-                <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0' }}>
-                  <CFormLabel style={{ width: '147px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TANK SELECT :</CFormLabel>
-                  <CFormSelect value={tank} onChange={(e) => setTank(e.target.value)} style={{ width: '290px' }}>
-                    <option value="" disabled>Select Tank</option>
-                    <option value="Tank01 - Dispenser01 - Nozzle#1">Tank01 - Dispenser01 - Nozzle#1</option>
-                    <option value="Tank01 - Dispenser01 - Nozzle#2">Tank01 - Dispenser01 - Nozzle#2</option>
-                    <option value="Tank01 - Dispenser02 - Nozzle#1">Tank01 - Dispenser02 - Nozzle#1</option>
-                  </CFormSelect>
-                </div>} */}
-
-
-              {/* {branch === 'External branch' &&
-                <span style={{ display: 'flex', alignItems: 'center', marginBottom: '0' }}>
-                  <CFormLabel style={{ width: '147px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>
-                    DESCRIPTION :
-                  </CFormLabel>
-                  <CFormTextarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    style={{ width: '200px' }}
-                    placeholder="Enter the branch where fuel was filled"
-                  />
-                </span>
-              }
-
-              {branch !== 'External branch' &&
-                <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0' }}>
-                  <CFormLabel style={{ width: '147px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>
-                    TANK SELECT :
-                  </CFormLabel>
-                  <CFormSelect
-                    value={tank}
-                    onChange={(e) => setTank(e.target.value)}
-                    style={{ width: '290px' }}
-                  >
-                    <option value="" disabled>Select Tank</option>
-                    <option value="Tank01 - Dispenser01 - Nozzle#1">Tank01 - Dispenser01 - Nozzle#1</option>
-                    <option value="Tank01 - Dispenser01 - Nozzle#2">Tank01 - Dispenser01 - Nozzle#2</option>
-                    <option value="Tank01 - Dispenser02 - Nozzle#1">Tank01 - Dispenser02 - Nozzle#1</option>
-                  </CFormSelect>
-                </div>
-              } */}
 
               {selectedBranch === 'ExternalBranch' ? (
                 // ถ้าเป็น External Branch → แสดง Description
@@ -818,7 +741,6 @@ const SmartTableSelectableExample = ({
                   {t('Last mileage:')} {selectedTruck?.last_miles ?? 0} {t('km')}
                 </span>
               </div>
-              {/* <CFormInput type="text" value={miles} onChange={(e) => setMiles(e.target.value)} style={{ width: '190px' }} placeholder="Enter vehicle mileage" /> */}
               <CFormLabel style={{ width: '30px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('KM')}</CFormLabel>
               <CFormLabel style={{ width: '90px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('ROUTE :')}</CFormLabel>
               <CFormSelect value={selectedRoute?.value || ''} onChange={(e) => { const selected = routeOptions.find(r => r.value === e.target.value); setSelectedRoute(selected) }} style={{ width: '250px' }}>
@@ -847,24 +769,20 @@ const SmartTableSelectableExample = ({
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('VOLUME :')}</CFormLabel>
-              {/* <CFormInput type="text" value={mode === 'Amount' ? formatNumber(volume) : volume} onChange={(e) => setVolume(e.target.value)} style={{ width: '200px' }} placeholder="Enter refueled volume" disabled={mode === 'Amount'} /> */}
               <CFormInput
                 type="text"
                 value={volume}
                 style={{ width: '200px' }}
-                //onChange={(e) => setVolume(e.target.value)}
                 onChange={(e) => handleVolumeChange(e.target.value)}
                 placeholder={t("Enter refueled volume")}
                 disabled={mode === 'Amount'}
               />
               <CFormLabel style={{ width: '25px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('L')}</CFormLabel>
               <CFormLabel style={{ width: '103px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('AMOUNT :')}</CFormLabel>
-              {/* <CFormInput type="text" value={mode === 'Volume' ? formatNumber(amount) : amount} onChange={(e) => setAmount(e.target.value)} style={{ width: '180px' }} placeholder="Total refueling cost" disabled={mode === 'Volume'} /> */}
               <CFormInput
                 type="text"
                 value={amount}
                 style={{ width: '180px' }}
-                //onChange={(e) => setAmount(e.target.value)}
                 onChange={(e) => handleAmountChange(e.target.value)}
                 placeholder={t("Total refueling cost")}
                 disabled={mode === 'Volume'}

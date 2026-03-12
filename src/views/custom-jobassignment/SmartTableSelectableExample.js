@@ -1,12 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea, CDateRangePicker, CDatePicker, CMultiSelect, CTimePicker } from '@coreui/react-pro';
+import { CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea, CDateRangePicker, CDatePicker, CMultiSelect, CTimePicker } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { format, parse } from 'date-fns'
-import { th } from 'date-fns/locale'
 import { useAuth } from '../../hooks/useAuth';
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
 
@@ -18,7 +17,6 @@ const SmartTableSelectableExample = ({
   itemsPerPage, }) => {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -53,30 +51,7 @@ const SmartTableSelectableExample = ({
       maximumFractionDigits: 2,
     });
   };
-  /*
-    const branchList = [
-      "ทุกสาขา",
-      "สาขาปตท.สุขุมวิท",
-      "สาขาบางจาก เพลินจิต",
-      "สาขาเชลล์ สีลม",
-      "สาขาเอสโซ่ พระราม9",
-      "สาขาคาลเท็กซ์ เจริญกรุง",
-    ]
-  
-    branchList.sort((a, b) => 
-      { if (a ==="ทุกสาขา") return -1; 
-        if (b ==="ทุกสาขา") return 1;
-        return a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })
-      }); // เรียงลำดับตามตัวอักษร
-  
-    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-  
-      setSelected(prevSelected => e.target.checked
-        ? [...prevSelected, code]
-        : prevSelected.filter(itemCode => itemCode !== code)
-      );
-    };
-  */
+
   const ApiBranch = useSelector((state) => state.ApiBranch)
   const checkMilesByBranch = useSelector((state) => state.checkMilesByBranch)
   useEffect(() => {
@@ -85,6 +60,7 @@ const SmartTableSelectableExample = ({
 
   }, [ApiBranch])
 
+  // Fetch options for Employee
   useEffect(() => {
     const fetchEmployeeOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -101,7 +77,7 @@ const SmartTableSelectableExample = ({
           value: emp.Code,
           department_code: emp.Dep_Code,
           department_name: emp.Dep_Name,
-          truck_code: emp.Truck_Code || null,   // เพิ่ม
+          truck_code: emp.Truck_Code || null,
         }));
 
         setEmployeeOptions(options);
@@ -115,6 +91,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // Fetch options for Truck
   useEffect(() => {
     const fetchTruckOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -144,6 +121,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // Fetch options for Route
   useEffect(() => {
     const fetchRouteOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -172,6 +150,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // Fetch options for Nozzle
   useEffect(() => {
     const fetchNozzleOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -255,14 +234,7 @@ const SmartTableSelectableExample = ({
     }
   }
 
-  // useEffect(() => {
-  //   // เมื่อ options ทั้งหมดโหลดครบแล้ว (หรือ branch เปลี่ยน)
-  //   if (visible) {
-  //     autoSelectIfSingle();
-  //   }
-  // }, [visible, branchOptions, employeeOptions, truckOptions, routeOptions, nozzleOptions]);
-
-
+  // ฟังก์ชันการลบ
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -334,6 +306,7 @@ const SmartTableSelectableExample = ({
 
     return `${year}/${month}/${day}`;
   };
+  // แก้ไขข้อมูล
   const handleEdit = async () => {
     const currentCheckMiles = checkMilesByBranch[selectedBranch] ?? 0;
 
@@ -396,10 +369,7 @@ const SmartTableSelectableExample = ({
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const day = String(date.getDate()).padStart(2, '0');
-      // const hour = String(date.getHours()).padStart(2, '0');
-      // const min = String(date.getMinutes()).padStart(2, '0');
-      // const sec = String(date.getSeconds()).padStart(2, '0');
-      // return `${year}-${month}-${day} ${hour}:${min}:${sec}`;
+
       return `${year}-${month}-${day}`;
     };
     try {
@@ -415,8 +385,6 @@ const SmartTableSelectableExample = ({
           Dept_Code: selectedEmployee?.department_code,
           Distance: selectedRoute?.distance,
           WorkDate: formatDateForApi(selectedDate),
-          // FuelTimeFrom: formatDateForApi(dateStart),
-          // FuelTimeTo: formatDateForApi(dateEnd),
           FuelTimeFrom: new Date(dateStart).toISOString(),
           FuelTimeTo: new Date(dateEnd).toISOString(),
           OperationMode: mode,
@@ -436,9 +404,6 @@ const SmartTableSelectableExample = ({
           withCredentials: true
         }
       );
-      console.log(userToEdit);
-      console.log("Raw WorkDate from API:", response.data.data.WorkDate);
-
 
       const updatedItem = response.data?.data;
 
@@ -485,11 +450,11 @@ const SmartTableSelectableExample = ({
       });
     } catch (error) {
       console.error("Error updating jobassignment:", error);
-      console.log("userToEdit", userToEdit);
       alert(t("An error occurred while updating the information"));
     }
   };
 
+  // ฟังก์ชันเปิด modal พร้อมข้อมูลที่เลือก
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.VIPT_JobAssignment || '----'; // จาก useAuth()
 
@@ -512,7 +477,6 @@ const SmartTableSelectableExample = ({
       setSelectedEmployee(employeeOptions.find(e => e.value === targetUser.Emp_Code));
       setSelectedTruck(truckOptions.find(r => r.value === targetUser.Truck_Code));
       setSelectedRoute(routeOptions.find(r => r.value === targetUser.Route_Code));
-      // setSelectedNozzle(Object.values(nozzleOptions[targetUser.Branch_Code] || {}).find(r => r.Nozzle_Code === targetUser.Nozzle_Code));
       const nozzleKey = Object.keys(nozzleOptions[targetUser.Branch_Code] || {}).find(
         key => nozzleOptions[targetUser.Branch_Code][key].Nozzle_Code === targetUser.Nozzle_Code
       );
@@ -528,10 +492,9 @@ const SmartTableSelectableExample = ({
     } else {
       alert(t("You do not have permission to edit this information"));
     }
-    console.log("targetUser:", targetUser.WorkDate);
-    //console.log("targetUserDate:", targetUser.WorkDate ? parseApiDateTime(targetUser.WorkDate) : null);
   };
 
+  // ฟังก์ชันเปิด modal สำหรับลบ
   const openDeleteModal = (id) => {
     if (user?.LEVEL?.VIPT_JobAssignment?.includes('D')) {
       setUserToDelete(id);
@@ -579,10 +542,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}
-      {/*<div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* แสดงตารางของข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[

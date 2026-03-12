@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
-import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { cilPencil, cilX } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next'
 const SmartTableSelectableExample = ({
   usersData,
   setUsersData,
-  setExportUsers,
   currentPage,
   setCurrentPage,
   itemsPerPage,
@@ -19,20 +18,13 @@ const SmartTableSelectableExample = ({
   fuelTypeOptions, }) => {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [userToDelete, setUserToDelete] = useState(null);
   const [userToEdit, setUserToEdit] = useState(null);
   const [priceId, setPriceId] = useState('');
-  const [branch, setBranch] = useState('');
-  const [fuel, setFuel] = useState('');
-  const [type, setType] = useState('');
   const [price, setPrice] = useState('');
   const [selectedBranch, setSelectedBranch] = useState('')
   const [selectedFuel, setSelectedFuel] = useState('')
   const [selectedFuelType, setSelectedFuelType] = useState('')
-  //const [priceAt, setPriceAt] = useState('');
 
   const formatNumber = (value) => {
     const number = parseFloat(value);
@@ -42,21 +34,8 @@ const SmartTableSelectableExample = ({
       maximumFractionDigits: 2,
     });
   };
-  /*
-    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-      setSelected(prevSelected => e.target.checked
-        ? [...prevSelected, code]
-        : prevSelected.filter(itemCode => itemCode !== code)
-      );
-    };
-  */
-  /*const handleDelete = () => {
-    if (userToDelete !== null) {
-      setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
-      closeDeleteModal();
-    }
-  };*/
 
+  // ฟังก์ชันสำหรับจัดการการแก้ไขข้อมูล
   const handleEdit = async () => {
     if (price === '' || price === null) {
       alert(t("Enter the price you want to change"));
@@ -71,8 +50,6 @@ const SmartTableSelectableExample = ({
       const response = await axiosInstance.post(
         `/api/UnitPrice/`,
         {
-          //Code: routeCode,
-          //Name: routeName,
           Price: price,
           FuelGrade_Code: selectedFuel,
           Branch_Code: selectedBranch,
@@ -101,16 +78,6 @@ const SmartTableSelectableExample = ({
             FuelGrade_Code: updatedItem[0].FuelGrade_Code,
             FuelGrade_Name: fuelOptions.find(b => b.value === updatedItem[0].FuelGrade_Code)?.label || '',
             Create_Time: updatedItem[0].Create_Time ? updatedItem[0].Create_Time.split('.')[0] : '',
-            // Create_Time: updatedItem[0].Create_Time ? new Date(updatedItem[0].Create_Time).toLocaleDateString('en-GB', {
-            //   timeZone: 'UTC',
-            //   day: '2-digit',
-            //   month: '2-digit',
-            //   year: 'numeric',
-            //   hour: '2-digit',
-            //   minute: '2-digit',
-            //   second: '2-digit',
-            //   hour12: false
-            // }) : '',
           }
           : user
       }
@@ -131,25 +98,9 @@ const SmartTableSelectableExample = ({
         error?.message ||
         t("An unexpected error occurred"));
     }//เกิดข้อผิดพลาดขณะอัปเดตข้อมูล
-    /*
-    const currentDate = new Date();// รับวันที่ปัจจุบัน
-    const year = currentDate.getFullYear();
-    const month = (currentDate.getMonth() + 1).toString().padStart(2, '0')
-    const day = currentDate.getDate().toString().padStart(2,'0')
-    const hours = currentDate.getHours().toString().padStart(2,'0')
-    const minutes = currentDate.getMinutes().toString().padStart(2,'0')
-    const seconds = currentDate.getSeconds().toString().padStart(2,'0')
-  
-    const formatDate = `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`
-    if (userToEdit !== null) {
-        const updatedUsers = usersData.map(user =>
-            user.CODE === userToEdit.CODE ? { ...user, PRICE: price, CODE: priceCode , BRANCH: branch , FUEL: fuel , TYPE: type , PRICE_AT: formatDate} : user
-        );
-        setUsersData(updatedUsers);
-        closeEditModal();
-    }*/
   };
 
+  // เปิด modal แก้ไขข้อมูล และตั้งค่าข้อมูลที่จะแก้ไข
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.VIPT_UnitPrice || '----'; // จาก useAuth()
 
@@ -166,33 +117,19 @@ const SmartTableSelectableExample = ({
       //คุณไม่มีสิทธิ์ในการแก้ไขข้อมูล
     }
   };
-  /*
-    const openDeleteModal = (id) => {
-      setUserToDelete(id);
-      setDeleteModalOpen(true);
-    };
-  */
+
   const closeEditModal = () => {
     setEditModalOpen(false);
     setUserToEdit(null);
   };
 
-  /*const closeDeleteModal = () => {
-    setDeleteModalOpen(false);
-    setUserToDelete(null);
-  };*/
-
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* แสดงราคาน้ำมันตามสาขาและประเภทน้ำมันที่กำหนดแบบตาราง */}
       <CSmartTable
         items={usersData}
         columns={[
           { key: 'select', label: '', filter: false, sorter: false, _style: { width: '30px', flexShrink: 0 } },
-          //{ key: 'id', label: 'id', _style: { width: '100px' } },
           { key: 'Branch_Name', label: t('BRANCH'), _style: { width: 'auto' } },
           { key: 'FuelGrade_Name', label: t('FUEL'), _style: { width: 'auto' } },
           { key: 'FuelGradeType_Name', label: t('TYPE'), _style: { width: 'auto' } },
@@ -224,7 +161,6 @@ const SmartTableSelectableExample = ({
         }}
         tableProps={{ hover: true }}
       />
-
 
       <CModal visible={editModalOpen} onClose={closeEditModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">

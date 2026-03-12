@@ -1,18 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
-  CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
-  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea
+  CRow, CCol, CCard, CCardBody, CCardHeader, CButton,
+  CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect
 } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilCheckAlt, cilBeaker, cilSettings } from '@coreui/icons';
+import { cilCheckAlt, cilSettings } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
 import { QRCodeSVG } from 'qrcode.react';
 
-
+import { API_URL, AI_URL } from 'src/config/runtime-env'
 
 
 const SmartTable = () => {
@@ -28,25 +27,20 @@ const SmartTable = () => {
     { value: 1, label: t("Prefix with year digits") },
   ];
 
-
   const { user } = useAuth();
-  const [visible, setVisible] = useState(true);
   const [systemData, setSystemData] = useState(null);
   const [jobNew, setJobNew] = useState(1);
   const [jobNewYear, setJobNewYear] = useState(0);
   const [versions, setVersions] = useState('');
-  const [editBy, setEditBy] = useState('')
-  const [users, setUsers] = useState([]);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editingUser, setEditingUser] = useState(null);
 
   const QRObject = {
-    API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
-    WS_BASE_URL: import.meta.env.VITE_WS_BASE_URL,
+    Server_Url: API_URL,
+    Ai_Url: AI_URL,
   };
 
   const qrCodeData = JSON.stringify(QRObject);
 
+  // ดึงข้อมูลจาก API เมื่อ component ถูก mount
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -59,8 +53,6 @@ const SmartTable = () => {
         });
 
         const apiData = response.data;
-        console.log("API Data:", apiData);
-        console.log("QROject", QRObject)
 
         if (apiData) {
           setJobNew(apiData.JobIDNew ?? 1);
@@ -76,7 +68,7 @@ const SmartTable = () => {
     fetchData();
   }, []);
 
-
+  // ฟังก์ชันสำหรับเพิ่มข้อมูล
   const addOrUpdateData = async () => {
     const config = {
       method: 'patch',
@@ -86,10 +78,8 @@ const SmartTable = () => {
         'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
       },
       data: {
-        //id: systemData?.id,
         JobIDNew: jobNew,
         JobIDNewYear: jobNewYear,
-        //VersionDB: versions,
       },
       withCredentials: true
     };
@@ -105,13 +95,11 @@ const SmartTable = () => {
       });
     } catch (error) {
       console.error("Save error:", error);
-      // alert("Failed to save settings.");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
         t("An unexpected error occurred"));
     }
   };
-
 
   return (
     <CRow>

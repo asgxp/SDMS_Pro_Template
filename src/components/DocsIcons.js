@@ -1,5 +1,3 @@
-import React from 'react'
-
 import IconsImg from 'src/assets/images/icons.webp'
 
 const DocsIcons = () => (

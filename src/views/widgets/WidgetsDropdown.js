@@ -1,22 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react'
-import axiosInstance from '../../utils/axiosInstance'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import PropTypes from 'prop-types'
 
 import {
   CRow,
   CCol,
-  CDropdown,
-  CDropdownMenu,
-  CDropdownItem,
-  CDropdownToggle,
   CWidgetStatsA,
   CTooltip
 } from '@coreui/react-pro'
 import { getStyle } from '@coreui/utils'
 import { CChartBar, CChartLine } from '@coreui/react-chartjs'
-import CIcon from '@coreui/icons-react'
-import { cilArrowBottom, cilArrowTop, cilOptions } from '@coreui/icons'
 
 const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = [] }) => {
   const { t } = useTranslation()
@@ -35,13 +28,6 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
     const startOfCurrentMonth = new Date(now.getFullYear(), now.getMonth(), 1)
     const endOfCurrentMonth = now
 
-    // const months = []
-    // for (let i = 12; i >= 1; i--) {
-    //   const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-    //   months.push(d.toLocaleString('en-US', { month: 'short', year: 'numeric' }))
-    // }
-    // setLast12Months(months)
-
     const months = []
 
     for (let i = 0; i < 12; i++) {
@@ -52,7 +38,6 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
     }
 
     setLast12Months(months)
-
 
     const filteredFuel =
       selectedBranch !== 'ALL'
@@ -92,7 +77,7 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
     const dailyPrices = []
     let lastValidPrice = 0
 
-    // 🔹 helper แปลงวันที่แบบ local (ไม่ใช้ toISOString)
+    // helper แปลงวันที่แบบ local (ไม่ใช้ toISOString)
     const formatLocalDate = (date) => {
       const x = new Date(date)
       return x.getFullYear() + '-' +
@@ -101,14 +86,12 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
     }
 
     daysInMonth.forEach(d => {
-      // const dateStr = d.toISOString().split('T')[0]
       const dateStr = formatLocalDate(d)
       const items = filteredFuel.filter(f => {
         const fd = new Date(f.StatusNew_Time)
         return (
           fd >= startOfCurrentMonth &&
           fd <= endOfCurrentMonth &&
-          // fd.toISOString().split('T')[0] === dateStr
           formatLocalDate(fd) === dateStr
         )
       })
@@ -148,35 +131,10 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
       const monthlyAmount = Array(12).fill(0)
       const monthlyPrice = Array(12).fill(0)
 
-      // for (let i = 0; i < 12; i++) {
-      //   const d = new Date(now.getFullYear(), now.getMonth() - (12 - i), 1)
-      //   const month = d.getMonth()
-      //   const year = d.getFullYear()
-      //   const monthItems = items12Months.filter(f => {
-      //     const fd = new Date(f.StatusNew_Time)
-      //     return fd.getMonth() === month && fd.getFullYear() === year
-      //   })
-      //   const totalAmount = monthItems.reduce((sum, f) => sum + Number(f.Amount || 0), 0)
-      //   const totalVolume = monthItems.reduce((sum, f) => sum + Number(f.Volume || 0), 0)
-      //   const avgPrice = totalVolume
-      //     ? monthItems.reduce((sum, f) => sum + (Number(f.Price || 0) * Number(f.Volume || 0)), 0) /
-      //     totalVolume
-      //     : 0
-      //   monthlyAmount[i] = totalAmount
-      //   monthlyPrice[i] = parseFloat(avgPrice.toFixed(2))
-      // }
-
-
-
-      // for (let i = 0; i < 12; i++) {
-
-      //   const startOfMonth = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1)
-      //   const endOfMonth = new Date(now.getFullYear(), now.getMonth() - (10 - i), 0, 23, 59, 59, 999)
       for (let i = 0; i < 12; i++) {
 
         const startOfMonth = new Date(now.getFullYear(), now.getMonth() - (12 - i), 1)
         const endOfMonth = new Date(now.getFullYear(), now.getMonth() - (11 - i), 0, 23, 59, 59, 999)
-
 
         const monthItems = items.filter(f => {
           const fd = new Date(f.StatusNew_Time)
@@ -193,7 +151,6 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
         monthlyAmount[i] = totalAmount
         monthlyPrice[i] = parseFloat(avgPrice.toFixed(2))
       }
-
 
       avg12Fuel[type] = {
         monthlyAmount,
@@ -481,7 +438,6 @@ const WidgetsDropdown = ({ selectedBranch, currentYear, className, fuelData = []
           />
         </CCol>
       </CTooltip>
-
 
       {/* 4. Average 12 Month Fuel Price */}
       <CTooltip

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
@@ -24,6 +24,7 @@ const SmartTableSelectableExample = ({
   const [deptName, setDeptName] = useState('');
   const [filteredItems, setFilteredItems] = useState([]);
 
+  // ฟังก์ชันลบข้อมูล
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -66,26 +67,15 @@ const SmartTableSelectableExample = ({
         });
       } catch (error) {
         console.error("Error deleting department:", error);
-        // alert(error?.response?.data?.Error?.message || "An error occurred while deleting the information");
         alert(error?.response?.data?.Error?.message ||
           error?.message ||
           t("An unexpected error occurred"));
       }
     }
   };
-  /*
-    const handleDelete = () => {
-      if (userToDelete !== null) {
-        setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
-        closeDeleteModal();
-      }
-    };
-    */
+
+  // ฟังก์ชันแก้ไขข้อมูล
   const handleEdit = async () => {
-    /*if (!deptCode.trim()) {
-      alert("กรุณากรอกเลขที่ต้องการแก้ไข");
-      return;
-    }*/
     if (!deptName.trim()) {
       alert(t("Please enter the department name"));
       return;
@@ -96,7 +86,6 @@ const SmartTableSelectableExample = ({
       const response = await axiosInstance.patch(
         `/api/Department/${userToEdit.Code}`,
         {
-          //Code: deptCode,
           Name: deptName
         },
         {
@@ -109,10 +98,6 @@ const SmartTableSelectableExample = ({
       );
 
       const updatedItem = response.data?.data;
-
-      console.log("👉 PATCH response:", response.data);
-      console.log("👉 updatedItem:", updatedItem);
-
       const updatedUsers = usersData.map(user =>
         user.Code === userToEdit.Code
           ? {
@@ -138,26 +123,8 @@ const SmartTableSelectableExample = ({
       alert(t("An error occurred while updating the information"));
     }
   };
-  /*
-  const handleEdit = () => {
-    const newDate = new Date().toLocaleDateString('en-GB');
-    if (!deptCode.trim()) {
-      alert("กรุณากรอกเลขที่ต้องการแก้ไข");
-      return;
-    }
-    if (!deptName.trim()) {
-      alert("กรุณากรอกชื่อแผนก");
-      return;
-    }
-    if (userToEdit !== null) {
-        const updatedUsers = usersData.map(user =>
-            user.CODE === userToEdit.CODE ? { ...user, DEPARTMENT: deptName, CODE: deptCode , DATE: newDate} : user
-        );
-        setUsersData(updatedUsers);
-        closeEditModal();
-    }
-  };
-  */
+
+  // ฟังก์ชันเปิด modal แก้ไขข้อมูล
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.VIPM_Department || '----'; // จาก useAuth()
 
@@ -192,10 +159,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* แสดงตารางทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -208,8 +172,8 @@ const SmartTableSelectableExample = ({
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
-          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
-          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+          setFilteredItems(items);
+          setFilteredItemsParent(items);
         }}
         columnFilter
         columnSorter
@@ -235,7 +199,6 @@ const SmartTableSelectableExample = ({
         }}
         tableProps={{ hover: true }}
       />
-
 
       <CModal visible={editModalOpen} onClose={closeEditModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">

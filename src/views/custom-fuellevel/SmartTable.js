@@ -1,68 +1,39 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { useSelector, useDispatch } from 'react-redux'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import {
-    CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
-    CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-    CFormTextarea, CDateRangePicker, CTimePicker, CToaster, CToast, CToastHeader, CToastBody, CProgress, CProgressBar, CSpinner
+    CRow, CCol, CCard, CCardBody, CCardHeader, CButton,
+    CForm, CFormLabel, CFormSelect,
+    CDateRangePicker, CToaster, CToast, CToastHeader, CToastBody, CProgress, CProgressBar
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilCheckAlt, cilPaintBucket, cilBarChart, cilPrint, cilClipboard } from '@coreui/icons';
+import { cilBarChart, cilPrint, cilClipboard } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
-import { faLessThanEqual } from '@fortawesome/free-solid-svg-icons';
-import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import MainChart from './MainChart'
 import { format, parse } from 'date-fns';
-import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
-import { exportStyledExcel } from '../../utils/exportExcel'
-import { v4 as uuidv4 } from 'uuid';
-import { el } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next'
-
-
-const baseURL = window._env_?.VITE_API_BASE_URL || import.meta.env.VITE_API_BASE_URL;
-
+import { API_URL } from 'src/config/runtime-env'
 
 const SmartTable = () => {
     const { t } = useTranslation()
     const todayNow = new Date();
     const todayMidnight = new Date();
     todayMidnight.setHours(0, 0, 0, 0)
-    const { user } = useAuth();
-    const [visible, setVisible] = useState(false);
-    const [fuelLevelId, setFuelLevelId] = useState('');
     const [branchOptions, setBranchOptions] = useState([]);
     const [selectedBranch, setSelectedBranch] = useState(null);
     const [tankOptions, setTankOptions] = useState([]);
     const [tankMax, setTankMax] = useState(50000);
     const [selectedTank, setSelectedTank] = useState(null);
     const [selectedFuel, setSelectedFuel] = useState(null);
-    const [dateStart, setDateStart] = useState('');
-    const [dateEnd, setDateEnd] = useState('');
     const [exportStart, setExportStart] = useState(todayMidnight);
     const [exportEnd, setExportEnd] = useState(todayNow);
-    const [now, setNow] = useState('');
-    const [oilL, setOilL] = useState('');
-    const [oilP, setOilP] = useState('')
-    const [waterL, setWaterL] = useState('')
-    const [waterP, setWaterP] = useState('')
-    const [temp, setTemp] = useState('');
-    const [highAlarm, setHighAlarm] = useState('');
-    const [highAlert, setHighAlert] = useState('');
-    const [lowAlarm, setLowAlarm] = useState('');
-    const [wHighAlarm, setWHighAlarm] = useState('');
     const [chartGranularity, setChartGranularity] = useState('hour');
     const [generateTrigger, setGenerateTrigger] = useState(false);
     const [users, setUsers] = useState([]);
-    const [isEditing, setIsEditing] = useState(false);
-    const [editingUser, setEditingUser] = useState(null);
-    const [currentPage, setCurrentPage] = useState(1);
     const ApiBranch = useSelector((state) => state.ApiBranch)
-    const controllerRef = useRef(null); // ref เก็บ AbortController
     const [filteredItems, setFilteredItems] = useState([]);
 
     useEffect(() => {
@@ -71,6 +42,7 @@ const SmartTable = () => {
 
     }, [ApiBranch])
 
+    // เมื่อเลือกสาขา ให้โหลดถังที่อยู่ในสาขานั้นมาแสดงใน dropdown ถ้าเลือก ALL ให้แสดงแทงค์ทั้งหมด
     const handleBranchChange = async (branch) => {
         setSelectedBranch(branch);
         setSelectedTank(null);
@@ -101,7 +73,7 @@ const SmartTable = () => {
 
         const selectedTankCode = e.target.value;
         const selected = tankOptions.find(t => t.value === selectedTankCode);
-        setSelectedTank(selected || null); // เก็บ object ทั้งก้อน เช่น { label, value, capacity 
+        setSelectedTank(selected || null);
 
         if (selected) {
             setSelectedFuel({
@@ -113,55 +85,9 @@ const SmartTable = () => {
         }
     };
 
-    // const handleGenerateData = async (page = 1) => {
-    //     console.log("handleGenerateData page:", page);
-
-    //     try {
-    //         const timeStartUTC = new Date(exportStart.getTime() - exportStart.getTimezoneOffset() * 60000).toISOString();
-    //         const timeEndUTC = new Date(exportEnd.getTime() - exportEnd.getTimezoneOffset() * 60000).toISOString();
-
-    //         const config = {
-    //             method: 'get',
-    //             url: `/api/Probe/page?page=${page}&limit=1000&TimeStart=${timeStartUTC}&TimeEnd=${timeEndUTC}&interval=1`,
-    //             headers: { 'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '') },
-    //         };
-    //         const response = await axiosInstance.request(config);
-    //         const apiData = response.data?.data || [];
-    //         console.log('URL:', config.url);
-    //         console.log("response:", response);
-
-    //         //console.log(exportStart, exportEnd.toISOString());
-
-    //         const formatted = apiData.map((item) => ({
-    //             id: item.id || '',
-    //             Branch_Code: item.Branch_Code || '',
-    //             Branch_Name: item.Branch_Name || '',
-    //             Tank_Code: item.Tank_Code || '',
-    //             Tank_Name: item.Tank_Name || '',
-    //             Time: item.Time || '',
-    //             OilL: item.OilL || '',
-    //             OilP: item.OilP || '',
-    //             WaterL: item.WaterL || '',
-    //             WaterP: item.WaterP || '',
-    //             Temp1: item.Temp1 || '',
-    //             Price: item.Price || '',
-    //             HeightAlarm: item.HeightAlarm || '',
-    //             HeightAlert: item.HeightAlert || '',
-    //             LowAlarm: item.LowAlarm || '',
-    //             WaterAlarm: item.WaterAlarm || '',
-    //             EDIT: '',
-    //         }));
-
-    //         return formatted;
-    //     } catch (error) {
-    //         console.error('Error loading paged data:', error);
-    //     }
-    // };
-
     let totalDuration = 0; // ตัวแปรเก็บเวลาสะสม
     const formatTimeLocal = (timeString) => {
         const userDate = new Date(timeString)
-        //const localUserDate = new Date(userDate.getTime() + userDate.getTimezoneOffset() * 60000);
         const yyyy = userDate.getFullYear()
         const mm = String(userDate.getMonth() + 1).padStart(2, '0')
         const dd = String(userDate.getDate()).padStart(2, '0')
@@ -183,17 +109,10 @@ const SmartTable = () => {
         if (StartUTC === null) {
             setUsers([]);
         }
-        // const controller = new AbortController();
-        // controllerRef.current = controller; // เก็บไว้เผื่อ cancel ทีหลัง
         StartUTC = StartUTC || exportStart;
 
         const timeStartUTC = StartUTC.toISOString();
         const timeEndUTC = exportEnd.toISOString();
-
-        console.log("StartUTC:", StartUTC);
-        console.log("exportEnd:", exportEnd);
-        console.log("StartUTC ISO:", timeStartUTC);
-        console.log("exportEnd ISO:", timeEndUTC);
 
         // หาเดือนถัดไป (วันที่ 1 ของเดือนใหม่)
         let nextMonth = new Date(StartUTC.getFullYear(), StartUTC.getMonth() + 1, 1)
@@ -209,22 +128,13 @@ const SmartTable = () => {
             const interval = (IntervalSet(new Date(timeStartUTC), new Date(timeEnd))) // นาที
             const branchCode = selectedBranch?.value || '';
             const tankCode = selectedTank?.value || '';
-            const res = await fetch(`${baseURL}/api/Probe?interval=${interval}&TimeStart=${timeStartUTC}&TimeEnd=${timeEnd}` +
+            const res = await fetch(`${API_URL}/api/Probe?interval=${interval}&TimeStart=${timeStartUTC}&TimeEnd=${timeEnd}` +
                 `&Branch_Code=${encodeURIComponent(branchCode)}&Tank_Code=${encodeURIComponent(tankCode)}`, {
                 method: "GET",
                 headers: {
-                    // "Content-Type": "application/json",
                     "Authorization": 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
                 },
-                // credentials: "include" // สำคัญ ถ้า backend ต้องการ cookie
-                // signal: controller.signal, // ⭐ บอก fetch ให้ cancel ได้
             });
-            console.log("baseURL:", baseURL, "timeEnd", timeEnd);
-            console.log("interval:", interval);
-            console.log("branchcode:", encodeURIComponent(branchCode));
-            console.log("tankcode:", encodeURIComponent(tankCode));
-            console.log("timeStartUTC:", timeStartUTC)
-            console.log("timeEnd:", timeEnd)
 
             if (!res.body) throw new Error("ไม่มี response body");
 
@@ -249,7 +159,6 @@ const SmartTable = () => {
                         if (total === null && json.total !== undefined) {
                             setTotal(json.total);
                         }
-                        // console.log("json:", json);
 
                         const formatted = json.data.map((item) => {
                             // หา tank ที่ตรงกับ Probe record นี้
@@ -281,7 +190,6 @@ const SmartTable = () => {
                             }
                         })
                         // append ข้อมูลใหม่
-                        // setUsers((prev) => [...prev, ...formatted]);
                         data.push(...formatted);
 
                         // อัปเดตจำนวนที่โหลดแล้ว
@@ -337,21 +245,7 @@ const SmartTable = () => {
         }
     };
 
-    // const handleTankChange = (e) => {
-    //     const selectedTankCode = e.target.value;
-    //     setSelectedTank(selectedTankCode);
-
-    //     const selected = tankOptions.find(t => t.value === selectedTankCode);
-    //     if (selected) {
-    //         setSelectedFuel({
-    //             label: selected.FuelGrade_Name,
-    //             value: selected.FuelGrade_Code,
-    //         });
-    //     } else {
-    //         setSelectedFuel(null);
-    //     }
-    // };
-
+    // export ตาราง Excel
     const columns = [
         { header: 'id', key: 'id', width: 25 },
         { header: 'BRANCH', key: 'Branch_Name', width: 30 },
@@ -410,21 +304,6 @@ const SmartTable = () => {
             const nowTime = new Date(user.Time);
             return nowTime >= start && nowTime <= end;
         });
-
-        //ฟิลเตอร์ข้อมูลตามช่วงเวลา ถ้าไม่ได้เลือกให้ดึงทั้งหมด
-        // const filteredUsers = users.filter(user => {
-        //     if (!start || !end) return true;
-
-        //     // const startTime = new Date(user.START);
-        //     // const endTime = new Date(user.END);
-        //     const nowTime = new Date(user.Time);
-
-        //     return (
-        //         /*(startTime >= start && startTime <= end) ||
-        //         (endTime >= start && endTime <= end) ||*/
-        //         (nowTime >= start && nowTime <= end)
-        //     );
-        // });
 
         finalExportData.reverse().forEach(user => {
             const highAlarm = parseFloat(user.HeightAlarm) || 0;
@@ -529,6 +408,7 @@ const SmartTable = () => {
         return labels
     }
 
+    // ฟังก์ชันหลักในการดึงข้อมูลและอัปเดตกราฟเมื่อคลิกปุ่ม Generate
     const handleGenerateClick = async () => {
         // ตรวจสอบ Branch
         if (!selectedBranch) {
@@ -572,8 +452,6 @@ const SmartTable = () => {
             return 60;
         }
     }
-
-
 
     const getChartGranularity = (startDate, endDate) => {
         {
@@ -657,7 +535,7 @@ const SmartTable = () => {
                                 <CButton
                                     disabled={loading}
                                     onClick={handleGenerateClick}
-                                    style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', color: 'white' }}
+                                    style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', color: 'white', whiteSpace: 'nowrap' }}
                                 >
                                     <CIcon icon={cilClipboard} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />
                                     <span className="always-white-text">{t('Generate')}</span>
@@ -673,9 +551,6 @@ const SmartTable = () => {
                                 data={users}
                             />
                         </CForm>
-
-                        {/* ตำแหน่งแสดง Toast*/}
-                        {/* <CToaster className="p-3" placement="top-end" push={toast} /> */}
 
                         <CToaster className="p-3" placement="top-center">
                             <CToast autohide={false} visible={loading}>
@@ -697,8 +572,6 @@ const SmartTable = () => {
                             usersData={users}
                             setUsersData={setUsers}
                             setFilteredItemsParent={setFilteredItems}
-                        //openEditModal={openEditModal}
-                        //onDelete={deleteUser}
                         />
                     </CCardBody>
                 </CCard>

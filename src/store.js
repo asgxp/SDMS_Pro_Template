@@ -12,15 +12,6 @@ const initialState = {
   checkMilesByBranch: {}, // เก็บค่าของแต่ละสาขา เช่น { A: 0, B: 1 }
 }
 
-// const changeState = (state = initialState, { type, ...rest }) => {
-//   switch (type) {
-//     case 'set':
-//       return { ...state, ...rest }
-//     default:
-//       return state
-//   }
-// }
-
 const changeState = (state = initialState, { type, ...rest }) => {
   switch (type) {
     case 'set':
@@ -37,18 +28,6 @@ const changeState = (state = initialState, { type, ...rest }) => {
         token: rest.token,
         dayEnd: rest.dayEnd,
       }
-
-    //  เมื่อ logout
-    // case 'logout':
-    //   localStorage.removeItem('username')
-    //   localStorage.removeItem('auth_token')
-    //   localStorage.removeItem('dayEnd', rest.dayEnd)
-    //   return {
-    //     ...state,
-    //     username: '',
-    //     token: '',
-    //     dayEnd: '',
-    //   }
 
     case 'SET_REFRESH':
       return {

@@ -1,24 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
-  CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
-  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea,
-  CDateRangePicker
+  CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CFormLabel, CDateRangePicker
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilIndustry, cilCheckAlt, cilBeaker, cilFilter, cilPrint, cilClipboard } from '@coreui/icons';
+import { cilFilter, cilPrint, cilClipboard } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
-import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
-import { exportStyledExcel } from '../../utils/exportExcel'
 import { format } from 'date-fns';
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-
 
 const SmartTable = () => {
   const { t } = useTranslation()
@@ -45,35 +38,7 @@ const SmartTable = () => {
     });
   };
 
-  // useEffect(() => {
-  //   const fetchEmployeeOptions = async () => {
-  //     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-
-  //     try {
-  //       const response = await axiosInstance.get("/api/Employee/page", {
-  //         headers: { Authorization: `Bearer ${token}` },
-  //         withCredentials: true,
-  //       });
-
-  //       // แปลงข้อมูลให้อยู่ในรูปแบบ { label: name, value: code }
-  //       const options = response.data.data.map(emp => ({
-  //         label: emp.Name,
-  //         value: emp.Code,
-  //         branch_code: emp.Branch_Code,
-  //         branch_name: emp.Branch_Name,
-  //       }));
-
-  //       setEmployeeOptions(options);
-
-  //     } catch (err) {
-  //       console.error("Unable to retrieve Employee data", err);
-  //     }
-  //   };
-
-  //   fetchEmployeeOptions();
-
-  // }, []);
-
+  // ฟังก์ชันดึงข้อมูลจาก API และจัดรูปแบบ
   const handleGenerate = async (page = 1) => {
     console.log('page (raw) =', page)
 
@@ -93,9 +58,6 @@ const SmartTable = () => {
       const apiData = response.data?.data || [];
       console.log('Raw API data:', apiData);
 
-      // console.log(response.data)
-      // console.log("API Data:", apiData);
-      // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
       const formatted = apiData.map((item, index) => {
         const data = {
           id: item.id,
@@ -104,14 +66,13 @@ const SmartTable = () => {
           Emp_Branch: ApiBranch.find(itemBranch => itemBranch.value === item.Emp_Branch)?.label || "",
           Truck_Name: item.Truck_Name || '',
           Truck_Branch: ApiBranch.find(itemBranch => itemBranch.value === item.Truck_Branch)?.label || "",
-          //Route_Name: item.Route_Name || '',
           StatusNew_Time: item.StatusNew_Time || '',
           StatusFuelEnd_Time: item.StatusFuelEnd_Time || '',
           StatusJobEnd_Time: item.StatusJobEnd_Time || '',
           Dep_Name: item.Dep_Name || '',
           TruckType_Name: item.TruckType_Name || '',
-          Dose: item.Dose, //  เพิ่มตรงนี้
-          OperationMode: item.OperationMode, //  เพิ่มตรงนี้
+          Dose: item.Dose,
+          OperationMode: item.OperationMode,
           Route_Name: item.Route_Name || '',
           Price: item.Price,
           Volume: item.Volume,
@@ -131,16 +92,12 @@ const SmartTable = () => {
 
       }
       );
-      console.log('Raw API data:', apiData);
-      console.log("Fetching formatted:", formatted);
 
       if (page === 1) {
         // ถ้าเป็นหน้าแรก ให้รีเซ็ต users
         setUsers(formatted);
       } else {
         // ถ้าไม่ใช่หน้าแรก ให้เพิ่มข้อมูลใหม่เข้าไป
-        // const existingIds = new Set(users.map(user => user.id));
-        // const newUsers = formatted.filter(user => !existingIds.has(user.id));
         setUsers(prevUsers => [...prevUsers, ...formatted]);
       }
 
@@ -151,22 +108,6 @@ const SmartTable = () => {
       console.error('API fetch error:', error);
     }
   }
-
-  // const results = data.map(item => {
-  //   const fuelEnd = new Date(item.StatusFuelEnd_Time); // แปลงเป็น Date object
-  //   const jobEnd = new Date(item.StatusJobEnd_Time);   // แปลงเป็น Date object
-
-  //   // คำนวณความต่างเป็นมิลลิวินาที
-  //   const diffMs = jobEnd - fuelEnd;
-
-  //   // แปลงเป็นชั่วโมง
-  //   const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-
-  //   return {
-  //     ...item,
-  //     HoursDifference: diffHours, // เพิ่มฟิลด์ชั่วโมงต่าง
-  //   };
-  // });
 
   useEffect(() => {
 
@@ -221,11 +162,8 @@ const SmartTable = () => {
     return formatNumber(mileage / volume);
   };
 
-
-
-
+  // กำหนดคอลัมน์สำหรับ Excel
   const columns = [
-    // { header: 'id', key: 'id', width: 25 },
     { header: 'DATE', key: 'StatusNew_Time', width: 25 },
     { header: 'GAS STATION', key: 'Branch_Name', width: 30 },
     { header: 'EMPLOYEE', key: 'Emp_Name', width: 30 },
@@ -237,22 +175,15 @@ const SmartTable = () => {
     { header: 'MILEAGE START(KM)', key: 'MilesBefore', width: 20 },
     { header: 'MILEAGE END(KM)', key: 'MilesBehind', width: 20 },
     { header: 'MILEAGE(KM)', key: 'calcMileage', width: 15 },
-    //{ header: 'RATE(KM/L)', key: 'Truck_KMPerLIT', width: 15 },
-    // { header: 'ROUTE', key: 'Route_Name', width: 35 },
     { header: 'PRICE(BAHT/L)', key: 'Price', width: 20 },
     { header: 'ORDER TYPE', key: 'OperationMode', width: 15 },
-    {
-      header: 'ORDER VOLUME', key: 'OrderVolume', width: 20,
-    },
-    {
-      header: 'ORDER AMOUNT', key: 'OrderAmount', width: 20,
-    },
+    { header: 'ORDER VOLUME', key: 'OrderVolume', width: 20 },
+    { header: 'ORDER AMOUNT', key: 'OrderAmount', width: 20 },
     { header: 'VOLUME(L)', key: 'Volume', width: 15 },
     { header: 'AMOUNT(BAHT)', key: 'Amount', width: 20 },
     { header: 'FUEL CONSUMPTION', key: 'FuelConsumption', width: 20 },
     { header: 'DESCRIPTION', key: 'Description', width: 20 },
   ]
-
 
   const handleExport = async () => {
     const fileName = document.querySelector('strong').innerText.trim() + '.xlsx';
@@ -280,13 +211,6 @@ const SmartTable = () => {
 
     const start = exportStart ? new Date(exportStart) : null;
     const end = exportEnd ? new Date(exportEnd) : null;
-
-    // ฟิลเตอร์ข้อมูล
-    // const filteredUsers = users.filter(user => {
-    //   if (!start || !end) return true;
-    //   const nowTime = new Date(user.StatusNew_Time);
-    //   return nowTime >= start && nowTime <= end;
-    // });
 
     const finalExportData = dataToExport.filter(user => {
       if (!start || !end) return true;
@@ -374,7 +298,6 @@ const SmartTable = () => {
     });
   };
 
-
   return (
     <CRow>
       <CCol xs={12}>
@@ -401,26 +324,21 @@ const SmartTable = () => {
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginLeft: '40px' }}>
               <CButton style={{ width: "110px", backgroundColor: '#6e6e6e', color: 'white' }} onClick={handleExport}><CIcon icon={cilPrint} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />{t('Export')}</CButton>
-              <CButton onClick={() => handleGenerate()} style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', color: 'white' }}
+              <CButton onClick={() => handleGenerate()} style={{ backgroundColor: '#198754', width: '120px', marginLeft: '10px', color: 'white', whiteSpace: 'nowrap' }}
               >
                 <CIcon icon={cilClipboard} style={{ marginRight: '8px', fontSize: '20px', width: '20px', height: '20px' }} />
                 <span className="always-white-text">{t('Generate')}</span>
               </CButton>
-
-              {/*<CButton onClick={() => setVisible(true) }style={{ backgroundColor: '#5856D6'}}><span style={{ color: '#FF7F00' }}>✚</span> <span className="always-white-text">Add Data</span></CButton>*/}
             </div>
             <SmartTableSelectableExample
               usersData={users}
               setUsersData={setUsers}
-              //openEditModal={openEditModal}
               onDelete={deleteUser}
               setFilteredItemsParent={setFilteredItems}
             />
           </CCardBody>
         </CCard>
       </CCol>
-
-
     </CRow>
   );
 };

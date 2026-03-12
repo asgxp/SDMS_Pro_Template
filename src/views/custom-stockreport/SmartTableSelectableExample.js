@@ -1,33 +1,14 @@
-import React, { useState } from 'react';
-import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
-import CIcon from '@coreui/icons-react';
-import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { useState } from 'react';
+import { CCardBody, CSmartTable } from '@coreui/react-pro';
 import { useAuth } from '../../hooks/useAuth';
-import { format, parse } from 'date-fns';
 import { useTranslation } from 'react-i18next'
 
 const SmartTableSelectableExample = ({ usersData,
-  setUsersData,
   currentPage,
   setCurrentPage,
   itemsPerPage,
   setFilteredItemsParent, }) => {
   const { t } = useTranslation()
-  const { user } = useAuth();
-  const [selected, setSelected] = useState([]);
-  const [editModalOpen, setEditModalOpen] = useState(false);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [userToDelete, setUserToDelete] = useState(null);
-  const [userToEdit, setUserToEdit] = useState(null);
-  const [stockId, setStockId] = useState('');
-  const [branch, setBranch] = useState('');
-  const [tank, setTank] = useState('');
-  const [description, setDescription] = useState('');
-  const [fuelBefore, setFuelBefore] = useState('');
-  const [fuelCurrent, setFuelCurrent] = useState('');
-  const [variant, setVariant] = useState('');
-  const [editBy, setEditBy] = useState('');
   const [filteredItems, setFilteredItems] = useState([]);
 
   const formatNumber = (value) => {
@@ -58,6 +39,7 @@ const SmartTableSelectableExample = ({ usersData,
 
   return (
     <CCardBody>
+      {/* ตารางแสดงข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -74,8 +56,8 @@ const SmartTableSelectableExample = ({ usersData,
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
-          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
-          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+          setFilteredItems(items);
+          setFilteredItemsParent(items);
         }}
         columnFilter
         columnSorter

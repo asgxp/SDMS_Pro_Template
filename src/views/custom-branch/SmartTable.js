@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
@@ -7,19 +7,13 @@ import {
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilIndustry, cilCheckAlt, cilUser, cilLocationPin, cilPrint } from '@coreui/icons';
+import { cilX, cilLocationPin, cilPrint } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import { useDispatch } from 'react-redux';
 import Swal from 'sweetalert2'
-import { ca } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next'
-
-//import { set } from 'core-js/core/dict';
 
 const SmartTable = () => {
   const { t } = useTranslation()
@@ -36,25 +30,12 @@ const SmartTable = () => {
     { value: 1, label: t("Allowed") },
   ];
 
-  /*const cancelOptions = [
-    { value: 0, label: "Not-Allowed" },
-    { value: 1, label: "Allowed" },
-  ];*/
-
-  // const confirmOptions = [
-  //   { value: 1, label: "รถ" },
-  //   { value: 2, label: "คนขับ" },
-  //   { value: 3, label: "รถ-คนขับ" },
-  //   { value: 4, label: "คนขับ-รถ" }
-  // ];
-
   const confirmOptions = [
     { value: 1, label: t("Truck") },
     { value: 2, label: t("Employee") },
     { value: 3, label: t("Truck-Employee") },
     { value: 4, label: t("Employee-Truck") }
   ];
-
 
   const newJobOptions = [
     { value: 0, label: t("Admin") },
@@ -65,7 +46,6 @@ const SmartTable = () => {
     { value: 1, label: t("Allowed") },
   ];
 
-
   const { user } = useAuth();
   const [visible, setVisible] = useState(false);
   const [branchCode, setBranchCode] = useState('');
@@ -74,12 +54,10 @@ const SmartTable = () => {
   const [address, setAddress] = useState('');
   const [receiptHead, setReceiptHead] = useState('');
   const [receiptEnd, setReceiptEnd] = useState('');
-  //const [system, setSystem] = useState('');
   const [nozzle, setNozzle] = useState(1);
   const [reset, setReset] = useState(0);
   const [newJob, setNewJob] = useState(0);
   const [confirm, setConfirm] = useState(1);
-  //const [cancel, setCancel] = useState(0);
   const [miles, setMiles] = useState(0);
   const [expire, setExpire] = useState('300');
   const [jobEnd, setJobEnd] = useState(0);
@@ -92,6 +70,7 @@ const SmartTable = () => {
   const [filteredItems, setFilteredItems] = useState([]);
   const dispatch = useDispatch();
 
+  // fetch ข้อมูลสาขาจาก API เมื่อ component ถูก mount
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -111,20 +90,18 @@ const SmartTable = () => {
 
         // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
         const formatted = apiData.map((item, index) => ({
-          Code: item.Code || '',                          // varchar(50) - string, ไม่ null
-          Name: item.Name || '',                          // varchar(255) - string, ไม่ null
-          Description: item.Description ?? '',            // varchar(255), nullable
-          Address: item.Address ?? '',                     // text, nullable
-          ReceiptHeader: item.ReceiptHeader ?? '',        // text, nullable
-          ReceiptEnd: item.ReceiptEnd ?? '',               // text, nullable
-          //Systems: item.Systems || 'SDMS',                 // enum('SDMS','POS'), not null, default 'SDMS'
-          NJAdminNozzle: typeof item.NJAdminNozzle === 'number' ? item.NJAdminNozzle : 1,   // int nullable, default 1
-          NJAdminJobReset: typeof item.NJAdminJobReset === 'number' ? item.NJAdminJobReset : 0, // int nullable, default 0
-          Kiosk_NewJob: typeof item.Kiosk_NewJob === 'number' ? item.Kiosk_NewJob : 0,        // int not null, default 0
-          Kiosk_ConfirmMod: typeof item.Kiosk_ConfirmMod === 'number' ? item.Kiosk_ConfirmMod : 1, // int nullable, default 1
-          //Kiosk_JobCancel: typeof item.Kiosk_JobCancel === 'number' ? item.Kiosk_JobCancel : 0,    // int nullable, default 0
-          Server_CheckMiles: typeof item.Server_CheckMiles === 'number' ? item.Server_CheckMiles : 0, // int not null, default 0
-          Server_JobExpire: item.Server_JobExpire || '300',    // varchar(255), not null, default '300'
+          Code: item.Code || '',
+          Name: item.Name || '',
+          Description: item.Description ?? '',
+          Address: item.Address ?? '',
+          ReceiptHeader: item.ReceiptHeader ?? '',
+          ReceiptEnd: item.ReceiptEnd ?? '',
+          NJAdminNozzle: typeof item.NJAdminNozzle === 'number' ? item.NJAdminNozzle : 1,
+          NJAdminJobReset: typeof item.NJAdminJobReset === 'number' ? item.NJAdminJobReset : 0,
+          Kiosk_NewJob: typeof item.Kiosk_NewJob === 'number' ? item.Kiosk_NewJob : 0,
+          Kiosk_ConfirmMod: typeof item.Kiosk_ConfirmMod === 'number' ? item.Kiosk_ConfirmMod : 1,
+          Server_CheckMiles: typeof item.Server_CheckMiles === 'number' ? item.Server_CheckMiles : 0,
+          Server_JobExpire: item.Server_JobExpire || '300',
           JobEnd_Auto: typeof item.JobEnd_Auto === 'number' ? item.JobEnd_Auto : 0,
           Server_AdminConfirm: typeof item.Server_AdminConfirm === 'number' ? item.Server_AdminConfirm : 0,
 
@@ -140,12 +117,12 @@ const SmartTable = () => {
     fetchData();
   }, []);
 
+  // กำหนดคอลัมน์สำหรับการ export Excel
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'NAME', key: 'Name', width: 30 },
     { header: 'DESCRIPTION', key: 'Description', width: 35 },
     { header: 'ADDRESS', key: 'Address', width: 35 },
-    //{ header: 'SYSTEM', key: 'Systems', width: 15 },
   ]
   const handleExport = () => {
     const fileName = document.querySelector('strong').innerText.trim() + ' REPORT.xlsx';
@@ -174,72 +151,9 @@ const SmartTable = () => {
       return filteredUsers;
     });
   };
-  /*
-const getNextCode = () => {
-  // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  const lastCode = users
-    .map(user => parseInt(user.CODE, 10))
-    .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-    .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
 
-  return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-};
-*/
+  // ฟังก์ชันเพิ่มข้อมูลใหม่
   const addOrUpdateData = async () => {
-    //if (!deptName.trim()) return;
-
-    // if (!branchCode.trim()) {
-    //   alert("กรุณากรอกรหัสสาขา");
-    //   return;
-    // }
-    // if (!branchName.trim()) {
-    //   alert("กรุณากรอกชื่อสาขา");
-    //   return;
-    // }
-
-    // if (!description.trim()) {
-    //   alert("กรุณากรอกคำอธิบาย");
-    //   return;
-    // }
-
-    // if (!address.trim()) {
-    //   alert("กรุณากรอกที่อยู่");
-    //   return;
-    // }
-
-    // if (!receiptHead.trim()) {
-    //   alert("กรุณากรอกหัวกระดาษ");
-    //   return;
-    // }
-
-    // if (!receiptEnd.trim()) {
-    //   alert("กรุณากรอกท้ายกระดาษ");
-    //   return;
-    // }
-    // /*
-    // if (!system || system.trim() === '') {
-    //   alert("กรุณาเลือก System");
-    //   return;
-    // }
-    // */
-    // // miles เป็น number
-    // // ตรวจสอบว่ามีค่าเป็น number และไม่ใช่ NaN
-    // if (miles === null || miles === undefined || isNaN(miles)) {
-    //   alert("กรุณาเลือกว่าบันทึกเลขไมล์โดยใคร");
-    //   return;
-    // }
-
-    // // expire เป็น string แต่ต้องเป็นเลข
-    // if (!expire || expire.trim() === '') {
-    //   alert("กรุณากำหนดระยะเวลาหมดอายุ");
-    //   return;
-    // }
-
-    // if (isNaN(Number(expire))) {
-    //   alert("กรุณากำหนดระยะเวลาหมดอายุเป็นตัวเลข");
-    //   return;
-    // }
-
     if (!branchCode.trim()) {
       alert(t("Please enter the branch code."));
       return;
@@ -252,10 +166,6 @@ const getNextCode = () => {
       alert(t("Please enter a description."));
       return;
     }
-    // if (!address.trim()) {
-    //   alert("Please enter the address.");
-    //   return;
-    // }
     if (!receiptHead.trim()) {
       alert(t("Please enter the receipt header."));
       return;
@@ -264,12 +174,6 @@ const getNextCode = () => {
       alert(t("Please enter the receipt footer."));
       return;
     }
-    /*
-    if (!system || system.trim() === '') {
-      alert("Please select a system.");
-      return;
-    }
-    */
     if (miles === null || miles === undefined || isNaN(miles)) {
       alert(t("Please specify who records the mileage."));
       return;
@@ -283,11 +187,6 @@ const getNextCode = () => {
       return;
     }
 
-
-    //const newCode = branchCode.trim() ? branchCode : getNextCode();
-    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
     try {
       const config = {
         method: 'post',
@@ -321,7 +220,6 @@ const getNextCode = () => {
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || {};
 
-
       const newUser = {
         Code: apiData.Code,
         Name: apiData.Name,
@@ -329,12 +227,10 @@ const getNextCode = () => {
         Address: apiData.Address,
         ReceiptHeader: apiData.ReceiptHeader,
         ReceiptEnd: apiData.ReceiptEnd,
-        //Systems: apiData.Systems,
         NJAdminNozzle: apiData.NJAdminNozzle,
         NJAdminJobReset: apiData.NJAdminJobReset,
         Kiosk_NewJob: apiData.Kiosk_NewJob,
         Kiosk_ConfirmMod: apiData.Kiosk_ConfirmMod,
-        //Kiosk_JobCancel: apiData.Kiosk_JobCancel,
         Server_CheckMiles: apiData.Server_CheckMiles,
         Server_JobExpire: apiData.Server_JobExpire,
         JobEnd_Auto: apiData.JobEnd_Auto,
@@ -367,6 +263,7 @@ const getNextCode = () => {
     }
   }
 
+  // เปิด modal เพิ่มข้อมูล
   const openAddModal = () => {
     setBranchCode('');
     setBranchName('');
@@ -374,12 +271,10 @@ const getNextCode = () => {
     setAddress('');
     setReceiptHead('');
     setReceiptEnd('');
-    //setSystem('SDMS');
     setNozzle(1);
     setReset(0);
     setNewJob(0);
     setConfirm(1);
-    //setCancel(0);
     setMiles(0);
     setExpire('300');
     setJobEnd(0);
@@ -396,12 +291,10 @@ const getNextCode = () => {
     setAddress(user.Address)
     setReceiptHead(user.ReceiptHeader);
     setReceiptEnd(user.ReceiptEnd);
-    //setSystem(user.Systems || '');
     setNozzle(Number(user.NJAdminNozzle ?? 1));
     setReset(Number(user.NJAdminJobReset ?? 0));
     setNewJob(Number(user.Kiosk_NewJob ?? 0));
     setConfirm(Number(user.Kiosk_ConfirmMod ?? 1));
-    //setCancel(Number(user.Kiosk_JobCancel ?? 0));
     setMiles(Number(user.Server_CheckMiles ?? 0));
     setExpire(user.Server_JobExpire);
     setJobEnd(user.JobEnd_Auto);
@@ -420,12 +313,10 @@ const getNextCode = () => {
     setAddress('')
     setReceiptHead('');
     setReceiptEnd('');
-    //setSystem('');
     setNozzle(1);
     setReset(0);
     setNewJob(0);
     setConfirm(1);
-    //setCancel(0);
     setMiles(0);
     setExpire('');
     setJobEnd(0);
@@ -470,7 +361,6 @@ const getNextCode = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal} size='lg'>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT BRANCH') : t('BRANCH SETTING')}</CModalTitle>
@@ -511,12 +401,6 @@ const getNextCode = () => {
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
               </CFormSelect>
-              {/*<CFormLabel style={{ width: '120px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', marginLeft: '-25px' , fontWeight: '500' }}>SYSTEM :</CFormLabel>
-              <CFormSelect value={system} onChange={(e) => setSystem(e.target.value)} style={{ width: '217px' }}>
-                <option value="" disabled>เลือกระบบที่ใช้</option>
-                  <option value="SDMS">SDMS</option>
-                  <option value="POS">POS</option>
-              </CFormSelect>*/}
               <CFormLabel style={{ width: '140px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '10px', fontWeight: '500' }}>{t('CONFIRM MODE :')}</CFormLabel>
               <CFormSelect value={confirm} onChange={(e) => setConfirm(Number(e.target.value))} style={{ width: '165px' }}>
                 <option value="" disabled>{t('Card Tap Mode')}</option>
@@ -542,23 +426,6 @@ const getNextCode = () => {
                 ))}
               </CFormSelect>
             </div>
-
-            {/*<div style={{ display: 'flex', alignItems: 'center' , marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px' , marginLeft: '20px', fontWeight: '500' }}>FUELING CANCEL :</CFormLabel>
-              <CFormSelect value={cancel} onChange={(e) => setCancel(Number(e.target.value))} style={{ width: '210px' }}>
-                <option value="" disabled>การยกเลิกการเติม</option>
-                  {cancelOptions.map(opt => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-              </CFormSelect>
-              <CFormLabel style={{ width: '140px', marginBottom: '0' , textAlign: 'right', marginRight: '10px', marginLeft: '10px', fontWeight: '500' }}>CONFIRM MODE :</CFormLabel>
-              <CFormSelect value={confirm} onChange={(e) => setConfirm(Number(e.target.value))} style={{ width: '165px' }}>
-                <option value="" disabled>เลือกรูปแบบแตะบัตร</option>
-                  {confirmOptions.map(opt => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-              </CFormSelect>    
-            </div>*/}
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', marginLeft: '40px', fontWeight: '500' }}>{t('CHECK MILES :')}</CFormLabel>
@@ -589,8 +456,6 @@ const getNextCode = () => {
                   setAdminConfirm(confirmValue);
                 }} />
             </div>
-
-
           </CForm>
         </CModalBody>
 

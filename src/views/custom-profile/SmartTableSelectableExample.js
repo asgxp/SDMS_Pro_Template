@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
+import { useState } from 'react';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
@@ -30,6 +30,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
     );
   };
 
+  // ฟังก์ชันสำหรับลบข้อมูล
   const handleDelete = () => {
     if (userToDelete !== null) {
       setUsersData(prevUsers => prevUsers.filter(user => user.id !== userToDelete));  // ใช้ setUsersData เพื่อลบข้อมูล
@@ -38,30 +39,6 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   };
 
   const handleEdit = () => {
-    // if (!userName.trim()) {
-    //   alert("กรุณากรอก Username");
-    //   return;
-    // }
-    // if (!password.trim()) {
-    //   alert("กรุณากรอก Password");
-    //   return;
-    // }
-    // if (!name.trim()) {
-    //   alert("กรุณากรอกชื่อ");
-    //   return;
-    // }
-    // if (!branch.trim()) {
-    //   alert("กรุณาSelect Branch");
-    //   return;
-    // }
-    // if (!dept.trim()) {
-    //   alert("กรุณาเลือกแผนก");
-    //   return;
-    // }
-    // if (!level.trim()) {
-    //   alert("กรุณาเลือกระดับการเข้าถึง");
-    //   return;
-    // }
 
     if (userToEdit !== null) {
       const updatedUsers = usersData.map(user =>
@@ -80,6 +57,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
     }
   };
 
+  // ฟังก์ชันสำหรับเปิด modal แก้ไขข้อมูล และตั้งค่าข้อมูลที่จะแก้ไข
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.MA_USER || '----'; // จาก useAuth()
 
@@ -100,6 +78,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
     }
   };
 
+  // ฟังก์ชันสำหรับเปิด modal ลบข้อมูล และตั้งค่าข้อมูลที่จะแก้ไข
   const openDeleteModal = (id) => {
     if (user?.LEVEL?.MA_USER?.includes('D')) {
       setUserToDelete(id);
@@ -121,10 +100,6 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
       <CSmartTable
         items={usersData}
         columns={[
@@ -145,12 +120,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
         pagination
         scopedColumns={{
           select: (item) => (
-            <td>{/*
-              <CFormCheck
-                id={`checkbox${item.id}`}
-                checked={selected.includes(item.CODE)}
-                onChange={(e) => check(e, item.CODE)}
-              />*/}
+            <td>
             </td>
           ),
           EDIT: (item) => (

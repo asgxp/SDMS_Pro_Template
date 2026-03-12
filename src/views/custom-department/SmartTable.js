@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { useCookies } from 'react-cookie';
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput
@@ -11,38 +10,9 @@ import { cilX, cilViewQuilt, cilCheckAlt, cilInput, cilPrint } from '@coreui/ico
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
 import Swal from 'sweetalert2'
 import { useTranslation } from 'react-i18next'
-
-
-function chunkArray(array, size) {
-  const result = [];
-  for (let i = 0; i < array.length; i += size) {
-    result.push(array.slice(i, i + size));
-  }
-  return result;
-}
-
-async function sendBatchesAxios(batches) {
-  const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
-  for (const batch of batches) {
-    try {
-      const response = await axiosInstance.post('/api/Department/Batches', batch, {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      console.log('Batch sent:', response.data);
-    } catch (error) {
-      console.error('Error sending batch:', error);
-    }
-  }
-}
-
 
 const SmartTable = () => {
   const { t } = useTranslation()
@@ -55,13 +25,11 @@ const SmartTable = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
-
   const [visibleConfirmImport, setVisibleConfirmImport] = useState(false)
   const [selectedFile, setSelectedFile] = useState(null)
   const [filteredItems, setFilteredItems] = useState([]);
 
-  //const [cookies] = useCookies(['auth_token']);
-
+  // fetch ข้อมูลจาก API เมื่อ component ถูก mount
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -97,62 +65,7 @@ const SmartTable = () => {
     fetchData();
   }, []);
 
-  // const handleImport = () => {
-  //   const input = document.createElement("input");
-  //   input.type = "file";
-  //   input.accept = ".xlsx,.xls";
-
-  //   input.onchange = async (e) => {
-  //     const file = e.target.files[0];
-  //     if (!file) return;
-
-  //     const reader = new FileReader();
-  //     reader.onload = async (event) => {
-  //       const data = new Uint8Array(event.target.result);
-  //       const workbook = XLSX.read(data, { type: "array" });
-  //       const firstSheetName = workbook.SheetNames[0];
-  //       const worksheet = workbook.Sheets[firstSheetName];
-  //       const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-
-  //       const batchSize = 1000;
-  //       const formattedData = jsonData.map(row => ({
-  //         Code: row.CODE || row.Code || '',
-  //         Name: row.DEPARTMENT || row.Name || '',
-  //       }));
-
-  //       const batches = chunkArray(formattedData, batchSize);
-  //       await sendBatchesAxios(batches)
-
-  //       //--------------------------------------
-  //       // 1) อัพเดตรายการบนหน้าจอก่อน (ถ้าต้องการ)
-  //       setUsers(formattedData.map((item, idx) => ({
-  //         ...item,
-  //         Update_Time: '', Update_User: '', EDIT: '', id: item.Code || idx
-  //       })));
-
-  //       // 2) ส่งข้อมูลแต่ละแถวไป backend
-  //       // const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
-  //       // try {
-  //       //   await Promise.all(formattedData.map(item =>
-  //       //     axios.post(
-  //       //       'http://192.168.1.14:3000/api/Department',
-  //       //       { Code: item.Code, Name: item.Name },
-  //       //       { headers: { Authorization: `Bearer ${token}` } }
-  //       //     )
-  //       //   ));
-  //       //   alert('Import สำเร็จทั้งหมด');
-  //       //   // ถ้าต้องรีโหลดข้อมูลเต็ม ให้ fetchData() อีกครั้ง
-  //       // } catch (error) {
-  //       //   console.error('Import บางรายการล้มเหลว:', error);
-  //       //   alert('เกิดข้อผิดพลาดขณะ import');
-  //       // }
-  //     };
-
-  //     reader.readAsArrayBuffer(file);
-  //   };
-
-  //   input.click();
-  // };
+  // ฟังก์ชันสำหรับนำเข้าไฟล์ Excel
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
@@ -162,7 +75,7 @@ const SmartTable = () => {
       const file = e.target.files[0];
       if (!file) return;
       setSelectedFile(file)
-      setVisibleConfirmImport(true) // 👈 เปิด modal ยืนยันก่อน import
+      setVisibleConfirmImport(true) // เปิด modal ยืนยันก่อน import
     };
 
     input.click();
@@ -171,7 +84,6 @@ const SmartTable = () => {
   const confirmImport = async () => {
     if (!selectedFile) return;
     setVisibleConfirmImport(false);
-
 
     const reader = new FileReader();
     reader.onload = async (event) => {
@@ -189,9 +101,7 @@ const SmartTable = () => {
         Name: row['DEPARTMENT'] || '',
       }));
 
-      //setUsers(formattedData);
-
-      // ✅ ส่ง API ทีละ 100 records
+      // ส่ง API ทีละ 100 records
       const chunkSize = 100;
       const totalChunks = Math.ceil(formattedData.length / chunkSize);
       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
@@ -211,20 +121,21 @@ const SmartTable = () => {
             withCredentials: true,
           });
 
-          console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
+          console.log(`Uploaded chunk ${chunkNumber}/${totalChunks}`);
         }
 
-        alert(`✅ ${t('Import completed successfully!')}`);
+        alert(`${t('Import completed successfully!')}`);
         window.location.reload();
       } catch (err) {
         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-        alert(`❌ ${t('Error saving imported data')}: ${err?.response?.data || err?.message || err}`);
+        alert(`${t('Error saving imported data')}: ${err?.response?.data || err?.message || err}`);
       }
     };
 
     reader.readAsArrayBuffer(selectedFile);
   };
 
+  // ฟังก์ชันสำหรับส่งออกไฟล์ Excel
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'DEPARTMENT', key: 'Name', width: 25 },
@@ -235,7 +146,6 @@ const SmartTable = () => {
     const dataToExport = filteredItems.length > 0 ? filteredItems : users;
 
     exportStyledExcel(dataToExport, columns, fileName, sheetName);
-    // exportStyledExcel(users, columns, fileName, sheetName);
   }
 
   // ฟังก์ชันลบข้อมูล
@@ -258,9 +168,8 @@ const SmartTable = () => {
     });
   };
 
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = async () => {
-
-    //if (!deptName.trim()) return;
     if (!deptName.trim()) {
       alert(t("Please enter the department name"));
       return;
@@ -284,7 +193,6 @@ const SmartTable = () => {
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || {};
 
-
       const newUser = {
         Code: apiData.Code,
         Name: apiData.Name,
@@ -292,7 +200,6 @@ const SmartTable = () => {
         Update_User: apiData.Update_User,
         EDIT: '',
       };
-
 
       setUsers(prevUsers => {
         if (isEditing) {
@@ -373,7 +280,6 @@ const SmartTable = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT DEPARTMENT') : t('DEPARTMENT SETTING')}</CModalTitle>

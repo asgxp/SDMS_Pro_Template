@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal,
@@ -6,7 +6,7 @@ import {
   CFormLabel, CFormInput, CFormCheck
 } from '@coreui/react-pro'
 import CIcon from '@coreui/icons-react'
-import { cilX, cilCheckAlt, cilLowVision } from '@coreui/icons'
+import { cilX, cilLowVision } from '@coreui/icons'
 import SmartTableSelectableExample from './SmartTableSelectableExample'
 //import usersData from './_data' // ใช้ data.js ใหม่ที่ใช้ permission string
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
@@ -214,14 +214,6 @@ const SmartTable = () => {
     setEditingUser(null)
   }
 
-  // const getNextCode = () => {
-  //   const lastCode = users
-  //     .map(u => parseInt(u.CODE))
-  //     .filter(n => !isNaN(n))
-  //     .sort((a, b) => b - a)[0] || 0
-  //   return (lastCode + 1).toString().padStart(3, '0')
-  // }
-
   const addOrUpdateData = async () => {
     if (!formData.Name.trim()) {
       alert(t("Please enter the level name"))
@@ -343,10 +335,6 @@ const SmartTable = () => {
 
         <CModalBody>
           <CForm className="d-flex flex-column gap-3">
-            {/* <div className="mb-3 d-flex align-items-center">
-              <CFormLabel className="me-2" style={{ width: '60px', marginLeft: '20px' }}> id : </CFormLabel>
-              <CFormInput style={{ width: '200px' }} value={formData.id} onChange={(e) => setFormData({ ...formData, id: e.target.value })} disabled placeholder='Leave blank to auto-generate' />
-            </div> */}
 
             <div className="mb-4 d-flex align-items-center">
               <CFormLabel className="me-2" style={{ width: '60px', marginLeft: '20px' }}>{t('NAME : ')}</CFormLabel>

@@ -1,19 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
   CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilIndustry, cilCheckAlt, cilUser } from '@coreui/icons';
+import { cilX, cilUser } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import { useSelector, useDispatch } from 'react-redux'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
-
 
 const SmartTable = () => {
   const { t } = useTranslation()
@@ -44,7 +42,7 @@ const SmartTable = () => {
 
   }, [ApiBranch])
 
-
+  // ดึงข้อมูลแผนกมาแสดงใน dropdown
   useEffect(() => {
     const fetchDepartmentOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -64,7 +62,6 @@ const SmartTable = () => {
           }))
         ];
 
-
         setDepartmentOptions(options);
 
       } catch (err) {
@@ -76,6 +73,7 @@ const SmartTable = () => {
 
   }, []);
 
+  // ดึงข้อมูลระดับการเข้าถึงมาแสดงใน dropdown
   useEffect(() => {
     const fetchLevelOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -103,7 +101,6 @@ const SmartTable = () => {
 
   }, []);
 
-
   const handleGenerate = async (page = 1) => {
     try {
       const config = {
@@ -119,7 +116,6 @@ const SmartTable = () => {
 
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || [];
-      console.log("API Data:", apiData);
 
       const formatted = apiData.map((item) => ({
         Username: item.Username || '',
@@ -150,21 +146,6 @@ const SmartTable = () => {
     handleGenerate();  // เรียกใช้เมื่อตอน component mount
   }, []);
 
-  // const branchList = [
-  //   "ALL",
-  //   "สาขาปตท.สุขุมวิท",
-  //   "สาขาบางจาก เพลินจิต",
-  //   "สาขาเชลล์ สีลม",
-  //   "สาขาเอสโซ่ พระราม9",
-  //   "สาขาคาลเท็กซ์ เจริญกรุง",
-  // ]
-
-  // branchList.sort((a, b) => {
-  //   if (a === "ALL") return -1;
-  //   if (b === "ALL") return 1;
-  //   return a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })
-  // }); // เรียงลำดับตามตัวอักษร
-
   // ฟังก์ชันลบข้อมูล
   const deleteUser = (userName) => {
     setUsers(prevUsers => {
@@ -184,42 +165,9 @@ const SmartTable = () => {
       return filteredUsers;
     });
   };
-  // const getNextCode = () => {
-  //   // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-  //   const lastCode = users
-  //     .map(user => parseInt(user.CODE, 10))
-  //     .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-  //     .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
 
-  //   return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-  // };
-
+  // เพิ่มข้อมูล
   const addOrUpdateData = async () => {
-    //if (!deptName.trim()) return;
-    // if (!userName.trim()) {
-    //   alert("Please enter username");
-    //   return;
-    // }
-    // if (!password.trim()) {
-    //   alert("Please enter password");
-    //   return;
-    // }
-    // if (!name.trim()) {
-    //   alert("Please enter name");
-    //   return;
-    // }
-    // if (!branch.trim()) {
-    //   alert("Please select a branch");
-    //   return;
-    // }
-    // if (!dept.trim()) {
-    //   alert("Please select a department");
-    //   return;
-    // }
-    // if (!level.trim()) {
-    //   alert("Please select an access level");
-    //   return;
-    // }
 
     if (!userName) {
       alert(t('Please enter Username.'));
@@ -250,17 +198,6 @@ const SmartTable = () => {
       return;
     }
 
-    console.log(" ส่งข้อมูล:", {
-      Username: userName,
-      Name: name,
-      Password: password,
-      PhoneNo: phone,
-      Email: email,
-      Branch_Code: selectedBranch,
-      Dep_Code: selectedDepartment,
-      Level_Id: selectedLevel
-      //Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-    });
     try {
       const config = {
         method: 'post',
@@ -285,9 +222,6 @@ const SmartTable = () => {
 
       const response = await axiosInstance.request(config);
       const apiData = response.data?.data || {};
-
-      console.log(" Response Data:", apiData);
-      console.log(levelOptions, selectedLevel)
 
       const newUser = {
         Username: apiData.Username,
@@ -320,7 +254,6 @@ const SmartTable = () => {
       });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
         t("An unexpected error occurred"));
@@ -390,7 +323,6 @@ const SmartTable = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT USER') : t('USER SETTING')}</CModalTitle>

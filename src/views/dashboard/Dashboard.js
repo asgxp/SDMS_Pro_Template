@@ -1,18 +1,14 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import axiosInstance from '../../utils/axiosInstance'
 import classNames from 'classnames'
 import { useTranslation } from 'react-i18next'
-import { format, parseISO, isValid } from 'date-fns';
 
 import {
   CContainer,
   CButton,
-  CButtonGroup,
-  CFormSelect,
   CCard,
   CCardBody,
-  CCardFooter,
   CCardHeader,
   CCol,
   CProgress,
@@ -30,8 +26,6 @@ import CIcon from '@coreui/icons-react'
 import {
   cilArrowBottom,
   cilArrowTop,
-  cilCloudDownload,
-
 } from '@coreui/icons'
 
 import { CChartPie } from '@coreui/react-chartjs'
@@ -39,33 +33,24 @@ import { CChartPie } from '@coreui/react-chartjs'
 import WidgetsBrand from '../widgets/WidgetsBrand'
 import WidgetsDropdown from '../widgets/WidgetsDropdown'
 import MainChart from './MainChart'
-import ChartDataLabels from 'chartjs-plugin-datalabels';
 
 // นำเข้า useBranch hook
 import { useBranch } from '../../contexts/BranchContext'; // <--- เพิ่มบรรทัดนี้
 import { useLoading } from '../../contexts/LoadingContext';
 
-
 const Dashboard = () => {
   const { t } = useTranslation()
   const Nozzles = useSelector((state) => state.Nozzles) || []
-  //const [selectedBranch, setSelectedBranch] = useState('ทุกสาขา')
-  const { selectedBranch, setSelectedBranch, branchOptions } = useBranch(); // <--- ใช้ useBranch hook เพื่อเข้าถึง selectedBranch
+  const { selectedBranch, branchOptions } = useBranch(); // <--- ใช้ useBranch hook เพื่อเข้าถึง selectedBranch
   const [currentView, setCurrentView] = useState('VOLUME');
-
-  // สำหรับ Truck Table
   const [truckSortBy, setTruckSortBy] = useState('usage')
   const [truckSortDirection, setTruckSortDirection] = useState('desc')
   const [totalTrucks, setTotalTrucks] = useState(0);
-  // สำหรับ Employee Table
   const [employeeSortBy, setEmployeeSortBy] = useState('usage')
   const [employeeSortDirection, setEmployeeSortDirection] = useState('desc')
   const [truckOptions, setTruckOptions] = useState([]);
-  const [selectedTruck, setSelectedTruck] = useState(null);
-
   const [monthlyUniqueTrucks, setMonthlyUniqueTrucks] = useState({});
   const [yearUniqueCount, setYearUniqueCount] = useState(0);
-
   const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
   const currentYear = new Date().getFullYear();
   const [dailyFuelVolumes, setDailyFuelVolumes] = useState({});
@@ -90,8 +75,6 @@ const Dashboard = () => {
     return 'info-gradient'  // Rank 8–10
   }
 
-
-
   const parseDate = (str) => {
     if (!str) return null
     // แทนที่ space ระหว่าง date กับ time ด้วย "T"
@@ -102,6 +85,7 @@ const Dashboard = () => {
     return isNaN(d) ? null : d
   }
 
+  // ฟังก์ชันดึงข้อมูล Fuel จาก API
   useEffect(() => {
     const fetchAllFuelData = async () => {
       setIsLoading(true)
@@ -135,56 +119,6 @@ const Dashboard = () => {
     fetchAllFuelData()
   }, [selectedBranch])
 
-
-  // useEffect(() => {
-  //   const fetchAllFuelData = async () => {
-  //     setIsLoading(true)
-  //     try {
-  //       const token = localStorage.getItem('auth_token')?.replace(/"/g, '')
-  //       const now = new Date()
-  //       const startDate = new Date(now.getFullYear(), now.getMonth() - 12, 1)
-
-  //       let allData = []
-  //       let page = 1
-  //       const limit = 1000
-  //       let totalPages = 1
-
-  //       do {
-  //         const params = {
-  //           InJobStatus: 'C,M',
-  //           limit,
-  //           page,
-  //           TimeStart: startDate.toISOString(),
-  //           TimeEnd: now.toISOString(),
-  //         }
-  //         if (selectedBranch !== 'ALL') params.Branch_Code = selectedBranch
-
-  //         const res = await axiosInstance.get('/api/JobFueling/page', {
-  //           params,
-  //           headers: { Authorization: `Bearer ${token}` },
-  //           withCredentials: true,
-  //         })
-
-  //         const data = res.data?.data || []
-  //         allData = [...allData, ...data]
-
-  //         // backend ควรส่ง total_pages กลับมา ถ้าไม่มีให้ตรวจจาก length ของ data
-  //         totalPages = res.data?.total_pages || (data.length < limit ? page : page + 1)
-  //         page++
-  //       } while (page <= totalPages)
-
-  //       setFuelData(allData)
-  //     } catch (err) {
-  //       console.error('Error fetching fuel data:', err)
-  //     } finally {
-  //       setIsLoading(false)
-  //     }
-  //   }
-
-  //   fetchAllFuelData()
-  // }, [selectedBranch])
-
-
   const now = new Date()
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
   const startOfYear = new Date(now.getFullYear(), 0, 1)
@@ -213,7 +147,7 @@ const Dashboard = () => {
   }, [fuelData])
 
   // ------------------------------------------------------------
-  // 3️⃣ Progress 7 วัน + Monthly Avg
+  // Progress 7 วัน + Monthly Avg
   // ------------------------------------------------------------
   useEffect(() => {
     if (fuelData.length === 0) return
@@ -272,7 +206,7 @@ const Dashboard = () => {
       return item
     })
 
-    // ✅ Monthly avg และ total
+    // Monthly avg และ total
     const daysSinceMonthStart = now.getDate()
     const monthlyAvgVolumes = {}
     const monthlyTotalsLocal = {}
@@ -299,7 +233,7 @@ const Dashboard = () => {
   }, [fuelDataLast7Days, fuelDataMonth])
 
   // ------------------------------------------------------------
-  // 4️⃣ Truck unique รายเดือน (ทั้งปี)
+  // Truck unique รายเดือน (ทั้งปี)
   // ------------------------------------------------------------
   useEffect(() => {
     if (fuelDataYear.length === 0) return
@@ -326,60 +260,6 @@ const Dashboard = () => {
     setMonthlyUniqueTrucks(monthlyUnique)
     setYearUniqueCount(trucksYearSet.size)
   }, [fuelDataYear])
-
-  // ------------------------------------------------------------
-  // 5️⃣ Ranking (Top Truck / Employee + Pie)
-  // ------------------------------------------------------------
-  // useEffect(() => {
-  //   if (fuelDataMonth.length === 0 && fuelDataYear.length === 0) return
-
-  //   const trucksMap = {}
-  //   const empsMap = {}
-
-  //   fuelDataMonth.forEach(item => {
-  //     const t = item.Truck_Code
-  //     if (!trucksMap[t]) {
-  //       trucksMap[t] = { Truck_Name: item.Truck_Name, TruckType_Name: item.TruckType_Name, totalVolume: 0, totalAmount: 0 }
-  //     }
-  //     trucksMap[t].totalVolume += Number(item.Volume) || 0
-  //     trucksMap[t].totalAmount += Number(item.Amount) || 0
-
-  //     const e = item.Emp_Code
-  //     if (!empsMap[e]) {
-  //       empsMap[e] = { Emp_Name: item.Emp_Name, Dep_Name: item.Dep_Name, totalVolume: 0, totalAmount: 0 }
-  //     }
-  //     empsMap[e].totalVolume += Number(item.Volume) || 0
-  //     empsMap[e].totalAmount += Number(item.Amount) || 0
-  //   })
-
-  //   const trucks = Object.values(trucksMap).sort((a, b) => b.totalVolume - a.totalVolume).slice(0, 10)
-  //   const emps = Object.values(empsMap).sort((a, b) => b.totalVolume - a.totalVolume).slice(0, 10)
-
-  //   const maxTruck = trucks[0]?.totalVolume || 1
-  //   const maxEmp = emps[0]?.totalVolume || 1
-
-  //   setTopTrucks(trucks.map(t => ({ ...t, percent: (t.totalVolume / maxTruck) * 100 })))
-  //   setTopEmployees(emps.map(e => ({ ...e, percent: (e.totalVolume / maxEmp) * 100 })))
-
-  //   // ---- Yearly Pie ----
-  //   const trucksYearMap = {}
-  //   const empsYearMap = {}
-
-  //   fuelDataYear.forEach(item => {
-  //     const tCode = item.Truck_Code
-  //     if (!trucksYearMap[tCode]) trucksYearMap[tCode] = { name: item.Truck_Name, volume: 0, amount: 0 }
-  //     trucksYearMap[tCode].volume += Number(item.Volume) || 0
-  //     trucksYearMap[tCode].amount += Number(item.Amount) || 0
-
-  //     const eCode = item.Emp_Code
-  //     if (!empsYearMap[eCode]) empsYearMap[eCode] = { name: item.Emp_Name, volume: 0, amount: 0 }
-  //     empsYearMap[eCode].volume += Number(item.Volume) || 0
-  //     empsYearMap[eCode].amount += Number(item.Amount) || 0
-  //   })
-
-  //   setTopTrucksYear(Object.values(trucksYearMap).sort((a, b) => b.volume - a.volume).slice(0, 5))
-  //   setTopEmployeesYear(Object.values(empsYearMap).sort((a, b) => b.volume - a.volume).slice(0, 5))
-  // }, [fuelDataMonth, fuelDataYear])
 
   useEffect(() => {
     if (fuelDataMonth.length === 0 && fuelDataYear.length === 0) return
@@ -446,78 +326,12 @@ const Dashboard = () => {
     setTopEmployeesYear(Object.values(empsYearMap).sort((a, b) => b.volume - a.volume).slice(0, 5))
   }, [fuelDataMonth, fuelDataYear])
 
-  // useEffect(() => {
-  //   const fetchTruckAndCompute = async () => {
-  //     setIsLoading(true);
-  //     const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
-  //     try {
-  //       // ✅ 1. ดึงข้อมูลรถปัจจุบัน
-  //       const truckResponse = await axiosInstance.get("/api/Truck/page", {
-  //         params: selectedBranch !== 'ALL' ? { Branch_Code: selectedBranch } : {},
-  //         headers: { Authorization: `Bearer ${token}` },
-  //         withCredentials: true,
-  //       });
-
-  //       let truckData = truckResponse.data.data || [];
-  //       if (selectedBranch !== 'ALL') {
-  //         truckData = truckData.filter(t => t.Branch_Code === selectedBranch);
-  //       }
-
-  //       const currentTruckCodes = new Set(truckData.map(truck => truck.Code));
-
-  //       setTruckOptions(truckData.map(truck => ({
-  //         label: truck.Name,
-  //         value: truck.Code,
-  //         type_name: truck.TruckType_Name,
-  //         branch: truck.Branch_Code,
-  //       })));
-  //       setTotalTrucks(truckData.length);
-
-  //       // ✅ 2. ใช้ fuelData จาก state กลางแทน JobFueling ที่ fetch ซ้ำ
-  //       const filteredData = fuelData.filter(item => currentTruckCodes.has(item.Truck_Code));
-
-  //       const monthlyCounts = {};
-  //       const trucksYearSet = new Set();
-  //       for (let m = 0; m < 12; m++) {
-  //         const monthKey = `${currentYear}-${String(m + 1).padStart(2, '0')}`;
-  //         monthlyCounts[monthKey] = new Set();
-  //       }
-
-  //       filteredData.forEach(item => {
-  //         const date = parseDate(item.StatusNew_Time);
-  //         if (date.getFullYear() !== currentYear) return;
-  //         const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-  //         monthlyCounts[monthKey].add(item.Truck_Code);
-  //         trucksYearSet.add(item.Truck_Code);
-  //       });
-
-  //       const monthlyUnique = {};
-  //       for (const [month, truckSet] of Object.entries(monthlyCounts)) {
-  //         monthlyUnique[month] = truckSet.size;
-  //       }
-
-  //       setMonthlyUniqueTrucks(monthlyUnique);
-  //       setYearUniqueCount(trucksYearSet.size);
-
-  //     } catch (err) {
-  //       console.error('Error fetching truck data:', err);
-  //     } finally {
-  //       setIsLoading(false);
-  //     }
-  //   };
-
-  //   // ✅ จะรันเมื่อ branch หรือ fuelData เปลี่ยน
-  //   if (fuelData.length > 0) {
-  //     fetchTruckAndCompute();
-  //   }
-  // }, [selectedBranch, currentYear, fuelData]);
-
   useEffect(() => {
     const fetchTruckAndCompute = async () => {
       setIsLoading(true);
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
       try {
-        // ✅ 1. ดึงข้อมูลรถปัจจุบัน
+        // 1. ดึงข้อมูลรถปัจจุบัน
         const truckResponse = await axiosInstance.get("/api/Truck/page", {
           params: selectedBranch !== 'ALL' ? { Branch_Code: selectedBranch } : {},
           headers: { Authorization: `Bearer ${token}` },
@@ -539,7 +353,7 @@ const Dashboard = () => {
         })));
         setTotalTrucks(truckData.length);
 
-        // ✅ 2. ใช้ fuelData จาก state กลางแทน JobFueling ที่ fetch ซ้ำ
+        // 2. ใช้ fuelData จาก state กลางแทน JobFueling ที่ fetch ซ้ำ
         const filteredData = fuelData.filter(item => currentTruckCodes.has(item.Truck_Code));
 
         const monthlyCounts = {};
@@ -572,7 +386,7 @@ const Dashboard = () => {
       }
     };
 
-    // ✅ จะรันเมื่อ branch หรือ fuelData เปลี่ยน
+    // จะรันเมื่อ branch หรือ fuelData เปลี่ยน
     if (fuelData.length > 0) {
       fetchTruckAndCompute();
     }
@@ -655,8 +469,6 @@ const Dashboard = () => {
     }
   }, [topTrucksYear, topEmployeesYear, currentView]);
 
-
-
   const formattedNozzles = (Nozzles || []).map(n => {
     const mode = n.JobFueling?.OperationMode || ''
     const dose = Number(n.JobFueling?.Dose) || 0
@@ -698,8 +510,6 @@ const Dashboard = () => {
     }
   })
 
-
-
   // ตรวจสถานะธีม
   const getThemeStatus = () => {
     return document.documentElement.classList.contains('dark') ||
@@ -721,142 +531,14 @@ const Dashboard = () => {
     return () => observer.disconnect()
   }, [])
 
-
-  const progressExample = [
-    {
-      title: t('สาขาคาลเท็กซ์ เจริญกรุง'),
-      nozzle: 'Nozzle1',
-      dispenser: 'Dispenser1',
-      volume: 40000,
-    },
-    {
-      title: t('สาขาคาลเท็กซ์ เจริญกรุง'),
-      nozzle: 'Nozzle2',
-      dispenser: 'Dispenser1',
-      volume: 40150,
-    },
-    {
-      title: t('สาขาเอสโซ่ พระราม9'),
-      nozzle: 'Nozzle1',
-      dispenser: 'Dispenser1',
-      volume: 40000,
-    },
-    {
-      title: t('สาขาเอสโซ่ พระราม9'),
-      nozzle: 'Nozzle2',
-      dispenser: 'Dispenser1',
-      volume: 20000,
-    },
-    {
-      title: t('สาขาเอสโซ่ พระราม9'),
-      nozzle: 'Nozzle1',
-      dispenser: 'Dispenser2',
-      volume: 60000,
-    },
-    {
-      title: t('สาขาเอสโซ่ พระราม9'),
-      nozzle: 'Nozzle2',
-      dispenser: 'Dispenser2',
-      volume: 80000,
-    },
-    {
-      title: t('สาขาเชลล์ สีลม'),
-      nozzle: 'Nozzle1',
-      dispenser: 'Dispenser1',
-      volume: 40000,
-    },
-    {
-      title: t('สาขาเชลล์ สีลม'),
-      nozzle: 'Nozzle2',
-      dispenser: 'Dispenser1',
-      volume: 20000,
-    },
-    {
-      title: t('สาขาบางจาก เพลินจิต'),
-      nozzle: 'Nozzle1',
-      dispenser: 'Dispenser1',
-      volume: 60000,
-    },
-    {
-      title: t('สาขาปตท.สุขุมวิท'),
-      nozzle: 'Nozzle1',
-      dispenser: 'Dispenser1',
-      volume: 80000,
-    },
-    {
-      title: t('สาขาปตท.สุขุมวิท'),
-      nozzle: 'Nozzle2',
-      dispenser: 'Dispenser1',
-      volume: 40000,
-    },
-    {
-      title: t('สาขาปตท.สุขุมวิท'),
-      nozzle: 'Nozzle1',
-      dispenser: 'Dispenser2',
-      volume: 20000,
-    },
-    {
-      title: t('สาขาปตท.สุขุมวิท'),
-      nozzle: 'Nozzle2',
-      dispenser: 'Dispenser2',
-      volume: 60000,
-    },
-    {
-      title: t('สาขาปตท.สุขุมวิท'),
-      nozzle: 'Nozzle3',
-      dispenser: 'Dispenser2',
-      volume: 80000,
-    },
-  ]
-
   const filteredProgress = formattedNozzles.filter(
     item => selectedBranch === 'ALL' || item.branch === selectedBranch
   )
   const numberOfNozzle = filteredProgress.length
 
-  // const dailyDieselVolumes = [985, 772, 1155, 431, 624, 335, 883];
-  // const dailyGasolineVolumes = [750, 480, 1020, 560, 910, 320, 670];
-  // const dailyFuelOilVolumes = [820, 390, 1100, 650, 990, 410, 730];
-  // const totalDiesel = dailyDieselVolumes.reduce((sum, val) => sum + val, 0); // ผลรวมทั้งหมด
-  // const totalGasoline = dailyGasolineVolumes.reduce((sum, val) => sum + val, 0); // ผลรวมทั้งหมด
-  // const totalFuelOil = dailyFuelOilVolumes.reduce((sum, val) => sum + val, 0); // ผลรวมทั้งหมด
-  // const last7Days = totalDiesel + totalGasoline + totalFuelOil
-
-  // const progressGroupExample1 = [
-  //   { title: t('Monday'), valueDiesel: `${dailyDieselVolumes[0].toLocaleString()} L`, valueGasoline: `${dailyGasolineVolumes[0].toLocaleString()} L`, valueFuelOil: `${dailyFuelOilVolumes[0].toLocaleString()} L` },
-  //   { title: 'Tuesday', valueDiesel: `${dailyDieselVolumes[1].toLocaleString()} L`, valueGasoline: `${dailyGasolineVolumes[1].toLocaleString()} L`, valueFuelOil: `${dailyFuelOilVolumes[1].toLocaleString()} L` },
-  //   { title: 'Wednesday', valueDiesel: `${dailyDieselVolumes[2].toLocaleString()} L`, valueGasoline: `${dailyGasolineVolumes[2].toLocaleString()} L`, valueFuelOil: `${dailyFuelOilVolumes[2].toLocaleString()} L` },
-  //   { title: 'Thursday', valueDiesel: `${dailyDieselVolumes[3].toLocaleString()} L`, valueGasoline: `${dailyGasolineVolumes[3].toLocaleString()} L`, valueFuelOil: `${dailyFuelOilVolumes[3].toLocaleString()} L` },
-  //   { title: t('Friday'), valueDiesel: `${dailyDieselVolumes[4].toLocaleString()} L`, valueGasoline: `${dailyGasolineVolumes[4].toLocaleString()} L`, valueFuelOil: `${dailyFuelOilVolumes[4].toLocaleString()} L` },
-  //   { title: 'Saturday', valueDiesel: `${dailyDieselVolumes[5].toLocaleString()} L`, valueGasoline: `${dailyGasolineVolumes[5].toLocaleString()} L`, valueFuelOil: `${dailyFuelOilVolumes[5].toLocaleString()} L` },
-  //   { title: 'Sunday', valueDiesel: `${dailyDieselVolumes[6].toLocaleString()} L`, valueGasoline: `${dailyGasolineVolumes[6].toLocaleString()} L`, valueFuelOil: `${dailyFuelOilVolumes[6].toLocaleString()} L` },
-  // ]
-
-  /*const progressGroupExample2 = [
-    { title: t('male'), icon: cilUser, value: 53 },
-    { title: t('female'), icon: cilUserFemale, value: 43 },
-  ]
-  */
   const allTruck = 120;
   const useTruck = 82;
-  // const monthlyVolumes = [12, 24, 6, 32, 41, 33, 32, 8, 14, 24, 16, 27];
-  // const progressGroupExample3 = [
-  //   { title: t('January'), value: `${monthlyVolumes[0].toLocaleString()}` },
-  //   { title: 'February', value: `${monthlyVolumes[1].toLocaleString()}` },
-  //   { title: 'March', value: `${monthlyVolumes[2].toLocaleString()}` },
-  //   { title: 'April', value: `${monthlyVolumes[3].toLocaleString()}` },
-  //   { title: t('May'), value: `${monthlyVolumes[4].toLocaleString()}` },
-  //   { title: 'June', value: `${monthlyVolumes[5].toLocaleString()}` },
-  //   { title: 'July', value: `${monthlyVolumes[6].toLocaleString()}` },
-  //   { title: 'August', value: `${monthlyVolumes[7].toLocaleString()}` },
-  //   { title: t('September'), value: `${monthlyVolumes[8].toLocaleString()}` },
-  //   { title: 'October', value: `${monthlyVolumes[9].toLocaleString()}` },
-  //   { title: 'November', value: `${monthlyVolumes[10].toLocaleString()}` },
-  //   { title: 'December', value: `${monthlyVolumes[11].toLocaleString()}` },
-  // ].map((item, index) => ({
-  //   ...item,
-  //   percent: parseInt((monthlyVolumes[index] / totalTrucks) * 100),
-  // }));
+
   const monthNames = [
     t('January'), t('February'), t('March'), t('April'), t('May'), t('June'),
     t('July'), t('August'), t('September'), t('October'), t('November'), t('December')
@@ -872,18 +554,7 @@ const Dashboard = () => {
       percent: totalTrucks ? Math.floor((volume / totalTrucks) * 100) : 0,
     };
   });
-  /*
-      const branchList = [
-      "ทุกสาขา",
-      "สาขาปตท.สุขุมวิท",
-      "สาขาบางจาก เพลินจิต",
-      "สาขาเชลล์ สีลม",
-      "สาขาเอสโซ่ พระราม9",
-      "สาขาคาลเท็กซ์ เจริญกรุง",
-    ]
-   
-      branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-  */
+
   const generatePieChartConfig = (rawData, isDarkMode, sortedColors, mode = 'VOLUME') =>
     useMemo(() => {
       const sorted = [...rawData]
@@ -945,6 +616,7 @@ const Dashboard = () => {
     '#FFCE56', '#FFA07A', '#F08080', '#FF6384', '#CC66CC'
   ]
 
+  // ข้อมูลส่วนนี้จะ mock ไว้ใช้แค่ตอน test ก่อนเชื่อม api เท่านั้น ซึ่งสามารถเอาออกได้เลย
   const chartTruckData = [
     { label: '65อด4879', value: 546000, amount: 2730000 },
     { label: 'ดก6713', value: 110000, amount: 550000 },
@@ -963,13 +635,6 @@ const Dashboard = () => {
   // เตรียม rawData รูปแบบ label-value
   const truckRawChartData = chartTruckData
   const employeeRawChartData = chartEmployeeData
-
-  // ใช้ฟังก์ชัน reusable ที่สร้างไว้
-  // const truckPieConfig = generatePieChartConfig(truckRawChartData, isDarkMode, sortedTruckColors, currentView)
-  // const employeePieConfig = generatePieChartConfig(employeeRawChartData, isDarkMode, sortedEmployeeColors, currentView)
-
-
-  // 1. เตรียมข้อมูล volume ล่วงหน้า
 
   const rawTruckData = [
     { name: '54หก4784', type: 'รถกระบะ', volume: 21500, amount: 430000 },
@@ -1029,11 +694,8 @@ const Dashboard = () => {
     }
   })
 
-
+  // เรียงลำดับรถ
   const handleTruckSort = (field) => {
-    console.log("formattedNozzles", formattedNozzles)
-    console.log("branchOptions", branchOptions)
-    console.log("selectedBranch", selectedBranch)
 
     if (truckSortBy === field) {
       setTruckSortDirection(truckSortDirection === 'asc' ? 'desc' : 'asc')
@@ -1071,6 +733,7 @@ const Dashboard = () => {
     }
   })
 
+  // เรียงลำดับพนักงาน
   const handleEmployeeSort = (field) => {
     if (employeeSortBy === field) {
       setEmployeeSortDirection(employeeSortDirection === 'asc' ? 'desc' : 'asc')
@@ -1086,15 +749,6 @@ const Dashboard = () => {
     return employeeSortDirection === 'asc' ? aVal - bVal : bVal - aVal
   })
 
-
-
-  // แปลงวันที่ทั้งหมดเป็น Date object เอาไว้ใช้ตอนทำ Dynamic
-  /*
-  const dates = fuelData.map(item => new Date(item.date))
-   
-  const minDate = new Date(Math.min(...dates))
-  const maxDate = new Date(Math.max(...dates))
-  */
   return (
     <CContainer lg>
       <WidgetsDropdown
@@ -1111,20 +765,6 @@ const Dashboard = () => {
                 <h4 id="traffic" className="card-title mb-0">
                   {t('Fuel Consumption ')}<span className="small">{t('(L)')}</span>
                 </h4>
-                {/*
-              <CFormSelect
-                value={selectedBranch}
-                onChange={(e) => setSelectedBranch(e.target.value)}
-                className="me-3"
-                style={{ width: '225px' }} // ปรับความกว้างตามต้องการ
-              >
-                {branchList.map((branchName) => (
-                  <option key={branchName} value={branchName}>
-                    {branchName}
-                  </option>
-                ))}
-              </CFormSelect>
-              */}
               </div>
               <div className="small text-body-secondary">
                 {' '}
@@ -1202,30 +842,6 @@ const Dashboard = () => {
                         </CTooltip>
                       </div>
                     </CCol>
-
-                    {/* <CCol xs={6}>
-
-                      <div className="border-start border-start-4 border-start-primary py-1 px-3 mb-3">
-                        <CTooltip
-                          content={
-                            <>
-                              <div><strong>Diesel : </strong>{(totalDiesel * 4).toLocaleString()} L</div>
-                              <div><strong>Gasoline : </strong>{(totalGasoline * 4).toLocaleString()} L</div>
-                              <div><strong>Fuel Oil : </strong>{(totalFuelOil * 4).toLocaleString()} L</div>
-                            </>
-                          }
-                          placement="top"
-                        >
-                          <div>
-                            <div className="text-body-secondary text-truncate small">
-                              {t('Est. This Month')}
-                            </div>
-                            <div className="fs-5 fw-semibold">{(last7Days * 4).toLocaleString()} L</div>
-                          </div>
-                        </CTooltip>
-                      </div>
-
-                    </CCol> */}
                     <CCol xs={6}>
                       <div className="border-start border-start-4 border-start-primary py-1 px-3 mb-3">
                         <CTooltip
@@ -1265,61 +881,6 @@ const Dashboard = () => {
 
                   </CRow>
                   <hr className="mt-0" />
-                  {/* Legend คำอธิบายสี */}
-
-                  {/* {progressGroupExample1.map((item, index) => (
-                    <div className="progress-group" key={index}>
-                      <div className="progress-group-header d-flex justify-content-between align-items-center">
-                        <span>{item.title}</span>
-
-                        <div className="d-flex gap-1 ms-auto">
-                          <span className="d-inline-block border-start border-start-4 border-start-info px-1 text-nowrap" style={{ minWidth: '100px' }}>
-                            <strong>{item.valueDiesel}</strong>
-                          </span>
-                          <span className="d-inline-block border-start border-start-4 border-start-danger px-1 text-nowrap" style={{ minWidth: '100px' }}>
-                            <strong>{item.valueGasoline}</strong>
-                          </span>
-                          <span className="d-inline-block border-start border-start-4 border-start-success px-1 text-nowrap" style={{ minWidth: '100px' }}>
-                            <strong>{item.valueFuelOil}</strong>
-                          </span>
-                        </div>
-                      </div>
-                      <div className="progress-group-bars">
-                        <CProgress thin>
-                          <CProgressBar value={item.percentDiesel} color="info-gradient" />
-                          <CProgressBar value={item.percentGasoline} color="danger-gradient" />
-                          <CProgressBar value={item.percentFuelOil} color="success-gradient" />
-                        </CProgress>
-                      </div>
-                    </div>
-                  ))} 
-                  <div className="d-flex gap-3 mb-2">
-                    <span className="d-flex align-items-center gap-1">
-                      <span style={{
-                        width: '12px',
-                        height: '12px',
-                        background: '#39f',
-                        borderRadius: '50%'
-                      }}></span> Diesel
-                    </span>
-                    <span className="d-flex align-items-center gap-1">
-                      <span style={{
-                        width: '12px',
-                        height: '12px',
-                        background: '#dc3545',
-                        borderRadius: '50%'
-                      }}></span> Gasoline
-                    </span>
-                    <span className="d-flex align-items-center gap-1">
-                      <span style={{
-                        width: '12px',
-                        height: '12px',
-                        background: '#198754',
-                        borderRadius: '50%'
-                      }}></span> Fuel Oil
-                    </span>
-                  </div>
-                   */}
 
                   {progressGroupExample1.map((item, index) => (
                     <div className="progress-group" key={index}>
@@ -1375,7 +936,6 @@ const Dashboard = () => {
                     </div>
                   ))}
 
-
                 </CCol>
                 <CCol xs={12} md={6} xl={6}>
                   <CRow>
@@ -1402,7 +962,6 @@ const Dashboard = () => {
                   {progressGroupExample3.map((item, index) => (
                     <div className="progress-group" key={index}>
                       <div className="progress-group-header">
-                        {/*<CIcon className="me-2" icon={item.icon} size="lg" />*/}
                         <span>{item.title}</span>
                         <span className="ms-auto fw-semibold">
                           {item.value}{' '}
@@ -1447,7 +1006,6 @@ const Dashboard = () => {
                 </CCol>
               </CRow>
               <hr className="mt-0" />
-
 
               {/* ย้ายส่วนนี้ออกมาให้กินพื้นที่เต็มแถว */}
               <CRow
@@ -1512,7 +1070,7 @@ const Dashboard = () => {
                       <CChartPie
                         data={truckPieConfig.data}
                         options={truckPieConfig.options}
-                        style={{ height: '100%', width: '100%' }} // <- ให้เท่ากัน
+                        style={{ height: '100%', width: '100%' }}
                       />
                     ) : (
                       <div className="text-muted" style={{ paddingTop: '200px' }}>
@@ -1527,13 +1085,12 @@ const Dashboard = () => {
                 </CCol>
 
                 <CCol style={{ width: '40%' }} className="text-center">
-                  {/* <div style={{ position: 'relative', height: '550px', width: '100%' }}> */}
                   <div style={{ marginLeft: '40px', marginTop: '40px', position: 'relative', height: '350px', width: '80%' }}>
                     {employeePieConfig.data?.datasets?.[0]?.data?.length > 0 ? (
                       <CChartPie
                         data={employeePieConfig.data}
                         options={employeePieConfig.options}
-                        style={{ height: '100%', width: '100%' }} // <- ให้เท่ากัน
+                        style={{ height: '100%', width: '100%' }}
                       />
                     ) : (
                       <div className="text-muted" style={{ paddingTop: '200px' }}>
@@ -1541,14 +1098,6 @@ const Dashboard = () => {
                       </div>
                     )}
                   </div>
-                  {/* <div style={{
-                    position: 'absolute',
-                    bottom: -35,
-                    left: '50%', // ปรับเป็น 50% จะตรงกลาง
-                    transform: 'translateX(-50%)',
-                    fontWeight: 600,
-                    marginBottom: '0px',
-                  }}></div> */}
                   <div style={{ textAlign: 'center', marginTop: '40px', fontWeight: 600 }}>
                     {currentView === 'AMOUNT' ? t('Top 5 Employees by Amount (฿)– Year to Date') : t('Top 5 Employees by Volume (L)– Year to Date')}
                   </div>
@@ -1566,7 +1115,6 @@ const Dashboard = () => {
                         <CTableHeaderCell className="bg-body-tertiary text-center" style={{ fontSize: '15px' }}>{t('No.')}</CTableHeaderCell>
                         <CTableHeaderCell className="bg-body-tertiary" style={{ fontSize: '15px' }}>{t('Truck')}</CTableHeaderCell>
                         <CTableHeaderCell className="bg-body-tertiary text-center" style={{ fontSize: '15px' }}>{t('Type')}</CTableHeaderCell>
-
                         <CTableHeaderCell
                           className="bg-body-tertiary cursor-pointer"
                           style={{ fontSize: '15px' }}

@@ -1,32 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea, CDateRangePicker, CTimePicker } from '@coreui/react-pro';
-import CIcon from '@coreui/icons-react';
-import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
+import { useState } from 'react';
+import { CCardBody, CSmartTable } from '@coreui/react-pro';
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from 'react-i18next'
 
 const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
   const { t } = useTranslation()
-  const { user } = useAuth();
   const [selected, setSelected] = useState([]);
-  const [editModalOpen, setEditModalOpen] = useState(false);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [userToDelete, setUserToDelete] = useState(null);
-  const [userToEdit, setUserToEdit] = useState(null);
-  const [loadCode, setLoadCode] = useState('');
-  const [branch, setBranch] = useState('');
-  const [tank, setTank] = useState('');
-  const [fuel, setFuel] = useState('');
-  const [supplier, setSupplier] = useState('');
-  const [dateStart, setDateStart] = useState('');
-  const [dateEnd, setDateEnd] = useState('');
-  const [volume, setVolume] = useState('');
-  const [price, setPrice] = useState('');
-  const [description, setDescription] = useState('')
-  const [volStart, setVolStart] = useState('')
-  const [volEnd, setVolEnd] = useState('')
-  const [actualVol, setActualVol] = useState('');
-  const [diff, setDiff] = useState('');
 
   const formatNumber = (value) => {
     const number = parseFloat(value);
@@ -79,13 +58,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData }) => {
             );
           },
           select: (item) => (
-            <td>{/*}
-              <CFormCheck
-                id={`checkbox${item.id}`}
-                checked={selected.includes(item.CODE)}
-                onChange={(e) => check(e, item.CODE)}
-              />*/}
-            </td>
+            <td></td>
           ),
           VOL_START: (item) => <td>{formatNumber(item.VOL_START)}</td>,
           VOL_END: (item) => <td>{formatNumber(item.VOL_END)}</td>,

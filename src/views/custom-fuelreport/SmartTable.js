@@ -1,18 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
-  CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
-  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
-  CFormTextarea, CDateRangePicker, CTimePicker
+  CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CFormLabel, CDateRangePicker
 } from '@coreui/react-pro';
 import SmartTableSelectableExample from './SmartTableSelectableExample';
 import CIcon from '@coreui/icons-react';
-import { cilX, cilCheckAlt, cilPaintBucket, cilPrint } from '@coreui/icons';
+import { cilPaintBucket, cilPrint } from '@coreui/icons';
 import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
-import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import * as XLSX from 'xlsx'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
-import { exportStyledExcel } from '../../utils/exportExcel'
 import { format } from 'date-fns';
 import { useTranslation } from 'react-i18next'
 
@@ -22,27 +17,14 @@ const SmartTable = () => {
   const todayNow = new Date();
   const todayMidnight = new Date();
   todayMidnight.setHours(0, 0, 0, 0)
-  const { user } = useAuth();
-  const [visible, setVisible] = useState(false);
-  const [loadCode, setLoadCode] = useState('');
-  const [branch, setBranch] = useState('');
-  const [tank, setTank] = useState('');
-  const [fuel, setFuel] = useState('');
-  const [supplier, setSupplier] = useState('');
-  const [dateStart, setDateStart] = useState('');
-  const [dateEnd, setDateEnd] = useState('');
   const [exportStart, setExportStart] = useState(todayMidnight);
   const [exportEnd, setExportEnd] = useState(todayNow);
   const [volume, setVolume] = useState('');
-  const [price, setPrice] = useState('');
-  const [description, setDescription] = useState('')
   const [volStart, setVolStart] = useState('')
   const [volEnd, setVolEnd] = useState('')
   const [actualVol, setActualVol] = useState('');
   const [diff, setDiff] = useState('');
   const [users, setUsers] = useState(usersData);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editingUser, setEditingUser] = useState(null);
 
   const columns = [
     { header: 'CODE', key: 'CODE', width: 25 },

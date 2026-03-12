@@ -1,14 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
-import { CSpinner, useColorModes } from '@coreui/react-pro'
+import { useColorModes } from '@coreui/react-pro'
 import axiosInstance from '../../../utils/axiosInstance'
 import { useNavigate } from 'react-router-dom'
 import logo from '../../../../src/assets/images/RedSDMS.png'
-// import background from '../../../../src/assets/images/SDMS 1.jpg'
-import background from '../../../../src/assets/images/SDMSbandNew.png'
 import {
   CButton,
-  CCard,
   CCardBody,
   CCardGroup,
   CCol,
@@ -18,7 +15,6 @@ import {
   CInputGroup,
   CInputGroupText,
   CRow,
-  CHeaderNav,
   CDropdown,
   CDropdownToggle,
   CDropdownMenu,
@@ -29,7 +25,6 @@ import { cilLockLocked, cilUser, cilLanguage, cifGb, cifTh } from '@coreui/icons
 import '../../../scss/style.scss'
 import usersData from '../../custom-level/_data.js'
 import { useTranslation } from 'react-i18next'
-// import { backgroundClip } from 'html2canvas/dist/types/css/property-descriptors/background-clip.js'
 
 const Login = () => {
   const { i18n, t } = useTranslation()
@@ -40,7 +35,6 @@ const Login = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-
   const { colorMode, setColorMode } = useColorModes('coreui-pro-react-admin-template-theme-default')
 
   const handleLogin = async () => {
@@ -48,7 +42,6 @@ const Login = () => {
       setError("Please enter username and password");
       return;
     }
-    console.log("Username: ", username);
 
     try {
       // API login
@@ -57,15 +50,11 @@ const Login = () => {
         headers: { 'Content-Type': 'application/json' },
         withCredentials: true,
       });
-      // console.log("DayStart", response.data.data.DayStart);
-      // console.log("DayEnd", response.data.data.DayEnd);
       if (response.data?.data?.token?.accessToken) {
         const accessToken = response.data.data.token.accessToken
         const dayStart = response.data.data.DayStart
         const dayEnd = response.data.data.DayEnd
-        // localStorage.setItem('token', JSON.stringify(response.data.data));
-        // localStorage.setItem('auth_token', response.data.data.token.accessToken);
-        // localStorage.removeItem('logout');
+
         dispatch({
           type: 'login',
           username: username,
@@ -140,7 +129,6 @@ const Login = () => {
     setError('Invalid username or password');
   };
 
-
   const handleSubmit = (e) => {
     e.preventDefault()
     handleLogin()
@@ -166,7 +154,6 @@ const Login = () => {
   if (checkingAuth) {
     return null
   }
-
 
   return (
     <div className="min-vh-100 d-flex align-items-center justify-content-center p-0 m-0 bg-white">
@@ -288,14 +275,12 @@ const Login = () => {
                       borderRadius: '3px',
                       backgroundColor: '#007bff',
                       color: 'white',
-                      //marginTop: '0px',
                     }}
                   >
                     {t('LOG IN')}
                   </CButton>
                 </CForm>
               </CCardBody>
-
             </CCardGroup>
           </CCol>
         </CRow>

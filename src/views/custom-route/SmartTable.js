@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
@@ -11,14 +11,10 @@ import { cilX, cilFork, cilCheckAlt, cilInput, cilPrint } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
 import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Swal from 'sweetalert2'
 import { useTranslation } from 'react-i18next'
-
-
 
 const SmartTable = () => {
   const { t } = useTranslation()
@@ -46,6 +42,7 @@ const SmartTable = () => {
 
   }, [ApiBranch])
 
+  // ฟังก์ชันดึงข้อมูลแบบแบ่งหน้า (pagination)
   const handleGenerate = async (page = 1) => {
     try {
       const config = {
@@ -86,6 +83,7 @@ const SmartTable = () => {
     handleGenerate();  // เรียกใช้เมื่อตอน component mount
   }, []);
 
+  // Import data from Excel file
   const handleImport = () => {
     const input = document.createElement("input");
     input.type = "file";
@@ -95,7 +93,7 @@ const SmartTable = () => {
       const file = e.target.files[0];
       if (!file) return;
       setSelectedFile(file)
-      setVisibleConfirmImport(true) // 👈 เปิด modal ยืนยันก่อน import
+      setVisibleConfirmImport(true) // เปิด modal ยืนยันก่อน import
     };
 
     input.click();
@@ -127,7 +125,7 @@ const SmartTable = () => {
 
       setUsers(formattedData);
 
-      // ✅ ส่ง API ทีละ 100 records
+      // ส่ง API ทีละ 100 records
       const chunkSize = 100;
       const totalChunks = Math.ceil(formattedData.length / chunkSize);
       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
@@ -147,84 +145,20 @@ const SmartTable = () => {
             withCredentials: true,
           });
 
-          console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
+          console.log(`Uploaded chunk ${chunkNumber}/${totalChunks}`);
         }
 
-        alert(`✅ ${t('Import completed successfully!')}`);
+        alert(`${t('Import completed successfully!')}`);
       } catch (err) {
         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-        alert(`❌ ${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
+        alert(`${t('Error saving imported data:')} ${err?.response?.data || err?.message || err}`);
       }
     };
 
     reader.readAsArrayBuffer(selectedFile);
   };
 
-  // const handleImport = () => {
-  //   const input = document.createElement("input");
-  //   input.type = "file";
-  //   input.accept = ".xlsx,.xls";
-
-  //   input.onchange = (e) => {
-  //     const file = e.target.files[0];
-  //     if (!file) return;
-
-  //     const reader = new FileReader();
-  //     reader.onload = async (event) => {
-  //       const data = new Uint8Array(event.target.result);
-  //       const workbook = XLSX.read(data, { type: "array" });
-
-  //       const firstSheetName = workbook.SheetNames[0];
-  //       const worksheet = workbook.Sheets[firstSheetName];
-
-  //       const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-
-  //       const formattedData = jsonData.map((row, index) => ({
-  //         id: index,
-  //         Code: row['CODE'] || '',
-  //         Name: row['ROUTE'] || '',
-  //         Branch_Code: row['BRANCH CODE'] || '',
-  //         Branch_Name: row['BRANCH'] || '',
-  //         Distance: row['DISTANCE(KM)'] || 0,
-  //       }));
-
-  //       setUsers(formattedData);
-  //       //  ส่ง API ทีละ 100 records
-  //       const chunkSize = 100;
-  //       const totalChunks = Math.ceil(formattedData.length / chunkSize);
-  //       const token = localStorage.getItem('auth_token')?.replace(/"/g, '');
-
-  //       try {
-  //         for (let i = 0; i < formattedData.length; i += chunkSize) {
-  //           const chunk = formattedData.slice(i, i + chunkSize);
-  //           const chunkNumber = Math.floor(i / chunkSize) + 1;
-
-  //           console.log(`Uploading chunk ${chunkNumber}/${totalChunks} (${chunk.length} records)`);
-
-  //           await axiosInstance.post('/api/Route/file', chunk, {
-  //             headers: {
-  //               'Content-Type': 'application/json',
-  //               'Authorization': `Bearer ${token}`,
-  //             },
-  //             withCredentials: true,
-  //           });
-
-  //           console.log(`✅ Uploaded chunk ${chunkNumber}/${totalChunks}`);
-  //         }
-
-  //         alert('✅ Import completed successfully!');
-  //       } catch (err) {
-  //         console.error('Error saving imported data:', err?.response?.data || err?.message || err);
-  //         alert(`❌ Error saving imported data: ${err?.response?.data || err?.message || err}`);
-  //       }
-  //     };
-
-  //     reader.readAsArrayBuffer(file);
-  //   };
-
-  //   input.click();
-  // };
-
+  // Export data to Excel file
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'ROUTE', key: 'Name', width: 30 },
@@ -264,8 +198,8 @@ const SmartTable = () => {
     });
   };
 
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = async () => {
-    //if (!deptName.trim()) return;
     if (!routeName.trim()) {
       alert(t("Please enter the route name"));
       return;
@@ -282,13 +216,6 @@ const SmartTable = () => {
       return;
     }
 
-    console.log(" ส่งข้อมูล:", {
-      Code: routeCode,
-      Name: routeName,
-      Distance: distance,
-      Branch_Code: selectedBranch,
-      Branch_Name: branchOptions.find(b => b.value === selectedBranch)?.label || '',
-    });
     try {
       const config = {
         method: 'post',
@@ -335,7 +262,6 @@ const SmartTable = () => {
       });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
         t("An unexpected error occurred"));
@@ -409,7 +335,6 @@ const SmartTable = () => {
         </CCard>
       </CCol>
 
-      {/* MODAL - DEPARTMENT SETTING */}
       <CModal visible={visible} onClose={closeModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
           <CModalTitle style={{ fontSize: '17px', flex: 1 }}>{isEditing ? t('EDIT ROUTE') : t('ROUTE SETTING')}</CModalTitle>

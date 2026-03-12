@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import {
   CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
@@ -9,11 +9,8 @@ import CIcon from '@coreui/icons-react';
 import { cilCheckAlt, cilControl, cilPrint, cilX } from '@coreui/icons';
 //import usersData from './_data';  // นำเข้า data จากไฟล์ _data.js
 import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth hook
-import * as XLSX from 'xlsx'
-import ExcelJS from 'exceljs'
-import { saveAs } from 'file-saver'
 import { exportStyledExcel } from '../../utils/exportExcel'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Swal from 'sweetalert2'
 import { useTranslation } from 'react-i18next'
 
@@ -38,14 +35,17 @@ const SmartTable = () => {
   const itemsPerPage = 10; // กำหนดจำนวนรายการต่อหน้า
   const [filteredItems, setFilteredItems] = useState([]);
 
+  // Fetch ข้อมูลสาขาเพื่อแสดงใน dropdown และแปลงเป็นรูปแบบ { label: name, value: code }
   const ApiBranch = useSelector((state) => state.ApiBranch)
 
+  // เพิ่ม ALL เป็นตัวเลือกแรกใน dropdown
   useEffect(() => {
 
     setBranchOptions([{ label: 'ALL', value: 'ALL' }, ...ApiBranch])
 
   }, [ApiBranch])
 
+  // fetch Controller DeviceID สำหรับ dropdown ใน modal
   useEffect(() => {
     const fetchControllerOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -70,6 +70,7 @@ const SmartTable = () => {
 
   }, []);
 
+  // Fetch ข้อมูล Controller ทั้งหมดเพื่อแสดงในตาราง
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -111,7 +112,7 @@ const SmartTable = () => {
     fetchData();
   }, []);
 
-
+  // ฟังก์ชันสำหรับ Export ข้อมูลเป็น Excel
   const columns = [
     { header: 'CODE', key: 'Code', width: 10 },
     { header: 'CONTROLLER', key: 'Name', width: 15 },
@@ -154,6 +155,7 @@ const SmartTable = () => {
     });
   };
 
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = async () => {
     if (!ctlCode.trim()) {
       alert(t("Please enter the controller code"));
@@ -226,6 +228,7 @@ const SmartTable = () => {
     }
   };
 
+  // เปิด modal แก้ไข
   const openEditModal = (user) => {
     setCtlCode(user.Code);
     setCtlName(user.Name);

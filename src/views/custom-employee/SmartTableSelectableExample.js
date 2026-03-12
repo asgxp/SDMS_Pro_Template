@@ -7,7 +7,6 @@ import { useAuth } from '../../hooks/useAuth';
 import { useSelector, useDispatch } from 'react-redux'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
-// import CMultiSelect from './MultiSelect';
 
 const SmartTableSelectableExample = ({
   usersData,
@@ -19,7 +18,6 @@ const SmartTableSelectableExample = ({
   setFilteredItemsParent, }) => {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -40,15 +38,7 @@ const SmartTableSelectableExample = ({
   const [password, setPassword] = useState('');
   const [filteredItems, setFilteredItems] = useState([]);
 
-
-  /*
-    const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-      setSelected(prevSelected => e.target.checked
-        ? [...prevSelected, code]
-        : prevSelected.filter(itemCode => itemCode !== code)
-      );
-    };
-  */
+  // ฟังก์ชันลบข้อมูล
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -107,6 +97,7 @@ const SmartTableSelectableExample = ({
 
   }, [ApiBranch])
 
+  // fetch ข้อมูลแผนกเพื่อแสดงใน dropdown ของ modal แก้ไข 
   useEffect(() => {
     const fetchDeptOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -134,6 +125,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // fetch รถบรรทุกเพื่อแสดงใน dropdown ของ modal แก้ไข
   useEffect(() => {
     const fetchTruckOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -161,6 +153,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // ฟังก์ชันแก้ไขข้อมูล
   const handleEdit = async () => {
     if (!empName.trim()) {
       alert(t("Please enter the employee name"));
@@ -191,7 +184,6 @@ const SmartTableSelectableExample = ({
       const response = await axiosInstance.patch(
         `/api/Employee/${userToEdit.Code}`,
         {
-          //Code: empCode,
           Name: empName,
           Dep_Code: selectedDept,
           Truck_Code: finalTruckCode,
@@ -210,8 +202,6 @@ const SmartTableSelectableExample = ({
           withCredentials: true
         }
       );
-
-      console.log("PATCH response:", response.data);
 
       const updatedItem = response.data?.data;
 
@@ -250,6 +240,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ข้อมูลที่จะแสดงใน modal แก้ไขเมื่อกดปุ่ม EDIT
   const openEditModal = (targetUser) => {
 
     const permission = user?.LEVEL?.VIPM_Employee || '----'; // จาก useAuth()
@@ -290,6 +281,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันเปิด modal ลบข้อมูล
   const openDeleteModal = (Code) => {
     if (user?.LEVEL?.VIPM_Employee?.includes('D')) {
       setUserToDelete(Code);
@@ -311,10 +303,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* แสดงตารางทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -323,13 +312,12 @@ const SmartTableSelectableExample = ({
           { key: 'Name', label: t('Name') },
           { key: 'Dep_Name', label: t('DEPARTMENT') },
           { key: 'Truck_Name', label: t('TRUCK_NUM'), _style: { width: '150px' } },
-          //{ key: 'IDCard', label: 'ID_CARD', _style: { width: '150px' } },
           { key: 'EDIT', label: t('EDIT'), _style: { width: '150px', flexShrink: 0 }, sorter: false, }
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
-          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
-          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+          setFilteredItems(items);
+          setFilteredItemsParent(items);
         }}
         columnFilter
         columnSorter
@@ -358,7 +346,6 @@ const SmartTableSelectableExample = ({
         }}
         tableProps={{ hover: true }}
       />
-
 
       <CModal visible={editModalOpen} onClose={closeEditModal}>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
@@ -391,26 +378,11 @@ const SmartTableSelectableExample = ({
               </CFormSelect>
             </div>
 
-            {/* <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>TRUCK_NUM :</CFormLabel>
-              <CFormSelect
-                value={selectedTruck}
-                onChange={(e) => setSelectedTruck(e.target.value)}
-                style={{ width: '200px' }}>
-                <option value="" disabled={false}>Select Truck</option>
-                {truckOptions.map((truck) => (
-                  <option key={truck.value} value={truck.value}>
-                    {truck.label}
-                  </option>
-                ))}
-              </CFormSelect>
-            </div> */}
-
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
               <CFormLabel style={{ width: '120px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('TRUCK_NUM :')}</CFormLabel>
               <div style={{ width: "200px" }}>
                 <CMultiSelect
-                  // options={truckOptions}
+
                   options={
                     truckOptions.map(option => ({
                       ...option,

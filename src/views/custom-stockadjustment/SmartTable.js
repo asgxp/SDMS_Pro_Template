@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
 import { useSelector } from 'react-redux'
 import {
-  CRow, CCol, CCard, CCardBody, CCardHeader, CButton, CModal, CModalHeader,
-  CModalTitle, CModalBody, CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
+  CRow, CCol, CCard, CCardBody, CCardHeader, CButton,
+  CModalFooter, CForm, CFormLabel, CFormInput, CFormSelect,
   CFormTextarea
 } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
@@ -13,21 +13,16 @@ import { useAuth } from '../../hooks/useAuth.js'; // นำเข้า useAuth 
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
 
-
-
 const SmartTable = () => {
   const { t } = useTranslation()
   const { user } = useAuth();
   const [visible, setVisible] = useState(true);
   const [stockId, setStockId] = useState('');
-  //const [branch, setBranch] = useState('');
   const [branchOptions, setBranchOptions] = useState([]);
   const [selectedBranch, setSelectedBranch] = useState(null);
-  //const [tank, setTank] = useState('');
   const [tankOptions, setTankOptions] = useState([]);
   const [selectedTank, setSelectedTank] = useState(null);
   const [description, setDescription] = useState('');
-  //const [fuel, setFuel] = useState('');
   const [fuelOptions, setFuelOptions] = useState([]);
   const [selectedFuel, setSelectedFuel] = useState(null);
   const [fuelBefore, setFuelBefore] = useState('');
@@ -46,18 +41,6 @@ const SmartTable = () => {
       maximumFractionDigits: 2,
     });
   };
-  /*
-    const branchList = [
-      "สาขาปตท.สุขุมวิท",
-      "สาขาบางจาก เพลินจิต",
-      "สาขาเชลล์ สีลม",
-      "สาขาเอสโซ่ พระราม9",
-      "สาขาคาลเท็กซ์ เจริญกรุง",
-    ]
-  
-    branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' })); // เรียงลำดับตามตัวอักษร
-  */
-  // ฟังก์ชันลบข้อมูล
 
   const ApiBranch = useSelector((state) => state.ApiBranch)
 
@@ -140,6 +123,7 @@ const SmartTable = () => {
     }
   };
 
+  // ดึงข้อมูลจาก API เมื่อ component ถูก mount
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -156,7 +140,6 @@ const SmartTable = () => {
 
         const response = await axiosInstance.request(config);
         const apiData = response.data?.data || [];
-        console.log("API Data:", apiData);
 
         // แปลงข้อมูลให้อยู่ในรูปแบบเดียวกับ usersData
         const formatted = apiData.map((item, index) => ({
@@ -182,26 +165,7 @@ const SmartTable = () => {
 
     fetchData();
   }, []);
-  /*
-    const deleteUser = (userId) => {
-      setUsers(prevUsers => {
-        const filteredUsers = prevUsers.filter(user => user.id !== userId);
-  
-        // คำนวณจำนวนหน้าหลังลบ
-        const totalPagesAfterDelete = Math.ceil(filteredUsers.length / itemsPerPage);
-  
-        // ถ้าหน้าปัจจุบันเกินหน้าสูงสุด ให้ลด currentPage ลง 1
-        setCurrentPage((prevPage) => {
-          if (prevPage > totalPagesAfterDelete && prevPage > 1) {
-            return prevPage - 1;
-          }
-          return prevPage;
-        });
-  
-        return filteredUsers;
-      });
-    };
-  */
+
   useEffect(() => {
     const before = parseFloat(fuelBefore);
     const current = parseFloat(fuelCurrent);
@@ -214,17 +178,7 @@ const SmartTable = () => {
     }
   }, [fuelBefore, fuelCurrent]);
 
-  /*
-    const getNextCode = () => {
-      // หาค่า CODE ล่าสุดที่เป็นตัวเลข
-      const lastCode = users
-        .map(user => parseInt(user.CODE, 10))
-        .filter(num => !isNaN(num)) // กรองเฉพาะค่าที่เป็นตัวเลข
-        .sort((a, b) => b - a)[0] || 0; // หาค่า CODE ที่มากที่สุด
-  
-      return (lastCode + 1).toString().padStart(3, '0'); // แปลงเป็นเลข 3 หลัก
-    };
-  */
+  // ฟังก์ชันเพิ่มข้อมูล
   const addOrUpdateData = async () => {
     if (!selectedBranch?.value?.trim()) {
       alert(t("Please select a branch"))
@@ -244,21 +198,8 @@ const SmartTable = () => {
       return;
     }
 
-    //const newCode = stockCode.trim() ? stockCode : getNextCode();
-    //const newDate = new Date().toLocaleDateString('en-GB').split('/').reverse().join('/');
-
-    //const newId = users.length > 0 ? Math.max(...users.map(user => user.id)) + 1 : 0;
     const tankObj = tankOptions.find(t => t.value === selectedTank);
-    console.log(" ส่งข้อมูล:", {
-      //id: loadId,
-      Branch_Code: selectedBranch?.value,
-      Tank_Code: selectedTank,
-      FuelGrade_Code: tankObj?.FuelGrade_Code,
-      FuelNow: parseFloat(fuelBefore) || 0,
-      FuelActual: parseFloat(fuelCurrent) || 0,
-      Fueldiff: parseFloat(variant) || 0,
-      Description: description,
-    });
+
     try {
       const config = {
         method: 'post',
@@ -269,7 +210,6 @@ const SmartTable = () => {
           'Authorization': 'Bearer ' + localStorage.getItem('auth_token')?.replace(/"/g, '')
         },
         data: {
-          //id: loadId,
           Branch_Code: selectedBranch?.value,
           Tank_Code: selectedTank,
           FuelGrade_Code: tankObj?.FuelGrade_Code,
@@ -314,66 +254,12 @@ const SmartTable = () => {
       });
     } catch (error) {
       console.error("🔴 ERROR:", error.response?.data || error.message);
-      // alert(error.response?.data?.Error?.message || "An error occurred while adding the information");
       alert(error?.response?.data?.Error?.message ||
         error?.message ||
         t("An unexpected error occurred"));
     }
-
-    /*
-        setUsers(prevUsers => [...prevUsers, newUser]); //เก็บข้อมูลลงใน users
-        alert('ข้อมูลถูกเตรียมพร้อมสำหรับการส่งไปยัง API');
-        closeModal();
-        // ล้างค่าในฟอร์มหลังจากบันทึก (ถ้าต้องการ)
-        setStockId('');
-        setSelectedBranch('');
-        setSelectedTank('');
-        setSelectedFuel('');
-        setDescription('');
-        setFuelBefore('');
-        setFuelCurrent('');
-        setVariant('');
-        setEditBy('');
-    */
   };
-  /*
-    // เปิด modal แก้ไข
-    const openEditModal = (user) => {
-      setStockId(user.id);
-      setBranch(user.BRANCH || '');
-      setTank(user.TANK || '');
-      setFuel(user.FUEL || '');
-      setDescription(user.DESCRIPTION);
-      setFuelBefore(user.FUEL_BEFORE);
-      setFuelCurrent(user.CURRENT_FUEL);
-      setVariant(user.VARIANT);
-      setEditBy(user.EDIT_BY);
-      setIsEditing(true);
-      setEditingUser(user);
-      setVisible(true);
-    };
-  */
-  // ปิด modal
 
-  // const autoSelectIfSingle = () => {
-  //   // Branch
-  //   if (branchOptions.length === 1) {
-  //     const onlyBranch = branchOptions[0]
-  //     setSelectedBranch(onlyBranch)
-  //     handleBranchChange(onlyBranch)
-  //   }
-
-  //   // Tank
-  //   if (tankOptions.length === 1) {
-  //     const onlyTank = tankOptions[0]
-  //     setSelectedTank(onlyTank.value)
-  //     setSelectedFuel({
-  //       label: onlyTank.FuelGrade_Name,
-  //       value: onlyTank.FuelGrade_Code,
-  //     })
-  //     setFuelBefore(onlyTank.FuelNow ?? '')
-  //   }
-  // }
   const handleCancel = () => {
     closeModal();
     Swal.fire({
@@ -394,7 +280,6 @@ const SmartTable = () => {
     setFuelCurrent('');
     setVariant('');
     setEditBy('');
-
     setIsEditing(false);
     setEditingUser(null);
   };
@@ -492,23 +377,6 @@ const SmartTable = () => {
           </CCardBody>
         </CCard>
       </CCol>
-
-      {/* แสดงข้อมูลที่ถูกเก็บมา
-      {users.length > 0 && (
-        <CCol xs={12} className="mt-3">
-          <h5>ข้อมูลที่เตรียมพร้อมสำหรับการส่ง API:</h5>
-          <ul className="list-group">
-            {users.map((item, index) => (
-              <li key={item.id} className="list-group-item d-flex justify-content-between align-items-center">
-                <div>
-                  <span className="fw-bold">รหัส:</span> {item.id} |  <span className="fw-bold">สาขา:</span> {item.Branch_Name} | <span className="fw-bold">แทงค์:</span> {item.Tank_Name} | <span className="fw-bold">เชื้อเพลิง:</span> {item.FuelGrade_Name}
-                </div>
-
-              </li>
-            ))}
-          </ul>
-        </CCol>
-      )}*/}
     </CRow>
   );
 };

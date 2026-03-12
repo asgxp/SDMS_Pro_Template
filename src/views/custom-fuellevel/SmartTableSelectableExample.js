@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea, CDateRangePicker, CTimePicker } from '@coreui/react-pro';
+import { useState } from 'react';
+import { CCardBody, CSmartTable, CButton } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
-import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
-import { useAuth } from '../../hooks/useAuth';
+import { cilTrash, cilPencil } from '@coreui/icons';
 import { useTranslation } from 'react-i18next'
 
 const SmartTableSelectableExample = ({ usersData, setUsersData, setFilteredItemsParent, }) => {
@@ -21,6 +19,7 @@ const SmartTableSelectableExample = ({ usersData, setUsersData, setFilteredItems
 
   return (
     <CCardBody>
+      {/* ตารางแสดงข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -41,12 +40,9 @@ const SmartTableSelectableExample = ({ usersData, setUsersData, setFilteredItems
         ]}
         itemsPerPage={20}
         columnFilter
-        // onColumnFilterChange={(filter) => {
-        //   console.log({ filter });
-        // }}
         onFilteredItemsChange={(items) => {
-          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
-          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+          setFilteredItems(items);
+          setFilteredItemsParent(items);
         }}
         columnSorter
         sorterValue={{ column: 'Time', state: 'desc' }}

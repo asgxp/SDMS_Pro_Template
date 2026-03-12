@@ -14,20 +14,17 @@ import {
   CNavLink,
   CNavItem,
   useColorModes,
-  CFormSelect, // <--- เพิ่ม CFormSelect
+  CFormSelect,
 } from '@coreui/react-pro'
 import CIcon from '@coreui/icons-react'
 import '../scss/style.scss'
 import {
   cilContrast,
-  cilApplicationsSettings,
   cilMenu,
   cilMoon,
   cilSun,
   cilLanguage,
   cifGb,
-  cifEs,
-  cifPl,
   cifTh,
 } from '@coreui/icons'
 
@@ -51,20 +48,8 @@ const AppHeader = () => {
   const sidebarShow = useSelector((state) => state.sidebarShow)
   // ใช้ useBranch hook เพื่อเข้าถึง selectedBranch และ setSelectedBranch
   const [branchOptions, setBranchOptions] = useState([]);
-  const { selectedBranch, setSelectedBranch } = useBranch(); // <--- เพิ่มบรรทัด
+  const { selectedBranch, setSelectedBranch } = useBranch();
   const { isLoading } = useLoading();
-
-  // กำหนด list ของสาขา (อาจจะมาจาก API หรือข้อมูลอื่น)
-  // const branchList = [
-  //   "ทุกสาขา",
-  //   "สาขาปตท.สุขุมวิท",
-  //   "สาขาบางจาก เพลินจิต",
-  //   "สาขาเชลล์ สีลม",
-  //   "สาขาเอสโซ่ พระราม9",
-  //   "สาขาคาลเท็กซ์ เจริญกรุง",
-  // ]
-
-  // branchList.sort((a, b) => a.localeCompare(b, ['th', 'en'], { sensitivity: 'base' }));
 
   const ApiBranch = useSelector((state) => state.ApiBranch)
 
@@ -107,14 +92,14 @@ const AppHeader = () => {
                 {t('Realtime')}
               </CNavLink>
             </CNavItem>
-            {/* เพิ่ม Dropdown สำหรับ Branch ที่นี่ */}
+
             <CNavItem>
               <CFormSelect
                 value={selectedBranch}
                 onChange={(e) => setSelectedBranch(e.target.value)}
-                className="me-3" // ใช้ Bootstrap spacing utility
+                className="me-3"
                 aria-label={t('Select Branch')}
-                style={{ width: '215px', marginLeft: '10px' }} // ปรับขนาดตามต้องการ
+                style={{ width: '215px', marginLeft: '10px' }}
                 disabled={isLoading}
               >
                 <option value="" disabled={true}>{t('Select Branch')}</option>

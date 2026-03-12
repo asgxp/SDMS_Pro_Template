@@ -12,6 +12,7 @@ const AppContent = () => {
   const dispatch = useDispatch()
   // const asideShow = useSelector((state) => state.asideShow)
 
+  //โค้ด Fetch Branch เพื่อโหลดแค่ครั้งเดียวตอน AppContent ถูก mount และไม่ต้องโหลดซ้ำทุกครั้งที่เปลี่ยนหน้า
   useEffect(() => {
     const fetchBranchOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');

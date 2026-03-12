@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '../../utils/axiosInstance'
-import { CBadge, CCardBody, CFormCheck, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect, CFormTextarea } from '@coreui/react-pro';
+import { CCardBody, CFormLabel, CSmartTable, CButton, CModal, CModalHeader, CModalBody, CModalFooter, CModalTitle, CForm, CFormInput, CFormSelect } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react';
 import { cilTrash, cilPencil, cilX, cilCheckAlt } from '@coreui/icons';
 import { useAuth } from '../../hooks/useAuth';
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next'
 
@@ -23,7 +23,6 @@ const SmartTableSelectableExample = ({
   ];
 
   const { user } = useAuth();
-  const [selected, setSelected] = useState([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -36,10 +35,8 @@ const SmartTableSelectableExample = ({
   const [selectedBranch, setSelectedBranch] = useState('');
   const [fuelNameOptions, setFuelNameOptions] = useState([]);
   const [selectedFuelName, setSelectedFuelName] = useState('');
-  const [ctlCode, setCtlCode] = useState('');
   const [probe, setProbe] = useState('');
   const [probeOil, setProbeOil] = useState('');
-  const [actualOil, setActualOil] = useState('');
   const [capacity, setCapacity] = useState('');
   const [tankType, setTankType] = useState('');
   const [vertical, setVertical] = useState('')
@@ -53,14 +50,6 @@ const SmartTableSelectableExample = ({
   const [lowAlarm, setLowAlarm] = useState('');
   const [waterHighAlarm, setWaterHighAlarm] = useState('');
   const [filteredItems, setFilteredItems] = useState([]);
-  /*
-  const check = (e, code) => { //สามารถเปลี่ยนไปมาได้ว่าจะเลือกจาก index(id) หรือ CODE
-    setSelected(prevSelected => e.target.checked
-      ? [...prevSelected, code]
-      : prevSelected.filter(itemCode => itemCode !== code)
-    );
-  };
-*/
 
   const ApiBranch = useSelector((state) => state.ApiBranch);
 
@@ -68,6 +57,7 @@ const SmartTableSelectableExample = ({
     setBranchOptions(ApiBranch);
   }, [ApiBranch]);
 
+  // fetch ข้อมูล Controller สำหรับ dropdown
   useEffect(() => {
     const fetchControllerOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -95,6 +85,7 @@ const SmartTableSelectableExample = ({
 
   }, []);
 
+  // fetch ชื่อน้ำมันสำหรับ dropdown
   useEffect(() => {
     const fetchFuelNameOptions = async () => {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
@@ -131,7 +122,7 @@ const SmartTableSelectableExample = ({
     });
   };
 
-
+  // ฟังก์ชันสำหรับจัดการการลบข้อมูล
   const handleDelete = async () => {
     if (userToDelete !== null) {
       try {
@@ -199,27 +190,14 @@ const SmartTableSelectableExample = ({
       setCalc('');
     }
   }, [vertical, horizontal, length, compOil, probeOil]);
+
+  // ฟังก์ชันสำหรับจัดการการแก้ไขข้อมูล
   const handleEdit = async () => {
-    // if (!tankCode.trim()) {
-    //   alert("Please enter the tank code.");
-    //   return;
-    // }
-    /*
-    if (!ctlCode.trim()) {
-      alert("Please select a CTL.");
-      return;
-    }
-    */
+
     if (!tankName.trim()) {
       alert(t("Please enter the tank name."));
       return;
     }
-    /*
-    if (!probe.trim()) {
-      alert("Please select a Probe ID.");
-      return;
-    }
-    */
     if (!selectedBranch.trim()) {
       alert(t("Please select a branch."));
       return;
@@ -269,16 +247,13 @@ const SmartTableSelectableExample = ({
       return;
     }
 
-
     try {
       const token = localStorage.getItem("auth_token")?.replace(/"/g, '');
       const response = await axiosInstance.patch(
         `/api/Tank/${userToEdit.Branch_Code}/${userToEdit.Code}`,
         {
-          //Code:tankCode,
           Name: tankName,
           CTL_Code: selectedController,
-          //Branch_Code: selectedBranch,
           FuelGrade_Code: selectedFuelName,
           ProbeId: parseInt(probe),
           DeviceMod:
@@ -308,8 +283,6 @@ const SmartTableSelectableExample = ({
           withCredentials: true
         }
       );
-
-      console.log("PATCH response:", response.data);
 
       const updatedItem = response.data?.data;
 
@@ -356,6 +329,7 @@ const SmartTableSelectableExample = ({
     }
   };
 
+  // ฟังก์ชันสำหรับเปิด modal แก้ไขข้อมูล และตั้งค่าข้อมูลในฟอร์ม
   const openEditModal = (targetUser) => {
     const permission = user?.LEVEL?.VIPS_Tank || '----'; // จาก useAuth()
 
@@ -384,7 +358,7 @@ const SmartTableSelectableExample = ({
       alert(t("You do not have permission to edit this information"));
     }
   };
-
+  // เปิด modal ลบข้อมูล และตั้งค่าข้อมูลที่จะแก้ไข
   const openDeleteModal = (targetUser) => {
     if (user?.LEVEL?.VIPS_Tank?.includes('D')) {
       setUserToDelete(targetUser);
@@ -406,10 +380,7 @@ const SmartTableSelectableExample = ({
 
   return (
     <CCardBody>
-      {/* แสดง CODE ที่ถูกเลือก */}{/*
-       <div style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <CBadge color="primary">{selected.length > 0 ? `Selected: ${selected.join(', ')}` : 'No selected codes'}</CBadge>
-      </div>*/}
+      {/* ตารางแสดงข้อมูลทั้งหมด */}
       <CSmartTable
         items={usersData}
         columns={[
@@ -428,8 +399,8 @@ const SmartTableSelectableExample = ({
         ]}
         itemsPerPage={itemsPerPage}
         onFilteredItemsChange={(items) => {
-          setFilteredItems(items);                // ของตัวเอง (ถ้ายังอยากเก็บ)
-          setFilteredItemsParent(items);          //  ส่งกลับขึ้นไปให้ SmartTable
+          setFilteredItems(items);
+          setFilteredItemsParent(items);
         }}
         columnFilter
         columnSorter
@@ -468,7 +439,6 @@ const SmartTableSelectableExample = ({
         }}
         tableProps={{ hover: true }}
       />
-
 
       <CModal visible={editModalOpen} onClose={closeEditModal} size='lg'>
         <CModalHeader closeButton={false} style={{ backgroundColor: '#225ec4', color: 'white', padding: '10px 10px', display: 'flex', alignItems: 'center' }} className="position-relative">
@@ -516,7 +486,6 @@ const SmartTableSelectableExample = ({
                 <option value="14">14</option>
                 <option value="15">15</option>
                 <option value="16">16</option>
-                {/* เพิ่มหมวดหมู่อื่นๆ ตามต้องการ */}
               </CFormSelect>
             </div>
 
@@ -587,8 +556,6 @@ const SmartTableSelectableExample = ({
               <CFormLabel style={{ width: '220px', marginBottom: '0', textAlign: 'right', marginRight: '10px', fontWeight: '500' }}>{t('WATER_HIGH_ALARM (L) :')}</CFormLabel>
               <CFormInput type="text" value={waterHighAlarm} onChange={(e) => setWaterHighAlarm(e.target.value)} style={{ width: '150px' }} placeholder={t("Enter Water High Alarm")} />
             </div>
-
-
           </CForm>
         </CModalBody>
         <CModalFooter>
